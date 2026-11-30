@@ -2130,6 +2130,17 @@
         "presaleHint": "The shop takes real orders before the event – until sales start. Without pre-sale the shop opens with the event.",
         "datesLocked": "Sales have started: the start is fixed and you can only bring the end forward. If you need to move the event, contact support.",
         "datesEnded": "The event has ended and its dates are fixed. You can still settle and refund open orders."
+      },
+      "venue": {
+        "question": "Does the event take place at the club's address?",
+        "home": "Yes",
+        "elsewhere": "No, somewhere else",
+        "name": "Name of the venue",
+        "street": "Street and number",
+        "zip": "Postcode",
+        "city": "City",
+        "incomplete": "Please enter name, street, postcode and city of the venue.",
+        "hint": "For the tax office notification (business premises of the register). Without it, your organization's address applies."
       }
     },
     "status": {

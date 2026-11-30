@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import type { EventVenue } from '@/types/billing';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useAllEvents, useCreateEvent, useUpdateEvent } from '@/hooks/use-events';
@@ -80,6 +81,8 @@ interface EventFormModalProps {
   onClose: () => void;
 }
 
+const EMPTY_VENUE: EventVenue = { name: '', street: '', zip: '', city: '' };
+
 const EMPTY_FORM: EventFormData = {
   name: '',
   description: '',
@@ -115,6 +118,11 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
   const [error, setError] = useState<string | null>(null);
+  // Festort (Betriebsstätte für die Mitteilung ans Finanzamt), nur beim Bearbeiten.
+  const [venueElsewhere, setVenueElsewhere] = useState(false);
+  const [venue, setVenue] = useState<EventVenue>(EMPTY_VENUE);
+  const [venueError, setVenueError] = useState(false);
+  const showVenue = isEditing && (currentOrganization?.organization?.country ?? 'DE').toUpperCase() === 'DE';
 
   const { data: tableAreas = [] } = useTableAreas(isOpen ? organizationId : '');
   const { data: organization } = useOrganization(isOpen ? organizationId : '');
@@ -186,6 +194,9 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
         tablesAreaIds: event.settings?.tables?.areaIds ?? [],
       });
       setShopDays(start ? fromStoredDays(start, end, event.settings?.shop?.days) : []);
+      setVenueElsewhere(!!event.venue);
+      setVenue(event.venue ?? EMPTY_VENUE);
+      setVenueError(false);
     } else {
       reset(EMPTY_FORM);
       setShopDays([]);
@@ -277,6 +288,17 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
           : {}),
       };
 
+      const trimmedVenue = {
+        name: venue.name.trim(),
+        street: venue.street.trim(),
+        zip: venue.zip.trim(),
+        city: venue.city.trim(),
+      };
+      if (showVenue && venueElsewhere && Object.values(trimmedVenue).some((v) => !v)) {
+        setVenueError(true);
+        return;
+      }
+
       if (isEditing && event) {
         await updateEvent.mutateAsync({
           organizationId,
@@ -284,6 +306,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
           data: {
             ...payload,
             settings: { ...event.settings, ...orderingMode, shop: shopSettings, tables, sales },
+            ...(showVenue ? { venue: venueElsewhere ? trimmedVenue : null } : {}),
           },
         });
       } else {
@@ -777,6 +800,81 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                 );
               }}
             />
+
+            {showVenue && (
+              <fieldset
+                style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
+                data-testid="event-venue"
+              >
+                <legend style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                  {t('form.venue.question')}
+                </legend>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13 }}>
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="radio"
+                      name="event-venue"
+                      checked={!venueElsewhere}
+                      onChange={() => setVenueElsewhere(false)}
+                      data-testid="event-venue-home"
+                    />
+                    {t('form.venue.home')}
+                  </label>
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="radio"
+                      name="event-venue"
+                      checked={venueElsewhere}
+                      onChange={() => setVenueElsewhere(true)}
+                      data-testid="event-venue-elsewhere"
+                    />
+                    {t('form.venue.elsewhere')}
+                  </label>
+                </div>
+                {venueElsewhere && (
+                  <>
+                    {(['name', 'street'] as const).map((key) => (
+                      <label key={key} className="auth-field">
+                        <span>
+                          {t(`form.venue.${key}`)} <span className="auth-field__req">*</span>
+                        </span>
+                        <input
+                          type="text"
+                          className="input"
+                          value={venue[key]}
+                          maxLength={200}
+                          onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                          data-testid={`event-venue-${key}`}
+                        />
+                      </label>
+                    ))}
+                    <div className="field-row field-row--narrow-start">
+                      {(['zip', 'city'] as const).map((key) => (
+                        <label key={key} className="auth-field">
+                          <span>
+                            {t(`form.venue.${key}`)} <span className="auth-field__req">*</span>
+                          </span>
+                          <input
+                            type="text"
+                            className="input"
+                            value={venue[key]}
+                            maxLength={key === 'zip' ? 10 : 100}
+                            onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                            data-testid={`event-venue-${key}`}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    {venueError && (
+                      <span role="alert" className="auth-field__error">
+                        {t('form.venue.incomplete')}
+                      </span>
+                    )}
+                  </>
+                )}
+                <span className="auth-field__hint">{t('form.venue.hint')}</span>
+              </fieldset>
+            )}
 
             {error && (
               <div role="alert" style={{ padding: '10px 14px', borderRadius: 8, background: 'color-mix(in oklab, var(--danger) 10%, var(--paper))', color: 'var(--danger)', fontSize: 13 }}>

@@ -95,6 +95,8 @@ export interface Event {
   endDate: string | null;
   status: EventStatus;
   settings: EventSettings;
+  /** Abweichender Festort (Betriebsstätte); `null`/fehlt = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
   /** Abrechnungsstand der Freischaltung (nur im gehosteten Betrieb von Belang). */
   billingStatus?: import('./billing').EventBillingStatus;
   /** Phase (fehlt bei älteren API-Versionen — dann gilt der Status). */
@@ -174,4 +176,6 @@ export interface UpdateEventData {
   startDate?: string;
   endDate?: string;
   settings?: Partial<EventSettings>;
+  /** Festort (Betriebsstätte); `null` = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
 }

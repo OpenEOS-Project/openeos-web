@@ -1572,6 +1572,17 @@
         "presaleHint": "Der Shop nimmt schon vor der Veranstaltung echte Bestellungen an – bis zum Verkaufsstart. Ohne Vorverkauf öffnet der Shop erst mit der Veranstaltung.",
         "datesLocked": "Der Verkauf hat begonnen: Der Beginn steht fest, das Ende kannst du nur noch vorziehen. Musst du verschieben, wende dich an den Support.",
         "datesEnded": "Die Veranstaltung ist beendet, der Zeitraum steht fest. Offene Bestellungen kannst du weiter kassieren und erstatten."
+      },
+      "venue": {
+        "question": "Findet das Fest an der Vereinsanschrift statt?",
+        "home": "Ja",
+        "elsewhere": "Nein, an einem anderen Ort",
+        "name": "Name des Festorts",
+        "street": "Straße und Hausnummer",
+        "zip": "PLZ",
+        "city": "Ort",
+        "incomplete": "Bitte gib Name, Straße, PLZ und Ort des Festorts an.",
+        "hint": "Für die Mitteilung ans Finanzamt (Betriebsstätte der Kasse). Ohne Angabe gilt die Anschrift deiner Organisation."
       }
     },
     "status": {
