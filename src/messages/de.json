@@ -1434,7 +1434,7 @@
       "legalNameHint": "So, wie er beim Finanzamt bzw. im Vereinsregister steht. Leer lassen, wenn er dem Namen der Organisation entspricht.",
       "taxNumber": "Steuernummer",
       "taxNumberPlaceholder": "z. B. 12/345/67890",
-      "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein (10–13 Ziffern, z. B. 12/345/67890).",
+      "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein: 10 oder 11 Ziffern wie auf dem Bescheid (z. B. 12/345/67890) oder 13 Ziffern im ELSTER-Format.",
       "vatId": "USt-IdNr.",
       "vatIdPlaceholder": "z. B. DE123456789",
       "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein: zwei Buchstaben und Ziffern, z. B. DE123456789.",
@@ -1442,7 +1442,40 @@
       "save": "Änderungen speichern",
       "saving": "Speichern …",
       "saved": "Steuerangaben gespeichert.",
-      "saveFailed": "Die Steuerangaben konnten nicht gespeichert werden."
+      "saveFailed": "Die Steuerangaben konnten nicht gespeichert werden.",
+      "taxNumberHint": "Für die Cloud-TSE und die Mitteilung ans Finanzamt brauchst du die Steuernummer – die USt-IdNr. ersetzt sie dort nicht.",
+      "taxState": "Bundesland des Finanzamts",
+      "taxStatePlaceholder": "Bitte wählen",
+      "taxStateRequired": "Wähle das Bundesland – die Steuernummer ist in jedem Land anders aufgebaut.",
+      "taxStateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
+      "taxElster": "13-stellig für ELSTER: {number} · Finanzamtsnummer {office}",
+      "wIdNr": "W-IdNr. (optional)",
+      "wIdNrPlaceholder": "z. B. DE123456789-00001",
+      "wIdNrHint": "Wirtschafts-Identifikationsnummer, sobald dein Verein eine hat.",
+      "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
+      "mandate": {
+        "title": "Mitteilung ans Finanzamt",
+        "status": {
+          "none": "kein Auftrag",
+          "granted": "Auftrag erteilt",
+          "revoked": "widerrufen"
+        },
+        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). OpenEOS kann das in deinem Auftrag übernehmen.",
+        "grantedText": "OpenEOS übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
+        "revokedText": "Du hast den Auftrag widerrufen. OpenEOS übermittelt nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung.",
+        "grantedBy": "Erteilt von {email} am {date}",
+        "revokedBy": "Widerrufen von {email} am {date}",
+        "grant": "Auftrag erteilen",
+        "confirmGrant": "Bestätigen und erteilen",
+        "revoke": "Auftrag widerrufen",
+        "revokeConfirmText": "Nach dem Widerruf übermittelt OpenEOS die Mitteilung nicht – du meldest selbst. Wirklich widerrufen?",
+        "confirmRevoke": "Widerrufen",
+        "cancel": "Abbrechen",
+        "granted": "Auftrag erteilt.",
+        "revoked": "Auftrag widerrufen.",
+        "failed": "Das hat nicht geklappt.",
+        "docs": "Mehr zur Mitteilung ans Finanzamt"
+      }
     },
     "organizationReadOnly": "Nur Admins deiner Organisation können diese Angaben ändern. Du siehst sie hier zum Nachlesen.",
     "organizationId": {
@@ -7927,7 +7960,36 @@
         "deactivated": "Außer Betrieb"
       },
       "copy": "Kopieren",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "missingTitle": "Für die Mitteilung fehlt noch",
+      "missingItem": {
+        "legalName": "offizieller Name",
+        "street": "Straße der Betriebsstätte",
+        "zip": "PLZ der Betriebsstätte",
+        "city": "Ort der Betriebsstätte",
+        "taxNumber": "Steuernummer",
+        "taxState": "Bundesland der Steuernummer",
+        "transmissionMandate": "Auftrag zur Übermittlung (oder du meldest selbst)"
+      },
+      "fix": "Eintragen",
+      "taxState": "Bundesland",
+      "taxElster": "Steuernummer (13-stellig, ELSTER)",
+      "taxOffice": "Finanzamtsnummer",
+      "wIdNr": "W-IdNr.",
+      "mandateTitle": "Übermittlung",
+      "mandate": {
+        "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
+        "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – die Mitteilung machst du selbst, mit den Werten auf dieser Seite.",
+        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen."
+      },
+      "mandateSettings": "Zu den Steuerangaben",
+      "establishmentsTitle": "Betriebsstätten",
+      "establishmentsText": "Je Betriebsstätte gibt es eine Mitteilung. Standard ist die Anschrift deiner Organisation; Veranstaltungen mit eigenem Festort stehen getrennt. Ob ein Festort eine eigene Betriebsstätte ist, klärst du im Zweifel mit deiner Steuerberatung.",
+      "establishmentHome": "Anschrift der Organisation",
+      "establishmentVenue": "Festort",
+      "establishmentEvents": "Veranstaltungen",
+      "establishmentTse": "TSE",
+      "noEvents": "Noch keine bezahlten Veranstaltungen."
     },
     "shop": {
       "title": "Rechtstexte für deinen Shop",

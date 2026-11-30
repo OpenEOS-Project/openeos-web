@@ -1446,7 +1446,7 @@
       "legalNameHint": "As registered with the tax office or the register of associations. Leave empty if it matches the organization name.",
       "taxNumber": "Tax number",
       "taxNumberPlaceholder": "e.g. 12/345/67890",
-      "taxNumberInvalid": "Please enter a valid tax number (10–13 digits, e.g. 12/345/67890).",
+      "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice (e.g. 12/345/67890) or 13 digits in ELSTER format.",
       "vatId": "VAT ID",
       "vatIdPlaceholder": "e.g. DE123456789",
       "vatIdInvalid": "Please enter a valid VAT ID: two letters followed by digits, e.g. DE123456789.",
@@ -1454,7 +1454,40 @@
       "save": "Save changes",
       "saving": "Saving …",
       "saved": "Tax details saved.",
-      "saveFailed": "The tax details could not be saved."
+      "saveFailed": "The tax details could not be saved.",
+      "taxNumberHint": "For the Cloud-TSE and the tax office notification you need the tax number – the VAT ID does not replace it there.",
+      "taxState": "Federal state of the tax office",
+      "taxStatePlaceholder": "Please choose",
+      "taxStateRequired": "Choose the state – the tax number is structured differently in every state.",
+      "taxStateMismatch": "The tax number does not match this state – please check both.",
+      "taxElster": "13-digit for ELSTER: {number} · tax office number {office}",
+      "wIdNr": "W-IdNr. (optional)",
+      "wIdNrPlaceholder": "e.g. DE123456789-00001",
+      "wIdNrHint": "Business identification number, once your club has one.",
+      "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+      "mandate": {
+        "title": "Tax office notification",
+        "status": {
+          "none": "no mandate",
+          "granted": "mandate granted",
+          "revoked": "revoked"
+        },
+        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
+        "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
+        "revokedText": "You revoked the mandate. OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification.",
+        "grantedBy": "Granted by {email} on {date}",
+        "revokedBy": "Revoked by {email} on {date}",
+        "grant": "Grant mandate",
+        "confirmGrant": "Confirm and grant",
+        "revoke": "Revoke mandate",
+        "revokeConfirmText": "After revoking, OpenEOS does not submit the notification – you report yourself. Really revoke?",
+        "confirmRevoke": "Revoke",
+        "cancel": "Cancel",
+        "granted": "Mandate granted.",
+        "revoked": "Mandate revoked.",
+        "failed": "That did not work.",
+        "docs": "More about the tax office notification"
+      }
     },
     "organizationReadOnly": "Only admins of your organization can change these details. They are shown here for reference.",
     "organizationId": {
@@ -7939,7 +7972,36 @@
         "deactivated": "Decommissioned"
       },
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "missingTitle": "Still missing for the notification",
+      "missingItem": {
+        "legalName": "legal name",
+        "street": "street of the business premises",
+        "zip": "postcode of the business premises",
+        "city": "city of the business premises",
+        "taxNumber": "tax number",
+        "taxState": "federal state of the tax number",
+        "transmissionMandate": "mandate to submit (or you report yourself)"
+      },
+      "fix": "Enter",
+      "taxState": "Federal state",
+      "taxElster": "Tax number (13 digits, ELSTER)",
+      "taxOffice": "Tax office number",
+      "wIdNr": "W-IdNr.",
+      "mandateTitle": "Submission",
+      "mandate": {
+        "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
+        "revoked": "You revoked the mandate to submit – you file the notification yourself, with the values on this page.",
+        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
+      },
+      "mandateSettings": "Go to tax details",
+      "establishmentsTitle": "Business premises",
+      "establishmentsText": "There is one notification per business premises. By default it is your organization's address; events with their own venue are listed separately. Whether a venue counts as separate business premises is something to clarify with your tax advisor if in doubt.",
+      "establishmentHome": "Organization address",
+      "establishmentVenue": "Venue",
+      "establishmentEvents": "Events",
+      "establishmentTse": "TSE",
+      "noEvents": "No paid events yet."
     },
     "shop": {
       "title": "Legal texts for your shop",

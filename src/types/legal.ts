@@ -202,7 +202,55 @@ export interface ElsterInfo {
   register: { serialNumber: string; kind: string };
   location: { name: string; street: string; zip: string; city: string; complete: boolean };
   taxNumber: string | null;
+  /** Steuernummer für ERiC (API ab 2026-11-30). */
+  taxNumberDetails?: {
+    state: string | null;
+    stateName: string | null;
+    elster: string | null;
+    taxOffice: string | null;
+    format: 'regional' | 'federal' | null;
+    problem: 'format' | 'state_required' | 'state_mismatch' | null;
+  } | null;
   vatId: string | null;
+  wIdNr?: string | null;
   tseRequired: boolean;
   tse: ElsterTseUnit[];
+  /** Betriebsstätten: Anschrift der Organisation und abweichende Festorte. */
+  establishments?: ElsterEstablishment[];
+  mandate?: { status: TaxNotificationMandateStatus; current: TaxNotificationMandateEntry | null };
+  /** `legalName`, `street`, `zip`, `city`, `taxNumber`, `taxState`, `transmissionMandate`. */
+  missing?: string[];
+}
+
+export interface ElsterEstablishment {
+  key: string;
+  kind: 'organization' | 'venue';
+  name: string;
+  street: string;
+  zip: string;
+  city: string;
+  complete: boolean;
+  events: { id: string; name: string; startDate: string | null; endDate: string | null }[];
+  tseSerialNumbers: string[];
+}
+
+export type TaxNotificationMandateStatus = 'none' | 'granted' | 'revoked';
+
+export interface TaxNotificationMandateEntry {
+  action: 'granted' | 'revoked';
+  version: string;
+  text: string;
+  context: 'purchase' | 'settings';
+  eventId: string | null;
+  userEmail: string;
+  at: string;
+}
+
+/** GET /organizations/:id/legal/tax-notification-mandate */
+export interface TaxNotificationMandateView {
+  status: TaxNotificationMandateStatus;
+  current: TaxNotificationMandateEntry | null;
+  version: string;
+  text: string;
+  history: TaxNotificationMandateEntry[];
 }

@@ -16,6 +16,10 @@ export interface OrganizationSettings {
   legalName?: string;
   /** Steuernummer (Finanzamt). Für die Cloud-TSE: diese oder `vatId`. */
   taxNumber?: string;
+  /** Bundesland der Steuernummer (`BY`, `NW`, …); beim 13-stelligen Format automatisch. */
+  taxState?: string | null;
+  /** Wirtschafts-Identifikationsnummer (§ 139c AO), optional. */
+  wIdNr?: string;
   /** Umsatzsteuer-Identifikationsnummer (z. B. DE123456789). */
   vatId?: string;
   description?: string;
