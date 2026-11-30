@@ -7994,7 +7994,7 @@
         "taxState": "federal state of the tax number",
         "transmissionMandate": "mandate to submit (or you report yourself)"
       },
-      "fix": "Enter",
+      "fix": "enter",
       "taxState": "Federal state",
       "taxElster": "Tax number (13 digits, ELSTER)",
       "taxOffice": "Tax office number",

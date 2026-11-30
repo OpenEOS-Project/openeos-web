@@ -105,7 +105,8 @@ export function ElsterInfoView() {
           <ul className="legal-warning__text" style={{ margin: 0, paddingLeft: 18 }}>
             {missing.map((field) => (
               <li key={field}>
-                {t.has(`missingItem.${field}`) ? t(`missingItem.${field}`) : field}{' '}
+                {t.has(`missingItem.${field}`) ? t(`missingItem.${field}`) : field}
+                {' – '}
                 <Link href={MISSING_TAB[field] ?? '/settings?tab=org-tax'}>{t('fix')}</Link>
               </li>
             ))}

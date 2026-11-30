@@ -7982,7 +7982,7 @@
         "taxState": "Bundesland der Steuernummer",
         "transmissionMandate": "Auftrag zur Übermittlung (oder du meldest selbst)"
       },
-      "fix": "Eintragen",
+      "fix": "eintragen",
       "taxState": "Bundesland",
       "taxElster": "Steuernummer (13-stellig, ELSTER)",
       "taxOffice": "Finanzamtsnummer",
