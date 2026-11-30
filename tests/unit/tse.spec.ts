@@ -1,35 +1,36 @@
+import { generateTemplate } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/template-generator';
+import { INTEGRATIONS, integrationAvailability } from '@/config/integrations';
+import de from '@/messages/de.json';
+import en from '@/messages/en.json';
 import { expect, test } from '@playwright/test';
 
-import { INTEGRATIONS, integrationAvailability } from '@/config/integrations';
 import {
+  type TseSetupInput,
+  type TseSetupStep,
   formatBytes,
   isTseComingSoon,
   isV0QrPayload,
   lateSignatureOf,
   outageFromViews,
   percentOf,
-  quotedEventNames,
   processDataTotal,
+  quotedEventNames,
   receiptTseViews,
   shortSerial,
   tseDeactivationParts,
+  tseEventCheckFromEligibility,
+  tseEventCheckFromEvents,
   tseHint,
   tseKeepLines,
   tseMonthLabel,
   tseNoticeKind,
   tseRequirements,
-  tseEventCheckFromEligibility,
-  tseEventCheckFromEvents,
   tseSetupStep,
   tseSetupStepFrom,
   tseUnlockCandidate,
-  type TseSetupInput,
-  type TseSetupStep,
 } from '@/lib/tse';
-import de from '@/messages/de.json';
-import en from '@/messages/en.json';
+
 import type { TseReceiptView, TseStatus, TseUnit } from '@/types/tse';
-import { generateTemplate } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/template-generator';
 
 const unit = (state: TseUnit['state'], extra: Partial<TseUnit> = {}): TseUnit => ({
   id: 'u1',
@@ -93,7 +94,8 @@ const view = (extra: Partial<TseReceiptView> = {}): TseReceiptView => ({
   signatureAlgorithm: 'ecdsa-plain-SHA256',
   logTimeFormat: 'unixTime',
   publicKey: 'pk',
-  qrCode: 'V0;OEOS-2BDA366D6B8D;Kassenbeleg-V1;Beleg^9.00_3.50_0.00_0.00_0.00^12.50:Bar;82;179;a;b;c;d;sig;pk',
+  qrCode:
+    'V0;OEOS-2BDA366D6B8D;Kassenbeleg-V1;Beleg^9.00_3.50_0.00_0.00_0.00^12.50:Bar;82;179;a;b;c;d;sig;pk',
   errorCode: null,
   terminal: null,
   createdAt: '2026-11-03T15:59:50.000Z',
@@ -109,9 +111,13 @@ test.describe('Cloud-TSE setup step', () => {
 
   test('explains missing requirements', () => {
     expect(tseSetupStep(status({ available: false }))).toBe('unavailable');
-    expect(tseSetupStep(status({ available: false, availability: 'not_configured' }))).toBe('unavailable');
+    expect(tseSetupStep(status({ available: false, availability: 'not_configured' }))).toBe(
+      'unavailable'
+    );
     // Gehostet ohne Swissbit-Vertrag (TSE_COMING_SOON): „Bald verfügbar“.
-    expect(tseSetupStep(status({ available: false, availability: 'coming_soon' }))).toBe('coming_soon');
+    expect(tseSetupStep(status({ available: false, availability: 'coming_soon' }))).toBe(
+      'coming_soon'
+    );
     expect(tseSetupStep(status({ country: null }))).toBe('country_missing');
     expect(tseSetupStep(status({ country: ' ' }))).toBe('country_missing');
     expect(tseSetupStep(status({ country: 'AT' }))).toBe('country');
@@ -119,14 +125,26 @@ test.describe('Cloud-TSE setup step', () => {
       tseSetupStep(
         status({
           integrationEnabled: false,
-          eligibility: { ok: false, reason: 'INTEGRATION_DISABLED', availableFrom: null, event: null },
-        }),
-      ),
+          eligibility: {
+            ok: false,
+            reason: 'INTEGRATION_DISABLED',
+            availableFrom: null,
+            event: null,
+          },
+        })
+      )
     ).toBe('integration_disabled');
     expect(
       tseSetupStep(
-        status({ eligibility: { ok: false, reason: 'TSE_REQUIRES_PAID_EVENT', availableFrom: null, event: null } }),
-      ),
+        status({
+          eligibility: {
+            ok: false,
+            reason: 'TSE_REQUIRES_PAID_EVENT',
+            availableFrom: null,
+            event: null,
+          },
+        })
+      )
     ).toBe('paid_event_required');
     expect(
       tseSetupStep(
@@ -137,8 +155,8 @@ test.describe('Cloud-TSE setup step', () => {
             availableFrom: '2026-12-01',
             event: { id: 'e', name: 'Weihnachtsmarkt', startDate: '2026-12-12T15:00:00.000Z' },
           },
-        }),
-      ),
+        })
+      )
     ).toBe('too_early');
     expect(
       tseSetupStep(
@@ -150,8 +168,8 @@ test.describe('Cloud-TSE setup step', () => {
             event: null,
             missing: ['taxNumber', 'city'],
           },
-        }),
-      ),
+        })
+      )
     ).toBe('master_data');
     expect(tseSetupStep(status())).toBe('ready');
   });
@@ -161,38 +179,65 @@ test.describe('Cloud-TSE setup step', () => {
       available: true,
       integrationEnabled: true,
       country: 'DE',
-      events: { event: { id: 'e', name: 'Sommerfest', startDate: '2026-11-16T10:00:00.000Z' }, availableFrom: null },
+      events: {
+        event: { id: 'e', name: 'Sommerfest', startDate: '2026-11-16T10:00:00.000Z' },
+        availableFrom: null,
+      },
       masterDataMissing: [],
       unitState: null,
       ...extra,
     });
     // Staging (Tour-Test): kein Land, Integration aus, keine Veranstaltung.
-    expect(tseSetupStepFrom(input({ country: null, integrationEnabled: false, events: { event: null, availableFrom: null } }))).toBe(
-      'country_missing',
-    );
+    expect(
+      tseSetupStepFrom(
+        input({
+          country: null,
+          integrationEnabled: false,
+          events: { event: null, availableFrom: null },
+        })
+      )
+    ).toBe('country_missing');
     expect(tseSetupStepFrom(input({ available: false, country: null }))).toBe('unavailable');
-    expect(tseSetupStepFrom(input({ available: false, comingSoon: true, country: null }))).toBe('coming_soon');
+    expect(tseSetupStepFrom(input({ available: false, comingSoon: true, country: null }))).toBe(
+      'coming_soon'
+    );
     // Verfügbar schlägt angekündigt.
     expect(tseSetupStepFrom(input({ available: true, comingSoon: true }))).not.toBe('coming_soon');
     // Ohne bezahlte Veranstaltung nützt Einschalten allein nichts.
-    expect(tseSetupStepFrom(input({ integrationEnabled: false, events: { event: null, availableFrom: null } }))).toBe(
-      'paid_event_required',
-    );
+    expect(
+      tseSetupStepFrom(
+        input({ integrationEnabled: false, events: { event: null, availableFrom: null } })
+      )
+    ).toBe('paid_event_required');
     // Staging (KjG): Deutschland, bezahlte Veranstaltung, Integration aus.
     expect(tseSetupStepFrom(input({ integrationEnabled: false }))).toBe('integration_disabled');
     // Integration aus, Veranstaltungen noch nicht geladen: Schalter reicht als Grund.
-    expect(tseSetupStepFrom(input({ integrationEnabled: false, events: undefined }))).toBe('integration_disabled');
+    expect(tseSetupStepFrom(input({ integrationEnabled: false, events: undefined }))).toBe(
+      'integration_disabled'
+    );
     expect(tseSetupStepFrom(input({ events: undefined }))).toBeNull();
     // Stammdaten (DSFinV-K) nach dem Schalter, vor dem Monat.
     expect(tseSetupStepFrom(input({ masterDataMissing: ['taxNumber'] }))).toBe('master_data');
-    expect(tseSetupStepFrom(input({ masterDataMissing: ['city'], events: undefined }))).toBe('master_data');
-    expect(tseSetupStepFrom(input({ integrationEnabled: false, masterDataMissing: ['city'] }))).toBe('integration_disabled');
+    expect(tseSetupStepFrom(input({ masterDataMissing: ['city'], events: undefined }))).toBe(
+      'master_data'
+    );
     expect(
-      tseSetupStepFrom(input({ masterDataMissing: ['city'], events: { event: null, availableFrom: null } })),
+      tseSetupStepFrom(input({ integrationEnabled: false, masterDataMissing: ['city'] }))
+    ).toBe('integration_disabled');
+    expect(
+      tseSetupStepFrom(
+        input({ masterDataMissing: ['city'], events: { event: null, availableFrom: null } })
+      )
     ).toBe('paid_event_required');
-    expect(tseSetupStepFrom(input({ events: { event: input().events!.event, availableFrom: '2026-12-01' } }))).toBe('too_early');
+    expect(
+      tseSetupStepFrom(
+        input({ events: { event: input().events!.event, availableFrom: '2026-12-01' } })
+      )
+    ).toBe('too_early');
     expect(tseSetupStepFrom(input())).toBe('ready');
-    expect(tseSetupStepFrom(input({ available: false, country: null, unitState: 'active' }))).toBe('active');
+    expect(tseSetupStepFrom(input({ available: false, country: null, unitState: 'active' }))).toBe(
+      'active'
+    );
   });
 
   test('a failed setup can be retried only while the requirements hold', () => {
@@ -201,9 +246,14 @@ test.describe('Cloud-TSE setup step', () => {
       tseSetupStep(
         status({
           unit: unit('failed'),
-          eligibility: { ok: false, reason: 'TSE_REQUIRES_PAID_EVENT', availableFrom: null, event: null },
-        }),
-      ),
+          eligibility: {
+            ok: false,
+            reason: 'TSE_REQUIRES_PAID_EVENT',
+            availableFrom: null,
+            event: null,
+          },
+        })
+      )
     ).toBe('paid_event_required');
   });
 
@@ -214,16 +264,26 @@ test.describe('Cloud-TSE setup step', () => {
       tseSetupStep(
         status({
           unit: deactivated,
-          eligibility: { ok: false, reason: 'TSE_REQUIRES_PAID_EVENT', availableFrom: null, event: null },
-        }),
-      ),
+          eligibility: {
+            ok: false,
+            reason: 'TSE_REQUIRES_PAID_EVENT',
+            availableFrom: null,
+            event: null,
+          },
+        })
+      )
     ).toBe('paid_event_required');
   });
 });
 
 test.describe('Cloud-TSE paid event check', () => {
   const now = new Date('2026-11-03T12:00:00.000Z');
-  const ev = (id: string, startDate: string | null, billingStatus: string, endDate: string | null = null) => ({
+  const ev = (
+    id: string,
+    startDate: string | null,
+    billingStatus: string,
+    endDate: string | null = null
+  ) => ({
     id,
     name: id,
     startDate,
@@ -232,17 +292,40 @@ test.describe('Cloud-TSE paid event check', () => {
   });
 
   test('takes the API answer only where the API checked', () => {
-    expect(tseEventCheckFromEligibility({ ok: false, reason: 'INTEGRATION_DISABLED', availableFrom: null, event: null })).toBeUndefined();
-    expect(tseEventCheckFromEligibility({ ok: false, reason: 'TSE_REQUIRES_PAID_EVENT', availableFrom: null, event: null })).toEqual({
+    expect(
+      tseEventCheckFromEligibility({
+        ok: false,
+        reason: 'INTEGRATION_DISABLED',
+        availableFrom: null,
+        event: null,
+      })
+    ).toBeUndefined();
+    expect(
+      tseEventCheckFromEligibility({
+        ok: false,
+        reason: 'TSE_REQUIRES_PAID_EVENT',
+        availableFrom: null,
+        event: null,
+      })
+    ).toEqual({
       event: null,
       availableFrom: null,
     });
     const event = { id: 'e', name: 'Fest', startDate: '2026-12-12T15:00:00.000Z' };
-    expect(tseEventCheckFromEligibility({ ok: false, reason: 'TSE_TOO_EARLY', availableFrom: '2026-12-01', event })).toEqual({
+    expect(
+      tseEventCheckFromEligibility({
+        ok: false,
+        reason: 'TSE_TOO_EARLY',
+        availableFrom: '2026-12-01',
+        event,
+      })
+    ).toEqual({
       event,
       availableFrom: '2026-12-01',
     });
-    expect(tseEventCheckFromEligibility({ ok: true, reason: null, availableFrom: null, event })).toEqual({ event, availableFrom: null });
+    expect(
+      tseEventCheckFromEligibility({ ok: true, reason: null, availableFrom: null, event })
+    ).toEqual({ event, availableFrom: null });
   });
 
   test('mirrors the API rule from the event list', () => {
@@ -257,22 +340,35 @@ test.describe('Cloud-TSE paid event check', () => {
       availableFrom: null,
     });
     // Erst im Dezember: ab dem 1. Dezember (Berlin).
-    expect(tseEventCheckFromEvents([events[2]], { selfHosted: false, now }).availableFrom).toBe('2026-12-01');
+    expect(tseEventCheckFromEvents([events[2]], { selfHosted: false, now }).availableFrom).toBe(
+      '2026-12-01'
+    );
     // 30.11. 23:30 UTC ist in Berlin schon Dezember.
     expect(
-      tseEventCheckFromEvents([ev('nye', '2026-11-30T23:30:00.000Z', 'waived')], { selfHosted: false, now }).availableFrom,
+      tseEventCheckFromEvents([ev('nye', '2026-11-30T23:30:00.000Z', 'waived')], {
+        selfHosted: false,
+        now,
+      }).availableFrom
     ).toBe('2026-12-01');
-    expect(tseEventCheckFromEvents([events[0], events[1]], { selfHosted: false, now }).event).toBeNull();
+    expect(
+      tseEventCheckFromEvents([events[0], events[1]], { selfHosted: false, now }).event
+    ).toBeNull();
     // Eigene Installation: keine Abrechnung, jede Veranstaltung zählt.
-    expect(tseEventCheckFromEvents([events[1]], { selfHosted: true, now }).event?.id).toBe('unpaid');
+    expect(tseEventCheckFromEvents([events[1]], { selfHosted: true, now }).event?.id).toBe(
+      'unpaid'
+    );
   });
 
   test('offers the next event that can still be unlocked', () => {
     expect(
       tseUnlockCandidate(
-        [ev('past', '2026-09-11T22:00:00.000Z', 'none', '2026-09-12T22:00:00.000Z'), ev('later', '2026-12-01T10:00:00.000Z', 'none'), ev('soon', '2026-11-20T10:00:00.000Z', 'pending')],
-        now,
-      )?.id,
+        [
+          ev('past', '2026-09-11T22:00:00.000Z', 'none', '2026-09-12T22:00:00.000Z'),
+          ev('later', '2026-12-01T10:00:00.000Z', 'none'),
+          ev('soon', '2026-11-20T10:00:00.000Z', 'pending'),
+        ],
+        now
+      )?.id
     ).toBe('soon');
     expect(tseUnlockCandidate([ev('paid', '2026-11-20T10:00:00.000Z', 'paid')], now)).toBeNull();
   });
@@ -295,13 +391,29 @@ test.describe('Cloud-TSE reason → message', () => {
   ];
 
   test('maps every blocker to its message and direct action', () => {
-    expect(tseHint('country_missing')).toEqual({ key: 'countryMissing', tone: 'warn', action: 'set_country' });
+    expect(tseHint('country_missing')).toEqual({
+      key: 'countryMissing',
+      tone: 'warn',
+      action: 'set_country',
+    });
     expect(tseHint('country')).toEqual({ key: 'countryUnsupported', tone: 'info', action: null });
     expect(tseHint('unavailable')).toEqual({ key: 'unavailable', tone: 'info', action: null });
     expect(tseHint('coming_soon')).toEqual({ key: 'comingSoon', tone: 'info', action: null });
-    expect(tseHint('paid_event_required')).toEqual({ key: 'paidEventRequired', tone: 'warn', action: 'unlock_event' });
-    expect(tseHint('integration_disabled')).toEqual({ key: 'integrationDisabled', tone: 'info', action: 'enable' });
-    expect(tseHint('master_data')).toEqual({ key: 'masterData', tone: 'warn', action: 'master_data' });
+    expect(tseHint('paid_event_required')).toEqual({
+      key: 'paidEventRequired',
+      tone: 'warn',
+      action: 'unlock_event',
+    });
+    expect(tseHint('integration_disabled')).toEqual({
+      key: 'integrationDisabled',
+      tone: 'info',
+      action: 'enable',
+    });
+    expect(tseHint('master_data')).toEqual({
+      key: 'masterData',
+      tone: 'warn',
+      action: 'master_data',
+    });
     expect(tseHint('too_early')).toEqual({ key: 'tooEarly', tone: 'info', action: null });
     expect(tseHint('ready')).toEqual({ key: 'ready', tone: 'ok', action: 'setup' });
     expect(tseHint('failed')).toEqual({ key: 'failed', tone: 'danger', action: 'retry' });
@@ -309,10 +421,14 @@ test.describe('Cloud-TSE reason → message', () => {
 
   test('every message exists in German and English, short and long', () => {
     for (const messages of [de, en]) {
-      const hints = messages.integrations.tse.hint as unknown as Record<string, Record<string, string>>;
+      const hints = messages.integrations.tse.hint as unknown as Record<
+        string,
+        Record<string, string>
+      >;
       for (const step of steps) {
         const { key, action } = tseHint(step);
-        for (const field of ['short', 'title', 'text']) expect(hints[key]?.[field], `${key}.${field}`).toBeTruthy();
+        for (const field of ['short', 'title', 'text'])
+          expect(hints[key]?.[field], `${key}.${field}`).toBeTruthy();
         if (action && action !== 'unlock_event') {
           expect(hints[key]?.action, `${key}.action`).toBeTruthy();
         }
@@ -329,12 +445,14 @@ test.describe('Cloud-TSE reason → message', () => {
     expect(hints.unavailable.title).toBe('Auf diesem Server nicht eingerichtet');
     expect(hints.comingSoon.title).toBe('Bald verfügbar');
     expect(hints.comingSoon.short).toBe(
-      'Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.',
+      'Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.'
     );
     expect(hints.paidEventRequired.text).toContain(
-      'Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet',
+      'Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet'
     );
-    expect(hints.integrationDisabled.short).toBe('Ausgeschaltet – einschalten, dann wird die TSE eingerichtet');
+    expect(hints.integrationDisabled.short).toBe(
+      'Ausgeschaltet – einschalten, dann wird die TSE eingerichtet'
+    );
     expect(hints.tooEarly.title).toBe('Ab {date} möglich (Monat der Veranstaltung)');
     expect(hints.tooEarly.text).toContain('{name}');
     expect(hints.ready.action).toBe('Jetzt einrichten');
@@ -345,16 +463,27 @@ test.describe('Cloud-TSE reason → message', () => {
       available: true,
       integrationEnabled: false,
       country: 'DE',
-      events: { event: { id: 'e', name: 'Fest', startDate: '2026-11-16T09:00:00.000Z' }, availableFrom: null },
+      events: {
+        event: { id: 'e', name: 'Fest', startDate: '2026-11-16T09:00:00.000Z' },
+        availableFrom: null,
+      },
       masterDataMissing: [],
       unitState: null,
     };
     const view = (input: TseSetupInput) => {
       const step = tseSetupStepFrom(input)!;
-      return tseRequirements(input, step).map((r) => `${r.id}:${r.ok ? 'ok' : r.current ? 'current' : 'open'}`);
+      return tseRequirements(input, step).map(
+        (r) => `${r.id}:${r.ok ? 'ok' : r.current ? 'current' : 'open'}`
+      );
     };
     // KjG: Land ✓, Veranstaltung ✓, Integration • (hier hängt es), Einrichtung •.
-    expect(view(base)).toEqual(['country:ok', 'masterData:ok', 'paidEvent:ok', 'integration:current', 'setup:open']);
+    expect(view(base)).toEqual([
+      'country:ok',
+      'masterData:ok',
+      'paidEvent:ok',
+      'integration:current',
+      'setup:open',
+    ]);
     expect(view({ ...base, country: null, events: { event: null, availableFrom: null } })).toEqual([
       'country:current',
       'masterData:ok',
@@ -397,7 +526,9 @@ test.describe('Cloud-TSE reason → message', () => {
 
 test.describe('Cloud-TSE helpers', () => {
   test('shortens serial numbers for tables', () => {
-    expect(shortSerial('2d38954f7b7307eb0f90abe12fc4c75fb0e67c51528a47e39f3690b4b9fb162a')).toBe('2d38954f…162a');
+    expect(shortSerial('2d38954f7b7307eb0f90abe12fc4c75fb0e67c51528a47e39f3690b4b9fb162a')).toBe(
+      '2d38954f…162a'
+    );
     expect(shortSerial(null)).toBe('–');
     expect(shortSerial('short')).toBe('short');
   });
@@ -411,9 +542,15 @@ test.describe('Cloud-TSE helpers', () => {
   });
 
   test('reads the paid amount from process data', () => {
-    expect(processDataTotal('Kassenbeleg-V1', 'Beleg^9.00_3.50_0.00_0.00_0.00^12.50:Bar')).toBe(12.5);
-    expect(processDataTotal('Kassenbeleg-V1', 'AVTraining^1.00_0.00_0.00_0.00_0.00^0.50:Bar_0.50:Unbar')).toBe(1);
-    expect(processDataTotal('Kassenbeleg-V1', 'Beleg^0.00_0.00_0.00_0.00_-0.50^-0.50:Bar')).toBe(-0.5);
+    expect(processDataTotal('Kassenbeleg-V1', 'Beleg^9.00_3.50_0.00_0.00_0.00^12.50:Bar')).toBe(
+      12.5
+    );
+    expect(
+      processDataTotal('Kassenbeleg-V1', 'AVTraining^1.00_0.00_0.00_0.00_0.00^0.50:Bar_0.50:Unbar')
+    ).toBe(1);
+    expect(processDataTotal('Kassenbeleg-V1', 'Beleg^0.00_0.00_0.00_0.00_-0.50^-0.50:Bar')).toBe(
+      -0.5
+    );
     expect(processDataTotal('Bestellung-V1', '2;"Bier";4.50')).toBeNull();
   });
 
@@ -477,8 +614,15 @@ test.describe('integration availability', () => {
     expect(
       integrationAvailability(tse, {
         country: 'DE',
-        tse: { available: false, integrationEnabled: false, active: false, state: null, serialNumber: null, clientId: null },
-      }),
+        tse: {
+          available: false,
+          integrationEnabled: false,
+          active: false,
+          state: null,
+          serialNumber: null,
+          clientId: null,
+        },
+      })
     ).toBe('server');
   });
 
@@ -498,7 +642,10 @@ test.describe('integration availability', () => {
     expect(integrationAvailability(tse, { country: 'AT', tse: soon })).toBe('country');
     // Eigene Installation ohne Provider (kein coming_soon): unverändert.
     expect(
-      integrationAvailability(tse, { country: 'DE', tse: { ...soon, availability: 'not_configured' } }),
+      integrationAvailability(tse, {
+        country: 'DE',
+        tse: { ...soon, availability: 'not_configured' },
+      })
     ).toBe('server');
     expect(isTseComingSoon(soon)).toBe(true);
     expect(isTseComingSoon({ availability: 'available' })).toBe(false);
@@ -511,10 +658,21 @@ test.describe('integration availability', () => {
   });
 
   test('switching off is blocked while a TSE is set up', () => {
-    const summary = { available: true, integrationEnabled: true, active: true, state: 'active' as const, serialNumber: 'x', clientId: 'y' };
+    const summary = {
+      available: true,
+      integrationEnabled: true,
+      active: true,
+      state: 'active' as const,
+      serialNumber: 'x',
+      clientId: 'y',
+    };
     expect(tse.deactivateBlocked?.({ tse: summary })).toBe(true);
-    expect(tse.deactivateBlocked?.({ tse: { ...summary, state: 'creating', active: false } })).toBe(true);
-    expect(tse.deactivateBlocked?.({ tse: { ...summary, state: 'deactivated', active: false } })).toBe(false);
+    expect(tse.deactivateBlocked?.({ tse: { ...summary, state: 'creating', active: false } })).toBe(
+      true
+    );
+    expect(
+      tse.deactivateBlocked?.({ tse: { ...summary, state: 'deactivated', active: false } })
+    ).toBe(false);
   });
 
   test('SumUp stays available everywhere', () => {
@@ -568,21 +726,127 @@ test.describe('Folgemonat schon gebucht (Prognose der Abmeldung)', () => {
             reason: 'paid_event_next_month',
             decided: true,
             events: [
-              { id: '1', name: 'Weihnachtsmarkt', startDate: '2026-12-12T14:00:00.000Z', endDate: null },
-              { id: '2', name: 'Weihnachtsmarkt', startDate: '2026-12-13T14:00:00.000Z', endDate: null },
+              {
+                id: '1',
+                name: 'Weihnachtsmarkt',
+                startDate: '2026-12-12T14:00:00.000Z',
+                endDate: null,
+              },
+              {
+                id: '2',
+                name: 'Weihnachtsmarkt',
+                startDate: '2026-12-13T14:00:00.000Z',
+                endDate: null,
+              },
             ],
           },
           {
             month: '2027-01',
             reason: 'paid_event_running',
             decided: false,
-            events: [{ id: '3', name: 'Winterdorf', startDate: '2026-12-28T09:00:00.000Z', endDate: null }],
+            events: [
+              { id: '3', name: 'Winterdorf', startDate: '2026-12-28T09:00:00.000Z', endDate: null },
+            ],
           },
         ],
       })
     ).toEqual([
-      { month: '2026-12', reason: 'paid_event_next_month', decided: true, events: ['Weihnachtsmarkt'] },
+      {
+        month: '2026-12',
+        reason: 'paid_event_next_month',
+        decided: true,
+        events: ['Weihnachtsmarkt'],
+      },
       { month: '2027-01', reason: 'paid_event_running', decided: false, events: ['Winterdorf'] },
+    ]);
+  });
+
+  test('Fenster: Leerlaufmonate bis zum Fest werden eine Zeile „bleibt bis …“', () => {
+    const fest = [
+      { id: 'f', name: 'Fasching', startDate: '2027-02-13T13:00:00.000Z', endDate: null },
+    ];
+    expect(
+      tseKeepLines({
+        expectedDeactivationAt: '2027-02-28T19:00:00.000Z',
+        keepWindowMonths: 3,
+        months: [
+          {
+            month: '2026-12',
+            reason: 'paid_event_within_window',
+            decided: true,
+            monthsAhead: 3,
+            eventMonth: '2027-02',
+            events: fest,
+          },
+          {
+            month: '2027-01',
+            reason: 'paid_event_within_window',
+            decided: false,
+            monthsAhead: 2,
+            eventMonth: '2027-02',
+            events: fest,
+          },
+          {
+            month: '2027-02',
+            reason: 'paid_event_next_month',
+            decided: false,
+            monthsAhead: 1,
+            eventMonth: '2027-02',
+            events: fest,
+          },
+        ],
+      })
+    ).toEqual([
+      {
+        month: '2026-12',
+        reason: 'paid_event_within_window',
+        decided: true,
+        events: ['Fasching'],
+        untilMonth: '2027-02',
+        idleMonths: ['2026-12', '2027-01'],
+        monthsAhead: 3,
+      },
+    ]);
+    expect(de.integrations.tse.status.keptWindow).toContain('günstiger als eine neue TSE');
+    expect(en.integrations.tse.status.keptWindow).toContain('cheaper than a new TSE');
+  });
+
+  test('Fenster: Folgemonate verschiedener Feste bleiben eigene Zeilen', () => {
+    const ev = (name: string) => [
+      { id: name, name, startDate: '2027-01-01T00:00:00.000Z', endDate: null },
+    ];
+    const lines = tseKeepLines({
+      expectedDeactivationAt: '2027-02-28T19:00:00.000Z',
+      months: [
+        {
+          month: '2026-12',
+          reason: 'paid_event_next_month',
+          decided: true,
+          monthsAhead: 1,
+          eventMonth: '2026-12',
+          events: ev('A'),
+        },
+        {
+          month: '2027-01',
+          reason: 'paid_event_within_window',
+          decided: false,
+          monthsAhead: 2,
+          eventMonth: '2027-02',
+          events: ev('B'),
+        },
+        {
+          month: '2027-02',
+          reason: 'paid_event_next_month',
+          decided: false,
+          monthsAhead: 1,
+          eventMonth: '2027-02',
+          events: ev('B'),
+        },
+      ],
+    });
+    expect(lines.map((l) => [l.month, l.reason, l.untilMonth ?? null])).toEqual([
+      ['2026-12', 'paid_event_next_month', null],
+      ['2027-01', 'paid_event_within_window', '2027-02'],
     ]);
   });
 });

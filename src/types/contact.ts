@@ -1,9 +1,5 @@
 /** Zuschriften, die über die Website eingehen. */
-export type ContactRequestKind =
-  | 'demo'
-  | 'contact'
-  | 'feedback'
-  | 'feature';
+export type ContactRequestKind = 'demo' | 'contact' | 'feedback' | 'feature';
 
 export interface ContactRequest {
   id: string;

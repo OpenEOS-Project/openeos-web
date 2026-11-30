@@ -95,6 +95,8 @@ export interface Event {
   endDate: string | null;
   status: EventStatus;
   settings: EventSettings;
+  /** Abweichender Festort (Betriebsstätte); `null`/fehlt = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
   /** Abrechnungsstand der Freischaltung (nur im gehosteten Betrieb von Belang). */
   billingStatus?: import('./billing').EventBillingStatus;
   /** Phase (fehlt bei älteren API-Versionen — dann gilt der Status). */
@@ -149,7 +151,12 @@ export interface DuplicateEventData {
 
 export interface DuplicateEventResult {
   event: Event;
-  copied: CatalogCopyResult & { tokenTypes: number; shiftPlans: number; shifts: number; waiters: number };
+  copied: CatalogCopyResult & {
+    tokenTypes: number;
+    shiftPlans: number;
+    shifts: number;
+    waiters: number;
+  };
   /** Bedienungen mit neuen PINs — nur in dieser Antwort. */
   waiters: Array<{
     id: string;
@@ -169,4 +176,6 @@ export interface UpdateEventData {
   startDate?: string;
   endDate?: string;
   settings?: Partial<EventSettings>;
+  /** Festort (Betriebsstätte); `null` = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
 }

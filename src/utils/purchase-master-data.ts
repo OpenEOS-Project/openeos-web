@@ -1,6 +1,11 @@
 import { checkoutIncludesTse } from '@/utils/event-tse';
 
-import { isValidTaxNumber, isValidVatId, normalizeVatId } from '@/lib/dsfinvk';
+import { isValidVatId, normalizeVatId } from '@/lib/dsfinvk';
+import {
+  isValidWIdNr,
+  isWellFormedGermanTaxNumber,
+  parseGermanTaxNumber,
+} from '@/lib/german-tax-number';
 
 import type {
   EventTseTerms,
@@ -15,7 +20,9 @@ const FIELDS: readonly PurchaseMasterDataField[] = [
   'zip',
   'city',
   'taxNumber',
+  'taxState',
   'vatId',
+  'transmissionMandate',
 ];
 
 /**
@@ -38,12 +45,21 @@ export function parseMissingParam(value: unknown): PurchaseMasterDataField[] {
   return FIELDS.filter((field) => parts.includes(field));
 }
 
-export type MasterDataErrorKey = 'required' | 'taxRequired' | 'taxNumberInvalid' | 'vatIdInvalid';
+export type MasterDataErrorKey =
+  | 'required'
+  | 'taxRequired'
+  | 'taxNumberRequired'
+  | 'taxNumberInvalid'
+  | 'stateRequired'
+  | 'stateMismatch'
+  | 'vatIdInvalid'
+  | 'wIdNrInvalid';
 
 /**
- * Prüft das Formular wie die API: Name und Anschrift immer, mit Cloud-TSE
- * Steuernummer oder USt-IdNr. (deutsches Format); eine eingetragene
- * Nummer muss immer stimmen.
+ * Prüft das Formular wie die API: Name und Anschrift immer; mit Cloud-TSE
+ * in Deutschland die Steuernummer (USt-IdNr. ersetzt sie nicht, 2026-11-30)
+ * mit Bundesland beim Länderformat, sonst Steuernummer oder USt-IdNr.
+ * Eingetragene Nummern (auch W-IdNr.) müssen immer stimmen.
  */
 export function validatePurchaseMasterData(
   values: PurchaseMasterDataValues,
@@ -56,8 +72,39 @@ export function validatePurchaseMasterData(
   const german = (options.country ?? 'DE').toUpperCase() === 'DE';
   const taxNumber = values.taxNumber.trim();
   const vatId = normalizeVatId(values.vatId);
-  if (taxNumber && german && !isValidTaxNumber(taxNumber)) errors.taxNumber = 'taxNumberInvalid';
+  if (taxNumber && german && !isWellFormedGermanTaxNumber(taxNumber))
+    errors.taxNumber = 'taxNumberInvalid';
   if (vatId && !isValidVatId(vatId)) errors.vatId = 'vatIdInvalid';
-  if (options.withTse && !taxNumber && !vatId) errors.taxNumber = 'taxRequired';
+  const wIdNr = (values.wIdNr ?? '').trim();
+  if (wIdNr && !isValidWIdNr(wIdNr)) errors.wIdNr = 'wIdNrInvalid';
+  if (options.withTse && german) {
+    if (!taxNumber) errors.taxNumber = 'taxNumberRequired';
+    else if (!errors.taxNumber) {
+      const parsed = parseGermanTaxNumber(taxNumber, values.taxState || null);
+      if (parsed.problem === 'state_required') errors.taxState = 'stateRequired';
+      else if (parsed.problem === 'state_mismatch') errors.taxState = 'stateMismatch';
+    }
+  } else if (options.withTse && !taxNumber && !vatId) {
+    errors.taxNumber = 'taxRequired';
+  }
   return errors;
+}
+
+/** Festort-Formular: „Nein, an: …“ braucht Name und vollständige Anschrift. */
+export function validateVenue(
+  venue: { name: string; street: string; zip: string; city: string },
+  elsewhere: boolean
+): Partial<Record<'name' | 'street' | 'zip' | 'city', 'required'>> {
+  if (!elsewhere) return {};
+  const errors: Partial<Record<'name' | 'street' | 'zip' | 'city', 'required'>> = {};
+  for (const key of ['name', 'street', 'zip', 'city'] as const) {
+    if (!venue[key].trim()) errors[key] = 'required';
+  }
+  return errors;
+}
+
+/** Muss der Dialog den Auftrag zur Übermittlung abfragen? (DE + TSE, nie erteilt) */
+export function needsMandate(status: PurchaseMasterDataStatus, withTse: boolean): boolean {
+  const german = (status.country ?? 'DE').toUpperCase() === 'DE';
+  return withTse && german && status.mandate?.status === 'none';
 }

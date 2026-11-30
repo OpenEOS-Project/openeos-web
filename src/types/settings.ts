@@ -164,4 +164,3 @@ export interface Verify2FADto {
 export interface Disable2FADto {
   password: string;
 }
-

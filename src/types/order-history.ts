@@ -14,13 +14,7 @@ import type { PaymentMethod } from './payment';
  * Erstattungen (Gegenbelege) und Verlauf.
  */
 export type OrderDisplayStatus =
-  | 'in_kitchen'
-  | 'ready'
-  | 'completed'
-  | 'unpaid'
-  | 'cancelled'
-  | 'partly_refunded'
-  | 'refunded';
+  'in_kitchen' | 'ready' | 'completed' | 'unpaid' | 'cancelled' | 'partly_refunded' | 'refunded';
 
 export const ORDER_DISPLAY_STATUSES: OrderDisplayStatus[] = [
   'in_kitchen',

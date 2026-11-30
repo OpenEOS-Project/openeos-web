@@ -108,11 +108,17 @@ export function TseStatusCard({ status }: { status: TseStatus }) {
                   style={{ display: 'block' }}
                   data-testid="tse-kept-next-month"
                 >
-                  {t(line.reason === 'paid_event_running' ? 'keptRunning' : 'keptBooked', {
-                    month: tseMonthLabel(line.month, intlLocale),
-                    events: quotedEventNames(line.events, intlLocale),
-                    count: line.events.length,
-                  })}
+                  {line.untilMonth
+                    ? t('keptWindow', {
+                        month: tseMonthLabel(line.untilMonth, intlLocale),
+                        events: quotedEventNames(line.events, intlLocale),
+                        count: line.events.length,
+                      })
+                    : t(line.reason === 'paid_event_running' ? 'keptRunning' : 'keptBooked', {
+                        month: tseMonthLabel(line.month, intlLocale),
+                        events: quotedEventNames(line.events, intlLocale),
+                        count: line.events.length,
+                      })}
                 </span>
               ))}
               {!postponement && keepLines.length === 0 && (

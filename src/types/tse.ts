@@ -79,7 +79,10 @@ export interface TseKeep {
   at: string;
   from: string;
   to: string;
-  reason: 'paid_event_next_month';
+  reason: 'paid_event_next_month' | 'paid_event_within_window';
+  /** Abstand der Veranstaltung in Monaten (1 = Folgemonat) und ihr Monat (ab 2026-11-30). */
+  monthsAhead?: number;
+  eventMonth?: string;
   /** Monat, in dem die TSE dadurch weiterläuft (`YYYY-MM`). */
   month: string;
   events: { id: string; name: string; startDate: string; endDate: string | null }[];
@@ -88,11 +91,21 @@ export interface TseKeep {
   revokedAt?: string | null;
 }
 
-export type TseKeepReason = 'paid_event_next_month' | 'paid_event_running';
+/**
+ * - `paid_event_next_month`: bezahlte Veranstaltung im Folgemonat,
+ * - `paid_event_within_window`: nächste Veranstaltung erst in 2 bis
+ *   `keepWindowMonths` Monaten (Leerlaufmonat, günstiger als eine neue TSE;
+ *   Kosten trägt OpenEOS),
+ * - `paid_event_running`: Veranstaltung läuft zum Termin.
+ */
+export type TseKeepReason =
+  'paid_event_next_month' | 'paid_event_within_window' | 'paid_event_running';
 
 export interface TseLifecycleOutlook {
   /** Voraussichtliche Abmeldung (letzter Tag eines Monats, 20:00 Berlin). */
   expectedDeactivationAt: string;
+  /** `TSE_KEEP_WINDOW_MONTHS` (Standard 3; fehlt bei älteren API-Ständen). */
+  keepWindowMonths?: number;
   /**
    * Monate, in denen die TSE über ihren Monat hinaus aktiv bleibt: zuerst
    * eine schon getroffene Entscheidung (`decided`), dann die Prognose.
@@ -101,6 +114,10 @@ export interface TseLifecycleOutlook {
     month: string;
     reason: TseKeepReason;
     decided: boolean;
+    /** Abstand der Veranstaltung in Monaten (1 = in `month`), sonst null. */
+    monthsAhead?: number | null;
+    /** Monat der Veranstaltung (`YYYY-MM`), sonst null. */
+    eventMonth?: string | null;
     events: { id: string; name: string; startDate: string; endDate: string | null }[];
   }[];
 }
@@ -129,7 +146,8 @@ export interface AdminTseUnit extends Omit<TseUnit, 'publicKey'> {
   deactivationOverdue: boolean;
 }
 
-export type TseHealthIssueKind = 'no_paid_event_this_month' | 'deactivation_overdue' | 'no_planned_deactivation';
+export type TseHealthIssueKind =
+  'no_paid_event_this_month' | 'deactivation_overdue' | 'no_planned_deactivation';
 
 export interface TseHealthIssue {
   unitId: string;

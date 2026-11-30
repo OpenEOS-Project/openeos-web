@@ -1446,7 +1446,7 @@
       "legalNameHint": "As registered with the tax office or the register of associations. Leave empty if it matches the organization name.",
       "taxNumber": "Tax number",
       "taxNumberPlaceholder": "e.g. 12/345/67890",
-      "taxNumberInvalid": "Please enter a valid tax number (10–13 digits, e.g. 12/345/67890).",
+      "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice (e.g. 12/345/67890) or 13 digits in ELSTER format.",
       "vatId": "VAT ID",
       "vatIdPlaceholder": "e.g. DE123456789",
       "vatIdInvalid": "Please enter a valid VAT ID: two letters followed by digits, e.g. DE123456789.",
@@ -1454,7 +1454,40 @@
       "save": "Save changes",
       "saving": "Saving …",
       "saved": "Tax details saved.",
-      "saveFailed": "The tax details could not be saved."
+      "saveFailed": "The tax details could not be saved.",
+      "taxNumberHint": "For the Cloud-TSE and the tax office notification you need the tax number – the VAT ID does not replace it there.",
+      "taxState": "Federal state of the tax office",
+      "taxStatePlaceholder": "Please choose",
+      "taxStateRequired": "Choose the state – the tax number is structured differently in every state.",
+      "taxStateMismatch": "The tax number does not match this state – please check both.",
+      "taxElster": "13-digit for ELSTER: {number} · tax office number {office}",
+      "wIdNr": "W-IdNr. (optional)",
+      "wIdNrPlaceholder": "e.g. DE123456789-00001",
+      "wIdNrHint": "Business identification number, once your club has one.",
+      "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+      "mandate": {
+        "title": "Tax office notification",
+        "status": {
+          "none": "no mandate",
+          "granted": "mandate granted",
+          "revoked": "revoked"
+        },
+        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
+        "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
+        "revokedText": "You revoked the mandate. OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification.",
+        "grantedBy": "Granted by {email} on {date}",
+        "revokedBy": "Revoked by {email} on {date}",
+        "grant": "Grant mandate",
+        "confirmGrant": "Confirm and grant",
+        "revoke": "Revoke mandate",
+        "revokeConfirmText": "After revoking, OpenEOS does not submit the notification – you report yourself. Really revoke?",
+        "confirmRevoke": "Revoke",
+        "cancel": "Cancel",
+        "granted": "Mandate granted.",
+        "revoked": "Mandate revoked.",
+        "failed": "That did not work.",
+        "docs": "More about the tax office notification"
+      }
     },
     "organizationReadOnly": "Only admins of your organization can change these details. They are shown here for reference.",
     "organizationId": {
@@ -1881,6 +1914,8 @@
       "postponedBefore": "{count, plural, one {postponed once} other {postponed # times}}",
       "keptBooked": "stays active in {month} – {events} booked, no new activation",
       "keptRunning": "stays active in {month} – {events} runs past the month end",
+      "keptWindow": "stays active until {events} in {month} (in {monthsAhead, plural, one {# month} other {# months}}) – {idle} without an event, cheaper than a new TSE",
+      "keptWindowCost": "{count, plural, one {Idle month} other {Idle months}} – OpenEOS bears the cost",
       "keptDecided": "decided",
       "keptForecast": "forecast",
       "expected": "expected {date}",
@@ -2095,6 +2130,17 @@
         "presaleHint": "The shop takes real orders before the event – until sales start. Without pre-sale the shop opens with the event.",
         "datesLocked": "Sales have started: the start is fixed and you can only bring the end forward. If you need to move the event, contact support.",
         "datesEnded": "The event has ended and its dates are fixed. You can still settle and refund open orders."
+      },
+      "venue": {
+        "question": "Does the event take place at the club's address?",
+        "home": "Yes",
+        "elsewhere": "No, somewhere else",
+        "name": "Name of the venue",
+        "street": "Street and number",
+        "zip": "Postcode",
+        "city": "City",
+        "incomplete": "Please enter name, street, postcode and city of the venue.",
+        "hint": "For the tax office notification (business premises of the register). Without it, your organization's address applies."
       }
     },
     "status": {
@@ -2197,14 +2243,40 @@
         "missing": {
           "legalName": "legal name",
           "address": "billing address",
-          "tax": "tax number or VAT ID"
+          "tax": "tax number or VAT ID",
+          "taxNumber": "tax number",
+          "taxState": "federal state of the tax number",
+          "mandate": "mandate to submit to the tax office"
         },
         "errors": {
           "required": "Please fill in.",
           "taxRequired": "Please enter the tax number or the VAT ID.",
-          "taxNumberInvalid": "Please enter a valid tax number (10–13 digits).",
-          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789."
-        }
+          "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice, or 13 digits in ELSTER format.",
+          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789.",
+          "taxNumberRequired": "Please enter your club's tax number.",
+          "stateRequired": "Please choose the federal state of your tax office.",
+          "stateMismatch": "The tax number does not match this state – please check both.",
+          "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+          "mandateRequired": "Please confirm the mandate to submit."
+        },
+        "textWithNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE and the tax office notification, the tax number. We keep the details for future purchases.",
+        "taxTitleNotification": "Tax details",
+        "taxHintNotification": "Your club's tax number (from the tax office, e.g. on the exemption notice) is the key of the tax office notification – the VAT ID does not replace it. The Cloud-TSE also writes it into every cash register closing.",
+        "taxState": "Federal state of the tax office",
+        "taxStatePlaceholder": "Please choose",
+        "taxStateHint": "Needed because the tax number is structured differently in every state. With the 13-digit number it follows automatically.",
+        "taxElster": "{state} · 13-digit for ELSTER: {number}",
+        "wIdNr": "W-IdNr. (optional)",
+        "wIdNrPlaceholder": "e.g. DE123456789-00001",
+        "venueQuestion": "Does the event take place at the club's address?",
+        "venueElsewhere": "No, somewhere else",
+        "venueName": "Name of the venue",
+        "venueNamePlaceholder": "e.g. Lakeside fairground",
+        "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
+        "mandateRevoked": "You revoked the mandate to submit – you file the tax office notification yourself. If OpenEOS should submit it for you again, grant the mandate under Settings → Tax details.",
+        "mandateDocs": "More about the tax office notification",
+        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
+        "venueHomePlain": "Yes"
       },
       "summary": {
         "title": "Your booking",
@@ -2223,6 +2295,11 @@
         "total": "Total",
         "noVat": "Prices without VAT pursuant to § 19 UStG",
         "terms": "Our <agb>terms and conditions</agb> apply."
+      },
+      "venue": {
+        "label": "Venue:",
+        "home": "at the club's address",
+        "change": "Change"
       }
     },
     "count": "{count, plural, =0 {No events} =1 {1 event} other {# events}}",
@@ -6787,6 +6864,7 @@
         "plannedDeactivationPostponed": "Postponed because {event} runs past the end of the month.",
         "keptBooked": "Stays active in {month} because {events} {count, plural, one {is} other {are}} already booked.",
         "keptRunning": "Stays active in {month} because {events} {count, plural, one {runs} other {run}} past the end of the month.",
+        "keptWindow": "Stays active until {events} in {month} – cheaper than a new TSE.",
         "trigger": {
           "manual": "set up manually",
           "auto": "set up automatically",
@@ -7905,7 +7983,36 @@
         "deactivated": "Decommissioned"
       },
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "missingTitle": "Still missing for the notification",
+      "missingItem": {
+        "legalName": "legal name",
+        "street": "street of the business premises",
+        "zip": "postcode of the business premises",
+        "city": "city of the business premises",
+        "taxNumber": "tax number",
+        "taxState": "federal state of the tax number",
+        "transmissionMandate": "mandate to submit (or you report yourself)"
+      },
+      "fix": "enter",
+      "taxState": "Federal state",
+      "taxElster": "Tax number (13 digits, ELSTER)",
+      "taxOffice": "Tax office number",
+      "wIdNr": "W-IdNr.",
+      "mandateTitle": "Submission",
+      "mandate": {
+        "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
+        "revoked": "You revoked the mandate to submit – you file the notification yourself, with the values on this page.",
+        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
+      },
+      "mandateSettings": "Go to tax details",
+      "establishmentsTitle": "Business premises",
+      "establishmentsText": "There is one notification per business premises. By default it is your organization's address; events with their own venue are listed separately. Whether a venue counts as separate business premises is something to clarify with your tax advisor if in doubt.",
+      "establishmentHome": "Organization address",
+      "establishmentVenue": "Venue",
+      "establishmentEvents": "Events",
+      "establishmentTse": "TSE",
+      "noEvents": "No paid events yet."
     },
     "shop": {
       "title": "Legal texts for your shop",
