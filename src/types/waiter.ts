@@ -6,7 +6,12 @@ export type WaiterRole = 'service' | 'lead';
 export const WAITER_ROLES: WaiterRole[] = ['service', 'lead'];
 
 export type WaiterPermissionKey = 'refund' | 'cashDrawer' | 'discount' | 'cashbook';
-export const WAITER_PERMISSION_KEYS: WaiterPermissionKey[] = ['refund', 'cashDrawer', 'discount', 'cashbook'];
+export const WAITER_PERMISSION_KEYS: WaiterPermissionKey[] = [
+  'refund',
+  'cashDrawer',
+  'discount',
+  'cashbook',
+];
 export type WaiterPermissions = Partial<Record<WaiterPermissionKey, boolean>>;
 
 /** Gerätemodus: ohne Bedienung, gemeinsame Kasse (PIN), feste Bedienung. */
@@ -135,7 +140,12 @@ export interface SettlementTokens {
 /** Schnappschuss der Zahlen (bedienungen-plan.md §7); „Nur Bons“: nur Mengen. */
 export interface SettlementTotals {
   operatingMode: 'full' | 'cashless' | 'orders_only';
-  payments?: { cash: SettlementCount; card: SettlementCount; other: SettlementCount; total: SettlementCount };
+  payments?: {
+    cash: SettlementCount;
+    card: SettlementCount;
+    other: SettlementCount;
+    total: SettlementCount;
+  };
   tips?: number;
   refunds?: { cash: SettlementCount; nonCash: SettlementCount; total: SettlementCount };
   pfandReturns?: SettlementCount;
@@ -245,7 +255,12 @@ export interface LiveCashAuditRow {
   /** Soll bar seit der letzten Abrechnung; null bei „Nur Bons“. */
   cashExpected: number | null;
   cashByDevice?: Array<{ deviceId: string | null; deviceName: string | null; amount: number }>;
-  payments?: { cash: SettlementCount; card: SettlementCount; other: SettlementCount; total: SettlementCount };
+  payments?: {
+    cash: SettlementCount;
+    card: SettlementCount;
+    other: SettlementCount;
+    total: SettlementCount;
+  };
   tips: number | null;
   refunds?: { cash: SettlementCount; nonCash: SettlementCount; total: SettlementCount };
   pfandReturns?: SettlementCount;

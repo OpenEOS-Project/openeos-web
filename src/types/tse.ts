@@ -98,7 +98,8 @@ export interface TseKeep {
  *   Kosten trägt OpenEOS),
  * - `paid_event_running`: Veranstaltung läuft zum Termin.
  */
-export type TseKeepReason = 'paid_event_next_month' | 'paid_event_within_window' | 'paid_event_running';
+export type TseKeepReason =
+  'paid_event_next_month' | 'paid_event_within_window' | 'paid_event_running';
 
 export interface TseLifecycleOutlook {
   /** Voraussichtliche Abmeldung (letzter Tag eines Monats, 20:00 Berlin). */
@@ -145,7 +146,8 @@ export interface AdminTseUnit extends Omit<TseUnit, 'publicKey'> {
   deactivationOverdue: boolean;
 }
 
-export type TseHealthIssueKind = 'no_paid_event_this_month' | 'deactivation_overdue' | 'no_planned_deactivation';
+export type TseHealthIssueKind =
+  'no_paid_event_this_month' | 'deactivation_overdue' | 'no_planned_deactivation';
 
 export interface TseHealthIssue {
   unitId: string;

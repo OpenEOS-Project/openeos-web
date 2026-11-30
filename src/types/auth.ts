@@ -134,7 +134,9 @@ export interface TwoFactorRequiredResponse {
 
 export type LoginResponse = AuthResponse | TwoFactorRequiredResponse;
 
-export function isTwoFactorRequired(response: LoginResponse): response is TwoFactorRequiredResponse {
+export function isTwoFactorRequired(
+  response: LoginResponse
+): response is TwoFactorRequiredResponse {
   return 'twoFactorRequired' in response && response.twoFactorRequired === true;
 }
 

@@ -2199,14 +2199,40 @@
         "missing": {
           "legalName": "legal name",
           "address": "billing address",
-          "tax": "tax number or VAT ID"
+          "tax": "tax number or VAT ID",
+          "taxNumber": "tax number",
+          "taxState": "federal state of the tax number",
+          "mandate": "mandate to submit to the tax office"
         },
         "errors": {
           "required": "Please fill in.",
           "taxRequired": "Please enter the tax number or the VAT ID.",
-          "taxNumberInvalid": "Please enter a valid tax number (10–13 digits).",
-          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789."
-        }
+          "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice, or 13 digits in ELSTER format.",
+          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789.",
+          "taxNumberRequired": "Please enter your club's tax number.",
+          "stateRequired": "Please choose the federal state of your tax office.",
+          "stateMismatch": "The tax number does not match this state – please check both.",
+          "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+          "mandateRequired": "Please confirm the mandate to submit."
+        },
+        "textWithNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE and the tax office notification, the tax number. We keep the details for future purchases.",
+        "taxTitleNotification": "Tax details",
+        "taxHintNotification": "Your club's tax number (from the tax office, e.g. on the exemption notice) is the key of the tax office notification – the VAT ID does not replace it. The Cloud-TSE also writes it into every cash register closing.",
+        "taxState": "Federal state of the tax office",
+        "taxStatePlaceholder": "Please choose",
+        "taxStateHint": "Needed because the tax number is structured differently in every state. With the 13-digit number it follows automatically.",
+        "taxElster": "{state} · 13-digit for ELSTER: {number}",
+        "wIdNr": "W-IdNr. (optional)",
+        "wIdNrPlaceholder": "e.g. DE123456789-00001",
+        "venueQuestion": "Does the event take place at the club's address?",
+        "venueElsewhere": "No, somewhere else",
+        "venueName": "Name of the venue",
+        "venueNamePlaceholder": "e.g. Lakeside fairground",
+        "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
+        "mandateRevoked": "You revoked the mandate to submit – you file the tax office notification yourself. If OpenEOS should submit it for you again, grant the mandate under Settings → Tax details.",
+        "mandateDocs": "More about the tax office notification",
+        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
+        "venueHomePlain": "Yes"
       },
       "summary": {
         "title": "Your booking",
@@ -2225,6 +2251,11 @@
         "total": "Total",
         "noVat": "Prices without VAT pursuant to § 19 UStG",
         "terms": "Our <agb>terms and conditions</agb> apply."
+      },
+      "venue": {
+        "label": "Venue:",
+        "home": "at the club's address",
+        "change": "Change"
       }
     },
     "count": "{count, plural, =0 {No events} =1 {1 event} other {# events}}",

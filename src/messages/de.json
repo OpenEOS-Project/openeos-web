@@ -1641,14 +1641,40 @@
         "missing": {
           "legalName": "offizieller Name",
           "address": "Rechnungsanschrift",
-          "tax": "Steuernummer oder USt-IdNr."
+          "tax": "Steuernummer oder USt-IdNr.",
+          "taxNumber": "Steuernummer",
+          "taxState": "Bundesland der Steuernummer",
+          "mandate": "Auftrag zur Übermittlung ans Finanzamt"
         },
         "errors": {
           "required": "Bitte ausfüllen.",
           "taxRequired": "Bitte gib die Steuernummer oder die USt-IdNr. an.",
-          "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein (10–13 Ziffern).",
-          "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein, z. B. DE123456789."
-        }
+          "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein: 10 oder 11 Ziffern wie auf dem Bescheid oder 13 Ziffern im ELSTER-Format.",
+          "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein, z. B. DE123456789.",
+          "taxNumberRequired": "Bitte gib die Steuernummer deines Vereins an.",
+          "stateRequired": "Bitte wähle das Bundesland deines Finanzamts.",
+          "stateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
+          "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
+          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung."
+        },
+        "textWithNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE und die Mitteilung ans Finanzamt die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
+        "taxTitleNotification": "Steuerangaben",
+        "taxHintNotification": "Die Steuernummer deines Vereins (vom Finanzamt, z. B. auf dem Freistellungsbescheid) ist der Schlüssel der Mitteilung ans Finanzamt – die USt-IdNr. ersetzt sie nicht. Die Cloud-TSE schreibt sie außerdem in jeden Kassenabschluss.",
+        "taxState": "Bundesland des Finanzamts",
+        "taxStatePlaceholder": "Bitte wählen",
+        "taxStateHint": "Brauchen wir, weil die Steuernummer in jedem Bundesland anders aufgebaut ist. Bei der 13-stelligen Nummer ergibt es sich von selbst.",
+        "taxElster": "{state} · 13-stellig für ELSTER: {number}",
+        "wIdNr": "W-IdNr. (optional)",
+        "wIdNrPlaceholder": "z. B. DE123456789-00001",
+        "venueQuestion": "Findet das Fest an der Vereinsanschrift statt?",
+        "venueElsewhere": "Nein, an einem anderen Ort",
+        "venueName": "Name des Festorts",
+        "venueNamePlaceholder": "z. B. Festplatz am See",
+        "venueHint": "Die Mitteilung ans Finanzamt nennt den Ort, an dem die Kasse eingesetzt wird. Du kannst ihn später in den Einstellungen der Veranstaltung ändern.",
+        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen – die Mitteilung ans Finanzamt machst du selbst. Wenn OpenEOS sie wieder für dich übermitteln soll, erteilst du den Auftrag unter Einstellungen → Steuerangaben.",
+        "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
+        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
+        "venueHomePlain": "Ja"
       },
       "summary": {
         "title": "Deine Buchung",
@@ -1667,6 +1693,11 @@
         "total": "Gesamt",
         "noVat": "Preise ohne Umsatzsteuer nach § 19 UStG",
         "terms": "Es gelten unsere <agb>AGB</agb>."
+      },
+      "venue": {
+        "label": "Festort:",
+        "home": "an der Vereinsanschrift",
+        "change": "Ändern"
       }
     },
     "count": "{count, plural, =0 {Keine Veranstaltungen} =1 {1 Veranstaltung} other {# Veranstaltungen}}",

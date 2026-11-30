@@ -149,7 +149,12 @@ export interface DuplicateEventData {
 
 export interface DuplicateEventResult {
   event: Event;
-  copied: CatalogCopyResult & { tokenTypes: number; shiftPlans: number; shifts: number; waiters: number };
+  copied: CatalogCopyResult & {
+    tokenTypes: number;
+    shiftPlans: number;
+    shifts: number;
+    waiters: number;
+  };
   /** Bedienungen mit neuen PINs — nur in dieser Antwort. */
   waiters: Array<{
     id: string;

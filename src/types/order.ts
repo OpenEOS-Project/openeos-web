@@ -1,5 +1,5 @@
-import type { Product } from './product';
 import type { Category } from './category';
+import type { Product } from './product';
 
 // Enums
 export type OrderStatus = 'open' | 'in_progress' | 'ready' | 'completed' | 'cancelled';

@@ -21,7 +21,8 @@ export interface DisplayAppearance {
   autoClearSeconds?: number;
 }
 
-export type DisplayMode = 'kitchen' | 'delivery' | 'menu' | 'pickup' | 'sales' | 'customer' | 'station';
+export type DisplayMode =
+  'kitchen' | 'delivery' | 'menu' | 'pickup' | 'sales' | 'customer' | 'station';
 
 // Service mode for POS devices
 export type ServiceMode = 'table' | 'counter';

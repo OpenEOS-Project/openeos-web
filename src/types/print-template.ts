@@ -3,13 +3,7 @@
 export type PrintTemplateType = 'receipt' | 'kitchen_ticket' | 'order_ticket';
 
 // Template element types for the designer
-export type TemplateElementType =
-  | 'separator'
-  | 'text'
-  | 'spacer'
-  | 'feed'
-  | 'cut'
-  | 'field';
+export type TemplateElementType = 'separator' | 'text' | 'spacer' | 'feed' | 'cut' | 'field';
 
 // Available data fields
 export type TemplateFieldType =

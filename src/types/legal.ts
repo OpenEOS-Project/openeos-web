@@ -89,7 +89,9 @@ export interface UpcomingLegalChange {
   explicitConsent: boolean;
   avvAnnexesOnly?: boolean;
   announcedAt: string;
-  links: Partial<Record<LegalDocumentKey, { versionUrl: string; pdfUrl: string; previousUrl: string | null }>>;
+  links: Partial<
+    Record<LegalDocumentKey, { versionUrl: string; pdfUrl: string; previousUrl: string | null }>
+  >;
 }
 
 // ── Super-Admin: Ankündigungen ─────────────────────────────────────────

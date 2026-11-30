@@ -21,7 +21,8 @@ export type PaymentProvider = 'CASH' | 'CARD' | 'SUMUP' | 'TOKENS' | 'TEST';
 export function isTestPaymentMethod(method: string | null | undefined): boolean {
   return method === 'test_cash' || method === 'test_card';
 }
-export type PaymentTransactionStatus = 'pending' | 'authorized' | 'captured' | 'failed' | 'refunded';
+export type PaymentTransactionStatus =
+  'pending' | 'authorized' | 'captured' | 'failed' | 'refunded';
 
 // Payment Metadata
 export interface PaymentMetadata {
