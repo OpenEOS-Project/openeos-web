@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test';
 
-import { test, expect } from '../fixtures/auth.fixture';
+import { expect, test } from '../fixtures/auth.fixture';
 import { EventsPage } from '../pages/events.page';
 
 /**
@@ -57,10 +57,20 @@ function billingBody(overrides: Record<string, unknown> = {}) {
     billingStatus: 'none',
     organizationName: 'E2E Verein',
     billingEmail: 'kasse@example.org',
-    billingAddress: { name: 'Musikverein Harmonie e.V.', street: 'Hauptstr. 1', zip: '12345', city: 'Musterstadt' },
+    billingAddress: {
+      name: 'Musikverein Harmonie e.V.',
+      street: 'Hauptstr. 1',
+      zip: '12345',
+      city: 'Musterstadt',
+    },
     paidAt: null,
     priceCharged: null,
-    cancellation: { allowed: false, deadline: null, timezone: 'Europe/Berlin', blockedReason: 'not_paid' },
+    cancellation: {
+      allowed: false,
+      deadline: null,
+      timezone: 'Europe/Berlin',
+      blockedReason: 'not_paid',
+    },
     lastCancellation: null,
     ...overrides,
   };
@@ -71,7 +81,10 @@ async function pretendHosted(page: Page) {
   await page.route(/\/setup\/status$/, async (route) => {
     const response = await route.fetch();
     const json = await response.json();
-    json.data = { ...json.data, deployment: { mode: 'saas', billingEnabled: true, multiTenant: true } };
+    json.data = {
+      ...json.data,
+      deployment: { mode: 'saas', billingEnabled: true, multiTenant: true },
+    };
     await route.fulfill({ response, json });
   });
 }
@@ -81,20 +94,28 @@ async function openCheckout(page: Page, eventName: string) {
   await eventsPage.goto();
   await eventsPage.createEvent({ name: eventName, startDate: '2027-02-13' });
   await pretendHosted(page);
-  await page.route(/\/events\/[^/]+\/billing$/, (route) => route.fulfill({ json: { data: billingBody() } }));
+  await page.route(/\/events\/[^/]+\/billing$/, (route) =>
+    route.fulfill({ json: { data: billingBody() } })
+  );
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible();
   await eventsPage.rowAction(eventName, 'Aktivieren');
-  const dialog = page.getByRole('dialog');
+  const dialog = page.locator('.modal__panel');
   await expect(dialog.getByTestId('checkout-master-data-notice')).toBeVisible();
   return dialog;
 }
 
 test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
-  test('asks for Bundesland, venue and mandate and sends them with the master data', async ({ adminPage }) => {
+  test('asks for Bundesland, venue and mandate and sends them with the master data', async ({
+    adminPage,
+  }) => {
     const dialog = await openCheckout(adminPage, unique('Fasching'));
-    await expect(dialog.getByTestId('checkout-master-data-notice')).toContainText('Bundesland der Steuernummer');
-    await expect(dialog.getByTestId('checkout-master-data-notice')).toContainText('Auftrag zur Übermittlung');
+    await expect(dialog.getByTestId('checkout-master-data-notice')).toContainText(
+      'Bundesland der Steuernummer'
+    );
+    await expect(dialog.getByTestId('checkout-master-data-notice')).toContainText(
+      'Auftrag zur Übermittlung'
+    );
 
     let body: Record<string, unknown> | null = null;
     await adminPage.route(/\/organizations\/[^/]+\/purchase-master-data$/, async (route) => {
@@ -123,7 +144,9 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
     // Falsches Land: die Nummer passt nicht.
     await form.getByTestId('purchase-md-taxState').selectOption('BY');
     await dialog.getByRole('button', { name: 'Speichern und weiter' }).click();
-    await expect(form.getByText('Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.')).toBeVisible();
+    await expect(
+      form.getByText('Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.')
+    ).toBeVisible();
 
     await form.getByTestId('purchase-md-taxState').selectOption('BW');
     await expect(form.getByTestId('purchase-md-elster')).toContainText('2812034567890');
@@ -136,7 +159,9 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
     await form.getByTestId('purchase-md-mandate-checkbox').check();
     await dialog.getByRole('button', { name: 'Speichern und weiter' }).click();
 
-    await expect(dialog.getByTestId('checkout-venue')).toContainText('Festplatz am See, Seeweg 3, 12345 Musterstadt');
+    await expect(dialog.getByTestId('checkout-venue')).toContainText(
+      'Festplatz am See, Seeweg 3, 12345 Musterstadt'
+    );
     expect(body).toMatchObject({
       taxNumber: '12/345/67890',
       taxState: 'BW',
@@ -162,10 +187,14 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
 
     await form.getByTestId('purchase-md-taxNumber').fill('9181081508155');
     await expect(form.getByTestId('purchase-md-taxState')).toHaveCount(0);
-    await expect(form.getByTestId('purchase-md-elster')).toHaveText('Bayern · 13-stellig für ELSTER: 9181081508155');
+    await expect(form.getByTestId('purchase-md-elster')).toHaveText(
+      'Bayern · 13-stellig für ELSTER: 9181081508155'
+    );
   });
 
-  test('revoked mandate: no checkbox, a note that the club reports itself', async ({ adminPage }) => {
+  test('revoked mandate: no checkbox, a note that the club reports itself', async ({
+    adminPage,
+  }) => {
     const eventName = unique('Widerruf');
     const eventsPage = new EventsPage(adminPage);
     await eventsPage.goto();
@@ -181,14 +210,16 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
             }),
           }),
         },
-      }),
+      })
     );
     await adminPage.reload();
     await eventsPage.rowAction(eventName, 'Aktivieren');
-    const dialog = adminPage.getByRole('dialog');
+    const dialog = adminPage.locator('.modal__panel');
     await dialog.getByRole('button', { name: 'Weiter' }).click();
     const form = dialog.getByTestId('purchase-master-data');
-    await expect(form.getByTestId('purchase-md-mandate-revoked')).toContainText('die Mitteilung ans Finanzamt machst du selbst');
+    await expect(form.getByTestId('purchase-md-mandate-revoked')).toContainText(
+      'die Mitteilung ans Finanzamt machst du selbst'
+    );
     await expect(form.getByTestId('purchase-md-mandate-checkbox')).toHaveCount(0);
   });
 });
