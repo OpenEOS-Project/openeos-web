@@ -294,6 +294,8 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
         zip: venue.zip.trim(),
         city: venue.city.trim(),
       };
+      const nextVenue = venueElsewhere ? trimmedVenue : null;
+      const venueChanged = JSON.stringify(nextVenue) !== JSON.stringify(event?.venue ?? null);
       if (showVenue && venueElsewhere && Object.values(trimmedVenue).some((v) => !v)) {
         setVenueError(true);
         return;
@@ -306,7 +308,8 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
           data: {
             ...payload,
             settings: { ...event.settings, ...orderingMode, shop: shopSettings, tables, sales },
-            ...(showVenue ? { venue: venueElsewhere ? trimmedVenue : null } : {}),
+            // Nur bei Änderung mitschicken — ältere API-Stände kennen `venue` nicht.
+            ...(showVenue && venueChanged ? { venue: nextVenue } : {}),
           },
         });
       } else {
