@@ -317,7 +317,7 @@ function PlannedCell({
               })}{' '}
           {line.untilMonth && (
             <span className="badge badge--warning" style={{ fontSize: 11, marginRight: 4 }} data-testid="admin-tse-idle-cost">
-              {t('keptWindowCost')}
+              {t('keptWindowCost', { count: line.idleMonths?.length ?? 1 })}
             </span>
           )}
           <span className="badge badge--neutral" style={{ fontSize: 11 }}>

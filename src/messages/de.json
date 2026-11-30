@@ -3332,7 +3332,7 @@
       "keptBooked": "bleibt im {month} aktiv – {events} gebucht, keine neue Aktivierung",
       "keptRunning": "bleibt im {month} aktiv – {events} läuft über das Monatsende",
       "keptWindow": "bleibt bis {events} im {month} aktiv (in {monthsAhead, plural, one {# Monat} other {# Monaten}}) – {idle} ohne Veranstaltung, günstiger als eine neue TSE",
-      "keptWindowCost": "Leerlaufmonat – Kosten trägt OpenEOS",
+      "keptWindowCost": "{count, plural, one {Leerlaufmonat} other {Leerlaufmonate}} – Kosten trägt OpenEOS",
       "keptDecided": "entschieden",
       "keptForecast": "Prognose",
       "expected": "voraussichtlich {date}",
