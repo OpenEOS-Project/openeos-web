@@ -3256,6 +3256,8 @@
       "postponedBefore": "{count, plural, one {einmal verschoben} other {# mal verschoben}}",
       "keptBooked": "bleibt im {month} aktiv – {events} gebucht, keine neue Aktivierung",
       "keptRunning": "bleibt im {month} aktiv – {events} läuft über das Monatsende",
+      "keptWindow": "bleibt bis {events} im {month} aktiv (in {monthsAhead, plural, one {# Monat} other {# Monaten}}) – {idle} ohne Veranstaltung, günstiger als eine neue TSE",
+      "keptWindowCost": "Leerlaufmonat – Kosten trägt OpenEOS",
       "keptDecided": "entschieden",
       "keptForecast": "Prognose",
       "expected": "voraussichtlich {date}",
@@ -6775,6 +6777,7 @@
         "plannedDeactivationPostponed": "Verschoben, weil {event} über das Monatsende läuft.",
         "keptBooked": "Bleibt im {month} aktiv, weil {events} schon {count, plural, one {gebucht ist} other {gebucht sind}}.",
         "keptRunning": "Bleibt im {month} aktiv, weil {events} über das Monatsende {count, plural, one {läuft} other {laufen}}.",
+        "keptWindow": "Bleibt bis {count, plural, one {zum Fest} other {zu den Festen}} {events} im {month} aktiv – günstiger als eine neue TSE.",
         "trigger": {
           "manual": "von Hand eingerichtet",
           "auto": "automatisch eingerichtet",

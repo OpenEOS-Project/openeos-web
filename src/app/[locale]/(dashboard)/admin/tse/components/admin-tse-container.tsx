@@ -302,10 +302,24 @@ function PlannedCell({
       )}
       {keepLines.map((line) => (
         <span key={line.month} className="wave4-stack__line wave4-stack__line--wrap" data-testid="admin-tse-kept">
-          {t(line.reason === 'paid_event_running' ? 'keptRunning' : 'keptBooked', {
-            month: tseMonthLabel(line.month, locale),
-            events: quotedEventNames(line.events, locale),
-          })}{' '}
+          {line.untilMonth
+            ? t('keptWindow', {
+                month: tseMonthLabel(line.untilMonth, locale),
+                events: quotedEventNames(line.events, locale),
+                monthsAhead: line.monthsAhead ?? line.idleMonths?.length ?? 1,
+                idle: new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(
+                  (line.idleMonths ?? []).map((m) => tseMonthLabel(m, locale))
+                ),
+              })
+            : t(line.reason === 'paid_event_running' ? 'keptRunning' : 'keptBooked', {
+                month: tseMonthLabel(line.month, locale),
+                events: quotedEventNames(line.events, locale),
+              })}{' '}
+          {line.untilMonth && (
+            <span className="badge badge--warning" style={{ fontSize: 11, marginRight: 4 }} data-testid="admin-tse-idle-cost">
+              {t('keptWindowCost')}
+            </span>
+          )}
           <span className="badge badge--neutral" style={{ fontSize: 11 }}>
             {t(line.decided ? 'keptDecided' : 'keptForecast')}
           </span>

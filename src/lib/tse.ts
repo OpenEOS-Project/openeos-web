@@ -474,18 +474,54 @@ export interface TseKeepLine {
   reason: TseLifecycleOutlook['months'][number]['reason'];
   decided: boolean;
   events: string[];
+  /**
+   * Nur `paid_event_within_window` (2026-11-30): Monat der Veranstaltung,
+   * bis zu dem die TSE bleibt, und die Leerlaufmonate davor.
+   */
+  untilMonth?: string;
+  idleMonths?: string[];
+  monthsAhead?: number;
 }
 
 /**
  * Sätze „Bleibt im Dezember aktiv, weil …“ aus der Prognose, je Monat einer
  * (Namen ohne Doppelte). Leer ohne Prognose.
+ *
+ * Fenster (2026-11-30): aufeinanderfolgende Monate, die auf dieselbe
+ * Veranstaltung warten (`paid_event_within_window` bis zum
+ * `paid_event_next_month` des Veranstaltungsmonats), werden zu einer Zeile
+ * „Bleibt bis zum Fest „X“ im Februar aktiv“ zusammengefasst.
  */
 export function tseKeepLines(outlook: TseLifecycleOutlook | null | undefined): TseKeepLine[] {
   if (!outlook) return [];
-  return outlook.months.map((m) => ({
-    month: m.month,
-    reason: m.reason,
-    decided: m.decided,
-    events: [...new Set(m.events.map((e) => e.name))],
-  }));
+  const lines: TseKeepLine[] = [];
+  for (const m of outlook.months) {
+    const events = [...new Set(m.events.map((e) => e.name))];
+    const last = lines.at(-1);
+    const waiting = m.reason === 'paid_event_within_window' || m.reason === 'paid_event_next_month';
+    if (
+      waiting &&
+      last?.reason === 'paid_event_within_window' &&
+      last.untilMonth &&
+      m.eventMonth === last.untilMonth
+    ) {
+      last.events = events;
+      if (m.month !== m.eventMonth) last.idleMonths = [...(last.idleMonths ?? []), m.month];
+      continue;
+    }
+    if (m.reason === 'paid_event_within_window' && m.eventMonth) {
+      lines.push({
+        month: m.month,
+        reason: m.reason,
+        decided: m.decided,
+        events,
+        untilMonth: m.eventMonth,
+        idleMonths: [m.month],
+        monthsAhead: m.monthsAhead ?? undefined,
+      });
+      continue;
+    }
+    lines.push({ month: m.month, reason: m.reason, decided: m.decided, events });
+  }
+  return lines;
 }

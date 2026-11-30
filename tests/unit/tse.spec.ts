@@ -585,4 +585,47 @@ test.describe('Folgemonat schon gebucht (Prognose der Abmeldung)', () => {
       { month: '2027-01', reason: 'paid_event_running', decided: false, events: ['Winterdorf'] },
     ]);
   });
+
+  test('Fenster: Leerlaufmonate bis zum Fest werden eine Zeile „bleibt bis …“', () => {
+    const fest = [{ id: 'f', name: 'Fasching', startDate: '2027-02-13T13:00:00.000Z', endDate: null }];
+    expect(
+      tseKeepLines({
+        expectedDeactivationAt: '2027-02-28T19:00:00.000Z',
+        keepWindowMonths: 3,
+        months: [
+          { month: '2026-12', reason: 'paid_event_within_window', decided: true, monthsAhead: 3, eventMonth: '2027-02', events: fest },
+          { month: '2027-01', reason: 'paid_event_within_window', decided: false, monthsAhead: 2, eventMonth: '2027-02', events: fest },
+          { month: '2027-02', reason: 'paid_event_next_month', decided: false, monthsAhead: 1, eventMonth: '2027-02', events: fest },
+        ],
+      })
+    ).toEqual([
+      {
+        month: '2026-12',
+        reason: 'paid_event_within_window',
+        decided: true,
+        events: ['Fasching'],
+        untilMonth: '2027-02',
+        idleMonths: ['2026-12', '2027-01'],
+        monthsAhead: 3,
+      },
+    ]);
+    expect(de.integrations.tse.status.keptWindow).toContain('günstiger als eine neue TSE');
+    expect(en.integrations.tse.status.keptWindow).toContain('cheaper than a new TSE');
+  });
+
+  test('Fenster: Folgemonate verschiedener Feste bleiben eigene Zeilen', () => {
+    const ev = (name: string) => [{ id: name, name, startDate: '2027-01-01T00:00:00.000Z', endDate: null }];
+    const lines = tseKeepLines({
+      expectedDeactivationAt: '2027-02-28T19:00:00.000Z',
+      months: [
+        { month: '2026-12', reason: 'paid_event_next_month', decided: true, monthsAhead: 1, eventMonth: '2026-12', events: ev('A') },
+        { month: '2027-01', reason: 'paid_event_within_window', decided: false, monthsAhead: 2, eventMonth: '2027-02', events: ev('B') },
+        { month: '2027-02', reason: 'paid_event_next_month', decided: false, monthsAhead: 1, eventMonth: '2027-02', events: ev('B') },
+      ],
+    });
+    expect(lines.map((l) => [l.month, l.reason, l.untilMonth ?? null])).toEqual([
+      ['2026-12', 'paid_event_next_month', null],
+      ['2027-01', 'paid_event_within_window', '2027-02'],
+    ]);
+  });
 });
