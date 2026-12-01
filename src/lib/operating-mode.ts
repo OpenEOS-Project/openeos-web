@@ -41,6 +41,11 @@ export interface OperatingModeOrg {
   operatingModeSince?: string | null;
   tseActive?: boolean | null;
   cashAllowed?: boolean | null;
+  /**
+   * Bargeld nur, weil der Betreiber einer eigenen Installation es mit
+   * `ALLOW_CASH_WITHOUT_TSE` ohne TSE freigegeben hat (Deutschland).
+   */
+  cashWithoutTseByOperator?: boolean | null;
   tokensAllowed?: boolean | null;
   pricesVisible?: boolean | null;
 }
@@ -76,6 +81,11 @@ export interface OperatingModeView {
    * TSE) — die Kasse zeigt dazu einen Hinweis.
    */
   cashBlockedWithoutTse: boolean;
+  /**
+   * Bargeld ohne TSE, freigegeben vom Betreiber der eigenen Installation
+   * (`ALLOW_CASH_WITHOUT_TSE`) — Admins sehen dazu eine dauerhafte Warnung.
+   */
+  cashWithoutTseByOperator: boolean;
 }
 
 export function isOperatingMode(value: unknown): value is OperatingMode {
@@ -134,6 +144,7 @@ export function resolveOperatingMode(org: OperatingModeOrg | null | undefined): 
     paymentsEnabled: mode !== 'orders_only',
     ordersOnly: mode === 'orders_only',
     cashBlockedWithoutTse: !!org && mode === 'full' && !cashAllowed,
+    cashWithoutTseByOperator: !!org?.cashWithoutTseByOperator,
   };
 }
 
@@ -233,14 +244,18 @@ export function countryNoticeKind(org: OperatingModeOrg | null | undefined): Cou
 
 /**
  * Hinweis im Dashboard: zuerst die Bitte um das Land, dann der Bestand in
- * Deutschland. Länderhinweise stehen nur in den Einstellungen.
+ * Deutschland, dann Bargeld ohne TSE auf Freigabe des Betreibers
+ * (`ALLOW_CASH_WITHOUT_TSE`, eigene Installation). Länderhinweise stehen
+ * nur in den Einstellungen. Gilt gehostet wie auf einer eigenen
+ * Installation (dort mit eigenem Text, ohne Cloud-TSE).
  */
-export type DashboardNoticeKind = 'set_country' | 'legacy_de';
+export type DashboardNoticeKind = 'set_country' | 'legacy_de' | 'cash_without_tse';
 
 export function dashboardNoticeKind(org: OperatingModeOrg | null | undefined): DashboardNoticeKind | null {
   if (!org) return null;
   if (!normalizedCountry(org)) return 'set_country';
-  return legacyNoticeKind(org) === 'de' ? 'legacy_de' : null;
+  if (legacyNoticeKind(org) === 'de') return 'legacy_de';
+  return org.cashWithoutTseByOperator ? 'cash_without_tse' : null;
 }
 
 /* ── Links ─────────────────────────────────────────────────────────── */
@@ -248,6 +263,16 @@ export function dashboardNoticeKind(org: OperatingModeOrg | null | undefined): D
 /** Doku-Seite „Betriebsarten“ je Sprache. */
 export function operatingModeDocsUrl(locale: string): string {
   return locale === 'en' ? 'https://docs.openeos.de/en/betriebsarten' : 'https://docs.openeos.de/betriebsarten';
+}
+
+/**
+ * Doku „Gehostet oder selbst betreiben“, Abschnitt Bargeld und TSE (eigene
+ * Installation, `ALLOW_CASH_WITHOUT_TSE`).
+ */
+export function selfHostedTseDocsUrl(locale: string): string {
+  return locale === 'en'
+    ? 'https://docs.openeos.de/en/selbst-betreiben/gehostet-oder-selbst#bargeld-und-tse'
+    : 'https://docs.openeos.de/selbst-betreiben/gehostet-oder-selbst#bargeld-und-tse';
 }
 
 /** FAQ-Eintrag zu Bargeld und TSE auf openeos.de. */
