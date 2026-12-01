@@ -148,7 +148,7 @@ export function ProductsContainer() {
         eventId={eventId}
         onCreateClick={handleCreateClick}
         onImportClick={() => setIsImportOpen(true)}
-        onCopyClick={hasPermission('events') ? () => setIsCopyOpen(true) : undefined}
+        onCopyClick={hasPermission('products') ? () => setIsCopyOpen(true) : undefined}
         onExportClick={handleExport}
         exporting={isExporting}
         menuImportHint={menuImportHint}
