@@ -7,6 +7,7 @@ import { Banner, Icon } from '@openeos/ui';
 
 import { useDeployment } from '@/components/providers/setup-provider';
 import {
+  CashWithoutTseNotice,
   ConfirmDialog,
   CountryNotice,
   LegacyNotice,
@@ -67,7 +68,9 @@ export function OperatingModeSection() {
   const apiErrorMessage = useApiErrorMessage();
   const { formatDate, formatDateTime } = useLocaleFormat();
   const { isAdmin } = usePermissions();
-  const selfHosted = useDeployment().mode === 'selfhosted';
+  const deployment = useDeployment();
+  const selfHosted = deployment.mode === 'selfhosted';
+  const allowCashWithoutTse = selfHosted && !!deployment.allowCashWithoutTse;
   const refresh = useRefreshCurrentOrganization();
   const currentOrganization = useAuthStore((s) => s.currentOrganization);
   const organization = currentOrganization?.organization;
@@ -106,9 +109,9 @@ export function OperatingModeSection() {
 
   if (!organization) return null;
 
-  // Eigene Installation: der Verein betreibt den Server selbst und startet
-  // mit „Alle Funktionen (Bestand)“ — dort keine Bitte um einen Wechsel.
-  const legacyKind = selfHosted ? null : legacyNoticeKind(org);
+  // Bestand: auch auf einer eigenen Installation der Hinweis (dort mit
+  // eigenem Text, siehe LegacyNotice).
+  const legacyKind = legacyNoticeKind(org);
   const countryKind = countryNoticeKind(org);
   const showCertificate = !selfHosted && (state.data?.certificateAvailable ?? certificateAvailable(org));
   const sumupEnabled = isIntegrationEnabled(organization.settings, 'sumup');
@@ -157,7 +160,8 @@ export function OperatingModeSection() {
     return t.has(key) ? t(key) : t('availability.unavailable');
   };
 
-  const oneWay = confirming ? switchIsOneWay(org) : false;
+  // Mit ALLOW_CASH_WITHOUT_TSE geht Bargeld nach dem Wechsel weiter.
+  const oneWay = confirming ? switchIsOneWay(org) && !allowCashWithoutTse : false;
   const confirmsLegacy = confirming !== null && confirming === current && view.legacy;
 
   return (
@@ -176,9 +180,15 @@ export function OperatingModeSection() {
           {view.since && <span className="mode-section__since">{t('section.since', { date: formatDate(view.since) })}</span>}
         </div>
 
+        {view.cashWithoutTseByOperator && <CashWithoutTseNotice />}
+
         {view.cashBlockedWithoutTse && (
-          <Banner tone="info" icon={<Icon name="info" />} title={t('section.cashBlocked.title')}>
-            {t('section.cashBlocked.text')}
+          <Banner
+            tone="info"
+            icon={<Icon name="info" />}
+            title={t(selfHosted ? 'section.cashBlocked.titleSelfHosted' : 'section.cashBlocked.title')}
+          >
+            {t(selfHosted ? 'section.cashBlocked.textSelfHosted' : 'section.cashBlocked.text')}
           </Banner>
         )}
 
@@ -224,7 +234,9 @@ export function OperatingModeSection() {
                   <span className="mode-card__text">{t(`descriptions.${option.mode}`)}</span>
                   {option.mode === 'full' && view.country === 'DE' && (
                     <>
-                      <span className="mode-card__text mode-card__text--muted">{t('fullDeHint')}</span>
+                      <span className="mode-card__text mode-card__text--muted">
+                        {t(selfHosted ? 'fullDeHintSelfHosted' : 'fullDeHint')}
+                      </span>
                       {!selfHosted || tse?.available ? (
                         <TseModeBadge tse={tse} tseActive={view.tseActive} isAdmin={isAdmin} />
                       ) : null}

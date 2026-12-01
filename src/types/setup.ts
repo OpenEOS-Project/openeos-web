@@ -13,6 +13,12 @@ export interface DeploymentInfo {
   billingEnabled: boolean;
   /** Duerfen mehrere Organisationen nebeneinander existieren? */
   multiTenant: boolean;
+  /**
+   * Nur eigene Installation: der Betreiber hat Bargeld ohne TSE mit
+   * `ALLOW_CASH_WITHOUT_TSE=true` freigegeben (§ 146a AO). Fehlt bei
+   * aelteren Servern.
+   */
+  allowCashWithoutTse?: boolean;
   /** Standard-Schranken dieser Installation (0 = unbegrenzt); fehlt bei aelteren Servern. */
   limits?: {
     organizationsPerUser: number;

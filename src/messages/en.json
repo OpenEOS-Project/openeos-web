@@ -7580,7 +7580,9 @@
       "countryLocked": "Can only be changed by support",
       "cashBlocked": {
         "title": "Cash comes with the cloud TSE",
-        "text": "Your organization uses “All features”, but no cloud TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. In test mode you can try the till with “Cash (test)” and “Card (test)”."
+        "text": "Your organization uses “All features”, but no cloud TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. In test mode you can try the till with “Cash (test)” and “Card (test)”.",
+        "titleSelfHosted": "Cash only with a TSE",
+        "textSelfHosted": "Your organization uses “All features”, but no TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. The OpenEOS cloud TSE is only available in the hosted offering; on your own installation the operator can set up a TSE. In test mode you can try the till with “Cash (test)” and “Card (test)”."
       },
       "noSumup": {
         "title": "SumUp is not switched on",
@@ -7645,7 +7647,9 @@
         "title": "Cash requires a TSE in Germany – please choose your operating mode",
         "text": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. Please choose “All features” (card and online right away, cash with the cloud TSE under Integrations), “Cashless” (card and online) or “Orders only” (no prices and payments). Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
         "textComingSoon": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. The OpenEOS cloud TSE is coming soon. Choose “All features” (card and online right away, cash with the cloud TSE), “Cashless” (card and online) or “Orders only” (no prices or payments). Until you choose, everything stays as it is – OpenEOS doesn't switch anything automatically.",
-        "noCountry": "Set the country of your organization first."
+        "noCountry": "Set the country of your organization first.",
+        "textSelfHosted": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE (§ 146a AO) – your club is responsible for that. The OpenEOS cloud TSE is only available in the hosted offering. So choose “Cashless” (card and online) or “Orders only” (no prices and payments) – or have your own TSE set up on your server and then choose “All features”. Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
+        "operatorSelfHosted": "After you choose, cash without a TSE only works if the server operator deliberately allows it with ALLOW_CASH_WITHOUT_TSE=true – which violates § 146a AO in Germany."
       },
       "confirm": {
         "title": "Please confirm your operating mode",
@@ -7653,7 +7657,8 @@
       },
       "adminOnly": "An admin of your organization can choose.",
       "noTaxAdvice": "This is not tax advice.",
-      "faqLink": "More in the FAQ"
+      "faqLink": "More in the FAQ",
+      "docsLink": "More in the docs"
     },
     "setCountry": {
       "title": "Country of your organization",
@@ -7673,7 +7678,8 @@
       "de": {
         "title": "Till rules in Germany",
         "text": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That is why cash in “All features” is only available with an active cloud TSE (Integrations → Cloud TSE); without a TSE you take card and online payments there. As long as OpenEOS cannot record cash (“Orders only”, “Cashless” or “All features” without a TSE), you get a manufacturer certificate for your records.",
-        "textComingSoon": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That's why cash in “All features” is only available with an active cloud TSE – which is coming soon. Until then you take card and online payments in “All features”. As long as OpenEOS cannot record cash, you get a manufacturer's certificate for your records."
+        "textComingSoon": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That's why cash in “All features” is only available with an active cloud TSE – which is coming soon. Until then you take card and online payments in “All features”. As long as OpenEOS cannot record cash, you get a manufacturer's certificate for your records.",
+        "textSelfHosted": "In Germany a till that can record cash needs a certified TSE (§ 146a AO, KassenSichV). That is why cash in “All features” is only available with an active TSE; without a TSE you take card and online payments there. The OpenEOS cloud TSE is only available in the hosted offering – on your own installation the operator sets up a TSE themselves, otherwise use “Cashless” or “Orders only”. Your club is responsible."
       },
       "at": {
         "title": "Cash register obligation in Austria",
@@ -7704,6 +7710,13 @@
       "needsEvent": "OpenEOS sets up the cloud TSE automatically as soon as you activate an event. Cash works from then on.",
       "toEvents": "Go to events",
       "confirm": "The cloud TSE will be set up automatically on {date}. Until then the till accepts no cash."
+    },
+    "fullDeHintSelfHosted": "In Germany cash is only available with an active TSE (on your own installation the operator sets it up). Without a TSE you take card and online payments, in test mode “Cash (test)” and “Card (test)”.",
+    "cashWithoutTse": {
+      "title": "Cash without a TSE – allowed by the operator",
+      "text": "This installation allows cash without a certified TSE (ALLOW_CASH_WITHOUT_TSE). In Germany a till that records cash without a certified TSE violates § 146a AO – the operator and your club are responsible. Set up a TSE or choose “Cashless” or “Orders only”.",
+      "noTaxAdvice": "This is not tax advice.",
+      "docsLink": "More in the docs"
     }
   },
   "tse": {

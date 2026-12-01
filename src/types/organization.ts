@@ -190,6 +190,11 @@ export interface Organization {
   /** Bargeld an den Kassen erlaubt (vom Server abgeleitet). */
   cashAllowed?: boolean;
   /**
+   * Bargeld nur, weil der Betreiber der eigenen Installation es mit
+   * `ALLOW_CASH_WITHOUT_TSE` ohne TSE freigegeben hat (Deutschland).
+   */
+  cashWithoutTseByOperator?: boolean;
+  /**
    * Wertmarken erlaubt (vom Server abgeleitet): nur „Alle Funktionen“, in
    * Deutschland nur mit aktiver Cloud-TSE.
    */
@@ -253,6 +258,8 @@ export interface OperatingModeState {
   operatingModeSince: string | null;
   tseActive: boolean;
   cashAllowed: boolean;
+  /** Fehlt bei älteren Servern. */
+  cashWithoutTseByOperator?: boolean;
   pricesVisible: boolean;
   options: import('@/lib/operating-mode').OperatingModeOption[];
   certificateAvailable: boolean;

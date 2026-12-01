@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Icon } from '@openeos/ui';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { CountrySelect } from '@/components/shared/country-select';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
@@ -17,6 +18,7 @@ import {
   AT_RKSV_URL,
   countriesFaqUrl,
   operatingModeDocsUrl,
+  selfHostedTseDocsUrl,
   tseFaqUrl,
   type CountryNoticeKind,
   type LegacyNoticeKind,
@@ -96,6 +98,8 @@ export function CountryNotice({ kind }: { kind: CountryNoticeKind }) {
   const t = useTranslations('operatingMode.countryNotice');
   const locale = useLocale();
   const tseComingSoon = useTseComingSoon();
+  // Eigene Installation: keine Cloud-TSE von OpenEOS, keine Bescheinigung.
+  const selfHosted = useDeployment().mode === 'selfhosted';
   const link = (href: string, label: string) => (
     <a href={href} target="_blank" rel="noopener noreferrer" className="notice-link">
       {label}
@@ -104,7 +108,7 @@ export function CountryNotice({ kind }: { kind: CountryNoticeKind }) {
   const docs = link(operatingModeDocsUrl(locale), t('docsLink'));
   const extra =
     kind === 'de'
-      ? link(tseFaqUrl(locale), t('faqLink'))
+      ? link(selfHosted ? selfHostedTseDocsUrl(locale) : tseFaqUrl(locale), t('faqLink'))
       : kind === 'at'
         ? link(AT_RKSV_URL, t('at.sourceLink'))
         : kind === 'other'
@@ -113,7 +117,17 @@ export function CountryNotice({ kind }: { kind: CountryNoticeKind }) {
 
   return (
     <NoticeBanner tone="info" title={t(`${kind}.title`)} testId={`country-notice-${kind}`}>
-      <p className="mode-notice__p">{t(kind === 'de' && tseComingSoon ? 'de.textComingSoon' : `${kind}.text`)}</p>
+      <p className="mode-notice__p">
+        {t(
+          kind !== 'de'
+            ? `${kind}.text`
+            : selfHosted
+              ? 'de.textSelfHosted'
+              : tseComingSoon
+                ? 'de.textComingSoon'
+                : 'de.text',
+        )}
+      </p>
       <p className="mode-notice__p mode-notice__muted">
         {t('noTaxAdvice')} {docs}
         {extra ? <> · {extra}</> : null}
@@ -128,7 +142,9 @@ export function CountryNotice({ kind }: { kind: CountryNoticeKind }) {
  * Bestand („Alle Funktionen (Bestand)“): in Deutschland oder ohne Land der
  * deutliche Hinweis auf die TSE-Pflicht mit der Bitte um Land und
  * Betriebsart, sonst die sanfte Bitte, die Betriebsart zu bestätigen. Kein
- * automatischer Wechsel.
+ * automatischer Wechsel. Auf einer eigenen Installation ohne Verweis auf
+ * die Cloud-TSE von OpenEOS (gibt es dort nicht), dafür mit dem Hinweis auf
+ * `ALLOW_CASH_WITHOUT_TSE` und der Doku zum Selbstbetrieb.
  */
 export function LegacyNotice({
   kind,
@@ -147,6 +163,7 @@ export function LegacyNotice({
   const t = useTranslations('operatingMode.legacy');
   const locale = useLocale();
   const tseComingSoon = useTseComingSoon();
+  const selfHosted = useDeployment().mode === 'selfhosted';
 
   if (kind === 'confirm') {
     return (
@@ -160,15 +177,50 @@ export function LegacyNotice({
 
   return (
     <NoticeBanner tone="warn" title={t('de.title')} testId="legacy-notice-de" onDismiss={onDismiss}>
-      <p className="mode-notice__p" data-tse-coming-soon={tseComingSoon || undefined}>
-        {t(tseComingSoon ? 'de.textComingSoon' : 'de.text')}
+      <p
+        className="mode-notice__p"
+        data-tse-coming-soon={(!selfHosted && tseComingSoon) || undefined}
+        data-self-hosted={selfHosted || undefined}
+      >
+        {t(selfHosted ? 'de.textSelfHosted' : tseComingSoon ? 'de.textComingSoon' : 'de.text')}
       </p>
+      {selfHosted && <p className="mode-notice__p">{t('de.operatorSelfHosted')}</p>}
       {!hasCountry && <p className="mode-notice__p">{t('de.noCountry')}</p>}
       {!isAdmin && <p className="mode-notice__p mode-notice__muted">{t('adminOnly')}</p>}
       <p className="mode-notice__p mode-notice__muted">
         {t('noTaxAdvice')}{' '}
-        <a href={tseFaqUrl(locale)} target="_blank" rel="noopener noreferrer" className="notice-link">
-          {t('faqLink')}
+        <a
+          href={selfHosted ? selfHostedTseDocsUrl(locale) : tseFaqUrl(locale)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="notice-link"
+        >
+          {selfHosted ? t('docsLink') : t('faqLink')}
+        </a>
+        {action ? <> · {action}</> : null}
+      </p>
+    </NoticeBanner>
+  );
+}
+
+/* ── Bargeld ohne TSE (eigene Installation) ─────────────────────────── */
+
+/**
+ * Dauerhafte Warnung (nicht wegklickbar): Der Betreiber der eigenen
+ * Installation hat Bargeld ohne TSE mit `ALLOW_CASH_WITHOUT_TSE` freigegeben
+ * und die Organisation (Deutschland, „Alle Funktionen“, keine TSE) nimmt
+ * deshalb Bargeld an – § 146a AO.
+ */
+export function CashWithoutTseNotice({ action }: { action?: ReactNode }) {
+  const t = useTranslations('operatingMode.cashWithoutTse');
+  const locale = useLocale();
+  return (
+    <NoticeBanner tone="warn" title={t('title')} testId="cash-without-tse-notice">
+      <p className="mode-notice__p">{t('text')}</p>
+      <p className="mode-notice__p mode-notice__muted">
+        {t('noTaxAdvice')}{' '}
+        <a href={selfHostedTseDocsUrl(locale)} target="_blank" rel="noopener noreferrer" className="notice-link">
+          {t('docsLink')}
         </a>
         {action ? <> · {action}</> : null}
       </p>

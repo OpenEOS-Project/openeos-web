@@ -20,6 +20,7 @@ import {
   operatingModeSwitchError,
   rankByMode,
   resolveOperatingMode,
+  selfHostedTseDocsUrl,
   stripCartPrices,
   switchIsOneWay,
   tableCloseState,
@@ -299,5 +300,60 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
     // Hinweis in den Einstellungen: Bargeld kommt mit der Cloud-TSE, kein „Bald verfügbar“.
     expect(de.operatingMode.section.cashBlocked.title).toBe('Bargeld kommt mit der Cloud-TSE');
     expect(de.operatingMode.fullDeHint).toContain('Bar (Test)');
+  });
+
+  test('self-hosted: cash without TSE allowed by the operator gets a persistent dashboard warning', () => {
+    const org: OperatingModeOrg = {
+      country: 'DE',
+      operatingMode: 'full',
+      operatingModeLegacy: false,
+      tseActive: false,
+      cashAllowed: true,
+      cashWithoutTseByOperator: true,
+    };
+    const view = resolveOperatingMode(org);
+    expect(view.cashAllowed).toBe(true);
+    expect(view.cashBlockedWithoutTse).toBe(false);
+    expect(view.cashWithoutTseByOperator).toBe(true);
+    expect(dashboardNoticeKind(org)).toBe('cash_without_tse');
+    // Ohne Freigabe: Bargeld gesperrt, kein Warnhinweis.
+    const blocked = { ...org, cashAllowed: false, cashWithoutTseByOperator: false };
+    expect(resolveOperatingMode(blocked).cashBlockedWithoutTse).toBe(true);
+    expect(resolveOperatingMode(blocked).cashWithoutTseByOperator).toBe(false);
+    expect(dashboardNoticeKind(blocked)).toBeNull();
+    // Ältere API ohne das Feld: kein Warnhinweis.
+    expect(resolveOperatingMode({ country: 'DE', operatingMode: 'full' }).cashWithoutTseByOperator).toBe(false);
+    // Bestand und fehlendes Land gehen vor.
+    expect(dashboardNoticeKind({ ...org, operatingModeLegacy: true })).toBe('legacy_de');
+    expect(dashboardNoticeKind({ ...org, country: null })).toBe('set_country');
+  });
+
+  test('self-hosted docs link and wording without the OpenEOS cloud TSE upsell', () => {
+    expect(selfHostedTseDocsUrl('de')).toBe(
+      'https://docs.openeos.de/selbst-betreiben/gehostet-oder-selbst#bargeld-und-tse',
+    );
+    expect(selfHostedTseDocsUrl('en')).toBe(
+      'https://docs.openeos.de/en/selbst-betreiben/gehostet-oder-selbst#bargeld-und-tse',
+    );
+    for (const messages of [de, en]) {
+      const om = messages.operatingMode;
+      for (const text of [
+        om.legacy.de.textSelfHosted,
+        om.legacy.de.operatorSelfHosted,
+        om.countryNotice.de.textSelfHosted,
+        om.section.cashBlocked.textSelfHosted,
+        om.fullDeHintSelfHosted,
+        om.cashWithoutTse.text,
+      ]) {
+        expect(text).toBeTruthy();
+        expect(text).not.toMatch(/Integrationen|Integrations/);
+      }
+      expect(om.cashWithoutTse.text).toContain('§ 146a AO');
+      expect(om.cashWithoutTse.text).toContain('ALLOW_CASH_WITHOUT_TSE');
+      expect(om.legacy.de.operatorSelfHosted).toContain('ALLOW_CASH_WITHOUT_TSE');
+    }
+    // Gehosteter Text unverändert (Cloud-TSE unter Integrationen).
+    expect(de.operatingMode.legacy.de.text).toContain('Cloud-TSE unter Integrationen');
+    expect(de.operatingMode.cashWithoutTse.noTaxAdvice).toBe('Das ist keine Steuerberatung.');
   });
 });

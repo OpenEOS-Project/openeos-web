@@ -7568,7 +7568,9 @@
       "countryLocked": "Ändern nur über den Support",
       "cashBlocked": {
         "title": "Bargeld kommt mit der Cloud-TSE",
-        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
+        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
+        "titleSelfHosted": "Bargeld nur mit TSE",
+        "textSelfHosted": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
       },
       "noSumup": {
         "title": "SumUp ist nicht eingeschaltet",
@@ -7633,7 +7635,9 @@
         "title": "Bargeld braucht in Deutschland eine TSE – bitte wähle deine Betriebsart",
         "text": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Wähle deshalb „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE unter Integrationen), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
         "textComingSoon": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Die Cloud-TSE von OpenEOS kommt in Kürze. Wähle „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
-        "noCountry": "Lege dafür zuerst das Land deiner Organisation fest."
+        "noCountry": "Lege dafür zuerst das Land deiner Organisation fest.",
+        "textSelfHosted": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO) – verantwortlich dafür ist dein Verein. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot. Wähle deshalb „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen) – oder lass auf deinem Server eine eigene TSE einrichten und wähle dann „Alle Funktionen“. Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
+        "operatorSelfHosted": "Nach deiner Wahl geht Bargeld ohne TSE nur noch, wenn der Betreiber des Servers es mit ALLOW_CASH_WITHOUT_TSE=true bewusst freigibt – das verstößt in Deutschland gegen § 146a AO."
       },
       "confirm": {
         "title": "Bitte bestätige deine Betriebsart",
@@ -7641,7 +7645,8 @@
       },
       "adminOnly": "Wählen kann ein Admin deiner Organisation.",
       "noTaxAdvice": "Das ist keine Steuerberatung.",
-      "faqLink": "Mehr dazu in den FAQ"
+      "faqLink": "Mehr dazu in den FAQ",
+      "docsLink": "Mehr dazu in der Doku"
     },
     "setCountry": {
       "title": "Land deiner Organisation",
@@ -7661,7 +7666,8 @@
       "de": {
         "title": "Kassenregeln in Deutschland",
         "text": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE (Integrationen → Cloud-TSE); ohne TSE kassierst du dort mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann („Nur Bons“, „Bargeldlos“ oder „Alle Funktionen“ ohne TSE), bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
-        "textComingSoon": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE – die kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann, bekommst du eine Herstellerbescheinigung für deine Unterlagen."
+        "textComingSoon": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE – die kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann, bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
+        "textSelfHosted": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO, KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver TSE; ohne TSE kassierst du dort mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot – auf einer eigenen Installation richtet der Betreiber eine TSE selbst ein, sonst nutzt du „Bargeldlos“ oder „Nur Bons“. Verantwortlich ist dein Verein."
       },
       "at": {
         "title": "Registrierkassenpflicht in Österreich",
@@ -7692,6 +7698,13 @@
       "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, sobald du eine Veranstaltung freischaltest. Ab dann geht Bargeld.",
       "toEvents": "Zu den Veranstaltungen",
       "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
+    },
+    "fullDeHintSelfHosted": "In Deutschland gibt es Bargeld nur mit aktiver TSE (auf einer eigenen Installation richtet sie der Betreiber ein). Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
+    "cashWithoutTse": {
+      "title": "Bargeld ohne TSE – vom Betreiber freigegeben",
+      "text": "Auf dieser Installation ist Bargeld ohne zertifizierte TSE freigegeben (ALLOW_CASH_WITHOUT_TSE). In Deutschland verstößt eine Kasse, die Bargeld ohne zertifizierte TSE erfasst, gegen § 146a AO – die Verantwortung liegt beim Betreiber und bei deinem Verein. Richte eine TSE ein oder wähle „Bargeldlos“ oder „Nur Bons“.",
+      "noTaxAdvice": "Das ist keine Steuerberatung.",
+      "docsLink": "Mehr dazu in der Doku"
     }
   },
   "tse": {
