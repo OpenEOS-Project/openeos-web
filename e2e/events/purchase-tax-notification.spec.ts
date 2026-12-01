@@ -192,9 +192,7 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
     );
   });
 
-  test('revoked mandate: no checkbox, a note that the club reports itself', async ({
-    adminPage,
-  }) => {
+  test('revoked mandate: the purchase asks for it again', async ({ adminPage }) => {
     const eventName = unique('Widerruf');
     const eventsPage = new EventsPage(adminPage);
     await eventsPage.goto();
@@ -205,7 +203,7 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
         json: {
           data: billingBody({
             masterData: masterData({
-              missingWithTse: ['taxState'],
+              missingWithTse: ['taxState', 'transmissionMandate'],
               mandate: { status: 'revoked', version: '2026-11-30', text: MANDATE_TEXT },
             }),
           }),
@@ -218,8 +216,10 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
     await dialog.getByRole('button', { name: 'Weiter' }).click();
     const form = dialog.getByTestId('purchase-master-data');
     await expect(form.getByTestId('purchase-md-mandate-revoked')).toContainText(
-      'die Mitteilung ans Finanzamt machst du selbst'
+      'Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder'
     );
-    await expect(form.getByTestId('purchase-md-mandate-checkbox')).toHaveCount(0);
+    await expect(form.getByTestId('purchase-md-mandate-checkbox')).toBeVisible();
+    await dialog.getByRole('button', { name: 'Speichern und weiter' }).click();
+    await expect(form.getByText('Bitte bestätige den Auftrag zur Übermittlung.')).toBeVisible();
   });
 });

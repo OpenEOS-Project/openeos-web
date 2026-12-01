@@ -103,8 +103,13 @@ export function validateVenue(
   return errors;
 }
 
-/** Muss der Dialog den Auftrag zur Übermittlung abfragen? (DE + TSE, nie erteilt) */
+/**
+ * Muss der Dialog den Auftrag zur Übermittlung abfragen? DE + TSE und der
+ * Auftrag ist nicht erteilt — nie erteilt oder widerrufen (seit 2026-12-01
+ * fragt jeder Kauf mit Cloud-TSE nach einem Widerruf erneut).
+ */
 export function needsMandate(status: PurchaseMasterDataStatus, withTse: boolean): boolean {
   const german = (status.country ?? 'DE').toUpperCase() === 'DE';
-  return withTse && german && status.mandate?.status === 'none';
+  const mandate = status.mandate?.status;
+  return withTse && german && (mandate === 'none' || mandate === 'revoked');
 }

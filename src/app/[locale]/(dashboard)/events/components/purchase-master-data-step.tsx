@@ -409,7 +409,7 @@ export function PurchaseMasterDataStep({
         </fieldset>
       )}
 
-      {taxNotification && (askMandate || status.mandate?.status === 'revoked') && (
+      {taxNotification && askMandate && (
         <div
           style={{
             display: 'flex',
@@ -425,22 +425,20 @@ export function PurchaseMasterDataStep({
           {status.mandate?.status === 'revoked' && (
             <span data-testid="purchase-md-mandate-revoked">{t('mandateRevoked')}</span>
           )}
-          {askMandate && (
-            <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-              <input
-                type="checkbox"
-                checked={mandate}
-                onChange={(e) => setMandate(e.target.checked)}
-                disabled={pending}
-                aria-invalid={submitted && mandateError}
-                data-testid="purchase-md-mandate-checkbox"
-                style={{ marginTop: 3 }}
-              />
-              <span>
-                {status.mandate?.text} <span className="auth-field__req">*</span>
-              </span>
-            </label>
-          )}
+          <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <input
+              type="checkbox"
+              checked={mandate}
+              onChange={(e) => setMandate(e.target.checked)}
+              disabled={pending}
+              aria-invalid={submitted && mandateError}
+              data-testid="purchase-md-mandate-checkbox"
+              style={{ marginTop: 3 }}
+            />
+            <span>
+              {status.mandate?.text} <span className="auth-field__req">*</span>
+            </span>
+          </label>
           {submitted && mandateError && (
             <span className="auth-field__error" role="alert">
               {t('errors.mandateRequired')}

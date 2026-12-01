@@ -150,7 +150,9 @@ test.describe('Pflichtangaben beim Kauf', () => {
     expect(needsMandate(withMandate('none'), true)).toBe(true);
     expect(needsMandate(withMandate('none'), false)).toBe(false);
     expect(needsMandate(withMandate('granted'), true)).toBe(false);
-    expect(needsMandate(withMandate('revoked'), true)).toBe(false);
+    // Widerrufen: der nächste Kauf mit Cloud-TSE fragt erneut.
+    expect(needsMandate(withMandate('revoked'), true)).toBe(true);
+    expect(needsMandate(withMandate('revoked'), false)).toBe(false);
     expect(needsMandate({ ...withMandate('none'), country: 'AT' }, true)).toBe(false);
     // Ältere API ohne `mandate`: nie fragen.
     expect(needsMandate(status, true)).toBe(false);

@@ -1462,13 +1462,13 @@
         },
         "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). OpenEOS kann das in deinem Auftrag übernehmen.",
         "grantedText": "OpenEOS übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
-        "revokedText": "Du hast den Auftrag widerrufen. OpenEOS übermittelt nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung.",
+        "revokedText": "Du hast den Auftrag widerrufen. Bis du ihn wieder erteilst, übermittelt OpenEOS nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
         "grantedBy": "Erteilt von {email} am {date}",
         "revokedBy": "Widerrufen von {email} am {date}",
         "grant": "Auftrag erteilen",
         "confirmGrant": "Bestätigen und erteilen",
         "revoke": "Auftrag widerrufen",
-        "revokeConfirmText": "Nach dem Widerruf übermittelt OpenEOS die Mitteilung nicht – du meldest selbst. Wirklich widerrufen?",
+        "revokeConfirmText": "Bis du den Auftrag wieder erteilst, übermittelt OpenEOS die Mitteilung nicht – du meldest selbst. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab. Wirklich widerrufen?",
         "confirmRevoke": "Widerrufen",
         "cancel": "Abbrechen",
         "granted": "Auftrag erteilt.",
@@ -1715,7 +1715,7 @@
         "venueName": "Name des Festorts",
         "venueNamePlaceholder": "z. B. Festplatz am See",
         "venueHint": "Die Mitteilung ans Finanzamt nennt den Ort, an dem die Kasse eingesetzt wird. Du kannst ihn später in den Einstellungen der Veranstaltung ändern.",
-        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen – die Mitteilung ans Finanzamt machst du selbst. Wenn OpenEOS sie wieder für dich übermitteln soll, erteilst du den Auftrag unter Einstellungen → Steuerangaben.",
+        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt OpenEOS die Mitteilung ans Finanzamt für dich.",
         "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
         "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
         "venueHomePlain": "Ja"
@@ -7990,7 +7990,7 @@
       "mandateTitle": "Übermittlung",
       "mandate": {
         "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
-        "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – die Mitteilung machst du selbst, mit den Werten auf dieser Seite.",
+        "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – bis du ihn wieder erteilst, machst du die Mitteilung selbst, mit den Werten auf dieser Seite. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
         "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen."
       },
       "mandateSettings": "Zu den Steuerangaben",
