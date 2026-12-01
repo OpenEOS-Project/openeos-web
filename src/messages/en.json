@@ -573,7 +573,7 @@
     "settings": "Settings",
     "pos": "POS",
     "members": "Members",
-    "shifts": "Shift Plans",
+    "shifts": "Shift plans",
     "users": "Users",
     "admin": "Admin",
     "productionStations": "Stations",
@@ -598,7 +598,7 @@
     "legalShop": "Shop legal texts",
     "waiters": "Servers",
     "adminLegal": "Legal texts",
-    "shiftPlan": "Shift plan",
+    "shiftPlan": "Shift plans",
     "help": "Help & support",
     "docs": "Documentation",
     "personalSettings": "Personal settings",
@@ -3268,7 +3268,7 @@
       "events": "Events",
       "devices": "Devices",
       "members": "Members",
-      "shiftPlans": "Shift Plans",
+      "shiftPlans": "Shift plans",
       "discounts": "Discount Vouchers",
       "pfand": "Deposit (Pfand)",
       "adminHint": "Administrators automatically have access to all modules.",
@@ -5426,7 +5426,7 @@
     "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list."
   },
   "shifts": {
-    "title": "Shift Plans",
+    "title": "Shift plans",
     "description": "Create and manage shift plans for your events",
     "createPlan": "Create shift plan",
     "noPlans": "No Shift Plans",
@@ -7198,7 +7198,8 @@
     "breadcrumb": "Breadcrumb",
     "organizationLimitReached": "You are in {limit} organizations – that is the maximum. Contact support for more.",
     "organizationCreateDeletionScheduled": "Your account is being deleted – you can no longer create organizations.",
-    "navigation": "Main navigation"
+    "navigation": "Main navigation",
+    "groupHasActivePage": "{group} – contains the current page and stays open"
   },
   "createOrganization": {
     "steps": {

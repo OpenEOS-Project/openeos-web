@@ -3645,7 +3645,7 @@ body:has(.landing) {
   height: 13px !important;
   opacity: 0.45 !important;
 }
-/* Schublade (Telefon, Tablet): Überschrift als Knopf zum Zuklappen. */
+/* Breite Leiste und Schublade: Überschrift als Knopf zum Zuklappen. */
 .landing h2.app-sidebar__group-label--toggle {
   padding: 10px 4px 2px;
 }
@@ -3684,6 +3684,17 @@ body:has(.landing) {
 }
 .landing .app-sidebar__group-toggle[aria-expanded="false"] .app-sidebar__group-chev {
   transform: rotate(-90deg);
+}
+/* Gruppe mit der aktuellen Seite: bleibt offen, der Knopf tut nichts. */
+.landing .app-sidebar__group-toggle[aria-disabled="true"] {
+  cursor: default;
+}
+.landing .app-sidebar__group-toggle[aria-disabled="true"]:hover {
+  background: none;
+  color: inherit;
+}
+.landing .app-sidebar__group-toggle[aria-disabled="true"] .app-sidebar__group-chev {
+  opacity: 0.35;
 }
 
 /* ---------- Willkommens-Tour ----------

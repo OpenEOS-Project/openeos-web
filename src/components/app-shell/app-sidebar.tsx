@@ -59,7 +59,7 @@ import { SourceCodeLink } from '@/components/shared/source-code-link';
 import { useReleaseVersion } from '@/hooks/use-release-version';
 import { useDeployment } from '@/components/providers/setup-provider';
 
-/** Mobil zugeklappte Gruppen (ids), gemerkt über Sitzungen hinweg. */
+/** Zugeklappte Gruppen (ids), gemerkt über Sitzungen hinweg — Desktop und Schublade teilen sie. */
 const CLOSED_GROUPS_KEY = 'openeos.sidebar.closedGroups';
 /** Ab hier ist die Seitenleiste eine Schublade (siehe landing.css). */
 const DRAWER_QUERY = '(max-width: 960px)';
@@ -96,7 +96,8 @@ export function AppSidebar() {
     logout,
     isLoading,
   } = useAuthStore();
-  const { isCollapsed, isMobileOpen, toggleCollapsed, setMobileOpen } = useSidebarStore();
+  const { isCollapsed, isMobileOpen, isTourActive, toggleCollapsed, setMobileOpen } =
+    useSidebarStore();
 
   /* Solange die Nummer noch unterwegs ist — oder die API schweigt —
      steht die Build-Nummer da. Eine Leerstelle waere fuer den Support
@@ -179,9 +180,10 @@ export function AppSidebar() {
   /* „Nur Bons“ blendet die Gruppe Bezahlen ganz aus. */
   const { ordersOnly } = useOperatingMode();
 
-  /* In der Schublade (Telefon, Tablet) lassen sich Gruppen zuklappen; der
-     Zustand bleibt im Browser. Eingeklappt (nur Symbole) gilt nur am
-     Desktop — die Schublade ist immer breit. */
+  /* Gruppen lassen sich zuklappen — in der Schublade (Telefon, Tablet)
+     und in der breiten Leiste am Desktop; der Zustand bleibt im Browser.
+     Eingeklappt (nur Symbole) gilt nur am Desktop — dort gibt es keine
+     Überschriften und damit nichts zuzuklappen. */
   const isDrawer = useMediaQuery(DRAWER_QUERY);
   const iconOnly = isCollapsed && !isDrawer;
   const [closedGroups, setClosedGroups] = React.useState<string[]>([]);
@@ -247,6 +249,24 @@ export function AppSidebar() {
 
   const matchesUrl = (href: string) => activeUrl === href || activeUrl.startsWith(href + '/');
 
+  /* Aktiv ist ein Eintrag, wenn die Adresse auf ihn, einen seiner
+     Unterpunkte oder eine seiner weiteren Adressen passt. */
+  const isItemActive = (item: NavItemType): boolean => {
+    if (item.externalHref || !item.href) return false;
+    const href = item.href;
+    const ownPaths = [href, ...(item.activePaths ?? [])];
+    /* Liegt ein anderer Eintrag genauer auf der Adresse — etwa
+       /integrations/sumup unter /integrations —, gehoert die
+       Hervorhebung ihm allein, sonst leuchteten beide. */
+    const hasMoreSpecificMatch = navItems.some(
+      (other) => !!other.href && other.href.startsWith(href + '/') && matchesUrl(other.href),
+    );
+    return (
+      !hasMoreSpecificMatch &&
+      (ownPaths.some(matchesUrl) || (item.items ?? []).some((sub) => matchesUrl(sub.href)))
+    );
+  };
+
   const renderNavItem = (item: NavItemType) => {
     const Icon = item.icon;
     const text = navLabel(item);
@@ -278,16 +298,7 @@ export function AppSidebar() {
     if (!item.href) return null;
     const href = item.href;
     const subItems = item.items ?? [];
-    const ownPaths = [href, ...(item.activePaths ?? [])];
-    /* Liegt ein anderer Eintrag genauer auf der Adresse — etwa
-       /integrations/sumup unter /integrations —, gehoert die
-       Hervorhebung ihm allein, sonst leuchteten beide. */
-    const hasMoreSpecificMatch = navItems.some(
-      (other) => !!other.href && other.href.startsWith(href + '/') && matchesUrl(other.href),
-    );
-    const isActiveBranch =
-      !hasMoreSpecificMatch &&
-      (ownPaths.some(matchesUrl) || subItems.some((sub) => matchesUrl(sub.href)));
+    const isActiveBranch = isItemActive(item);
 
     return (
       /* Anker fuer die Tour, aus dem Pfad abgeleitet: /events wird
@@ -594,8 +605,12 @@ export function AppSidebar() {
           {navSections.map((section, sectionIndex) => {
             const label = sectionLabel(section);
             const headingId = `app-sidebar-group-${section.id}`;
-            const collapsible = isDrawer && !!label;
-            const open = !collapsible || !closedGroups.includes(section.id);
+            const collapsible = !iconOnly && !!label;
+            /* Die Gruppe mit der aktuellen Seite bleibt immer offen, die
+               Tour klappt alle auf. */
+            const containsActive = section.items.some(isItemActive);
+            const pinnedOpen = containsActive || isTourActive;
+            const open = !collapsible || pinnedOpen || !closedGroups.includes(section.id);
             return (
               <div
                 key={section.id}
@@ -614,12 +629,7 @@ export function AppSidebar() {
                     title={label ?? undefined}
                   />
                 )}
-                {!iconOnly && label && !collapsible && (
-                  <h2 id={headingId} className="app-sidebar__group-label" title={label}>
-                    {label}
-                  </h2>
-                )}
-                {!iconOnly && label && collapsible && (
+                {collapsible && (
                   <h2 className="app-sidebar__group-label app-sidebar__group-label--toggle">
                     <button
                       type="button"
@@ -627,8 +637,11 @@ export function AppSidebar() {
                       className="app-sidebar__group-toggle"
                       aria-expanded={open}
                       aria-controls={open ? `${headingId}-items` : undefined}
-                      title={label}
-                      onClick={() => toggleGroup(section.id)}
+                      aria-disabled={containsActive || undefined}
+                      title={containsActive ? t('groupHasActivePage', { group: label }) : label}
+                      onClick={() => {
+                        if (!pinnedOpen) toggleGroup(section.id);
+                      }}
                     >
                       <span className="app-sidebar__group-toggle-text">{label}</span>
                       <ChevronDown className="app-sidebar__group-chev" aria-hidden="true" />

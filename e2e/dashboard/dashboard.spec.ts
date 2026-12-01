@@ -64,6 +64,45 @@ test.describe('Dashboard', () => {
       await expect(dashboard.navLink('Kategorien')).toHaveCount(0);
     });
 
+    // Auch am Desktop (breite Leiste) lassen sich Gruppen zuklappen; der
+    // Zustand bleibt im Browser, die Gruppe der aktuellen Seite bleibt offen.
+    test('groups collapse on desktop; the group of the current page stays open', async ({ adminPage }) => {
+      const dashboard = new DashboardPage(adminPage);
+      const toggle = dashboard.navigation.getByRole('button', { name: 'Kasse & Geräte', exact: true });
+      const devices = dashboard.navLink('Geräte');
+
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await toggle.click();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(devices).toHaveCount(0);
+
+      // Gemerkt über das Neuladen hinweg.
+      await adminPage.reload();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await expect(devices).toHaveCount(0);
+
+      // Auf einer Seite der Gruppe ist sie offen und lässt sich nicht zuklappen.
+      await adminPage.goto('/devices');
+      await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+      await expect(toggle).toHaveAttribute('aria-disabled', 'true');
+      await expect(devices).toBeVisible();
+      await toggle.click();
+      await expect(devices).toBeVisible();
+
+      // Zurück auf dem Dashboard gilt wieder der gemerkte Zustand.
+      await dashboard.goto();
+      await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+      await toggle.click();
+      await expect(devices).toBeVisible();
+    });
+
+    test('shift plans entry is named like its page', async ({ adminPage }) => {
+      const dashboard = new DashboardPage(adminPage);
+      await dashboard.navLink('Schichtpläne').click();
+      await expect(adminPage).toHaveURL(/\/shifts$/);
+      await expect(adminPage.getByRole('heading', { name: 'Schichtpläne', level: 1 })).toBeVisible();
+    });
+
     test('organization settings open from the Organisation group', async ({ adminPage }) => {
       const dashboard = new DashboardPage(adminPage);
       await dashboard.navigation
