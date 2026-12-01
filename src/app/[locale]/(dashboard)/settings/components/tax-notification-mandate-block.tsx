@@ -15,7 +15,8 @@ import { taxNotificationDocsUrl } from '@/lib/tax-notification';
 /**
  * Auftrag an OpenEOS, die Mitteilung über elektronische
  * Aufzeichnungssysteme (§ 146a Abs. 4 AO) zu übermitteln: Stand, wer/wann,
- * erteilen oder widerrufen. Nach dem Widerruf meldet der Verein selbst.
+ * erteilen oder widerrufen. Nach dem Widerruf meldet der Verein selbst,
+ * bis er den Auftrag wieder erteilt (der nächste Kauf mit Cloud-TSE fragt erneut).
  * Nur für Admins (die API verlangt die Rolle).
  */
 export function TaxNotificationMandateBlock({

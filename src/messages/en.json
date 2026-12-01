@@ -573,7 +573,7 @@
     "settings": "Settings",
     "pos": "POS",
     "members": "Members",
-    "shifts": "Shift Plans",
+    "shifts": "Shift plans",
     "users": "Users",
     "admin": "Admin",
     "productionStations": "Stations",
@@ -598,7 +598,7 @@
     "legalShop": "Shop legal texts",
     "waiters": "Servers",
     "adminLegal": "Legal texts",
-    "shiftPlan": "Shift plan",
+    "shiftPlan": "Shift plans",
     "help": "Help & support",
     "docs": "Documentation",
     "personalSettings": "Personal settings",
@@ -1474,13 +1474,13 @@
         },
         "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
         "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
-        "revokedText": "You revoked the mandate. OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification.",
+        "revokedText": "You revoked the mandate. Until you grant it again, OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification. Your next purchase with Cloud-TSE asks for the mandate again.",
         "grantedBy": "Granted by {email} on {date}",
         "revokedBy": "Revoked by {email} on {date}",
         "grant": "Grant mandate",
         "confirmGrant": "Confirm and grant",
         "revoke": "Revoke mandate",
-        "revokeConfirmText": "After revoking, OpenEOS does not submit the notification – you report yourself. Really revoke?",
+        "revokeConfirmText": "Until you grant the mandate again, OpenEOS does not submit the notification – you report yourself. Your next purchase with Cloud-TSE asks for the mandate again. Really revoke?",
         "confirmRevoke": "Revoke",
         "cancel": "Cancel",
         "granted": "Mandate granted.",
@@ -2273,7 +2273,7 @@
         "venueName": "Name of the venue",
         "venueNamePlaceholder": "e.g. Lakeside fairground",
         "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
-        "mandateRevoked": "You revoked the mandate to submit – you file the tax office notification yourself. If OpenEOS should submit it for you again, grant the mandate under Settings → Tax details.",
+        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and OpenEOS submits the tax office notification for you.",
         "mandateDocs": "More about the tax office notification",
         "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
         "venueHomePlain": "Yes"
@@ -3268,7 +3268,7 @@
       "events": "Events",
       "devices": "Devices",
       "members": "Members",
-      "shiftPlans": "Shift Plans",
+      "shiftPlans": "Shift plans",
       "discounts": "Discount Vouchers",
       "pfand": "Deposit (Pfand)",
       "adminHint": "Administrators automatically have access to all modules.",
@@ -5426,7 +5426,7 @@
     "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list."
   },
   "shifts": {
-    "title": "Shift Plans",
+    "title": "Shift plans",
     "description": "Create and manage shift plans for your events",
     "createPlan": "Create shift plan",
     "noPlans": "No Shift Plans",
@@ -7198,7 +7198,8 @@
     "breadcrumb": "Breadcrumb",
     "organizationLimitReached": "You are in {limit} organizations – that is the maximum. Contact support for more.",
     "organizationCreateDeletionScheduled": "Your account is being deleted – you can no longer create organizations.",
-    "navigation": "Main navigation"
+    "navigation": "Main navigation",
+    "groupHasActivePage": "{group} – contains the current page and stays open"
   },
   "createOrganization": {
     "steps": {
@@ -8002,7 +8003,7 @@
       "mandateTitle": "Submission",
       "mandate": {
         "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
-        "revoked": "You revoked the mandate to submit – you file the notification yourself, with the values on this page.",
+        "revoked": "You revoked the mandate to submit – until you grant it again, you file the notification yourself, with the values on this page. Your next purchase with Cloud-TSE asks for the mandate again.",
         "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
       },
       "mandateSettings": "Go to tax details",

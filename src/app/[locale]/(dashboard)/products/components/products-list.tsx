@@ -29,7 +29,7 @@ interface ProductsListProps {
   onCreateClick: () => void;
   /** Öffnet den Import-Dialog (Speisekarte und CSV). */
   onImportClick: () => void;
-  /** „Aus Veranstaltung übernehmen“; fehlt ohne das Recht Veranstaltungen. */
+  /** „Aus Veranstaltung übernehmen“; fehlt ohne das Recht Produkte (Veranstaltungen braucht es nicht). */
   onCopyClick?: () => void;
   onExportClick: () => void;
   exporting?: boolean;
