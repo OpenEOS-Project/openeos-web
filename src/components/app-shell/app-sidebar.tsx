@@ -153,7 +153,9 @@ export function AppSidebar() {
 
 
 
-  const activeUrl = pathname.replace(/^\/(de|en)/, '');
+  /* Nur ein ganzes Sprachsegment abschneiden — sonst wurde aus /devices
+     „vices“ und Geräte nie hervorgehoben. */
+  const activeUrl = pathname.replace(/^\/(de|en)(?=\/|$)/, '') || '/';
 
   const isSuperAdmin = user?.isSuperAdmin ?? false;
   const currentRole = currentOrganization?.role;

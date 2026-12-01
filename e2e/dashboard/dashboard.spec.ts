@@ -85,9 +85,9 @@ test.describe('Dashboard', () => {
       await adminPage.goto('/devices');
       await expect(toggle).toHaveAttribute('aria-expanded', 'true');
       await expect(toggle).toHaveAttribute('aria-disabled', 'true');
+      await expect(toggle).toBeDisabled();
       await expect(devices).toBeVisible();
-      await toggle.click();
-      await expect(devices).toBeVisible();
+      await expect(devices).toHaveAttribute('aria-current', 'page');
 
       // Zurück auf dem Dashboard gilt wieder der gemerkte Zustand.
       await dashboard.goto();

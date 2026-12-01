@@ -74,7 +74,7 @@ export function SetupProvider({ children }: SetupProviderProps) {
     if (isLoading || !setupStatus) return;
 
     // Extract locale-independent path (remove /de or /en prefix)
-    const pathWithoutLocale = pathname.replace(/^\/(de|en)/, '') || '/';
+    const pathWithoutLocale = pathname.replace(/^\/(de|en)(?=\/|$)/, '') || '/';
 
     // Skip redirect for setup pages and public routes
     const isSetupRoute = SETUP_ROUTES.some(route => pathWithoutLocale.startsWith(route));
