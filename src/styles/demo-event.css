@@ -1,0 +1,225 @@
+/* Demo-Veranstaltung mit Beispieldaten: Kennzeichen, Anleitung,
+   Dialog nach dem Anlegen. */
+
+.demo-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.5;
+  vertical-align: middle;
+  color: var(--info-ink, #1d4ed8);
+  background: color-mix(in oklab, var(--info, #2563eb) 14%, transparent);
+  border: 1px solid color-mix(in oklab, var(--info, #2563eb) 35%, transparent);
+}
+
+.demo-guide {
+  margin-bottom: 16px;
+  scroll-margin-top: 80px;
+}
+.demo-guide .app-card__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.demo-guide__paused {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0 20px 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  background: color-mix(in oklab, var(--warning, #d97706) 12%, transparent);
+}
+
+.demo-guide__steps {
+  list-style: none;
+  margin: 0;
+  padding: 0 20px 16px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+
+.demo-guide__step {
+  display: flex;
+  gap: 12px;
+  padding: 14px;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+  min-width: 0;
+}
+.demo-guide__step > div {
+  min-width: 0;
+  flex: 1;
+}
+.demo-guide__step h3 {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.demo-guide__step p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: color-mix(in oklab, var(--ink) 75%, transparent);
+}
+.demo-guide__icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent, var(--ink));
+}
+.demo-guide__muted {
+  margin-top: 6px !important;
+  font-style: italic;
+}
+
+.demo-guide__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.demo-guide__qr {
+  flex: none;
+  align-self: center;
+  padding: 4px;
+  border-radius: 8px;
+  background: #fff;
+  line-height: 0;
+}
+
+.demo-guide__pins,
+.demo-created__pins ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.demo-guide__pins li,
+.demo-created__pins li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 13px;
+  background: var(--surface, #fff);
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+}
+.demo-guide__pins code,
+.demo-created__pins code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.12em;
+}
+
+.demo-guide__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  font-size: 13px;
+}
+.demo-guide__foot p {
+  margin: 0;
+  flex: 1 1 280px;
+  color: color-mix(in oklab, var(--ink) 70%, transparent);
+}
+.demo-guide__foot .demo-guide__actions {
+  margin-top: 0;
+}
+.landing .demo-guide__delete,
+.demo-guide__delete {
+  color: var(--error, var(--danger, #dc2626));
+}
+
+.demo-created p {
+  font-size: 14px;
+  margin: 0 0 12px;
+}
+.demo-created__state {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--success, #16a34a) 12%, transparent);
+}
+.demo-created__state.is-paused {
+  background: color-mix(in oklab, var(--warning, #d97706) 12%, transparent);
+}
+.demo-created__state > svg {
+  flex: none;
+  margin-top: 2px;
+}
+.demo-created__pins h3 {
+  margin: 4px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.demo-created__hint {
+  font-size: 12px !important;
+  color: color-mix(in oklab, var(--ink) 65%, transparent);
+  margin-top: 8px !important;
+}
+
+.events-list__demo-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .demo-guide__steps {
+    padding: 0 12px 12px;
+    grid-template-columns: 1fr;
+  }
+  .demo-guide__paused {
+    margin: 0 12px 12px;
+  }
+  .demo-guide__foot {
+    padding: 12px;
+  }
+  .demo-guide__step--qr .demo-guide__qr {
+    display: none;
+  }
+}
+
+.events-list__empty-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.events-list__empty-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.events-list__empty-hint {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  text-align: center;
+  color: color-mix(in oklab, var(--ink) 65%, transparent);
+}

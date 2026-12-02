@@ -81,6 +81,7 @@ export function AppSidebar() {
   const tRoles = useTranslations('members.roles');
   const tTheme = useTranslations('theme');
   const tAuth = useTranslations('auth');
+  const tDemo = useTranslations('demoEvent');
   /* Feste Eintraege tragen einen Schluessel, Integrationen ihren
      Markennamen — der bleibt in jeder Sprache gleich. */
   const navLabel = (item: NavItemType) =>
@@ -573,10 +574,16 @@ export function AppSidebar() {
                         : t('activeEvent.activateHint')}
               </div>
             </div>
-            {(activePhase === 'test' || activePhase === 'planned') && (
+            {activeEvent?.isDemo ? (
               <span className="app-sidebar__active-event-pill app-sidebar__active-event-pill--test">
-                TEST
+                {tDemo('badge')}
               </span>
+            ) : (
+              (activePhase === 'test' || activePhase === 'planned') && (
+                <span className="app-sidebar__active-event-pill app-sidebar__active-event-pill--test">
+                  TEST
+                </span>
+              )
             )}
           </Link>
         )}

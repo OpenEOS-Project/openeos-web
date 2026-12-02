@@ -1599,12 +1599,14 @@
       "testMode": "Testmodus",
       "openShop": "Shop öffnen",
       "unlock": "Freischaltung",
-      "duplicate": "Veranstaltung duplizieren"
+      "duplicate": "Veranstaltung duplizieren",
+      "useAsTemplate": "Als Vorlage nutzen"
     },
     "deleteConfirm": {
       "title": "Veranstaltung löschen",
       "message": "Bist du sicher, dass du diese Veranstaltung löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "confirm": "Löschen"
+      "confirm": "Löschen",
+      "demoMessage": "Die Demo-Veranstaltung wird mit allen Testbestellungen, Bedienungen, Tischen und dem Helferplan endgültig gelöscht."
     },
     "notifications": {
       "created": "Veranstaltung erfolgreich erstellt",
@@ -4264,7 +4266,9 @@
       "receiptNote": "Wertmarken (Mehrzweck-Gutschein, nicht steuerbar) sind kein Wechselgeld.",
       "noPrinter": "Kein Bondrucker für diese Kasse",
       "done": "Fertig"
-    }
+    },
+    "demoMode": "Demo-Veranstaltung im Testmodus – Beispieldaten, Buchungen zählen nicht",
+    "demoModeShort": "Demo – Buchungen zählen nicht"
   },
   "orders": {
     "title": "Bestellungen",
@@ -5413,7 +5417,11 @@
     "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0 €.",
     "CURRENT_PASSWORD_REQUIRED": "Gib dein aktuelles Passwort ein.",
     "EMAIL_CHANGE_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen.",
-    "EVENT_COPY_IN_PROGRESS": "Diese Veranstaltung wurde gerade schon angelegt. Lade die Liste neu."
+    "EVENT_COPY_IN_PROGRESS": "Diese Veranstaltung wurde gerade schon angelegt. Lade die Liste neu.",
+    "DEMO_EVENT_NOT_BILLABLE": "Die Demo-Veranstaltung bleibt im Testmodus und lässt sich nicht freischalten oder aktivieren. Leg eine eigene Veranstaltung an und übernimm die Karte als Vorlage.",
+    "DEMO_EVENT_REAL_SALES_RUNNING": "„{eventName}“ verkauft gerade. Die Demo kannst du starten, wenn die Veranstaltung vorbei ist.",
+    "DEMO_EVENT_HAS_REAL_ORDERS": "Die Demo-Veranstaltung enthält echte Bestellungen und wird nicht gelöscht.",
+    "DEMO_EVENT_REQUIRED": "Nur Demo-Veranstaltungen lassen sich so löschen."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -7118,7 +7126,9 @@
       "activated": "freigeschaltet",
       "activateNow": "Freischalten",
       "testRunningFree": "Test · {used} Bestellungen",
-      "activateFree": "Verkauf freigeben"
+      "activateFree": "Verkauf freigeben",
+      "ownEvent": "Eigene Veranstaltung anlegen",
+      "demoHint": "Oder erst mit Beispieldaten schauen – ohne Einrichtung."
     },
     "tour": {
       "title": "Rundgang",
@@ -8584,5 +8594,87 @@
       "failed": "{count, plural, one {# Bon ist} other {# Bons sind}} in den letzten {minutes} Minuten fehlgeschlagen – du kannst sie an der Kasse im Verlauf nachdrucken."
     },
     "link": "Zu den Druckern"
+  },
+  "demoEvent": {
+    "badge": "Demo",
+    "tryWithSampleData": "Mit Beispieldaten ausprobieren",
+    "createButton": "Demo-Veranstaltung anlegen",
+    "openDemo": "Demo öffnen",
+    "creating": "Wird angelegt …",
+    "createError": "Die Demo konnte nicht angelegt werden. Versuch es gleich noch einmal.",
+    "emptyHint": "Lieber erst schauen? Mit Beispieldaten probierst du Kasse, Tische, Küche und Statistik in einer Minute aus – kostenlos und ohne echtes Geld.",
+    "created": {
+      "title": "Deine Demo ist bereit",
+      "existingTitle": "Deine Demo-Veranstaltung",
+      "intro": "„{name}“ steht mit {products} Produkten, {tables} Tischen, Helferplan und {orders} Testbestellungen für dich bereit.",
+      "started": "Die Demo läuft im Testmodus – deine Kassen zeigen sie sofort.",
+      "notStarted": "Gerade läuft eine andere Veranstaltung. Die Demo bleibt pausiert, bis du sie in der Anleitung startest.",
+      "pinsTitle": "PINs der Bedienungen",
+      "pinsHint": "Damit meldest du dich an der Kasse an. Merk sie dir – nach dem Neuladen zeigt sie nur noch dieser Browser bis zum Schließen.",
+      "safe": "Alles läuft im Testmodus: kein echtes Geld, keine TSE, nichts zählt in Umsatz oder Abrechnung. Nach 30 Tagen wird die Demo automatisch gelöscht.",
+      "toGuide": "Zur Anleitung",
+      "close": "Schließen"
+    },
+    "guide": {
+      "title": "So probierst du es aus",
+      "subtitle": "„{name}“ ist eine Demo im Testmodus: kein echtes Geld, keine TSE, nichts zählt in Umsatz oder Abrechnung.",
+      "autoDelete": "Sie wird in {days, plural, =0 {Kürze} one {# Tag} other {# Tagen}} automatisch gelöscht.",
+      "paused": "Die Demo ist pausiert.",
+      "pausedOther": "Die Demo ist pausiert, weil „{name}“ an den Kassen läuft.",
+      "start": "Demo starten",
+      "startedToast": "Die Demo läuft jetzt im Testmodus.",
+      "startConfirm": {
+        "title": "Demo starten?",
+        "message": "Deine Kassen wechseln dann zur Demo, „{name}“ wird pausiert. Du kannst „{name}“ danach unter Veranstaltungen wieder starten.",
+        "confirm": "Demo starten",
+        "cancel": "Abbrechen"
+      },
+      "steps": {
+        "pos": {
+          "title": "1. Kasse öffnen",
+          "text": "Öffne die Kasse auf diesem oder einem anderen Gerät und kopple es. Den angezeigten Code bestätigst du unter Geräte.",
+          "action": "Kasse öffnen",
+          "devices": "Geräte"
+        },
+        "waiters": {
+          "title": "2. Als Bedienung anmelden",
+          "text": "Melde dich an der Kasse mit einer PIN an, buche ein paar Getränke und Speisen und kassiere mit „Bar (Test)“ oder „Karte (Test)“.",
+          "noPins": "Die PINs wurden beim Anlegen angezeigt. Unter Bedienungen kannst du neue vergeben.",
+          "action": "Bedienungen"
+        },
+        "kitchen": {
+          "title": "3. Küchenanzeige",
+          "text": "Kopple ein zweites Gerät als Anzeige und wähle die Station „Küche“ – bestellte Speisen erscheinen dort.",
+          "action": "Anzeige koppeln"
+        },
+        "phone": {
+          "title": "4. Bestellen per Handy",
+          "text": "Scanne den Code mit dem Handy und sieh dir die Karte so an, wie deine Gäste sie sehen.",
+          "action": "Link öffnen",
+          "qrLabel": "QR-Code zur Bestellseite der Demo"
+        },
+        "tables": {
+          "title": "5. Tische und Helferplan",
+          "text": "Im Festzelt stehen zehn Tische, der Helferplan hat Schichten für Aufbau, Theke, Grill und Kasse.",
+          "tables": "Tische",
+          "shifts": "Helferplan"
+        },
+        "stats": {
+          "title": "6. Statistik",
+          "text": "Dashboard und Berichte zeigen die Testbestellungen der letzten Stunden – wähl dort die Demo aus.",
+          "dashboard": "Dashboard",
+          "reports": "Berichte"
+        }
+      },
+      "foot": "Gefällt dir die Karte? Leg deine eigene Veranstaltung an und übernimm sie als Vorlage. Die Demo kannst du jederzeit löschen.",
+      "template": "Als Vorlage nutzen",
+      "delete": "Demo löschen",
+      "deleteConfirm": {
+        "title": "Demo-Veranstaltung löschen?",
+        "message": "„{name}“ wird mit allen Testbestellungen, Bedienungen, Tischen und dem Helferplan endgültig gelöscht.",
+        "confirm": "Endgültig löschen"
+      },
+      "deleted": "Die Demo-Veranstaltung ist gelöscht."
+    }
   }
 }

@@ -29,12 +29,18 @@ import { EventDuplicateDialog } from './event-duplicate-dialog';
 import { EventFormModal } from './event-form-modal';
 import { EventUnlockDialog } from './event-unlock-dialog';
 import { EventsList } from './events-list';
+import { DemoEventGuide } from '@/components/demo-event/demo-event-guide';
+import { DEMO_GUIDE_ANCHOR } from '@/components/demo-event/demo-event-button';
+import { useDemoEvent } from '@/hooks/use-demo-event';
+import { isDemoEvent } from '@/lib/demo-event';
 
 export function EventsContainer() {
   const t = useTranslations('events');
   const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
+  // „Als Vorlage nutzen“: Anlegen mit der Demo als vorgewählter Vorlage.
+  const [templateSourceId, setTemplateSourceId] = useState<string | null>(null);
   const [editingEvent, setEditingEvent] = useState<Event | null>(null);
   const [deletingEvent, setDeletingEvent] = useState<Event | null>(null);
   const [checkout, setCheckout] = useState<{ event: Event; billing: EventBilling } | null>(null);
@@ -101,6 +107,26 @@ export function EventsContainer() {
   const unlockParam = searchParams.get('unlock');
   const createParam = searchParams.get('create');
   const { data: events } = useEvents(organizationId);
+  const { data: demoEvent } = useDemoEvent(organizationId);
+
+  const showDemoGuide = () => {
+    document.getElementById(DEMO_GUIDE_ANCHOR)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  // Direkt zur Anleitung, wenn der Link aus dem Dashboard (#demo-guide) kam.
+  const scrolledToGuide = useRef(false);
+  useEffect(() => {
+    if (!demoEvent || scrolledToGuide.current) return;
+    if (typeof window !== 'undefined' && window.location.hash === `#${DEMO_GUIDE_ANCHOR}`) {
+      scrolledToGuide.current = true;
+      window.setTimeout(showDemoGuide, 50);
+    }
+  }, [demoEvent]);
+
+  const handleUseAsTemplate = (event: Event) => {
+    setTemplateSourceId(event.id);
+    setIsCreateModalOpen(true);
+  };
   const handledDeepLink = useRef<string | null>(null);
   useEffect(() => {
     if (createParam === '1' && handledDeepLink.current !== 'create') {
@@ -204,10 +230,19 @@ export function EventsContainer() {
   const handleModalClose = () => {
     setIsCreateModalOpen(false);
     setEditingEvent(null);
+    setTemplateSourceId(null);
   };
 
   return (
     <>
+      {demoEvent && (
+        <DemoEventGuide
+          event={demoEvent}
+          organizationId={organizationId}
+          onUseAsTemplate={() => handleUseAsTemplate(demoEvent)}
+        />
+      )}
+
       <EventsList
         onCreateClick={handleCreateClick}
         onEditClick={handleEditClick}
@@ -218,6 +253,8 @@ export function EventsContainer() {
         onSetTestModeClick={handleSetTestModeClick}
         onUnlockClick={deployment.billingEnabled ? setUnlockEvent : undefined}
         activatingEventId={checkingEventId}
+        onUseAsTemplateClick={handleUseAsTemplate}
+        onShowDemoGuide={showDemoGuide}
       />
 
       {duplicatingEvent && (
@@ -248,6 +285,7 @@ export function EventsContainer() {
         isOpen={isCreateModalOpen || !!editingEvent}
         event={editingEvent}
         onClose={handleModalClose}
+        initialCopySourceId={templateSourceId}
       />
 
       <EventCheckoutDialog
@@ -265,7 +303,7 @@ export function EventsContainer() {
             </div>
             <div className="modal__body">
               <p style={{ fontSize: 14, color: 'var(--ink)', opacity: 0.7 }}>
-                {t('deleteConfirm.message')}
+                {isDemoEvent(deletingEvent) ? t('deleteConfirm.demoMessage') : t('deleteConfirm.message')}
               </p>
             </div>
             <div className="modal__foot">

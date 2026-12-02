@@ -900,6 +900,17 @@ export const eventsApi = {
     ),
 };
 
+// Demo-Veranstaltung mit Beispieldaten (eine je Organisation)
+export const demoEventApi = {
+  get: (organizationId: string) =>
+    apiClient.get<ApiResponse<import('@/types/event').Event | null>>(`/organizations/${organizationId}/demo-event`),
+
+  create: (organizationId: string) =>
+    apiClient.post<ApiResponse<import('@/types/event').DemoEventCreateResult>>(`/organizations/${organizationId}/demo-event`),
+
+  delete: (organizationId: string) => apiClient.delete(`/organizations/${organizationId}/demo-event`),
+};
+
 // Billing API (company lookup for "Kauf auf Rechnung")
 export const onboardingApi = {
   status: (organizationId: string) =>

@@ -3,6 +3,7 @@ import { AuthGuard } from '@/components/providers/auth-guard';
 import { TourHost } from '@/components/onboarding/tour-host';
 import { ChangelogDialog } from '@/components/onboarding/changelog-dialog';
 import { LegalReacceptanceDialog } from '@/components/legal/legal-reacceptance-dialog';
+import { DemoEventCreatedHost } from '@/components/demo-event/demo-event-created-host';
 
 import '@/styles/landing.css';
 
@@ -22,6 +23,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             sie liegt fest ueber der Seite. */}
         <TourHost />
         <ChangelogDialog />
+        {/* PINs der Demo nach dem Anlegen — überlebt das Umbauen der Liste. */}
+        <DemoEventCreatedHost />
         {/* Liegt ueber allem anderen, auch ueber den Neuerungen. */}
         <LegalReacceptanceDialog />
         {children}

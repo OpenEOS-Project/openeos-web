@@ -44,6 +44,7 @@ import { Banner, Checkbox, Icon } from '@openeos/ui';
 import { currentEventPhase, phaseMoment } from '@/lib/event-phase';
 import '@/styles/event-tables.css';
 import '@/styles/event-copy.css';
+import { defaultCopySourceId } from '@/lib/demo-event';
 
 // Als Factory, damit die Meldungen ueber next-intl uebersetzt werden —
 // ausserhalb der Komponente gibt es noch kein t().
@@ -79,6 +80,8 @@ interface EventFormModalProps {
   isOpen: boolean;
   event?: Event | null;
   onClose: () => void;
+  /** Vorgewählte Vorlage (z. B. „Demo als Vorlage nutzen“). */
+  initialCopySourceId?: string | null;
 }
 
 const EMPTY_VENUE: EventVenue = { name: '', street: '', zip: '', city: '' };
@@ -100,7 +103,7 @@ const EMPTY_FORM: EventFormData = {
   tablesAreaIds: [],
 };
 
-export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) {
+export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = null }: EventFormModalProps) {
   const t = useTranslations('events');
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
@@ -134,7 +137,8 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
   const { data: allEvents, isLoading: loadingSources } = useAllEvents(isOpen && !isEditing ? organizationId : '');
   const sourceEvents = useMemo(() => eventsByStart(allEvents ?? []), [allEvents]);
   const [chosenSource, setChosenSource] = useState<string | null>(null);
-  const copySourceId = chosenSource ?? sourceEvents[0]?.id ?? '';
+  // Ohne eigene Wahl nie die Demo — die gibt es nur ausdrücklich.
+  const copySourceId = chosenSource ?? initialCopySourceId ?? defaultCopySourceId(sourceEvents);
   const copySource = sourceEvents.find((candidate) => candidate.id === copySourceId);
 
   /* Die Oeffnungstage stehen neben dem Formular, nicht darin: sie haengen am

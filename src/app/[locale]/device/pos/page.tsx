@@ -658,7 +658,10 @@ function PosApp() {
         />
         {notice === 'ended' && <PosEndedBanner />}
         {(notice === 'planned' || notice === 'test') && (
-          <PosTestModeBanner realSalesFrom={notice === 'planned' ? activeEvent?.realSalesFrom : null} />
+          <PosTestModeBanner
+            realSalesFrom={notice === 'planned' ? activeEvent?.realSalesFrom : null}
+            demo={activeEvent?.isDemo === true}
+          />
         )}
         {notice === 'offline' && (
           <Banner tone="danger" icon={<Icon name="wifi-off" />} className="pos-offline">
