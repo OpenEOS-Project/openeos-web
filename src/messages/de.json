@@ -6690,7 +6690,7 @@
       "name": "Cloud-TSE",
       "vendor": "Kassensicherung",
       "description": "Signiert jeden Kassenvorgang nach KassenSichV – Voraussetzung für Bargeld in Deutschland.",
-      "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür die Swissbit Cloud-TSE 2 an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
+      "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür eine nach BSI zertifizierte Cloud-TSE an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
       "screenshots": {
         "status": "Cloud-TSE mit Seriennummer, Signaturen und letztem Export",
         "posReceipt": "Beleg an der Kasse mit TSE-Angaben und QR-Code",
@@ -6942,7 +6942,7 @@
           "manual": "Von Hand",
           "final": "Vor der Abmeldung",
           "deactivation": "Abschluss",
-          "swissbit": "Automatisch (Swissbit)"
+          "swissbit": "Automatisch (Cloud-TSE)"
         },
         "archivedAt": "archiviert {date}",
         "download": "Herunterladen",
@@ -7938,7 +7938,7 @@
       "legacyAccount": "Bestandskonto: Dein Vertrag wurde vor Einführung der Protokollierung geschlossen.",
       "subprocessors": "Unterauftragsverarbeiter (AVV Anhang B)",
       "tseConditionsTitle": "Einsatzbedingungen der Cloud-TSE (Umgebungsschutzkonzept)",
-      "tseConditionsPending": "Der Hersteller der Cloud-TSE (Swissbit) legt fest, unter welchen Bedingungen die TSE eingesetzt werden darf. Die Einsatzbedingungen stellen wir hier bereit, sobald sie vorliegen; halte sie beim Kassieren mit Cloud-TSE ein.",
+      "tseConditionsPending": "Der Hersteller der Cloud-TSE legt fest, unter welchen Bedingungen die TSE eingesetzt werden darf. Die Einsatzbedingungen stellen wir hier bereit, sobald sie vorliegen; halte sie beim Kassieren mit Cloud-TSE ein.",
       "tseConditionsOpen": "Einsatzbedingungen öffnen",
       "dataAct": "Data Act: Standorte, Datenexport und Anbieterwechsel",
       "elsterTitle": "Angaben für die Finanzamt-Meldung (ELSTER)",

@@ -6702,7 +6702,7 @@
       "name": "Cloud TSE",
       "vendor": "Fiscal security",
       "description": "Signs every till transaction under the German KassenSichV – required for cash in Germany.",
-      "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects the Swissbit Cloud TSE 2 for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
+      "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects a BSI-certified cloud TSE for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
       "screenshots": {
         "status": "Cloud TSE with serial number, signatures and last export",
         "posReceipt": "Receipt at the till with TSE data and QR code",
@@ -6954,7 +6954,7 @@
           "manual": "Manual",
           "final": "Before deactivation",
           "deactivation": "Final",
-          "swissbit": "Automatic (Swissbit)"
+          "swissbit": "Automatic (Cloud TSE)"
         },
         "archivedAt": "archived {date}",
         "download": "Download",
@@ -7950,7 +7950,7 @@
       "legacyAccount": "Existing account: your contract was concluded before acceptances were recorded.",
       "subprocessors": "Subprocessors (AVV annex B)",
       "tseConditionsTitle": "Conditions of use of the Cloud-TSE (environmental protection concept)",
-      "tseConditionsPending": "The manufacturer of the Cloud-TSE (Swissbit) defines the conditions under which the TSE may be used. We will provide them here as soon as they are available; follow them when you take payments with the Cloud-TSE.",
+      "tseConditionsPending": "The manufacturer of the Cloud-TSE defines the conditions under which the TSE may be used. We will provide them here as soon as they are available; follow them when you take payments with the Cloud-TSE.",
       "tseConditionsOpen": "Open conditions of use",
       "dataAct": "Data Act: locations, data export and switching",
       "elsterTitle": "Details for the tax office notification (ELSTER)",
