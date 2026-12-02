@@ -259,6 +259,9 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
                 <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ink)', display: 'grid', gap: 4 }}>
                   <li>{t('confirm.consequenceTestMode')}</li>
                   <li>{t('confirm.consequenceReactivate')}</li>
+                  {billing.cancellation.tseWillBeDeactivated && (
+                    <li data-testid="unlock-cancel-tse">{t('confirm.consequenceTse')}</li>
+                  )}
                   {billing.billingEmail && <li>{t('confirm.consequenceEmail', { email: billing.billingEmail })}</li>}
                 </ul>
               </div>
