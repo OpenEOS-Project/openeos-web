@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { FlaskConical } from 'lucide-react';
@@ -8,9 +7,7 @@ import { FlaskConical } from 'lucide-react';
 import { toast } from '@/components/shared/toast';
 import { useCreateDemoEvent, useDemoEvent } from '@/hooks/use-demo-event';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
-import type { DemoEventCreateResult } from '@/types/event';
-
-import { DemoEventCreatedDialog } from './demo-event-created-dialog';
+import { useDemoEventDialog } from '@/stores/demo-event-store';
 
 interface Props {
   organizationId: string;
@@ -33,7 +30,7 @@ export function DemoEventButton({ organizationId, label = 'try', className, onSh
   const apiErrorMessage = useApiErrorMessage();
   const { data: demo, isLoading, isError } = useDemoEvent(organizationId);
   const createDemo = useCreateDemoEvent();
-  const [result, setResult] = useState<DemoEventCreateResult | null>(null);
+  const showResult = useDemoEventDialog((s) => s.show);
 
   // Ältere API ohne Demo-Endpunkt: Knopf weglassen.
   if (!organizationId || isError) return null;
@@ -48,7 +45,7 @@ export function DemoEventButton({ organizationId, label = 'try', className, onSh
 
   const create = async () => {
     try {
-      setResult(await createDemo.mutateAsync({ organizationId }));
+      showResult(await createDemo.mutateAsync({ organizationId }));
     } catch (error) {
       toast.error(apiErrorMessage(error, t('createError')));
     }
@@ -74,16 +71,6 @@ export function DemoEventButton({ organizationId, label = 'try', className, onSh
           <FlaskConical size={14} aria-hidden />
           {createDemo.isPending ? t('creating') : label === 'create' ? t('createButton') : t('tryWithSampleData')}
         </button>
-      )}
-      {result && (
-        <DemoEventCreatedDialog
-          result={result}
-          onClose={() => setResult(null)}
-          onOpenGuide={() => {
-            setResult(null);
-            showGuide();
-          }}
-        />
       )}
     </>
   );
