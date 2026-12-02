@@ -18,11 +18,12 @@ import { Building, ShoppingBag } from 'lucide-react';
 import { Dropdown, DropdownCaption, DropdownOption, Icon, type DataColumn } from '@openeos/ui';
 import { AdminTable } from '@/components/shared/admin-table';
 import '@/styles/admin-table-wave4.css';
-import { DashboardRangeProvider, rangeFor, type RangeKey } from './dashboard-range';
+import { DashboardRangeProvider, rangeFor, withDemoEvent, type RangeKey } from './dashboard-range';
 import { SuperAdminDashboard } from './super-admin-dashboard';
 import { ListEmpty } from '@/components/shared/list-states';
 import type { DashboardWidgetSize } from '@/types/settings';
 import { QuickStartCard } from './onboarding/quick-start-card';
+import { DemoEventGuide } from '@/components/demo-event/demo-event-guide';
 import { OperatingModeHint } from './operating-mode-hint';
 import { SmallBusinessHint } from './small-business-hint';
 import { EventEmergencySupportNotice } from '@/components/shared/event-emergency-support-notice';
@@ -111,8 +112,8 @@ export function DashboardContainer() {
   );
 
   const range = useMemo(
-    () => rangeFor(rangeKey, activeEvent ?? undefined),
-    [rangeKey, activeEvent?.startDate, activeEvent?.endDate],
+    () => withDemoEvent(rangeFor(rangeKey, activeEvent ?? undefined), activeEvent),
+    [rangeKey, activeEvent],
   );
 
   // Fetch today's orders for recent-activity section
@@ -306,6 +307,9 @@ export function DashboardContainer() {
         {/* Ganz oben, solange die Einrichtung laeuft — sie blendet sich
             selbst aus, sobald alle Schritte sitzen. */}
         <QuickStartCard organizationId={organizationId} />
+        {activeEvent?.isDemo && (
+          <DemoEventGuide event={activeEvent} organizationId={organizationId} compact />
+        )}
 
         {/* Land und Bestand: bis ein Admin Land bzw. Betriebsart festgelegt hat. */}
         <OperatingModeHint />

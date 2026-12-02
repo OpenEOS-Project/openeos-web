@@ -2158,12 +2158,14 @@
       "testMode": "Test Mode",
       "openShop": "Open shop",
       "unlock": "Activation",
-      "duplicate": "Duplicate event"
+      "duplicate": "Duplicate event",
+      "useAsTemplate": "Use as template"
     },
     "deleteConfirm": {
       "title": "Delete Event",
       "message": "Are you sure you want to delete this event? This action cannot be undone.",
-      "confirm": "Delete"
+      "confirm": "Delete",
+      "demoMessage": "The demo event will be deleted for good, with all test orders, servers, tables and the helper plan."
     },
     "notifications": {
       "created": "Event created successfully",
@@ -4276,7 +4278,9 @@
       "receiptNote": "Tokens (multi-purpose voucher, not taxable) are not change.",
       "noPrinter": "No receipt printer for this till",
       "done": "Done"
-    }
+    },
+    "demoMode": "Demo event in test mode – sample data, sales don't count",
+    "demoModeShort": "Demo – sales don't count"
   },
   "orders": {
     "title": "Orders",
@@ -5425,7 +5429,11 @@
     "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than €0.",
     "CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
     "EMAIL_CHANGE_LINK_INVALID": "The confirmation link is invalid or has expired.",
-    "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list."
+    "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list.",
+    "DEMO_EVENT_NOT_BILLABLE": "The demo event stays in test mode and cannot be unlocked or activated. Create your own event and use the menu as a template.",
+    "DEMO_EVENT_REAL_SALES_RUNNING": "“{eventName}” is selling right now. You can start the demo once that event is over.",
+    "DEMO_EVENT_HAS_REAL_ORDERS": "The demo event contains real orders and will not be deleted.",
+    "DEMO_EVENT_REQUIRED": "Only demo events can be deleted this way."
   },
   "shifts": {
     "title": "Shift plans",
@@ -7130,7 +7138,9 @@
       "activated": "activated",
       "activateNow": "Activate",
       "testRunningFree": "Test · {used} orders",
-      "activateFree": "Enable selling"
+      "activateFree": "Enable selling",
+      "ownEvent": "Create your own event",
+      "demoHint": "Or look around with sample data first – no setup needed."
     },
     "tour": {
       "title": "Tour",
@@ -8596,5 +8606,87 @@
       "failed": "{count, plural, one {# ticket} other {# tickets}} failed in the last {minutes} minutes – you can reprint them at the till in the order history."
     },
     "link": "Go to printers"
+  },
+  "demoEvent": {
+    "badge": "Demo",
+    "tryWithSampleData": "Try it with sample data",
+    "createButton": "Create demo event",
+    "openDemo": "Open demo",
+    "creating": "Creating …",
+    "createError": "The demo could not be created. Please try again in a moment.",
+    "emptyHint": "Want to look around first? With sample data you can try the till, tables, kitchen and statistics in a minute – free and without real money.",
+    "created": {
+      "title": "Your demo is ready",
+      "existingTitle": "Your demo event",
+      "intro": "“{name}” is ready with {products} products, {tables} tables, a helper plan and {orders} test orders.",
+      "started": "The demo runs in test mode – your tills show it right away.",
+      "notStarted": "Another event is running right now. The demo stays paused until you start it from the guide.",
+      "pinsTitle": "Server PINs",
+      "pinsHint": "Use them to sign in at the till. Keep them in mind – after a reload only this browser shows them until you close it.",
+      "safe": "Everything runs in test mode: no real money, no TSE, nothing counts towards revenue or billing. The demo is deleted automatically after 30 days.",
+      "toGuide": "Open the guide",
+      "close": "Close"
+    },
+    "guide": {
+      "title": "How to try it",
+      "subtitle": "“{name}” is a demo in test mode: no real money, no TSE, nothing counts towards revenue or billing.",
+      "autoDelete": "It will be deleted automatically in {days, plural, =0 {a moment} one {# day} other {# days}}.",
+      "paused": "The demo is paused.",
+      "pausedOther": "The demo is paused because “{name}” is running on the tills.",
+      "start": "Start demo",
+      "startedToast": "The demo now runs in test mode.",
+      "startConfirm": {
+        "title": "Start the demo?",
+        "message": "Your tills will switch to the demo and “{name}” will be paused. You can start “{name}” again under Events afterwards.",
+        "confirm": "Start demo",
+        "cancel": "Cancel"
+      },
+      "steps": {
+        "pos": {
+          "title": "1. Open the till",
+          "text": "Open the till on this or another device and pair it. Confirm the code shown under Devices.",
+          "action": "Open till",
+          "devices": "Devices"
+        },
+        "waiters": {
+          "title": "2. Sign in as a server",
+          "text": "Sign in at the till with a PIN, ring up some drinks and food and take payment with “Cash (test)” or “Card (test)”.",
+          "noPins": "The PINs were shown when the demo was created. You can assign new ones under Servers.",
+          "action": "Servers"
+        },
+        "kitchen": {
+          "title": "3. Kitchen display",
+          "text": "Pair a second device as a display and pick the “Kitchen” station – ordered food shows up there.",
+          "action": "Pair display"
+        },
+        "phone": {
+          "title": "4. Order by phone",
+          "text": "Scan the code with your phone and see the menu the way your guests see it.",
+          "action": "Open link",
+          "qrLabel": "QR code for the demo ordering page"
+        },
+        "tables": {
+          "title": "5. Tables and helper plan",
+          "text": "The festival tent has ten tables, the helper plan has shifts for set-up, bar, grill and till.",
+          "tables": "Tables",
+          "shifts": "Helper plan"
+        },
+        "stats": {
+          "title": "6. Statistics",
+          "text": "Dashboard and reports show the test orders of the last few hours – pick the demo there.",
+          "dashboard": "Dashboard",
+          "reports": "Reports"
+        }
+      },
+      "foot": "Like the menu? Create your own event and use it as a template. You can delete the demo at any time.",
+      "template": "Use as template",
+      "delete": "Delete demo",
+      "deleteConfirm": {
+        "title": "Delete the demo event?",
+        "message": "“{name}” will be deleted for good, with all test orders, servers, tables and the helper plan.",
+        "confirm": "Delete for good"
+      },
+      "deleted": "The demo event has been deleted."
+    }
   }
 }

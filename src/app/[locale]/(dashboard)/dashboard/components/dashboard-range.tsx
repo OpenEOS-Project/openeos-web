@@ -26,7 +26,20 @@ export interface DashboardRange {
    * TypeScript sah nichts davon, weil ueberzaehlige Felder nur bei
    * Objektliteralen geprueft werden, nicht bei Variablen.
    */
-  query: { startDate: string; endDate: string };
+  query: { startDate: string; endDate: string; eventId?: string };
+}
+
+/**
+ * Läuft gerade die Demo-Veranstaltung, zeigt das Dashboard nur sie: Berichte
+ * über „alle Veranstaltungen“ lassen die Beispielbestellungen bewusst weg
+ * (sie zählen nie zum echten Umsatz), mit der Demo ausgewählt erscheinen sie.
+ */
+export function withDemoEvent(
+  range: DashboardRange,
+  event?: { id?: string; isDemo?: boolean } | null,
+): DashboardRange {
+  if (!event?.isDemo || !event.id) return range;
+  return { ...range, query: { ...range.query, eventId: event.id } };
 }
 
 const RangeContext = createContext<DashboardRange | null>(null);

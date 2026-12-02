@@ -107,8 +107,24 @@ export interface Event {
   realSalesUntil?: string | null;
   presaleEnabled?: boolean;
   phaseDetails?: EventPhaseDetails;
+  /**
+   * Demo-Veranstaltung mit Beispieldaten: immer im Testmodus, kostenlos,
+   * nicht freischaltbar, wird nach 30 Tagen gelöscht.
+   */
+  isDemo?: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Antwort von `POST /organizations/:id/demo-event`. */
+export interface DemoEventCreateResult {
+  event: Event;
+  /** false: es gab schon eine Demo (dann ohne PINs). */
+  created: boolean;
+  /** Im Testmodus gestartet; sonst läuft gerade eine andere Veranstaltung. */
+  started: boolean;
+  waiters: Array<{ id: string; name: string; shortName: string | null; role: string; pin: string }>;
+  counts: { categories: number; products: number; tables: number; orders: number; shifts: number };
 }
 
 /** Antwort beim Anlegen mit Vorlage. */

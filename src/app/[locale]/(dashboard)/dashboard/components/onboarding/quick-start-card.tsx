@@ -9,6 +9,7 @@ import { useOnboardingStatus } from '@/hooks/use-onboarding';
 import { useDeployment } from '@/components/providers/setup-provider';
 import { usePreferences, useUpdatePreferences } from '@/hooks/use-user-settings';
 import type { OnboardingStepId } from '@/types/onboarding';
+import { DemoEventButton } from '@/components/demo-event/demo-event-button';
 
 interface Props {
   organizationId: string;
@@ -169,6 +170,19 @@ export function QuickStartCard({ organizationId }: Props) {
                 </span>
               ) : step.done ? (
                 <span className="quick-start__done">{t('done', { count: step.count })}</span>
+              ) : step.id === 'event' ? (
+                /* Zwei Wege zum ersten Fest: selbst anlegen oder erst mit
+                   Beispieldaten schauen (Demo, kostenlos, im Testmodus). */
+                <span className="quick-start__actions">
+                  <button
+                    type="button"
+                    className="btn btn--primary btn--sm"
+                    onClick={() => router.push(ZIELE.event)}
+                  >
+                    {t('ownEvent')}
+                  </button>
+                  <DemoEventButton organizationId={organizationId} />
+                </span>
               ) : (
                 <button
                   type="button"
