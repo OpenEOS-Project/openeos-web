@@ -27,6 +27,9 @@ export type TseEligibilityReason =
   /** Steuernummer/USt-IdNr. oder Anschrift fehlen (DSFinV-K-Stammdaten). */
   | 'TSE_MASTER_DATA_REQUIRED';
 
+/** Grund bei `TSE_TOO_EARLY`. */
+export type TseTooEarlyReason = 'month' | 'cancellation_window';
+
 /** Fehlende Stammdaten bei `TSE_MASTER_DATA_REQUIRED`. */
 export type TseMasterDataField = 'taxNumber' | 'street' | 'zip' | 'city';
 
@@ -35,6 +38,14 @@ export interface TseEligibility {
   reason: TseEligibilityReason | null;
   /** Frühester Tag der Anlage (YYYY-MM-DD, Berlin) bei `TSE_TOO_EARLY`. */
   availableFrom: string | null;
+  /** Genauer Zeitpunkt (ISO) bei `TSE_TOO_EARLY` (ältere API: fehlt). */
+  availableAt?: string | null;
+  /**
+   * Warum noch nicht: `month` = erst im Monat der Veranstaltung,
+   * `cancellation_window` = die Freischaltung lässt sich noch kostenlos
+   * stornieren (bis 7 Tage vor Beginn).
+   */
+  tooEarlyReason?: TseTooEarlyReason | null;
   event: { id: string; name: string; startDate: string } | null;
   /** Bei `TSE_MASTER_DATA_REQUIRED`: was noch fehlt. */
   missing?: TseMasterDataField[];

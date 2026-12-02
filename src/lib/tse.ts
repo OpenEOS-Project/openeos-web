@@ -11,6 +11,7 @@ import type {
   TsePostponement,
   TseReceiptView,
   TseStatus,
+  TseTooEarlyReason,
   TseUnit,
   TseUnitState,
 } from '@/types/tse';
@@ -69,6 +70,13 @@ export type TseSetupStep =
 export interface TseEventCheck {
   event: { id: string; name: string; startDate: string } | null;
   availableFrom: string | null;
+  /** Genauer Zeitpunkt (ISO), ab dem es geht — nur aus der API. */
+  availableAt?: string | null;
+  /**
+   * `cancellation_window`: erst nach der kostenlosen Stornofrist der
+   * Veranstaltung (7 Tage vor Beginn); sonst der Monat der Veranstaltung.
+   */
+  tooEarlyReason?: TseTooEarlyReason | null;
 }
 
 /** Was der Schritt braucht — aus GET …/tse, ergänzt um die Veranstaltungsliste. */
@@ -94,9 +102,16 @@ export function tseEventCheckFromEligibility(
 ): TseEventCheck | undefined {
   if (!eligibility) return undefined;
   if (eligibility.ok || eligibility.reason === 'TSE_TOO_EARLY') {
+    const tooEarly = eligibility.reason === 'TSE_TOO_EARLY';
     return {
       event: eligibility.event,
-      availableFrom: eligibility.reason === 'TSE_TOO_EARLY' ? eligibility.availableFrom : null,
+      availableFrom: tooEarly ? eligibility.availableFrom : null,
+      ...(tooEarly
+        ? {
+            availableAt: eligibility.availableAt ?? null,
+            tooEarlyReason: eligibility.tooEarlyReason ?? 'month',
+          }
+        : {}),
     };
   }
   if (eligibility.reason === 'TSE_REQUIRES_PAID_EVENT') return { event: null, availableFrom: null };
@@ -237,8 +252,12 @@ export interface TseHint {
   action: TseHintAction;
 }
 
-/** Grund → Hinweis mit direkter Aktion (Katalogkarte, Infofenster, Seite, Betriebsart). */
-export function tseHint(step: TseSetupStep): TseHint {
+/**
+ * Grund → Hinweis mit direkter Aktion (Katalogkarte, Infofenster, Seite,
+ * Betriebsart). Bei „zu früh“ entscheidet `tooEarlyReason`, ob der Monat
+ * der Veranstaltung oder die kostenlose Stornofrist wartet.
+ */
+export function tseHint(step: TseSetupStep, tooEarlyReason?: TseTooEarlyReason | null): TseHint {
   switch (step) {
     case 'unavailable':
       return { key: 'unavailable', tone: 'info', action: null };
@@ -255,7 +274,11 @@ export function tseHint(step: TseSetupStep): TseHint {
     case 'master_data':
       return { key: 'masterData', tone: 'warn', action: 'master_data' };
     case 'too_early':
-      return { key: 'tooEarly', tone: 'info', action: null };
+      return {
+        key: tooEarlyReason === 'cancellation_window' ? 'tooEarlyCancellation' : 'tooEarly',
+        tone: 'info',
+        action: null,
+      };
     case 'failed':
       return { key: 'failed', tone: 'danger', action: 'retry' };
     case 'ready':

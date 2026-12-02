@@ -184,6 +184,11 @@ export interface EventUnlockCancellationInfo {
   /** Zeitzone der Organisation — die Frist wird darin angezeigt. */
   timezone: string;
   blockedReason: EventUnlockCancellationBlock | null;
+  /**
+   * Ein Storno jetzt meldet die Cloud-TSE ab (sie läuft, und keine andere
+   * bezahlte Veranstaltung braucht sie). Nur bei `allowed`; ältere API: fehlt.
+   */
+  tseWillBeDeactivated?: boolean;
 }
 
 export type EventRefundStatus = 'pending' | 'succeeded' | 'failed' | 'canceled' | 'requires_action';
@@ -255,6 +260,8 @@ export interface PlatformCancellationPreview {
   invoice?: EventInvoiceSummary | null;
   /** Bisherige Stornos und Kulanzen, neueste zuerst — mit Gutschriften. */
   history?: EventUnlockCancellation[];
+  /** Ein Storno (nicht Kulanz) meldet die Cloud-TSE ab; ältere API: fehlt. */
+  tseWillBeDeactivated?: boolean;
 }
 
 export interface EventUnlockCancellationResult {

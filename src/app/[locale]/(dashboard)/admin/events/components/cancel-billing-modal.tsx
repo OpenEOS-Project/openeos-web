@@ -169,6 +169,12 @@ export function CancelBillingModal({ event, onClose }: CancelBillingModalProps) 
                 </p>
               )}
 
+              {data.tseWillBeDeactivated && plan && !plan.keepsUnlock && (
+                <p style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }} data-testid="cancel-billing-tse">
+                  {t('tseWillBeDeactivated')}
+                </p>
+              )}
+
               <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
                 <legend className="auth-field__label" style={{ marginBottom: 6 }}>{t('amountLabel')}</legend>
                 <ModeOption

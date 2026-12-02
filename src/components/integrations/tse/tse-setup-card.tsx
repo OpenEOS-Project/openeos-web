@@ -69,6 +69,16 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
   const missing: TseMasterDataField[] =
     missingFromCreate ?? (setup.input.masterDataMissing.length > 0 ? setup.input.masterDataMissing : ['taxNumber', 'street', 'zip', 'city']);
   const reasonProblem = reasonError(reason);
+  // „Zu früh“: neben dem gesperrten Knopf, ab wann es geht.
+  const eventCheck = setup.eventCheck;
+  const tooEarlyNote =
+    step !== 'too_early' || !eventCheck
+      ? null
+      : eventCheck.tooEarlyReason === 'cancellation_window' && eventCheck.availableAt
+        ? t('createFromCancellation', { date: formatDateTime(eventCheck.availableAt) })
+        : eventCheck.availableFrom
+          ? t('createFrom', { date: formatDate(eventCheck.availableFrom) })
+          : null;
 
   const enableSwitch = (
     <label className="tse-hint__switch">
@@ -97,6 +107,21 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
         setReason('');
       },
       onError: (error) => {
+        // Noch in der kostenlosen Stornofrist: eigener Text mit Datum und Uhrzeit.
+        if (
+          error instanceof ApiException &&
+          (error.reason ?? error.code) === 'TSE_TOO_EARLY' &&
+          error.params?.reason === 'cancellation_window' &&
+          typeof error.params.availableAt === 'string'
+        ) {
+          toast.error(
+            t('tooEarlyCancellation', {
+              date: formatDateTime(error.params.availableAt),
+              name: typeof error.params.eventName === 'string' ? error.params.eventName : '',
+            }),
+          );
+          return;
+        }
         if (error instanceof ApiException && (error.reason ?? error.code) === 'TSE_MASTER_DATA_REQUIRED') {
           const raw = error.params?.missing;
           const list = typeof raw === 'string' ? raw.split(',').map((v) => v.trim()).filter(Boolean) : [];
@@ -198,7 +223,11 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
               >
                 {create.isPending ? t('starting') : step === 'failed' ? t('retry') : t('createNow')}
               </button>
-              {!canCreate && <span className="tse-muted">{t('createDisabled')}</span>}
+              {!canCreate && (
+                <span className="tse-muted" data-testid="tse-create-disabled-note">
+                  {tooEarlyNote ?? t('createDisabled')}
+                </span>
+              )}
               {canCreate && <span className="tse-muted">{t('costNote')}</span>}
             </div>
           </>

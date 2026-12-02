@@ -322,10 +322,67 @@ test.describe('Cloud-TSE paid event check', () => {
     ).toEqual({
       event,
       availableFrom: '2026-12-01',
+      availableAt: null,
+      tooEarlyReason: 'month',
     });
     expect(
       tseEventCheckFromEligibility({ ok: true, reason: null, availableFrom: null, event })
     ).toEqual({ event, availableFrom: null });
+  });
+
+  test('passes on the free-cancellation window (manual creation from 7 days before)', () => {
+    const event = { id: 'e', name: 'Fest', startDate: '2026-12-20T17:00:00.000Z' };
+    const check = tseEventCheckFromEligibility({
+      ok: false,
+      reason: 'TSE_TOO_EARLY',
+      availableFrom: '2026-12-13',
+      availableAt: '2026-12-13T17:00:00.000Z',
+      tooEarlyReason: 'cancellation_window',
+      event,
+    });
+    expect(check).toEqual({
+      event,
+      availableFrom: '2026-12-13',
+      availableAt: '2026-12-13T17:00:00.000Z',
+      tooEarlyReason: 'cancellation_window',
+    });
+    // Knopf gesperrt, Hinweis mit eigenem Text.
+    expect(
+      tseSetupStepFrom({
+        available: true,
+        integrationEnabled: true,
+        country: 'DE',
+        events: check,
+        masterDataMissing: [],
+        unitState: null,
+      })
+    ).toBe('too_early');
+    expect(tseHint('too_early', 'cancellation_window')).toEqual({
+      key: 'tooEarlyCancellation',
+      tone: 'info',
+      action: null,
+    });
+    expect(tseHint('too_early', 'month').key).toBe('tooEarly');
+  });
+
+  test('cancellation-window texts exist in German and English (informal, with the date)', () => {
+    for (const messages of [de, en]) {
+      const tse = messages.integrations.tse;
+      for (const field of ['short', 'title', 'text'] as const) {
+        expect(tse.hint.tooEarlyCancellation[field]).toContain('{date}');
+      }
+      expect(tse.setup.check.setupFromCancellation).toContain('{date}');
+      expect(tse.setup.createFromCancellation).toContain('{date}');
+      expect(tse.setup.createFrom).toContain('{date}');
+      expect(tse.setup.tooEarlyCancellation).toContain('{name}');
+      expect(messages.events.unlock.confirm.consequenceTse).toBeTruthy();
+      expect(messages.admin.events.cancelBilling.tseWillBeDeactivated).toBeTruthy();
+    }
+    expect(de.integrations.tse.setup.tooEarlyCancellation).toBe(
+      'Die Cloud-TSE kannst du ab dem {date} anlegen. Bis dahin kannst du die Veranstaltung „{name}“ noch kostenlos stornieren.'
+    );
+    expect(de.integrations.tse.hint.tooEarlyCancellation.text).toContain('kostenlos stornieren');
+    expect(de.integrations.tse.setup.autoNote).toContain('7 Tage vor Beginn');
   });
 
   test('mirrors the API rule from the event list', () => {
