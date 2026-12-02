@@ -146,6 +146,7 @@
 .demo-guide__foot .demo-guide__actions {
   margin-top: 0;
 }
+.landing .demo-guide__delete,
 .demo-guide__delete {
   color: var(--error, var(--danger, #dc2626));
 }

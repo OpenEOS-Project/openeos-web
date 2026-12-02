@@ -7,6 +7,7 @@ import { forgetDemoPins, rememberDemoPins } from '@/lib/demo-event';
 
 import { eventKeys } from './use-events';
 import { onboardingKeys } from './use-onboarding';
+import { reportKeys } from './use-reports';
 
 export const demoEventKeys = {
   all: ['demo-event'] as const,
@@ -34,6 +35,9 @@ function invalidateEventViews(queryClient: ReturnType<typeof useQueryClient>, or
   queryClient.invalidateQueries({ queryKey: eventKeys.active(organizationId) });
   queryClient.invalidateQueries({ queryKey: onboardingKeys.status(organizationId) });
   queryClient.invalidateQueries({ queryKey: demoEventKeys.detail(organizationId) });
+  // Dashboard und Berichte: die Beispielbestellungen kommen bzw. gehen.
+  queryClient.invalidateQueries({ queryKey: ['orders', organizationId] });
+  queryClient.invalidateQueries({ queryKey: reportKeys.all });
 }
 
 export function useCreateDemoEvent() {
