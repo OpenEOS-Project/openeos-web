@@ -2460,7 +2460,7 @@
       "badge": "Permanent operation",
       "since": "since {date}",
       "ended": "{start} – {end}",
-      "hint": "Permanent operation · new business day daily at {time}",
+      "hint": "Day changes at {time}",
       "end": {
         "action": "End permanent operation",
         "title": "End permanent operation",

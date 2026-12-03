@@ -1880,7 +1880,7 @@
       "badge": "Dauerbetrieb",
       "since": "seit {date}",
       "ended": "{start} – {end}",
-      "hint": "Dauerbetrieb · neuer Geschäftstag täglich um {time} Uhr",
+      "hint": "Tageswechsel {time} Uhr",
       "end": {
         "action": "Dauerbetrieb beenden",
         "title": "Dauerbetrieb beenden",
