@@ -526,8 +526,10 @@
       "period": {
         "today": "today",
         "week": "last 7 days",
-        "event": "event"
-      }
+        "event": "event",
+        "month": "this month"
+      },
+      "month": "Month"
     },
     "tile": {
       "move": "Move {label}",
@@ -2123,7 +2125,21 @@
         "openingHoursHint": "An end time before the start time means the shop stays open past midnight. Days without a checkmark stay closed. In test mode the shop is reachable regardless of the opening hours. Before sales start the shop only takes orders with pre-sale, after the event ends not at all.",
         "serviceFee": "Service fee",
         "serviceFeeUnit": "EUR per order",
-        "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee."
+        "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee.",
+        "weekly": {
+          "title": "Opening hours per weekday",
+          "hint": "Applies every week and rolls forward automatically. With no day ticked, the shop is open around the clock while the event is running.",
+          "dayOpen": "Open on {day}",
+          "days": {
+            "mon": "Mon",
+            "tue": "Tue",
+            "wed": "Wed",
+            "thu": "Thu",
+            "fri": "Fri",
+            "sat": "Sat",
+            "sun": "Sun"
+          }
+        }
       },
       "tables": {
         "allAreas": "All areas",
@@ -2164,6 +2180,18 @@
         "city": "City",
         "incomplete": "Please enter name, street, postcode and city of the venue.",
         "hint": "For the tax office notification (business premises of the register). Without it, your organization's address applies."
+      },
+      "schedule": {
+        "label": "Type",
+        "period": "Time period",
+        "permanent": "Permanent operation",
+        "periodHint": "Festival, tournament, market: start and end are fixed.",
+        "permanentHint": "Club house, kiosk, canteen: runs without an end and sells every day. A new business day starts daily at {time} – daily closing, cash book and reports work per business day.",
+        "since": "Running since",
+        "endedOn": "Permanent operation ended – last business day {date}.",
+        "reopen": "Reopen",
+        "reopenPending": "Will be reopened (without an end) when you save.",
+        "switchToPeriod": "Switching to a period needs an end date."
       }
     },
     "status": {
@@ -2427,6 +2455,24 @@
       "success": "“{name}” created: {products} products, {plans, plural, one {one shift plan} other {# shift plans}}.",
       "skippedShiftPlans": "Shift plans were not taken over – you don’t have the “Shift plans” permission.",
       "skippedWaiters": "Servers were not taken over – you don’t have the “Servers” permission."
+    },
+    "permanent": {
+      "badge": "Permanent operation",
+      "since": "since {date}",
+      "ended": "{start} – {end}",
+      "hint": "Day changes at {time}",
+      "end": {
+        "action": "End permanent operation",
+        "title": "End permanent operation",
+        "description": "“{name}” gets an end date. After the last business day the till still accepts orders for {grace} hours, then no new ones – you can still settle open tables. You can reopen it later.",
+        "lastDay": "Last business day",
+        "confirm": "End",
+        "success": "Permanent operation ended – last business day {date}."
+      },
+      "reopen": {
+        "action": "Reopen permanent operation",
+        "success": "Permanent operation is running again."
+      }
     }
   },
   "categories": {
@@ -5522,7 +5568,11 @@
     "DEMO_EVENT_REAL_SALES_RUNNING": "“{eventName}” is selling right now. You can start the demo once that event is over.",
     "DEMO_EVENT_HAS_REAL_ORDERS": "The demo event contains real orders and will not be deleted.",
     "DEMO_EVENT_REQUIRED": "Only demo events can be deleted this way.",
-    "SUPPORT_TICKET_NOT_FOUND": "This request does not exist or you may not see it."
+    "SUPPORT_TICKET_NOT_FOUND": "This request does not exist or you may not see it.",
+    "PERMANENT_EVENT_SELF_HOSTED_ONLY": "Permanent operation is only available on a self-hosted installation.",
+    "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Permanent operation has no end date – end it later instead.",
+    "EVENT_END_DATE_REQUIRED": "Without permanent operation the event needs an end date.",
+    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "The demo event cannot run in permanent operation."
   },
   "shifts": {
     "title": "Shift plans",
@@ -6378,7 +6428,10 @@
       "yesterday": "Yesterday",
       "all": "All time",
       "from": "From",
-      "to": "To"
+      "to": "To",
+      "week": "This week",
+      "month": "This month",
+      "businessDays": "Business days from {time}"
     },
     "kpi": {
       "revenue": "Total revenue",
@@ -7300,7 +7353,8 @@
       "test": "Test mode",
       "activateHint": "Click to activate",
       "plannedFrom": "Planned · from {date} {time}",
-      "ended": "Ended"
+      "ended": "Ended",
+      "permanent": "Permanent operation"
     },
     "pendingInvitations": "{count, plural, one {# pending invitation} other {# pending invitations}}",
     "language": "Language",

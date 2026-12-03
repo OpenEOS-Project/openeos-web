@@ -22,7 +22,8 @@ import {
 import { ListEmpty } from '@/components/shared/list-states';
 import { useOperatingMode } from '@/hooks/use-operating-mode';
 
-import { ReportsFilterBar, type ReportsFilter, type TimeRange } from './reports-filter-bar';
+import { ReportsFilterBar, withTimeRange, type ReportsFilter, type TimeRange } from './reports-filter-bar';
+import { useDeployment } from '@/components/providers/setup-provider';
 import { ReportsKpiCards } from './reports-kpi-cards';
 import { ReportsProductsTable } from './reports-products-table';
 import { ReportsPaymentsTable } from './reports-payments-table';
@@ -52,6 +53,7 @@ export function ReportsContainer() {
 
   const { data: events = [], isLoading: eventsLoading } = useEvents(organizationId);
   const { data: activeEvent } = useActiveEvent(organizationId);
+  const dayStartHour = useDeployment().businessDayStartHour;
 
   const [filter, setFilter] = useState<ReportsFilter>(() => {
     const { startDate, endDate } = getTodayRange();
@@ -62,8 +64,19 @@ export function ReportsContainer() {
   const activeEventId = activeEvent?.id;
   useEffect(() => {
     if (activeEventId) {
-      setFilter((prev) => (prev.eventId === '' ? { ...prev, eventId: activeEventId } : prev));
+      // Dauerbetrieb: „Heute“ als Geschäftstag statt Kalendertag.
+      setFilter((prev) =>
+        prev.eventId === ''
+          ? withTimeRange(
+              { ...prev, eventId: activeEventId },
+              prev.timeRange,
+              activeEvent,
+              activeEvent?.phaseDetails?.dayStartHour ?? dayStartHour,
+            )
+          : prev,
+      );
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur beim ersten Laden der laufenden Veranstaltung
   }, [activeEventId]);
 
   const reportQuery = useMemo(
@@ -71,8 +84,9 @@ export function ReportsContainer() {
       eventId: filter.eventId || undefined,
       startDate: filter.startDate || undefined,
       endDate: filter.endDate || undefined,
+      businessDays: filter.businessDays || undefined,
     }),
-    [filter.eventId, filter.startDate, filter.endDate],
+    [filter.eventId, filter.startDate, filter.endDate, filter.businessDays],
   );
 
   const salesReport = useSalesReport(organizationId, reportQuery);
@@ -108,6 +122,7 @@ export function ReportsContainer() {
         events={events}
         eventsLoading={eventsLoading}
         onChange={setFilter}
+        dayStartHour={dayStartHour}
         actions={
           <PdfExportButton
             organizationName={currentOrganization?.organization?.name}

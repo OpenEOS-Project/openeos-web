@@ -2,6 +2,7 @@
 
 import { createContext, useContext, useMemo } from 'react';
 import { addDays, todayKey, toDayKey } from '@/utils/calendar-date';
+import { businessDayBounds, businessDayKey, businessRangeKeys } from '@/lib/business-day';
 
 /**
  * Zeitraum des Dashboards.
@@ -11,7 +12,8 @@ import { addDays, todayKey, toDayKey } from '@/utils/calendar-date';
  * seinen eigenen Stichtag berechnet. Der Zeitraum kommt jetzt von oben.
  */
 
-export type RangeKey = 'today' | 'week' | 'event';
+/** `month` nur im Dauerbetrieb — dort ersetzt er „Veranstaltung“, die kein Ende hat. */
+export type RangeKey = 'today' | 'week' | 'event' | 'month';
 
 export interface DashboardRange {
   /** Welcher Zeitraum gewaehlt ist — die Widgets beschriften sich danach. */
@@ -44,9 +46,30 @@ export function withDemoEvent(
 
 const RangeContext = createContext<DashboardRange | null>(null);
 
-export function rangeFor(key: RangeKey, event?: { startDate?: string | null; endDate?: string | null }): DashboardRange {
+export function rangeFor(
+  key: RangeKey,
+  event?: {
+    startDate?: string | null;
+    endDate?: string | null;
+    isPermanent?: boolean;
+    phaseDetails?: { dayStartHour?: number } | null;
+  },
+  dayStartHour?: number,
+  now: Date = new Date(),
+): DashboardRange {
+  /* Dauerbetrieb: Geschäftstage (Tageswechsel, Standard 6 Uhr) als
+     Zeitpunkte — „heute“ reicht bis morgen früh, die Nacht zählt mit.
+     Zeitpunkte statt reiner Daten, weil auch die Bestellliste sie nimmt. */
+  if (event?.isPermanent) {
+    const hour = event.phaseDetails?.dayStartHour ?? dayStartHour;
+    const today = businessDayKey(now, hour);
+    const effective: RangeKey = key === 'event' ? 'month' : key;
+    const start =
+      effective === 'week' ? addDays(today, -6) : effective === 'month' ? businessRangeKeys('month', today).start : today;
+    return { key: effective, query: businessDayBounds(start, today, hour) };
+  }
   // Lokale Kalendertage — nicht über toISOString, das UTC nimmt.
-  const heute = todayKey();
+  const heute = todayKey(now);
   if (key === 'week') {
     return { key, query: { startDate: addDays(heute, -6), endDate: heute } };
   }
@@ -61,6 +84,9 @@ export function rangeFor(key: RangeKey, event?: { startDate?: string | null; end
         endDate: toDayKey(event.endDate ?? event.startDate),
       },
     };
+  }
+  if (key === 'month') {
+    return { key, query: { startDate: businessRangeKeys('month', heute).start, endDate: heute } };
   }
   /* Ohne laufende Veranstaltung faellt 'event' auf heute zurueck — dann
      ist auch die Beschriftung 'heute', sonst behauptete sie einen

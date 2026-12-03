@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { Icon, type DataColumn, type RowAction } from '@openeos/ui';
-import { BadgeCheck, Building, ExternalLink, FlaskConical, Pause, Play } from 'lucide-react';
+import { BadgeCheck, Building, CalendarCheck, CalendarClock, ExternalLink, FlaskConical, Pause, Play } from 'lucide-react';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 
 import { useEvents } from '@/hooks/use-events';
@@ -17,6 +17,9 @@ import type { Event } from '@/types';
 import { DemoBadge } from '@/components/demo-event/demo-badge';
 import { DemoEventButton } from '@/components/demo-event/demo-event-button';
 import { isDemoEvent } from '@/lib/demo-event';
+import { isOpenPermanent, isPermanentEvent } from '@/lib/business-day';
+import { PermanentBadge, usePermanentDateLabel } from '@/components/events/permanent-event';
+import { useDeployment } from '@/components/providers/setup-provider';
 
 interface EventsListProps {
   onCreateClick: () => void;
@@ -37,6 +40,10 @@ interface EventsListProps {
   onUseAsTemplateClick?: (event: Event) => void;
   /** Zur Anleitung der Demo (steht über der Liste). */
   onShowDemoGuide?: () => void;
+  /** Dauerbetrieb beenden (letzter Geschäftstag). */
+  onEndPermanentClick?: (event: Event) => void;
+  /** Beendeten Dauerbetrieb wieder öffnen. */
+  onReopenPermanentClick?: (event: Event) => void;
 }
 
 export function EventsList({
@@ -51,11 +58,15 @@ export function EventsList({
   activatingEventId,
   onUseAsTemplateClick,
   onShowDemoGuide,
+  onEndPermanentClick,
+  onReopenPermanentClick,
 }: EventsListProps) {
   const t = useTranslations('events');
   const tCommon = useTranslations('common');
   const tDemo = useTranslations('demoEvent');
   const locale = useIntlLocale();
+  const permanentDateLabel = usePermanentDateLabel();
+  const permanentAllowed = useDeployment().permanentEvents === true;
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
 
@@ -144,6 +155,10 @@ export function EventsList({
               <span className="events-list__demo-title">
                 {event.name} <DemoBadge />
               </span>
+            ) : isPermanentEvent(event) ? (
+              <span className="events-list__demo-title">
+                {event.name} <PermanentBadge />
+              </span>
             ) : (
               event.name
             )
@@ -172,7 +187,7 @@ export function EventsList({
       header: t('table.date'),
       mobile: 'meta',
       className: 'events-list__date',
-      cell: (event) => formatDateTime(event.startDate, event.endDate),
+      cell: (event) => permanentDateLabel(event) ?? formatDateTime(event.startDate, event.endDate),
     },
     {
       // Telefon: der Phasenhinweis als eigener Teil der zweiten Zeile.
@@ -218,6 +233,20 @@ export function EventsList({
       icon: <BadgeCheck />,
       hidden: !onUnlockClick || !isUnlocked(event) || isDemoEvent(event),
       onClick: () => onUnlockClick?.(event),
+    },
+    {
+      id: 'endPermanent',
+      label: t('permanent.end.action'),
+      icon: <CalendarCheck />,
+      hidden: !onEndPermanentClick || !isOpenPermanent(event),
+      onClick: () => onEndPermanentClick?.(event),
+    },
+    {
+      id: 'reopenPermanent',
+      label: t('permanent.reopen.action'),
+      icon: <CalendarClock />,
+      hidden: !onReopenPermanentClick || !permanentAllowed || !isPermanentEvent(event) || isOpenPermanent(event),
+      onClick: () => onReopenPermanentClick?.(event),
     },
     {
       id: 'shop',

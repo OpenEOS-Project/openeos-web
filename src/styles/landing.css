@@ -2163,7 +2163,6 @@ body:has(.landing) {
   background: #f5b544;
   color: #5a3d05;
 }
-
 .landing .app-sidebar__group {
   display: flex;
   flex-direction: column;

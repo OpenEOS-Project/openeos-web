@@ -566,7 +566,9 @@ export function AppSidebar() {
                 {activePhase === 'planned' && activeEvent?.realSalesFrom
                   ? t('activeEvent.plannedFrom', phaseMoment(activeEvent.realSalesFrom, intlLocale))
                   : activePhase === 'active'
-                    ? t('activeEvent.active')
+                    ? activeEvent?.isPermanent && !activeEvent.endDate
+                      ? t('activeEvent.permanent')
+                      : t('activeEvent.active')
                     : activePhase === 'ended'
                       ? t('activeEvent.ended')
                       : activePhase === 'test'

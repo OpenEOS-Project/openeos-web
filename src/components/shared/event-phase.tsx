@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 import { EVENT_PHASE_BADGE, phaseMoment, useEventPhase } from '@/lib/event-phase';
 import type { Event } from '@/types/event';
+import { formatDayStartHour } from '@/lib/business-day';
 
 type PhaseEvent = Pick<
   Event,
@@ -26,12 +27,17 @@ export function EventPhaseBadge({ event }: { event: PhaseEvent }) {
  */
 export function useEventPhaseHint(event: PhaseEvent | null | undefined): string | null {
   const t = useTranslations('events.phase');
+  const tPermanent = useTranslations('events.permanent');
   const locale = useIntlLocale();
   const phase = useEventPhase(event);
   if (!event || !phase) return null;
   if (phase === 'planned' && event.realSalesFrom) {
     const values = phaseMoment(event.realSalesFrom, locale);
     return event.presaleEnabled ? t('hint.plannedPresale', values) : t('hint.planned', values);
+  }
+  // Dauerbetrieb ohne Ende: kein „Verkauf bis …“, nur der Tageswechsel.
+  if (phase === 'active' && event.phaseDetails?.openEnded) {
+    return tPermanent('hint', { time: formatDayStartHour(event.phaseDetails.dayStartHour ?? 6) });
   }
   if (phase === 'active' && event.realSalesUntil && event.phaseDetails?.datePhases) {
     return t('hint.active', phaseMoment(event.realSalesUntil, locale));
