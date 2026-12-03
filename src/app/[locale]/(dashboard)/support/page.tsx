@@ -1,7 +1,9 @@
+import { Suspense } from 'react';
+
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
-import { SupportChat } from './components/support-chat';
+import { SupportArea } from './components/support-area';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('support');
@@ -14,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function SupportPage() {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-      <SupportChat />
+      <Suspense>
+        <SupportArea />
+      </Suspense>
     </div>
   );
 }

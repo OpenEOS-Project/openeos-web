@@ -1582,6 +1582,23 @@
       "input": {
         "placeholder": "Write a reply…",
         "send": "Send"
+      },
+      "tickets": {
+        "title": "Tickets (Zammad)",
+        "description": "Requests from the app and the website become tickets in Zammad – replies are written there. This list shows which ticket belongs to which organization.",
+        "outboxPending": "{count, plural, one {# message is} other {# messages are}} waiting for delivery to Zammad.",
+        "outboxUndelivered": "{count, plural, one {# message went} other {# messages went}} out by email instead of Zammad (or not at all – see the log).",
+        "empty": "No tickets yet.",
+        "website": "Website",
+        "openInZammad": "Open in Zammad",
+        "columns": {
+          "ticket": "Ticket",
+          "organization": "Organization",
+          "status": "Status",
+          "updated": "Updated"
+        },
+        "legacyTitle": "Earlier support chats",
+        "legacyHint": "Read-only. Reply in Zammad."
       }
     },
     "reports": {
@@ -1672,7 +1689,11 @@
       "notNotified": "not delivered",
       "notNotifiedHint": "No notification went out — check the recipient address in settings.",
       "forbidden": "Your account is not permitted to see this. Messages are for platform administrators only.",
-      "error": "The messages could not be loaded. Please try again later."
+      "error": "The messages could not be loaded. Please try again later.",
+      "ticket": "Ticket #{number}",
+      "ticketPending": "Ticket being delivered",
+      "ticketMailed": "forwarded by email",
+      "openInZammad": "Open in Zammad"
     },
     "events": {
       "title": "Events & billing",
@@ -3242,7 +3263,67 @@
     },
     "emergency": {
       "title": "Emergency support on your event day:",
-      "text": "Only for critical problems during your booked event, e.g. the till fails. Otherwise please use the support chat or e-mail."
+      "text": "Only for critical problems during your booked event, e.g. the till fails. Otherwise please send a request here in support or by e-mail."
+    },
+    "tickets": {
+      "newRequest": "New request",
+      "scopeOrganization": "You see all requests of your organization.",
+      "scopeOwn": "You see your own requests. Admins see all requests of the organization.",
+      "sections": {
+        "open": "Open ({count})",
+        "done": "Done ({count})",
+        "earlier": "Earlier"
+      },
+      "empty": {
+        "title": "No requests yet",
+        "description": "Ask your first question – we reply here and by email."
+      },
+      "status": {
+        "new": "Received",
+        "open": "In progress",
+        "pending": "Awaiting reply",
+        "closed": "Done"
+      },
+      "delivery": {
+        "pending": "Being delivered",
+        "mailed": "Forwarded by email"
+      },
+      "updated": "Updated {time}",
+      "createdBy": "by {name}",
+      "back": "Overview",
+      "select": {
+        "title": "Select a request",
+        "description": "Or ask us something new."
+      },
+      "legacyChat": {
+        "title": "Earlier support chat",
+        "meta": "{count, plural, one {# message} other {# messages}} · read-only",
+        "hint": "History from the earlier support chat. Please ask new questions as a new request."
+      },
+      "form": {
+        "title": "New request",
+        "subject": "Subject (optional)",
+        "subjectPlaceholder": "What is it about?",
+        "message": "Your message",
+        "messagePlaceholder": "What did you want to do, and what happened instead?",
+        "hint": "Helpful: what you wanted to do, what happened instead, on which device and roughly when. We reply here and by email to {email}.",
+        "submit": "Send request",
+        "cancel": "Cancel",
+        "sent": "Request sent",
+        "queued": "Request saved – it will be delivered as soon as our ticket system is reachable."
+      },
+      "conversation": {
+        "you": "You",
+        "support": "OpenEOS Support",
+        "viaEmail": "by email",
+        "pendingMessage": "being delivered",
+        "mailedMessage": "forwarded by email",
+        "historyUnavailable": "The history is not available right now. Your messages are not lost.",
+        "replyPlaceholder": "Write a reply…",
+        "send": "Send",
+        "reopenHint": "This request is done. Replying reopens it.",
+        "attachmentFailed": "The attachment could not be loaded."
+      }
     }
   },
   "members": {
@@ -5433,7 +5514,8 @@
     "DEMO_EVENT_NOT_BILLABLE": "The demo event stays in test mode and cannot be unlocked or activated. Create your own event and use the menu as a template.",
     "DEMO_EVENT_REAL_SALES_RUNNING": "“{eventName}” is selling right now. You can start the demo once that event is over.",
     "DEMO_EVENT_HAS_REAL_ORDERS": "The demo event contains real orders and will not be deleted.",
-    "DEMO_EVENT_REQUIRED": "Only demo events can be deleted this way."
+    "DEMO_EVENT_REQUIRED": "Only demo events can be deleted this way.",
+    "SUPPORT_TICKET_NOT_FOUND": "This request does not exist or you may not see it."
   },
   "shifts": {
     "title": "Shift plans",
