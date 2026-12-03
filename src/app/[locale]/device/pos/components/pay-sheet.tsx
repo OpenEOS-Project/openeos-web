@@ -1,5 +1,6 @@
 'use client';
 
+import { usePosDemo } from '../hooks/use-pos-demo';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import {
@@ -167,6 +168,8 @@ export function PaySheet({
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
   const formatPrice = useFormatPrice();
+  // Demo-Veranstaltung: wird nie aktiviert — eigener Hinweis ohne „gelöscht“.
+  const demo = usePosDemo();
   const compact = usePosCompact();
   const cashless = !useDeviceOperatingMode().cashAllowed;
   const deviceSettings = useDeviceStore((s) => s.settings);
@@ -596,7 +599,7 @@ export function PaySheet({
       <>
         {method === 'test_cash' && (
           <Banner tone="info" icon={<Icon name="info" />} title={t('testTitle')}>
-            {t('testCashText')}
+            {demo ? t('testDemoText') : t('testCashText')}
           </Banner>
         )}
         <div className="oe-given">
@@ -630,7 +633,15 @@ export function PaySheet({
     );
   } else if (method === 'test_card') {
     right = (
-      <Prompt icon="card" title={t('testCardTitle')} text={t('testCardText', { amount: formatPrice(moneyDue) })} />
+      <Prompt
+        icon="card"
+        title={t('testCardTitle')}
+        text={
+          demo
+            ? t('testCardDemoText', { amount: formatPrice(moneyDue) })
+            : t('testCardText', { amount: formatPrice(moneyDue) })
+        }
+      />
     );
   } else if (method === 'card' && card === 'manual') {
     right = <Prompt icon="card" title={t('cardManualTitle')} text={t('cardManualText', { amount: formatPrice(moneyDue) })} />;
