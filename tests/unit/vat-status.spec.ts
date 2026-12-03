@@ -1,6 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-import { isVatStatusClosingError, smallBusinessNotice, vatStatusNeedsClosing } from '@/lib/vat-status';
+import {
+  isVatStatusClosingError,
+  smallBusinessLimitsApply,
+  smallBusinessNotice,
+  vatRatesText,
+  vatStatusNeedsClosing,
+} from '@/lib/vat-status';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 import { ApiException } from '@/types/api';
@@ -75,6 +81,37 @@ test.describe('Kleinunternehmergrenze im Dashboard', () => {
         expect(texts[key].title).toBeTruthy();
         expect(texts[key].text).toContain('{revenue}');
       }
+    }
+  });
+});
+
+test.describe('Steuerstatus: Länder', () => {
+  test('small-business limits (§ 19 UStG) apply to German organizations only', () => {
+    expect(smallBusinessLimitsApply('DE')).toBe(true);
+    expect(smallBusinessLimitsApply('de')).toBe(true);
+    // Bestand ohne Land stammt aus Deutschland.
+    expect(smallBusinessLimitsApply(undefined)).toBe(true);
+    expect(smallBusinessLimitsApply('')).toBe(true);
+    expect(smallBusinessLimitsApply('AT')).toBe(false);
+    expect(smallBusinessLimitsApply('CH')).toBe(false);
+  });
+
+  test('VAT rates come from the country, not a fixed 7/19 %', () => {
+    expect(vatRatesText('DE', 'de')).toBe('7 % oder 19 %');
+    expect(vatRatesText(undefined, 'en')).toBe('7 % or 19 %');
+    expect(vatRatesText('AT', 'de')).toBe('10 % oder 20 %');
+    expect(vatRatesText('CH', 'de')).toBe('2,6 % oder 8,1 %');
+    expect(vatRatesText('BE', 'en')).toBe('6 %, 12 %, or 21 %');
+    // Ohne geprüfte Sätze: neutraler Text.
+    expect(vatRatesText('ZZ', 'de')).toBeNull();
+  });
+
+  test('dialog texts carry the rates placeholder instead of fixed rates', () => {
+    for (const messages of [de, en]) {
+      const texts = messages.settings.organizationGeneral.vatStatus;
+      expect(texts.toLiable.effect).toContain('{rates}');
+      expect(texts.toLiable.effectNeutral).not.toMatch(/\d+ ?%/);
+      expect(texts.toExempt.effect).not.toMatch(/\d+ ?%/);
     }
   });
 });

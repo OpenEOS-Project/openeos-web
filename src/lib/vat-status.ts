@@ -3,6 +3,7 @@
  * Wechsel mit Cloud-TSE und Hinweis auf die Umsatzgrenzen
  * (Steuerberater 2026-11-10, Fragen 9/10).
  */
+import { countryTaxRates } from '@/lib/tax-rates';
 import { ApiException } from '@/types/api';
 import type { Organization } from '@/types/organization';
 import type { SmallBusinessStatus } from '@/types/report';
@@ -27,6 +28,34 @@ export function vatStatusNeedsClosing(
 
 export function isVatStatusClosingError(error: unknown): boolean {
   return error instanceof ApiException && error.reason === VAT_STATUS_CLOSING_REASON;
+}
+
+/**
+ * Gelten die deutschen Kleinunternehmer-Grenzen (§ 19 UStG: 25.000 € im
+ * Vorjahr, 100.000 € im laufenden Jahr)? Nur für deutsche Organisationen —
+ * und für den Bestand ohne Land, der aus Deutschland stammt (wie der
+ * Hinweis am Schalter „Keine Umsatzsteuer“).
+ */
+export function smallBusinessLimitsApply(country: string | null | undefined): boolean {
+  return (country || 'DE').toUpperCase() === 'DE';
+}
+
+/**
+ * Die Sätze, mit denen eine umsatzsteuerpflichtige Organisation dieses
+ * Landes bucht (ohne 0 %), aufsteigend und als Liste formatiert, z. B.
+ * „7 % oder 19 %“. `null` für ein Land ohne geprüfte Sätze — dann bleibt
+ * der Text neutral.
+ */
+export function vatRatesText(country: string | null | undefined, locale: string): string | null {
+  const rates = (countryTaxRates(country || 'DE') ?? [])
+    .map((option) => option.rate)
+    .filter((rate) => rate > 0)
+    .sort((a, b) => a - b);
+  if (rates.length === 0) return null;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  return new Intl.ListFormat(locale, { style: 'long', type: 'disjunction' }).format(
+    rates.map((rate) => `${number.format(rate)} %`),
+  );
 }
 
 export interface SmallBusinessNotice {

@@ -22,7 +22,9 @@ interface TseMasterDataFormProps {
 
 /**
  * Pflichtangaben vor dem Anlegen der Cloud-TSE (DSFinV-K-Stammdaten):
- * Steuernummer oder USt-IdNr. und die Anschrift. Vorbelegt aus den
+ * Steuernummer und die Anschrift. Die USt-IdNr. ist freiwillig und ersetzt
+ * die Steuernummer nicht (AEAO zu § 146a Nr. 1.16.2; der Kauf mit
+ * Cloud-TSE verlangt sie in Deutschland ebenso). Vorbelegt aus den
  * Einstellungen; gespeichert wird in dieselben Felder (Reiter „Kontakt“
  * und „Steuerangaben“).
  */
@@ -47,7 +49,7 @@ export function TseMasterDataForm({ organizationId, missing, onSaved }: TseMaste
     setValues((prev) => ({ ...prev, [key]: e.target.value }));
 
   const errors: Partial<Record<keyof typeof values, string>> = {};
-  if (!values.taxNumber.trim() && !values.vatId.trim()) errors.taxNumber = t('taxRequired');
+  if (!values.taxNumber.trim()) errors.taxNumber = t('taxRequired');
   else if (!isValidTaxNumber(values.taxNumber)) errors.taxNumber = t('taxNumberInvalid');
   if (!isValidVatId(values.vatId)) errors.vatId = t('vatIdInvalid');
   if (!values.street.trim()) errors.street = t('required');
@@ -120,11 +122,10 @@ export function TseMasterDataForm({ organizationId, missing, onSaved }: TseMaste
           'taxNumber',
           t('taxNumber'),
           { placeholder: t('taxNumberPlaceholder'), inputMode: 'numeric', autoComplete: 'off', maxLength: 30, autoFocus: flagged('taxNumber') },
-          false,
         )}
         {field('vatId', t('vatId'), { placeholder: t('vatIdPlaceholder'), autoComplete: 'off', maxLength: 20 }, false)}
       </div>
-      <p className="tse-muted" style={{ margin: 0 }}>{t('eitherHint')}</p>
+      <p className="tse-muted" style={{ margin: 0 }}>{t('vatIdHint')}</p>
       {field('street', t('street'), { autoComplete: 'street-address', maxLength: 200 })}
       <div className="tse-masterdata__grid tse-masterdata__grid--zip">
         {field('zip', t('zip'), { autoComplete: 'postal-code', maxLength: 10, inputMode: 'numeric' })}
