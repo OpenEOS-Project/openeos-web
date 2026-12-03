@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import de from '../../src/messages/de.json';
+import en from '../../src/messages/en.json';
 import {
   ARCHIVE_GRACE_MS,
   ARCHIVE_LIMIT,
@@ -7,6 +9,7 @@ import {
   buildStationBoard,
   mergeSnapshot,
   pickReadyAt,
+  stationOptionLines,
   type LocalReady,
   type StationOrder,
 } from '@/lib/station-board';
@@ -184,5 +187,43 @@ test.describe('station board: helpers', () => {
   test('mergeSnapshot keeps items from earlier states', () => {
     const merged = mergeSnapshot(order('o1', ['a', 'b']), order('o1', ['b', 'c']));
     expect(merged.items.map((i) => i.id)).toEqual(['a', 'b', 'c']);
+  });
+});
+
+test.describe('stationOptionLines', () => {
+  test('shows options like the kitchen ticket', () => {
+    expect(
+      stationOptionLines({
+        selected: [
+          { group: 'Soße', option: 'Mayo', priceModifier: 0 },
+          { group: 'Größe', option: 'groß', priceModifier: 0 },
+          { group: 'Extras', option: 'Käse', priceModifier: 0.5 },
+          { group: 'Zutaten', option: 'Zwiebeln', priceModifier: 0, excluded: true },
+        ],
+      }),
+    ).toEqual([
+      { kind: 'plain', name: 'Mayo' },
+      { kind: 'plain', name: 'groß' },
+      { kind: 'extra', name: 'Käse' },
+      { kind: 'without', name: 'Zwiebeln' },
+    ]);
+  });
+
+  test('copes with missing or broken options', () => {
+    expect(stationOptionLines(null)).toEqual([]);
+    expect(stationOptionLines({})).toEqual([]);
+    expect(stationOptionLines({ selected: 'Mayo' })).toEqual([]);
+    expect(stationOptionLines({ selected: [null, { option: '' }, { option: 42 }, { option: ' Senf ' }] })).toEqual([
+      { kind: 'plain', name: 'Senf' },
+    ]);
+  });
+
+  test('has texts in German and English', () => {
+    for (const messages of [de, en]) {
+      expect(messages.deviceUi.station.optionWithout).toContain('{option}');
+      expect(messages.deviceUi.station.optionExtra).toContain('{option}');
+      expect(messages.deviceUi.station.optionsLabel).toBeTruthy();
+    }
+    expect(de.deviceUi.station.optionWithout).toBe('ohne {option}');
   });
 });

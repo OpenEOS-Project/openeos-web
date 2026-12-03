@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Icon, type IconName } from '@openeos/ui';
 import { Button } from '@/components/ui/buttons/button';
 import { cx } from '@/utils/cx';
-import { isItemReady, type CardPhase, type StationItem, type StationOrderInfo } from '@/lib/station-board';
+import { isItemReady, stationOptionLines, type CardPhase, type StationItem, type StationOrderInfo } from '@/lib/station-board';
 
 interface StationOrderCardProps {
   order: StationOrderInfo;
@@ -177,9 +177,13 @@ export function StationOrderCard({
       <div className="flex-1 divide-y divide-secondary">
         {items.map((item) => {
           const ready = isItemReady(item);
+          const options = stationOptionLines(item.options);
           return (
-            <div key={item.id} className="flex items-center justify-between px-4 py-3">
-              <div className="flex-1 min-w-0">
+            /* Umbrechen statt quetschen: Auf schmalen Karten (Telefon,
+               viele Spalten) rutscht „Fertig“ unter Name und Optionen,
+               statt den Namen auf null Breite zu druecken. */
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+              <div className="flex-1 min-w-[6rem]">
                 {/* Bis zu drei Zeilen statt einer: in der Kueche muss der ganze
                     Name lesbar sein, "Hausgemacht…" hilft dort niemandem. */}
                 <div className={cx('flex items-start gap-2', ready && 'text-tertiary line-through decoration-2')}>
@@ -188,11 +192,38 @@ export function StationOrderCard({
                     {item.productName}
                   </span>
                 </div>
+                {/* Gewählte Optionen wie auf dem Küchenbon: „Mayo“,
+                    „+ Käse“, „ohne Zwiebeln“ (hervorgehoben). */}
+                {options.length > 0 && (
+                  <ul
+                    className={cx('mt-1 flex flex-wrap gap-1', ready && 'opacity-60')}
+                    aria-label={tUi('optionsLabel')}
+                    data-testid="station-item-options"
+                  >
+                    {options.map((o, index) => (
+                      <li
+                        key={`${o.kind}-${o.name}-${index}`}
+                        className={cx(
+                          'whitespace-nowrap rounded-md px-1.5 py-0.5 text-sm font-medium leading-5 ring-1 ring-inset',
+                          o.kind === 'without'
+                            ? 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-800'
+                            : 'bg-secondary text-secondary ring-secondary'
+                        )}
+                      >
+                        {o.kind === 'without'
+                          ? tUi('optionWithout', { option: o.name })
+                          : o.kind === 'extra'
+                            ? tUi('optionExtra', { option: o.name })
+                            : o.name}
+                      </li>
+                    ))}
+                  </ul>
+                )}
                 {item.notes && (
-                  <p className="text-xs text-tertiary mt-0.5">{item.notes}</p>
+                  <p className="text-sm text-secondary mt-1">{item.notes}</p>
                 )}
                 {item.kitchenNotes && (
-                  <p className="text-xs font-medium text-warning-primary mt-0.5">{item.kitchenNotes}</p>
+                  <p className="text-sm font-medium text-warning-primary mt-1">{item.kitchenNotes}</p>
                 )}
               </div>
               {ready ? (

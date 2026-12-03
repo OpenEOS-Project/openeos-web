@@ -4030,10 +4030,12 @@
       "testHint": "Test mode · no money",
       "testTitle": "Test payment – no real money",
       "testCashText": "Simulated: the change calculator helps you practise, the cash drawer stays closed. None of this is in the cash book or the settlement – everything is deleted when you activate the event.",
+      "testDemoText": "Demo event – everything is just for trying out, nothing is billed. The change calculator helps you practise, the cash drawer stays closed.",
       "testComplete": "Complete test payment",
       "testCardBook": "Book test payment · {amount}",
       "testCardTitle": "Card (test)",
-      "testCardText": "Simulates {amount} by card – no reader, no real charge. The test payment is deleted when you activate the event."
+      "testCardText": "Simulates {amount} by card – no reader, no real charge. The test payment is deleted when you activate the event.",
+      "testCardDemoText": "Demo event – everything is just for trying out, nothing is billed. Simulates {amount} by card, no reader and no real charge."
     },
     "done": {
       "change": "Change {amount}",
@@ -4653,7 +4655,10 @@
       "done": "Done",
       "markReadyError": "Item not marked as ready",
       "markReadyErrorHint": "Please try again.",
-      "dismiss": "Dismiss notice"
+      "dismiss": "Dismiss notice",
+      "optionWithout": "without {option}",
+      "optionExtra": "+ {option}",
+      "optionsLabel": "Options"
     }
   },
   "devices": {

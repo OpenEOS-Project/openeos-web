@@ -236,3 +236,32 @@ export function buildStationBoard({
 
   return { cards, archived: keptArchive, nextChangeAt, forget };
 }
+
+/** Eine Option, wie sie die Stationsanzeige zeigt. */
+export interface StationOptionLine {
+  /** `without`: abgewählte Zutat („ohne X“), `extra`: Aufpreis („+ X“). */
+  kind: 'without' | 'extra' | 'plain';
+  name: string;
+}
+
+/**
+ * Gewählte Optionen einer Position für die Karte — dieselben Regeln wie der
+ * Küchenbon (API `OrderPrintService.formatOptions`): abgewählte Zutaten als
+ * „ohne X“, Aufpreise als „+ X“, jede andere Wahl mit ihrem Namen (auch
+ * kostenlose wie „Mayo“ oder „groß“ — die Küche braucht sie).
+ */
+export function stationOptionLines(options: unknown): StationOptionLine[] {
+  const selected = (options as { selected?: unknown } | null | undefined)?.selected;
+  if (!Array.isArray(selected)) return [];
+  const lines: StationOptionLine[] = [];
+  for (const raw of selected) {
+    if (!raw || typeof raw !== 'object') continue;
+    const o = raw as { option?: unknown; excluded?: unknown; priceModifier?: unknown };
+    const name = typeof o.option === 'string' ? o.option.trim() : '';
+    if (!name) continue;
+    if (o.excluded === true) lines.push({ kind: 'without', name });
+    else if (Number(o.priceModifier) > 0) lines.push({ kind: 'extra', name });
+    else lines.push({ kind: 'plain', name });
+  }
+  return lines;
+}

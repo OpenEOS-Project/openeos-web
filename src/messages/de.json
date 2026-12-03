@@ -4018,10 +4018,12 @@
       "testHint": "Testmodus · kein Geld",
       "testTitle": "Testzahlung – kein echtes Geld",
       "testCashText": "Simuliert: Der Rückgeldrechner hilft beim Üben, die Kassenlade bleibt zu. Nichts davon steht im Kassenbuch oder in der Abrechnung – beim Aktivieren der Veranstaltung wird alles gelöscht.",
+      "testDemoText": "Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet. Der Rückgeldrechner hilft beim Üben, die Kassenlade bleibt zu.",
       "testComplete": "Testzahlung abschließen",
       "testCardBook": "Testzahlung buchen · {amount}",
       "testCardTitle": "Karte (Test)",
-      "testCardText": "Simuliert {amount} per Karte – ohne Lesegerät, ohne echte Abbuchung. Die Testzahlung wird beim Aktivieren der Veranstaltung gelöscht."
+      "testCardText": "Simuliert {amount} per Karte – ohne Lesegerät, ohne echte Abbuchung. Die Testzahlung wird beim Aktivieren der Veranstaltung gelöscht.",
+      "testCardDemoText": "Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet. Simuliert {amount} per Karte, ohne Lesegerät und ohne echte Abbuchung."
     },
     "done": {
       "change": "Rückgeld {amount}",
@@ -4641,7 +4643,10 @@
       "done": "Erledigt",
       "markReadyError": "Position nicht als fertig gemeldet",
       "markReadyErrorHint": "Bitte versuche es noch einmal.",
-      "dismiss": "Hinweis schließen"
+      "dismiss": "Hinweis schließen",
+      "optionWithout": "ohne {option}",
+      "optionExtra": "+ {option}",
+      "optionsLabel": "Optionen"
     }
   },
   "devices": {

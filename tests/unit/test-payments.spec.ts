@@ -89,3 +89,17 @@ test.describe('test checkout', () => {
     expect(refundMethod({ isTest: false }, { paymentMethod: 'test_cash' })).toBe('test');
   });
 });
+
+test.describe('demo event hints', () => {
+  test('never claim that a demo event gets activated', () => {
+    for (const messages of [de, en]) {
+      for (const key of ['testDemoText', 'testCardDemoText'] as const) {
+        const text = messages.pos.pay[key];
+        expect(text, key).toBeTruthy();
+        expect(text, key).not.toMatch(/aktivier|activat/i);
+      }
+      expect(messages.pos.pay.testCardDemoText).toContain('{amount}');
+    }
+    expect(de.pos.pay.testDemoText).toContain('Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet.');
+  });
+});
