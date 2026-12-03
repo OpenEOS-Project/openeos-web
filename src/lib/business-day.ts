@@ -86,3 +86,12 @@ export function businessDayBounds(
 export function formatDayStartHour(hour: number): string {
   return `${String(normalizeDayStartHour(hour)).padStart(2, '0')}:00`;
 }
+
+/**
+ * Vorverkauf im Shop: nur bei einem Zeitraum. Im Dauerbetrieb gibt es kein
+ * „vor der Veranstaltung“ — der Schalter ist ausgeblendet und wird beim
+ * Speichern ausgeschaltet, damit kein verdeckter Wert stehen bleibt.
+ */
+export function presaleFor(permanent: boolean, presale: boolean | undefined): boolean {
+  return !permanent && presale === true;
+}

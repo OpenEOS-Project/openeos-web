@@ -35,7 +35,7 @@ import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import type { Event } from '@/types';
 import type { ShopOpeningHours, ShopWeekday } from '@/types/event';
-import { formatDayStartHour, normalizeDayStartHour } from '@/lib/business-day';
+import { formatDayStartHour, normalizeDayStartHour, presaleFor } from '@/lib/business-day';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { useTableAreas } from '@/hooks/use-tables';
 import { useOrganization } from '@/hooks/use-organizations';
@@ -329,7 +329,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
          Vorverkauf im Shop. */
       const parsedLead = parseFloat(String(data.earlyStartHours ?? '').replace(',', '.'));
       const sales = {
-        presale: !!data.presale,
+        presale: presaleFor(permanent, data.presale),
         earlyStartHours: Number.isFinite(parsedLead) ? parsedLead : null,
       };
 
@@ -839,22 +839,26 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
 
                     {/* Vorverkauf: echte Bestellungen schon vor dem
                         Verkaufsfenster der Veranstaltung. Ohne ihn startet
-                        der Shop mit der Veranstaltung. */}
-                    <Controller
-                      name="presale"
-                      control={control}
-                      render={({ field: presaleField }) => (
-                        <Checkbox
-                          checked={!!presaleField.value}
-                          onChange={(e) => presaleField.onChange(e.target.checked)}
-                        >
-                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span>{t('form.sales.presale')}</span>
-                            <span className="auth-field__hint">{t('form.sales.presaleHint')}</span>
-                          </span>
-                        </Checkbox>
-                      )}
-                    />
+                        der Shop mit der Veranstaltung. Im Dauerbetrieb gibt
+                        es kein „vor der Veranstaltung“ – dort ausgeblendet. */}
+                    {!permanent && (
+                      <Controller
+                        name="presale"
+                        control={control}
+                        render={({ field: presaleField }) => (
+                          <Checkbox
+                            checked={!!presaleField.value}
+                            onChange={(e) => presaleField.onChange(e.target.checked)}
+                            data-testid="event-shop-presale"
+                          >
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <span>{t('form.sales.presale')}</span>
+                              <span className="auth-field__hint">{t('form.sales.presaleHint')}</span>
+                            </span>
+                          </Checkbox>
+                        )}
+                      />
+                    )}
 
                     <div>
                       {/* Kein .auth-field-Huelle: deren Eingaberegel wuerde auch
