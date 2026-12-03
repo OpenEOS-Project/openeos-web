@@ -1,12 +1,14 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
 import { ConfirmDialog, useRefreshCurrentOrganization } from '@/components/shared/operating-mode-notices';
 import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { organizationsApi } from '@/lib/api-client';
+import { smallBusinessLimitsApply, vatRatesText } from '@/lib/vat-status';
+import { useAuthStore } from '@/stores/auth-store';
 
 interface VatStatusDialogProps {
   organizationId: string;
@@ -25,6 +27,17 @@ export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatu
   const apiErrorMessage = useApiErrorMessage();
   const refresh = useRefreshCurrentOrganization();
   const direction = vatExempt ? 'toExempt' : 'toLiable';
+  const locale = useLocale();
+  const country = useAuthStore((state) => state.currentOrganization?.organization?.country);
+  /* Sätze des Landes der Organisation (src/lib/tax-rates.ts), nicht fest
+     7/19 %; ohne geprüfte Sätze neutral. Die Umsatzgrenzen sind deutsch. */
+  const rates = vatRatesText(country, locale);
+  const effect =
+    direction === 'toLiable'
+      ? rates
+        ? t('toLiable.effect', { rates })
+        : t('toLiable.effectNeutral')
+      : t('toExempt.effect');
 
   const change = useMutation({
     mutationFn: async () => (await organizationsApi.changeVatStatus(organizationId, vatExempt)).data,
@@ -49,8 +62,8 @@ export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatu
       onCancel={onClose}
     >
       <p>{t('closingFirst')}</p>
-      <p>{t(`${direction}.effect`)}</p>
-      <p>{t('limits')}</p>
+      <p>{effect}</p>
+      {smallBusinessLimitsApply(country) && <p>{t('limits')}</p>}
       <p className="mode-dialog__muted">{t('logged')}</p>
     </ConfirmDialog>
   );

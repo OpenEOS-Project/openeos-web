@@ -791,12 +791,13 @@
       "vatStatus": {
         "toLiable": {
           "title": "Liable for VAT from now on?",
-          "effect": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with 7 % or 19 % – check the VAT rates of your products afterwards.",
+          "effect": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with {rates} – check the VAT rates of your products afterwards.",
+          "effectNeutral": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with the VAT rates of your products – check them afterwards.",
           "confirm": "Create closing and switch"
         },
         "toExempt": {
           "title": "Small business again?",
-          "effect": "All bookings up to now stay booked with 7 % or 19 %. From now on OpenEOS books tax-free as a small business (key 6), without VAT on the receipt.",
+          "effect": "All bookings up to now stay booked with their previous VAT rates. From now on OpenEOS books tax-free as a small business (key 6), without VAT on the receipt.",
           "confirm": "Create closing and switch"
         },
         "closingFirst": "Your till has a Cloud TSE. OpenEOS therefore first creates a cash register closing so that all previous transactions are closed with the old tax status.",
@@ -916,7 +917,7 @@
       "testMode": {
         "title": "Test mode",
         "activeTitle": "Test mode active – no SumUp card payments",
-        "text": "While an event is in test mode, the till does not start real SumUp card payments: the payment method is grayed out at the till and the server refuses card reader payments. Cash and manual card bookings keep working; refunds of test orders are only booked."
+        "text": "While an event is in test mode, the till does not start real SumUp card payments, and the server refuses card reader payments. At the till you take test orders with “Cash (test)” or “Card (test)” – no real money moves. Refunds of test orders are only booked."
       }
     },
     "organizationNotifications": {
@@ -1442,7 +1443,7 @@
       "tab": "Tax details",
       "title": "Tax details",
       "description": "Used for cash register closings and the DSFinV-K export.",
-      "tseHint": "For the cloud TSE (DSFinV-K export) you need a tax number or VAT ID and the address (tab “Contact”).",
+      "tseHint": "For the cloud TSE (DSFinV-K export) you need the tax number – the VAT ID does not replace it there – and the address (tab “Contact”).",
       "legalName": "Official name",
       "legalNameHint": "As registered with the tax office or the register of associations. Leave empty if it matches the organization name.",
       "taxNumber": "Tax number",
@@ -5355,7 +5356,7 @@
     "STRIPE_WEBHOOK_SECRET_MISSING": "Online payment is currently unavailable.",
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "The subscription configuration was not found.",
     "SUMUP_API_ERROR": "SumUp rejected the request. Please try again later or check the credentials.",
-    "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take cash or book the card payment manually.",
+    "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take test orders with “Cash (test)” or “Card (test)”.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp credentials invalid – please check",
     "SUMUP_NOT_CONFIGURED": "SumUp is not set up yet. Please enter the API key and merchant code first.",
     "SUMUP_NO_CHECKOUT_URL": "SumUp did not return a checkout page. Please try again.",
@@ -5439,7 +5440,7 @@
     "TSE_PROVIDER_ERROR": "The TSE service is not responding right now. Please try again in a moment.",
     "TSE_EXPORT_NOT_FOUND": "This export does not exist (anymore).",
     "TSE_EXPORT_NOT_READY": "The export is not ready yet. Please try again in a moment.",
-    "TSE_MASTER_DATA_REQUIRED": "For the cloud TSE we need the tax number or VAT ID and the address of your organization. Enter them under Settings, Organization.",
+    "TSE_MASTER_DATA_REQUIRED": "For the cloud TSE we need the tax number and the address of your organization. Enter them under Settings, Organization.",
     "DSFINVK_PENDING_TRANSACTIONS": "TSE transactions are still running. Please try again in a minute.",
     "DSFINVK_NOTHING_TO_CLOSE": "There were no transactions since the last cash register closing.",
     "DSFINVK_CLOSING_NOT_FOUND": "This cash register closing doesn't exist.",
@@ -6854,7 +6855,7 @@
           "action": "Switch on cloud TSE"
         },
         "masterData": {
-          "short": "Add your tax number or VAT ID and address",
+          "short": "Add your tax number and address",
           "title": "Add tax details and address",
           "text": "The cloud TSE writes these details into every cash register closing (DSFinV-K). Without them we cannot create the TSE.",
           "action": "Add details"
@@ -6919,7 +6920,7 @@
           "country": "Organization in Germany",
           "countryMissing": "Organization's country set",
           "countryOther": "Organization in Germany (yours: {country})",
-          "masterData": "Tax number or VAT ID and address",
+          "masterData": "Tax number and address",
           "paidEvent": "Paid event",
           "paidEventNamed": "Paid event: “{name}” from {date}",
           "integration": "Integration switched on",
@@ -7102,12 +7103,12 @@
         "taxNumberPlaceholder": "e.g. 12/345/67890",
         "vatId": "VAT ID",
         "vatIdPlaceholder": "e.g. DE123456789",
-        "eitherHint": "One of the two numbers is enough.",
+        "vatIdHint": "The VAT ID is optional. The cloud TSE needs the tax number – the VAT ID does not replace it.",
         "street": "Street and number",
         "zip": "Postcode",
         "city": "City",
         "required": "Please fill in.",
-        "taxRequired": "Please enter the tax number or the VAT ID.",
+        "taxRequired": "Please enter your club's tax number.",
         "taxNumberInvalid": "Please enter a valid tax number (10–13 digits).",
         "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789.",
         "save": "Save",
