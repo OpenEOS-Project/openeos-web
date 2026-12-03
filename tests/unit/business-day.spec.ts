@@ -8,6 +8,7 @@ import {
   isOpenPermanent,
   isPermanentEvent,
   normalizeDayStartHour,
+  presaleFor,
 } from '@/lib/business-day';
 
 import { inTimeZone, TIME_ZONES } from './helpers';
@@ -65,5 +66,11 @@ test.describe('business days (Dauerbetrieb)', () => {
       // Vertauschte Tage werden getauscht.
       expect(businessDayBounds('2026-12-03', '2026-12-01', 6).startDate).toBe('2026-12-01T05:00:00.000Z');
     });
+  });
+
+  test('no shop presale in permanent operation', () => {
+    expect(presaleFor(false, true)).toBe(true);
+    expect(presaleFor(false, undefined)).toBe(false);
+    expect(presaleFor(true, true)).toBe(false);
   });
 });
