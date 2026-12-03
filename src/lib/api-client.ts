@@ -694,6 +694,33 @@ export const supportApi = {
   sendMessage: (orgId: string, body: string) =>
     apiClient.post<ApiResponse<import('@/types/support').SupportMessage>>(`/organizations/${orgId}/support/messages`, { body }),
 
+  /** Anfragen im Ticketsystem (Admins: alle der Organisation, sonst eigene). */
+  tickets: (orgId: string) =>
+    apiClient.get<ApiResponse<import('@/types/support').SupportTicketList>>(`/organizations/${orgId}/support/tickets`),
+
+  ticket: (orgId: string, ticketId: string) =>
+    apiClient.get<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+      `/organizations/${orgId}/support/tickets/${ticketId}`,
+    ),
+
+  createTicket: (orgId: string, input: import('@/types/support').CreateSupportTicketInput) =>
+    apiClient.post<ApiResponse<import('@/types/support').SupportTicketSummary>>(
+      `/organizations/${orgId}/support/tickets`,
+      input,
+    ),
+
+  replyToTicket: (orgId: string, ticketId: string, body: string) =>
+    apiClient.post<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+      `/organizations/${orgId}/support/tickets/${ticketId}/replies`,
+      { body },
+    ),
+
+  /** Anhang (auch Bilder im Text) mit Zugangstoken als Blob. */
+  ticketAttachment: (orgId: string, ticketId: string, articleId: string, attachmentId: number) =>
+    authorizedDownload(
+      `/organizations/${orgId}/support/tickets/${ticketId}/attachments/${articleId}/${attachmentId}`,
+    ),
+
   /** Notfall-Support (AGB 18.2): Rufnummer nur mit gebuchter Veranstaltung. */
   emergency: (orgId: string) =>
     apiClient.get<ApiResponse<import('@/types/support').EmergencySupportInfo>>(`/organizations/${orgId}/support/emergency`),
@@ -1577,6 +1604,9 @@ export const adminApi = {
   // Support Chat (Super-Admin inbox)
   getSupportThreads: () =>
     apiClient.get<ApiResponse<import('@/types/support').AdminSupportThread[]>>('/admin/support/threads'),
+
+  getSupportTickets: () =>
+    apiClient.get<ApiResponse<import('@/types/support').AdminSupportTickets>>('/admin/support/tickets'),
 
   getSupportMessages: (orgId: string) =>
     apiClient.get<ApiResponse<import('@/types/support').SupportMessage[]>>(`/admin/support/${orgId}/messages`),

@@ -4069,6 +4069,154 @@ body:has(.landing) {
   flex-shrink: 0;
 }
 
+/* ============================= SUPPORT-TICKETS (Zammad) =============================
+   Liste links (offene zuerst, hervorgehoben), Verlauf rechts. Unter 900px
+   eine Spalte: entweder Liste oder Verlauf, mit Zurück-Knopf. */
+.landing .support-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.landing .support-number {
+  font: 500 12px/1 var(--oe-f-mono);
+  color: var(--mute);
+}
+.landing .support-muted {
+  font-size: 12px;
+  color: var(--mute);
+  margin: 0;
+}
+.landing .support-scope {
+  margin: 0;
+  padding: 12px 16px;
+  font-size: 12px;
+  color: var(--mute);
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 7%, transparent);
+}
+.landing .support-section {
+  margin: 0;
+  padding: 14px 16px 6px;
+  font: 500 11px/16px var(--oe-f-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.landing .support-list-empty {
+  padding: 28px 20px;
+  text-align: center;
+}
+.landing .support-list-empty h3 { margin: 0 0 6px; font-size: 15px; }
+.landing .support-list-empty p { margin: 0; font-size: 13px; color: var(--mute); }
+.landing .support-ticket--active {
+  box-shadow: inset 3px 0 0 var(--green-ink);
+  background: color-mix(in oklab, var(--green-soft) 18%, var(--paper));
+}
+.landing .support-ticket .support-thread__name { white-space: normal; line-height: 1.35; }
+.landing .support-ticket__meta { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; }
+.landing .support-ticket-list { height: auto; min-height: 240px; max-height: min(720px, 72vh); }
+.landing .support-detail { min-width: 0; }
+.landing .support-conversation,
+.landing .support-placeholder { height: min(720px, 72vh); }
+.landing .support-conversation__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+}
+.landing .support-conversation__title { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.landing .support-conversation__title h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.landing .support-conversation__meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.landing .support-back { display: none; gap: 6px; flex-shrink: 0; }
+.landing .chat-bubble--html { white-space: normal; }
+.landing .chat-msg--pending .chat-bubble { opacity: .7; }
+.landing .support-html > :first-child { margin-top: 0; }
+.landing .support-html > :last-child { margin-bottom: 0; }
+.landing .support-html p,
+.landing .support-html ul,
+.landing .support-html ol,
+.landing .support-html pre,
+.landing .support-html blockquote,
+.landing .support-html table { margin: 0 0 .6em; }
+.landing .support-html :is(h1, h2, h3, h4, h5, h6) { font-size: 14px; margin: .4em 0; }
+.landing .support-html a { color: inherit; text-decoration: underline; }
+.landing .support-html img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: 6px;
+  margin: 6px 0;
+}
+.landing .support-html img.support-inline-img--loading { min-width: 80px; min-height: 40px; background: color-mix(in oklab, var(--ink) 6%, transparent); }
+.landing .support-html img.support-inline-img--failed { display: none; }
+.landing .support-html blockquote { padding-left: 10px; border-left: 3px solid color-mix(in oklab, var(--ink) 15%, transparent); }
+.landing .support-html pre { white-space: pre-wrap; font-family: var(--oe-f-mono); font-size: 12px; }
+.landing .support-html table { border-collapse: collapse; }
+.landing .support-html td, .landing .support-html th { border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent); padding: 4px 6px; }
+.landing .support-attachments { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.landing .support-attachment {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in oklab, var(--ink) 14%, transparent);
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 12px;
+  cursor: pointer;
+}
+.landing .support-attachment:hover { background: color-mix(in oklab, var(--ink) 5%, var(--paper)); }
+.landing .support-attachment__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.landing .support-reply { border-top: 1px solid color-mix(in oklab, var(--ink) 8%, transparent); }
+.landing .support-reply .chat-input-row { border-top: none; }
+.landing .support-reply__hint { margin: 10px 20px 0; font-size: 12px; color: var(--mute); }
+.landing .support-reply__input { max-height: 160px; }
+.landing .support-new__body { display: flex; flex-direction: column; gap: 14px; padding: 20px; }
+.landing .support-new__message { min-height: 160px; resize: vertical; }
+.landing .support-new__hint { line-height: 1.5; }
+.landing .support-new__actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .landing .support-back { display: inline-flex; }
+  .landing .support-tickets--detail .support-ticket-list { display: none; }
+  .landing .support-tickets:not(.support-tickets--detail) .support-detail { display: none; }
+  .landing .support-ticket-list { max-height: none; }
+  .landing .support-conversation { height: calc(100dvh - 190px); min-height: 420px; }
+  .landing .chat-msg { max-width: 88%; }
+  .landing .support-conversation__head { flex-direction: column; gap: 8px; padding: 12px 14px; }
+  .landing .support-conversation .chat-messages { padding: 14px; }
+  .landing .support-reply .chat-input-row { padding: 10px 14px; }
+}
+
+/* Super-Admin: Ticket-Zuordnung */
+.landing .support-admin-tickets { padding: 0; overflow-x: auto; }
+.landing .support-admin-tickets table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.landing .support-admin-tickets th,
+.landing .support-admin-tickets td {
+  text-align: left;
+  padding: 10px 14px;
+  border-bottom: 1px solid color-mix(in oklab, var(--ink) 7%, transparent);
+  vertical-align: top;
+}
+.landing .support-admin-tickets th {
+  font: 500 11px/16px var(--oe-f-mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+.landing .support-admin-section { display: flex; flex-direction: column; gap: 12px; }
+.landing .support-admin-section h2 { margin: 0; font-size: 16px; }
+
 /* ===================== ADMIN-SHELL OHNE TOPBAR =====================
    Die horizontale Leiste ist entfallen. Was sie trug, verteilt sich auf
    den Inhaltsbereich (Brotkrumen) und den Fuss der Seitenleiste
@@ -4924,6 +5072,17 @@ body:has(.landing) {
   width: 13px;
   height: 13px;
 }
+.landing .feedback-admin__ticket {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--oe-f-mono);
+}
+.landing .feedback-admin__ticket svg {
+  width: 13px;
+  height: 13px;
+}
+.landing .feedback-admin__ticket a { display: inline-flex; color: inherit; }
 .landing .feedback-admin__message {
   margin: 0;
   line-height: 1.6;

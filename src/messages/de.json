@@ -2684,7 +2684,68 @@
     },
     "emergency": {
       "title": "Notfall-Support am Veranstaltungstag:",
-      "text": "Nur für kritische Störungen während deiner gebuchten Veranstaltung, z. B. Kasse fällt aus. Sonst bitte Support-Chat oder E-Mail."
+      "text": "Nur für kritische Störungen während deiner gebuchten Veranstaltung, z. B. Kasse fällt aus. Sonst bitte eine Anfrage hier im Support oder per E-Mail."
+    },
+    "tickets": {
+      "newRequest": "Neue Anfrage",
+      "scopeOrganization": "Du siehst alle Anfragen deiner Organisation.",
+      "scopeOwn": "Du siehst deine eigenen Anfragen. Alle Anfragen der Organisation sehen die Admins.",
+      "sections": {
+        "open": "Offen ({count})",
+        "done": "Erledigt ({count})",
+        "earlier": "Früher"
+      },
+      "empty": {
+        "title": "Noch keine Anfragen",
+        "description": "Stell deine erste Frage – wir antworten hier und per E-Mail."
+      },
+      "status": {
+        "new": "Eingegangen",
+        "open": "In Bearbeitung",
+        "pending": "Wartet auf Rückmeldung",
+        "closed": "Erledigt"
+      },
+      "delivery": {
+        "pending": "Wird zugestellt",
+        "mailed": "Per E-Mail weitergeleitet"
+      },
+      "updated": "Aktualisiert {time}",
+      "createdBy": "von {name}",
+      "back": "Übersicht",
+      "select": {
+        "title": "Wähle eine Anfrage aus",
+        "description": "Oder stell uns eine neue Frage."
+      },
+      "legacyChat": {
+        "title": "Früherer Support-Chat",
+        "meta": "{count, plural, one {# Nachricht} other {# Nachrichten}} · nur lesen",
+        "hint": "Verlauf aus dem früheren Support-Chat. Neue Fragen stellst du bitte als neue Anfrage."
+      },
+      "form": {
+        "title": "Neue Anfrage",
+        "subject": "Betreff (optional)",
+        "subjectPlaceholder": "Worum geht es?",
+        "message": "Deine Nachricht",
+        "messagePlaceholder": "Was wolltest du tun, und was ist stattdessen passiert?",
+        "hint": "Hilfreich: was du tun wolltest, was stattdessen passiert ist, auf welchem Gerät und ungefähr wann. Wir antworten hier und per E-Mail an {email}.",
+        "submit": "Anfrage senden",
+        "cancel": "Abbrechen",
+        "sent": "Anfrage gesendet",
+        "queued": "Anfrage gespeichert – sie wird zugestellt, sobald unser Ticketsystem erreichbar ist."
+      },
+      "conversation": {
+        "you": "Du",
+        "support": "OpenEOS Support",
+        "viaEmail": "per E-Mail",
+        "pendingMessage": "wird zugestellt",
+        "mailedMessage": "per E-Mail weitergeleitet",
+        "historyUnavailable": "Der Verlauf ist gerade nicht erreichbar. Deine Nachrichten gehen trotzdem nicht verloren.",
+        "replyPlaceholder": "Antwort schreiben…",
+        "send": "Senden",
+        "reopenHint": "Diese Anfrage ist erledigt. Mit deiner Antwort öffnest du sie wieder.",
+        "attachmentFailed": "Der Anhang konnte nicht geladen werden.",
+        "organization": "Deine Organisation"
+      }
     }
   },
   "members": {
@@ -3003,6 +3064,23 @@
       "input": {
         "placeholder": "Antwort schreiben…",
         "send": "Senden"
+      },
+      "tickets": {
+        "title": "Tickets (Zammad)",
+        "description": "Anfragen aus der App und von der Website landen als Tickets in Zammad – dort wird geantwortet. Hier siehst du, welches Ticket zu welcher Organisation gehört.",
+        "outboxPending": "{count, plural, one {# Nachricht wartet} other {# Nachrichten warten}} auf Zustellung an Zammad.",
+        "outboxUndelivered": "{count, plural, one {# Nachricht ging} other {# Nachrichten gingen}} per E-Mail statt an Zammad (oder gar nicht – siehe Protokoll).",
+        "empty": "Noch keine Tickets.",
+        "website": "Website",
+        "openInZammad": "In Zammad öffnen",
+        "columns": {
+          "ticket": "Ticket",
+          "organization": "Organisation",
+          "status": "Status",
+          "updated": "Aktualisiert"
+        },
+        "legacyTitle": "Frühere Support-Chats",
+        "legacyHint": "Nur noch zum Nachlesen. Neue Antworten schreibst du in Zammad."
       }
     },
     "reports": {
@@ -3093,7 +3171,11 @@
       "notNotified": "nicht zugestellt",
       "notNotifiedHint": "Es ging keine Benachrichtigung raus — prüfe die Empfängeradresse in den Einstellungen.",
       "forbidden": "Für diesen Bereich fehlt deinem Konto die Berechtigung. Zuschriften sieht nur die Plattform-Verwaltung.",
-      "error": "Die Zuschriften konnten nicht geladen werden. Bitte später erneut versuchen."
+      "error": "Die Zuschriften konnten nicht geladen werden. Bitte später erneut versuchen.",
+      "ticket": "Ticket #{number}",
+      "ticketPending": "Ticket wird zugestellt",
+      "ticketMailed": "per E-Mail weitergeleitet",
+      "openInZammad": "In Zammad öffnen"
     },
     "events": {
       "title": "Events & Abrechnung",
@@ -5427,7 +5509,8 @@
     "DEMO_EVENT_NOT_BILLABLE": "Die Demo-Veranstaltung bleibt im Testmodus und lässt sich nicht freischalten oder aktivieren. Leg eine eigene Veranstaltung an und übernimm die Karte als Vorlage.",
     "DEMO_EVENT_REAL_SALES_RUNNING": "„{eventName}“ verkauft gerade. Die Demo kannst du starten, wenn die Veranstaltung vorbei ist.",
     "DEMO_EVENT_HAS_REAL_ORDERS": "Die Demo-Veranstaltung enthält echte Bestellungen und wird nicht gelöscht.",
-    "DEMO_EVENT_REQUIRED": "Nur Demo-Veranstaltungen lassen sich so löschen."
+    "DEMO_EVENT_REQUIRED": "Nur Demo-Veranstaltungen lassen sich so löschen.",
+    "SUPPORT_TICKET_NOT_FOUND": "Diese Anfrage gibt es nicht oder du darfst sie nicht sehen."
   },
   "shifts": {
     "title": "Schichtpläne",

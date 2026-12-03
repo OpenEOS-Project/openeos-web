@@ -1,16 +1,21 @@
 'use client';
 
-import { Rocket } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+
 import { useTranslations } from 'next-intl';
 
-import { useAuthStore } from '@/stores/auth-store';
-import { useEmergencySupport, useSendSupportMessage, useSupportThread } from '@/hooks/use-support';
+import { Rocket } from 'lucide-react';
+
 import { EmergencySupportNotice } from '@/components/shared/emergency-support-notice';
-import { emergencyPhoneFor } from '@/lib/emergency-support';
-import { toast } from '@/components/shared/toast';
 import { ListEmpty, ListLoading } from '@/components/shared/list-states';
+import { toast } from '@/components/shared/toast';
+
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useEmergencySupport, useSendSupportMessage, useSupportThread } from '@/hooks/use-support';
+
+import { emergencyPhoneFor } from '@/lib/emergency-support';
+
+import { useAuthStore } from '@/stores/auth-store';
 
 export function SupportChat() {
   const t = useTranslations('support');
@@ -75,13 +80,18 @@ export function SupportChat() {
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <h1 className="app-page-head__title">{t('title')}</h1>
             {data?.prioritySupport && (
-              <span className="badge badge--success" style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+              <span
+                className="badge badge--success"
+                style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
+              >
                 <Rocket size={12} aria-hidden />
                 {t('priorityBadge')}
               </span>
             )}
           </div>
-          <p className="app-page-head__sub">{data?.prioritySupport ? t('priorityHint') : t('standardHint')}</p>
+          <p className="app-page-head__sub">
+            {data?.prioritySupport ? t('priorityHint') : t('standardHint')}
+          </p>
         </div>
       </div>
 
@@ -90,7 +100,17 @@ export function SupportChat() {
       {isLoading ? (
         <ListLoading />
       ) : isError ? (
-        <div className="app-card" role="alert" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 12, padding: '48px 24px' }}>
+        <div
+          className="app-card"
+          role="alert"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: 12,
+            padding: '48px 24px',
+          }}
+        >
           <div style={{ color: 'var(--danger)' }}>{tCommon('error')}</div>
           <button className="btn btn--ghost" onClick={() => refetch()}>
             {tCommon('retry')}
