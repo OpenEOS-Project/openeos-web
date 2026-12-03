@@ -157,12 +157,15 @@ interface TseEventLike {
   startDate: string | null;
   endDate: string | null;
   billingStatus?: string | null;
+  /** Dauerbetrieb: ohne Ende laeuft die Veranstaltung offen weiter. */
+  isPermanent?: boolean;
 }
 
 function upcoming(events: ReadonlyArray<TseEventLike>, now: Date) {
   return events
     .filter((e): e is TseEventLike & { startDate: string } => !!e.startDate)
     .filter((e) => {
+      if (e.isPermanent && !e.endDate) return true;
       const end = e.endDate
         ? new Date(e.endDate).getTime()
         : new Date(e.startDate).getTime() + DAY_MS;

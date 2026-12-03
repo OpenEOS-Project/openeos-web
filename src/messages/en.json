@@ -2464,7 +2464,7 @@
       "end": {
         "action": "End permanent operation",
         "title": "End permanent operation",
-        "description": "“{name}” gets an end date. After the last business day the POS still accepts orders for {grace} hours, then no new ones – you can still settle open tables. You can reopen it later.",
+        "description": "“{name}” gets an end date. After the last business day the till still accepts orders for {grace} hours, then no new ones – you can still settle open tables. You can reopen it later.",
         "lastDay": "Last business day",
         "confirm": "End",
         "success": "Permanent operation ended – last business day {date}."
