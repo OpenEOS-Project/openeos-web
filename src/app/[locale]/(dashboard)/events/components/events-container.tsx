@@ -33,6 +33,7 @@ import { DemoEventGuide } from '@/components/demo-event/demo-event-guide';
 import { DEMO_GUIDE_ANCHOR } from '@/components/demo-event/demo-event-button';
 import { useDemoEvent } from '@/hooks/use-demo-event';
 import { isDemoEvent } from '@/lib/demo-event';
+import { EndPermanentDialog, useReopenPermanent } from '@/components/events/permanent-event';
 
 export function EventsContainer() {
   const t = useTranslations('events');
@@ -48,11 +49,13 @@ export function EventsContainer() {
   const [unlockEvent, setUnlockEvent] = useState<Event | null>(null);
 
   const [duplicatingEvent, setDuplicatingEvent] = useState<Event | null>(null);
+  const [endingPermanent, setEndingPermanent] = useState<Event | null>(null);
   const [revealed, setRevealed] = useState<{ pins: RevealedPin[]; eventName: string } | null>(null);
 
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
   const deployment = useDeployment();
+  const reopenPermanent = useReopenPermanent(organizationId);
 
   const deleteEvent = useDeleteEvent();
   const activateEvent = useActivateEvent();
@@ -255,7 +258,17 @@ export function EventsContainer() {
         activatingEventId={checkingEventId}
         onUseAsTemplateClick={handleUseAsTemplate}
         onShowDemoGuide={showDemoGuide}
+        onEndPermanentClick={setEndingPermanent}
+        onReopenPermanentClick={(event) => void reopenPermanent(event)}
       />
+
+      {endingPermanent && (
+        <EndPermanentDialog
+          event={endingPermanent}
+          organizationId={organizationId}
+          onClose={() => setEndingPermanent(null)}
+        />
+      )}
 
       {duplicatingEvent && (
         <EventDuplicateDialog

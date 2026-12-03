@@ -135,6 +135,8 @@ export function useUpdateEvent() {
     },
     onSuccess: (data, { organizationId }) => {
       queryClient.invalidateQueries({ queryKey: eventKeys.list(organizationId) });
+      // Seitenleiste und Dashboard zeigen die laufende Veranstaltung (Phase, Dauerbetrieb).
+      queryClient.invalidateQueries({ queryKey: eventKeys.active(organizationId) });
       queryClient.setQueryData(eventKeys.detail(organizationId, data.id), data);
     },
   });

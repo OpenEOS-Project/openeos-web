@@ -19,6 +19,10 @@ export interface DeploymentInfo {
    * aelteren Servern.
    */
   allowCashWithoutTse?: boolean;
+  /** Dauerbetrieb (Veranstaltung ohne Ende) möglich — nur eigene Installation; fehlt bei älteren Servern. */
+  permanentEvents?: boolean;
+  /** Tageswechsel der Geschäftstage (`BUSINESS_DAY_START_HOUR`, Standard 6). */
+  businessDayStartHour?: number;
   /** Standard-Schranken dieser Installation (0 = unbegrenzt); fehlt bei aelteren Servern. */
   limits?: {
     organizationsPerUser: number;

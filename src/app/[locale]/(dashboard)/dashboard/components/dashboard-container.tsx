@@ -112,8 +112,12 @@ export function DashboardContainer() {
   );
 
   const range = useMemo(
-    () => withDemoEvent(rangeFor(rangeKey, activeEvent ?? undefined), activeEvent),
-    [rangeKey, activeEvent],
+    () =>
+      withDemoEvent(
+        rangeFor(rangeKey, activeEvent ?? undefined, deployment.businessDayStartHour),
+        activeEvent,
+      ),
+    [rangeKey, activeEvent, deployment.businessDayStartHour],
   );
 
   // Fetch today's orders for recent-activity section
@@ -269,12 +273,13 @@ export function DashboardContainer() {
             </Dropdown>
           ) : (
             <div className="oe-segment" role="group" aria-label={t('range.label')} data-tour="dashboard-range">
-              {(['today', 'week', 'event'] as RangeKey[]).map((key) => (
+              {/* Dauerbetrieb: „Monat“ statt „Veranstaltung“ (die kein Ende hat). */}
+              {((activeEvent?.isPermanent ? ['today', 'week', 'month'] : ['today', 'week', 'event']) as RangeKey[]).map((key) => (
                 <button
                   key={key}
                   type="button"
-                  aria-pressed={rangeKey === key}
-                  className={rangeKey === key ? 'is-active' : undefined}
+                  aria-pressed={range.key === key}
+                  className={range.key === key ? 'is-active' : undefined}
                   /* "Event" nur, wenn eine Veranstaltung laeuft — sonst
                      waere der Zeitraum leer und die Auswahl folgenlos. */
                   disabled={key === 'event' && !activeEvent}

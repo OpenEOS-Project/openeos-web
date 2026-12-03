@@ -526,8 +526,10 @@
       "period": {
         "today": "heute",
         "week": "letzte 7 Tage",
-        "event": "Veranstaltung"
-      }
+        "event": "Veranstaltung",
+        "month": "dieser Monat"
+      },
+      "month": "Monat"
     },
     "tile": {
       "move": "{label} verschieben",
@@ -1543,7 +1545,21 @@
         "openingHoursHint": "Eine Endzeit vor der Startzeit bedeutet, dass der Shop über Mitternacht hinaus geöffnet bleibt. Tage ohne Häkchen bleiben geschlossen. Im Testmodus ist der Shop unabhängig von den Öffnungszeiten erreichbar. Vor dem Verkaufsstart nimmt der Shop nur mit Vorverkauf Bestellungen an, nach dem Ende der Veranstaltung gar nicht mehr.",
         "serviceFee": "Servicegebühr",
         "serviceFeeUnit": "EUR pro Bestellung",
-        "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr."
+        "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr.",
+        "weekly": {
+          "title": "Öffnungszeiten je Wochentag",
+          "hint": "Gilt jede Woche und rollt automatisch weiter. Ist kein Tag angehakt, ist der Shop rund um die Uhr offen, solange die Veranstaltung läuft.",
+          "dayOpen": "{day} geöffnet",
+          "days": {
+            "mon": "Mo",
+            "tue": "Di",
+            "wed": "Mi",
+            "thu": "Do",
+            "fri": "Fr",
+            "sat": "Sa",
+            "sun": "So"
+          }
+        }
       },
       "tables": {
         "allAreas": "Alle Bereiche",
@@ -1584,6 +1600,18 @@
         "city": "Ort",
         "incomplete": "Bitte gib Name, Straße, PLZ und Ort des Festorts an.",
         "hint": "Für die Mitteilung ans Finanzamt (Betriebsstätte der Kasse). Ohne Angabe gilt die Anschrift deiner Organisation."
+      },
+      "schedule": {
+        "label": "Art",
+        "period": "Zeitraum",
+        "permanent": "Dauerbetrieb",
+        "periodHint": "Fest, Turnier, Markt: Beginn und Ende stehen fest.",
+        "permanentHint": "Vereinsheim, Kiosk, Kantine: läuft ohne Ende, jeden Tag wird verkauft. Ein neuer Geschäftstag beginnt täglich um {time} Uhr – Tagesabschluss, Kassenbuch und Berichte laufen je Geschäftstag.",
+        "since": "Läuft seit",
+        "endedOn": "Dauerbetrieb beendet – letzter Geschäftstag {date}.",
+        "reopen": "Wieder öffnen",
+        "reopenPending": "Wird beim Speichern wieder geöffnet (ohne Ende).",
+        "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       }
     },
     "status": {
@@ -1847,6 +1875,24 @@
       "success": "„{name}“ angelegt: {products} Produkte, {plans, plural, one {ein Schichtplan} other {# Schichtpläne}}.",
       "skippedShiftPlans": "Schichtpläne nicht übernommen – dir fehlt das Recht „Schichtpläne“.",
       "skippedWaiters": "Bedienungen nicht übernommen – dir fehlt das Recht „Bedienungen“."
+    },
+    "permanent": {
+      "badge": "Dauerbetrieb",
+      "since": "seit {date}",
+      "ended": "{start} – {end}",
+      "hint": "Dauerbetrieb · neuer Geschäftstag täglich um {time} Uhr",
+      "end": {
+        "action": "Dauerbetrieb beenden",
+        "title": "Dauerbetrieb beenden",
+        "description": "„{name}“ bekommt ein Ende. Nach dem letzten Geschäftstag nimmt die Kasse noch {grace} Stunden Bestellungen an, danach keine neuen mehr – offene Tische kannst du weiter abrechnen. Du kannst den Dauerbetrieb später wieder öffnen.",
+        "lastDay": "Letzter Geschäftstag",
+        "confirm": "Beenden",
+        "success": "Dauerbetrieb beendet – letzter Geschäftstag {date}."
+      },
+      "reopen": {
+        "action": "Dauerbetrieb wieder öffnen",
+        "success": "Dauerbetrieb läuft wieder."
+      }
     }
   },
   "categories": {
@@ -5510,7 +5556,11 @@
     "DEMO_EVENT_REAL_SALES_RUNNING": "„{eventName}“ verkauft gerade. Die Demo kannst du starten, wenn die Veranstaltung vorbei ist.",
     "DEMO_EVENT_HAS_REAL_ORDERS": "Die Demo-Veranstaltung enthält echte Bestellungen und wird nicht gelöscht.",
     "DEMO_EVENT_REQUIRED": "Nur Demo-Veranstaltungen lassen sich so löschen.",
-    "SUPPORT_TICKET_NOT_FOUND": "Diese Anfrage gibt es nicht oder du darfst sie nicht sehen."
+    "SUPPORT_TICKET_NOT_FOUND": "Diese Anfrage gibt es nicht oder du darfst sie nicht sehen.",
+    "PERMANENT_EVENT_SELF_HOSTED_ONLY": "Dauerbetrieb gibt es nur auf einer eigenen Installation.",
+    "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Im Dauerbetrieb gibt es kein Enddatum – beende den Dauerbetrieb später.",
+    "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
+    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -6366,7 +6416,10 @@
       "yesterday": "Gestern",
       "all": "Gesamt",
       "from": "Von",
-      "to": "Bis"
+      "to": "Bis",
+      "week": "Diese Woche",
+      "month": "Dieser Monat",
+      "businessDays": "Geschäftstage ab {time} Uhr"
     },
     "kpi": {
       "revenue": "Gesamtumsatz",
@@ -7288,7 +7341,8 @@
       "test": "Testmodus",
       "activateHint": "Zum Aktivieren klicken",
       "plannedFrom": "Geplant · ab {date} {time}",
-      "ended": "Beendet"
+      "ended": "Beendet",
+      "permanent": "Dauerbetrieb läuft"
     },
     "pendingInvitations": "{count, plural, one {# Einladung ausstehend} other {# Einladungen ausstehend}}",
     "language": "Sprache",

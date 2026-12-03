@@ -25,6 +25,15 @@ export interface EventPhaseDetails {
   presaleActive: boolean;
   /** Verkaufsfenster hat begonnen: Beginn fest, Ende nur vorziehen. */
   datesLocked: boolean;
+  /** Dauerbetrieb (auch nach dem Beenden); fehlt bei älteren API-Ständen. */
+  permanent?: boolean;
+  /** Dauerbetrieb ohne Ende: läuft offen weiter. */
+  openEnded?: boolean;
+  /** Tageswechsel der Geschäftstage in Stunden (Standard 6). */
+  dayStartHour?: number;
+  timeZone?: string;
+  /** Geschäftstag zum Zeitpunkt der Abfrage (Ende exklusiv). */
+  currentBusinessDay?: { date: string; from: string; to: string };
 }
 
 export type ShopWeekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
@@ -112,6 +121,11 @@ export interface Event {
    * nicht freischaltbar, wird nach 30 Tagen gelöscht.
    */
   isDemo?: boolean;
+  /**
+   * Dauerbetrieb (nur eigene Installation): ohne `endDate` läuft die
+   * Veranstaltung offen weiter; mit `endDate` ist sie beendet.
+   */
+  isPermanent?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -136,6 +150,8 @@ export interface CreateEventData {
   /** Pflicht — Preis und Öffnungszeiten hängen daran. */
   startDate: string;
   endDate?: string;
+  /** Dauerbetrieb: ohne `endDate`, nur eigene Installation. */
+  isPermanent?: boolean;
   settings?: Partial<EventSettings>;
   /** Vorlage: Kategorien, Produkte und Standorte übernehmen; ohne = leer. */
   copyFromEventId?: string;
@@ -162,6 +178,8 @@ export interface DuplicateEventData {
   name: string;
   startDate: string;
   endDate?: string;
+  /** Kopie im Dauerbetrieb (ohne `endDate`). */
+  isPermanent?: boolean;
   copyStock?: boolean;
 }
 
@@ -190,7 +208,10 @@ export interface UpdateEventData {
   name?: string;
   description?: string;
   startDate?: string;
-  endDate?: string;
+  /** Im Dauerbetrieb: Datum beendet ihn, `null` öffnet ihn wieder. */
+  endDate?: string | null;
+  /** Dauerbetrieb ein (Ende wird geleert) oder aus (mit `endDate`). */
+  isPermanent?: boolean;
   settings?: Partial<EventSettings>;
   /** Festort (Betriebsstätte); `null` = Anschrift der Organisation. */
   venue?: import('./billing').EventVenue | null;

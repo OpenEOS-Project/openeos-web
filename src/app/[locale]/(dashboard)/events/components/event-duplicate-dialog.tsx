@@ -13,6 +13,7 @@ import { suggestCopyEnd, suggestCopyName } from '@/lib/event-copy';
 import { toDayKey, toIsoAtMidnight } from '@/lib/event-schedule';
 import type { Event } from '@/types';
 import type { DuplicateEventResult } from '@/types/event';
+import { useDeployment } from '@/components/providers/setup-provider';
 
 interface EventDuplicateDialogProps {
   event: Event;
@@ -34,6 +35,10 @@ export function EventDuplicateDialog({ event, organizationId, onClose, onDuplica
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [copyStock, setCopyStock] = useState(false);
+  /* Kopie eines Dauerbetriebs läuft wieder ohne Ende — wo der Server es
+     erlaubt (eigene Installation); sonst wird es ein Zeitraum. */
+  const permanentAllowed = useDeployment().permanentEvents === true;
+  const [permanent, setPermanent] = useState(() => event.isPermanent === true && permanentAllowed);
   const [error, setError] = useState<string | null>(null);
 
   const changeStart = (value: string) => {
@@ -42,7 +47,7 @@ export function EventDuplicateDialog({ event, organizationId, onClose, onDuplica
     setEndDate(value ? suggestCopyEnd(sourceStart, sourceEnd, value) : '');
   };
 
-  const invalidRange = !!endDate && !!startDate && endDate < startDate;
+  const invalidRange = !permanent && !!endDate && !!startDate && endDate < startDate;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -55,7 +60,7 @@ export function EventDuplicateDialog({ event, organizationId, onClose, onDuplica
         data: {
           name: name.trim(),
           startDate: toIsoAtMidnight(startDate),
-          endDate: toIsoAtMidnight(endDate || startDate),
+          ...(permanent ? { isPermanent: true } : { endDate: toIsoAtMidnight(endDate || startDate) }),
           copyStock,
         },
       });
@@ -90,10 +95,11 @@ export function EventDuplicateDialog({ event, organizationId, onClose, onDuplica
             <div className="field-row">
               <label className="auth-field">
                 <span>
-                  {t('form.startDate')} <span className="auth-field__req">*</span>
+                  {permanent ? t('form.schedule.since') : t('form.startDate')} <span className="auth-field__req">*</span>
                 </span>
                 <input type="date" value={startDate} onChange={(e) => changeStart(e.target.value)} required />
               </label>
+              {!permanent && (
               <label className="auth-field">
                 <span>{t('form.endDate')}</span>
                 <input
@@ -103,7 +109,13 @@ export function EventDuplicateDialog({ event, organizationId, onClose, onDuplica
                   onChange={(e) => setEndDate(e.target.value)}
                 />
               </label>
+              )}
             </div>
+            {permanentAllowed && (
+              <Checkbox checked={permanent} onChange={(e) => setPermanent(e.target.checked)} data-testid="duplicate-permanent">
+                {t('form.schedule.permanent')}
+              </Checkbox>
+            )}
             {invalidRange && (
               <span role="alert" className="auth-field__error">
                 {t('form.endBeforeStart')}
