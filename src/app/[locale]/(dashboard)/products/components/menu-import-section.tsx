@@ -88,7 +88,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
   const t = useTranslations('products.menuImport');
   const tCommon = useTranslations('common');
   const apiErrorMessage = useApiErrorMessage();
-  const { formatCurrency } = useLocaleFormat();
+  const { formatCurrency, formatNumber } = useLocaleFormat();
   const baseId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const compact = !useBreakpoint('sm');
@@ -511,11 +511,11 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
     >
       {taxRates.map((option) => (
         <option key={option.rate} value={option.rate}>
-          {option.rate} %
+          {formatNumber(option.rate)} %
         </option>
       ))}
       {!taxRates.some((option) => option.rate === row.taxRate) && (
-        <option value={row.taxRate}>{row.taxRate} %</option>
+        <option value={row.taxRate}>{formatNumber(row.taxRate)} %</option>
       )}
     </select>
   );

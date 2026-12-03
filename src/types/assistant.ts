@@ -51,7 +51,8 @@ export interface IconSuggestionResult {
 
 export type MenuImportStatus = 'queued' | 'processing' | 'done' | 'failed' | 'applied';
 export type MenuImportSource = 'images' | 'pdf' | 'text';
-export type MenuTaxRate = 0 | 7 | 19;
+/** Steuersatz in Prozent aus der Auswahl der Organisation (`taxRatesFor`). */
+export type MenuTaxRate = number;
 export type MenuConfidence = 'high' | 'medium' | 'low';
 
 export interface MenuSuggestionCategory {

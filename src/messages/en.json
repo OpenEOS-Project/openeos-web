@@ -785,7 +785,8 @@
       "saveChanges": "Save changes",
       "vatExempt": {
         "label": "No VAT",
-        "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen."
+        "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen.",
+        "hintNeutral": "For organizations that don't charge VAT (e.g. small business exemption). When on, products carry 0% and no rate can be chosen."
       },
       "vatStatus": {
         "toLiable": {
@@ -2560,8 +2561,8 @@
       },
       "taxRate": {
         "label": "VAT",
-        "standard": "{rate}% (standard)",
-        "reduced": "{rate}% (reduced)",
+        "standard": "{rate, number}% (standard)",
+        "reduced": "{rate, number}% (reduced)",
         "zero": "0% (tax-exempt, small business)",
         "exemptHint": "This organization does not charge VAT. Change it in the organization settings.",
         "zeroNotTaxable": "0% (not taxable)"
@@ -3027,11 +3028,11 @@
       "isActive": "Active",
       "isActiveHint": "Only active deposit types can be used at the till.",
       "vatRate": "VAT rate",
-      "vatRateHint": "VAT rate of the drinks/goods this deposit belongs to – usually 19 %.",
+      "vatRateHint": "VAT rate of the drinks/goods this deposit belongs to – usually the standard rate.",
       "vatRateExemptHint": "Your organization does not charge VAT – receipts show no VAT. You can change this in the organization settings.",
       "vatRateOptions": {
-        "standard": "{rate}% (standard rate)",
-        "reduced": "{rate}% (reduced rate)",
+        "standard": "{rate, number}% (standard rate)",
+        "reduced": "{rate, number}% (reduced rate)",
         "zero": "0% (not taxable)"
       }
     },
@@ -6455,7 +6456,7 @@
       "singlePurposeTokens": "Single-purpose tokens: VAT is due when the token is sold. Redeemed tokens reduce this column again, while the goods appear under “Goods” – so nothing is taxed twice.",
       "multiPurposeTokens": "Multi-purpose tokens (not taxable): sold {sold}, bought back {boughtBack}. VAT arises on redemption and is included with the goods under “Goods”.",
       "total": "Total",
-      "rate": "{rate} %",
+      "rate": "{rate, number} %",
       "columns": {
         "rate": "VAT rate",
         "goods": "Goods",

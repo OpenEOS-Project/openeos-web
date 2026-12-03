@@ -60,7 +60,9 @@ test.describe('kind rules', () => {
     expect(singlePurposeRates('DE', true)).toEqual([]);
     expect(singlePurposeRates('DE', undefined)).toEqual([]);
     expect(singlePurposeAvailable('de', false)).toBe(true);
-    expect(singlePurposeAvailable('AT', false)).toBe(false);
+    expect(singlePurposeAvailable('AT', false)).toBe(true);
+    expect(singlePurposeRates('CH', false)).toEqual([8.1, 2.6]);
+    expect(singlePurposeAvailable('US', false)).toBe(false);
   });
 
   test('kind badge', () => {

@@ -48,6 +48,6 @@ test.describe('0 % label per context', () => {
 
   test('organizations without VAT (small business, § 19 UStG): 0 % is "tax-exempt" (key 6)', () => {
     expect(taxRatesFor('DE', true)).toEqual([{ rate: 0, labelKey: 'zero' }]);
-    expect(taxRatesFor('AT', false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
+    expect(taxRatesFor('US', false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
   });
 });
