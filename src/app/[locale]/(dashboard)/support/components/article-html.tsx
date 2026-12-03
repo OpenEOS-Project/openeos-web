@@ -1,14 +1,39 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 
 import { supportApi } from '@/lib/api-client';
 
+/** Blob URLs of loaded inline images, per attachment, for the session. */
+const imageCache = new Map<string, Promise<string>>();
+
+function loadImage(
+  organizationId: string,
+  ticketId: string,
+  articleId: string,
+  attachmentId: number
+) {
+  const key = `${organizationId}/${ticketId}/${articleId}/${attachmentId}`;
+  let pending = imageCache.get(key);
+  if (!pending) {
+    pending = supportApi
+      .ticketAttachment(organizationId, ticketId, articleId, attachmentId)
+      .then(({ blob }) => URL.createObjectURL(blob));
+    // A failed load may be retried on the next render.
+    pending.catch(() => imageCache.delete(key));
+    imageCache.set(key, pending);
+  }
+  return pending;
+}
+
 /**
  * Renders a message body. The HTML comes sanitized from the API (strict
- * allowlist, no styles/scripts/external images); inline images only carry
- * `data-attachment-id` and are loaded here through the authorized
- * attachment endpoint as blob URLs.
+ * allowlist, no styles/scripts/external images, see zammad-content.ts in
+ * the API); inline images only carry `data-attachment-id` and are loaded
+ * here through the authorized attachment endpoint as blob URLs.
+ *
+ * The markup is set here rather than by React so re-renders (polling,
+ * new replies) never reset the loaded images.
  */
 export function ArticleHtml({
   html,
@@ -23,21 +48,18 @@ export function ArticleHtml({
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = ref.current;
     if (!root) return;
-    const urls: string[] = [];
+    root.innerHTML = html;
     let cancelled = false;
     root.querySelectorAll<HTMLImageElement>('img[data-attachment-id]').forEach((img) => {
       const attachmentId = Number(img.dataset.attachmentId);
       if (!Number.isFinite(attachmentId)) return;
       img.classList.add('support-inline-img--loading');
-      supportApi
-        .ticketAttachment(organizationId, ticketId, articleId, attachmentId)
-        .then(({ blob }) => {
+      loadImage(organizationId, ticketId, articleId, attachmentId)
+        .then((url) => {
           if (cancelled) return;
-          const url = URL.createObjectURL(blob);
-          urls.push(url);
           img.src = url;
           img.classList.remove('support-inline-img--loading');
         })
@@ -48,10 +70,8 @@ export function ArticleHtml({
     });
     return () => {
       cancelled = true;
-      urls.forEach((url) => URL.revokeObjectURL(url));
     };
   }, [html, organizationId, ticketId, articleId]);
 
-  // Sanitized server-side (strict allowlist), see the API's zammad-content.ts.
-  return <div ref={ref} className="support-html" dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div ref={ref} className="support-html" />;
 }

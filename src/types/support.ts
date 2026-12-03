@@ -49,6 +49,8 @@ export interface SupportTicketMessage {
   id: string;
   author: 'customer' | 'support';
   authorName: string | null;
+  /** Written by the signed-in user. */
+  own: boolean;
   createdAt: string;
   /** Sanitized by the API (strict allowlist). Inline images: `img[data-attachment-id]`. */
   html: string;

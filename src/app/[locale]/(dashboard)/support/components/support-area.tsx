@@ -15,7 +15,7 @@ import { SupportTickets } from './support-tickets';
  * With the ticket system (Zammad) the support area lists requests as
  * tickets; without it (self-hosted, not configured) it stays the chat.
  */
-export function SupportArea() {
+export function SupportArea({ ticketRef }: { ticketRef?: string } = {}) {
   const tCommon = useTranslations('common');
   const organizationId = useAuthStore((state) => state.currentOrganization?.organizationId) || '';
   const { data, isLoading } = useSupportThread(organizationId);
@@ -29,6 +29,7 @@ export function SupportArea() {
     );
   }
   if (isLoading) return <ListLoading />;
-  if (data?.ticketing) return <SupportTickets organizationId={organizationId} />;
+  if (data?.ticketing)
+    return <SupportTickets organizationId={organizationId} ticketRef={ticketRef} />;
   return <SupportChat />;
 }

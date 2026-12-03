@@ -3322,7 +3322,8 @@
         "replyPlaceholder": "Write a reply…",
         "send": "Send",
         "reopenHint": "This request is done. Replying reopens it.",
-        "attachmentFailed": "The attachment could not be loaded."
+        "attachmentFailed": "The attachment could not be loaded.",
+        "organization": "Your organization"
       }
     }
   },

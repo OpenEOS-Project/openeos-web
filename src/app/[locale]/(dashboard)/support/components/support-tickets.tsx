@@ -15,12 +15,15 @@ import { useEmergencySupport, useSupportThread, useSupportTickets } from '@/hook
 
 import { emergencyPhoneFor } from '@/lib/emergency-support';
 
+import { useAuthStore } from '@/stores/auth-store';
+
 import type { SupportTicketSummary } from '@/types/support';
 
 import { LegacyChat } from './legacy-chat';
 import { NewTicketForm } from './new-ticket-form';
 import { TicketStatusBadge } from './ticket-badges';
 import { TicketConversation } from './ticket-conversation';
+import { classes, displayTicketTitle } from './ticket-title';
 
 type View =
   { kind: 'none' } | { kind: 'ticket'; id: string } | { kind: 'new' } | { kind: 'legacy' };
@@ -28,6 +31,8 @@ type View =
 /** Keeps the open request in the address (?ticket=…) so it can be linked and reloaded. */
 function writeViewToUrl(view: View) {
   const url = new URL(window.location.href);
+  // Deep link /support/<ref> → back to /support with the query parameter.
+  url.pathname = url.pathname.replace(/\/support\/[^/]+\/?$/, '/support');
   url.searchParams.delete('ticket');
   url.searchParams.delete('new');
   url.searchParams.delete('chat');
@@ -43,16 +48,26 @@ function writeViewToUrl(view: View) {
  * public history and a reply box. Answers come from the support team in
  * Zammad; they also arrive by mail.
  */
-export function SupportTickets({ organizationId }: { organizationId: string }) {
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function SupportTickets({
+  organizationId,
+  ticketRef,
+}: {
+  organizationId: string;
+  ticketRef?: string;
+}) {
   const t = useTranslations('support');
   const tTickets = useTranslations('support.tickets');
   const { formatChatTimestamp } = useLocaleFormat();
   const searchParams = useSearchParams();
+  const organizationName = useAuthStore((state) => state.currentOrganization?.organization?.name);
   const { data, isLoading, isError, refetch } = useSupportTickets(organizationId);
   const legacy = useSupportThread(organizationId, { poll: false });
   const emergency = emergencyPhoneFor(useEmergencySupport(organizationId).data);
 
   const [view, setView] = useState<View>(() => {
+    if (ticketRef && UUID_RE.test(ticketRef)) return { kind: 'ticket', id: ticketRef };
     const ticket = searchParams.get('ticket');
     if (ticket) return { kind: 'ticket', id: ticket };
     if (searchParams.get('new')) return { kind: 'new' };
@@ -60,9 +75,21 @@ export function SupportTickets({ organizationId }: { organizationId: string }) {
     return { kind: 'none' };
   });
 
+  // Ticket number from a Zammad mail (/support/31001): find it in the list.
+  const [pendingNumber, setPendingNumber] = useState(() =>
+    ticketRef && !UUID_RE.test(ticketRef) ? ticketRef.replace(/^#/, '') : null
+  );
   useEffect(() => {
+    if (!pendingNumber || !data) return;
+    const match = data.tickets.find((ticket) => ticket.number === pendingNumber);
+    if (match) setView({ kind: 'ticket', id: match.id });
+    setPendingNumber(null);
+  }, [pendingNumber, data]);
+
+  useEffect(() => {
+    if (pendingNumber) return;
     writeViewToUrl(view);
-  }, [view]);
+  }, [view, pendingNumber]);
 
   const tickets = data?.tickets ?? [];
   const active = tickets.filter((ticket) => ticket.active);
@@ -73,23 +100,27 @@ export function SupportTickets({ organizationId }: { organizationId: string }) {
     <button
       key={ticket.id}
       type="button"
-      className={`support-thread support-ticket${ticket.active ? 'support-ticket--active' : ''}${
-        view.kind === 'ticket' && view.id === ticket.id ? 'support-thread--active' : ''
-      }`}
+      className={classes(
+        'support-thread support-ticket',
+        ticket.active && 'support-ticket--active',
+        view.kind === 'ticket' && view.id === ticket.id && 'support-thread--active'
+      )}
       onClick={() => setView({ kind: 'ticket', id: ticket.id })}
       data-testid="ticket-row"
     >
-      <div className="support-thread__row">
-        <span className="support-thread__name">{ticket.title}</span>
+      <span className="support-thread__name">
+        {displayTicketTitle(ticket.title, organizationName)}
+      </span>
+      <span className="support-thread__meta support-ticket__meta">
         <TicketStatusBadge status={ticket.status} delivery={ticket.delivery} />
-      </div>
-      <span className="support-thread__meta">
-        {ticket.number ? <span className="support-number">#{ticket.number}</span> : null}
-        {ticket.number ? ' · ' : null}
-        {tTickets('updated', { time: formatChatTimestamp(ticket.lastActivityAt) })}
-        {data?.scope === 'organization' && ticket.createdByName && !ticket.own
-          ? ` · ${tTickets('createdBy', { name: ticket.createdByName })}`
-          : null}
+        <span>
+          {ticket.number ? <span className="support-number">#{ticket.number}</span> : null}
+          {ticket.number ? ' · ' : null}
+          {tTickets('updated', { time: formatChatTimestamp(ticket.lastActivityAt) })}
+          {data?.scope === 'organization' && ticket.createdByName && !ticket.own
+            ? ` · ${tTickets('createdBy', { name: ticket.createdByName })}`
+            : null}
+        </span>
       </span>
     </button>
   );
@@ -134,7 +165,10 @@ export function SupportTickets({ organizationId }: { organizationId: string }) {
         <ListError onRetry={() => refetch()} />
       ) : (
         <div
-          className={`support-layout support-tickets${hasDetail ? 'support-tickets--detail' : ''}`}
+          className={classes(
+            'support-layout support-tickets',
+            hasDetail && 'support-tickets--detail'
+          )}
         >
           <div className="app-card support-threads support-ticket-list" data-testid="ticket-list">
             <p className="support-scope">
@@ -167,7 +201,10 @@ export function SupportTickets({ organizationId }: { organizationId: string }) {
                 <h3 className="support-section">{tTickets('sections.earlier')}</h3>
                 <button
                   type="button"
-                  className={`support-thread${view.kind === 'legacy' ? 'support-thread--active' : ''}`}
+                  className={classes(
+                    'support-thread',
+                    view.kind === 'legacy' && 'support-thread--active'
+                  )}
                   onClick={() => setView({ kind: 'legacy' })}
                 >
                   <div className="support-thread__row">
@@ -175,7 +212,7 @@ export function SupportTickets({ organizationId }: { organizationId: string }) {
                       <History
                         size={14}
                         aria-hidden
-                        style={{ verticalAlign: '-2px', marginRight: 6 }}
+                        style={{ display: 'inline-block', verticalAlign: '-2px', marginRight: 6 }}
                       />
                       {tTickets('legacyChat.title')}
                     </span>

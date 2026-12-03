@@ -15,10 +15,13 @@ import { useReplySupportTicket, useSupportTicket } from '@/hooks/use-support';
 import { supportApi } from '@/lib/api-client';
 import { saveBlob } from '@/lib/dsfinvk';
 
+import { useAuthStore } from '@/stores/auth-store';
+
 import type { SupportTicketAttachment, SupportTicketMessage } from '@/types/support';
 
 import { ArticleHtml } from './article-html';
 import { TicketStatusBadge } from './ticket-badges';
+import { classes, displayTicketTitle } from './ticket-title';
 
 function formatSize(bytes: number | null): string {
   if (!bytes) return '';
@@ -39,6 +42,7 @@ export function TicketConversation({
   const t = useTranslations('support.tickets');
   const tCommon = useTranslations('common');
   const { formatChatTimestamp } = useLocaleFormat();
+  const organizationName = useAuthStore((state) => state.currentOrganization?.organization?.name);
   const { data: ticket, isLoading, isError, refetch } = useSupportTicket(organizationId, ticketId);
   const reply = useReplySupportTicket(organizationId, ticketId);
   const [draft, setDraft] = useState('');
@@ -89,7 +93,9 @@ export function TicketConversation({
     const who =
       message.author === 'support'
         ? t('conversation.support')
-        : (message.authorName ?? t('conversation.you'));
+        : message.own
+          ? t('conversation.you')
+          : (message.authorName ?? t('conversation.organization'));
     const parts = [who, formatChatTimestamp(message.createdAt)];
     if (message.channel === 'email') parts.push(t('conversation.viaEmail'));
     if (message.delivery === 'pending') parts.push(t('conversation.pendingMessage'));
@@ -105,7 +111,7 @@ export function TicketConversation({
           <span>{t('back')}</span>
         </button>
         <div className="support-conversation__title">
-          <h2>{ticket.title}</h2>
+          <h2>{displayTicketTitle(ticket.title, organizationName)}</h2>
           <div className="support-conversation__meta">
             <TicketStatusBadge status={ticket.status} delivery={ticket.delivery} />
             {ticket.number && <span className="support-number">#{ticket.number}</span>}
@@ -127,9 +133,11 @@ export function TicketConversation({
         {ticket.messages.map((message) => (
           <div
             key={message.id}
-            className={`chat-msg ${message.author === 'customer' ? 'chat-msg--out' : 'chat-msg--in'}${
-              message.delivery !== 'delivered' ? 'chat-msg--pending' : ''
-            }`}
+            className={classes(
+              'chat-msg',
+              message.author === 'customer' ? 'chat-msg--out' : 'chat-msg--in',
+              message.delivery !== 'delivered' && 'chat-msg--pending'
+            )}
             data-testid={`message-${message.author}`}
           >
             <div className="chat-bubble chat-bubble--html">

@@ -2742,7 +2742,8 @@
         "replyPlaceholder": "Antwort schreiben…",
         "send": "Senden",
         "reopenHint": "Diese Anfrage ist erledigt. Mit deiner Antwort öffnest du sie wieder.",
-        "attachmentFailed": "Der Anhang konnte nicht geladen werden."
+        "attachmentFailed": "Der Anhang konnte nicht geladen werden.",
+        "organization": "Deine Organisation"
       }
     }
   },
