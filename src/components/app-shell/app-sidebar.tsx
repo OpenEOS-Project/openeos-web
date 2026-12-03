@@ -82,7 +82,6 @@ export function AppSidebar() {
   const tTheme = useTranslations('theme');
   const tAuth = useTranslations('auth');
   const tDemo = useTranslations('demoEvent');
-  const tPermanent = useTranslations('events.permanent');
   /* Feste Eintraege tragen einen Schluessel, Integrationen ihren
      Markennamen — der bleibt in jeder Sprache gleich. */
   const navLabel = (item: NavItemType) =>
@@ -580,13 +579,6 @@ export function AppSidebar() {
             {activeEvent?.isDemo ? (
               <span className="app-sidebar__active-event-pill app-sidebar__active-event-pill--test">
                 {tDemo('badge')}
-              </span>
-            ) : activeEvent?.isPermanent && activePhase === 'active' ? (
-              <span
-                className="app-sidebar__active-event-pill app-sidebar__active-event-pill--permanent"
-                data-testid="sidebar-permanent-pill"
-              >
-                {tPermanent('badge')}
               </span>
             ) : (
               (activePhase === 'test' || activePhase === 'planned') && (

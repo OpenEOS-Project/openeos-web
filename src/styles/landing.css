@@ -2163,13 +2163,6 @@ body:has(.landing) {
   background: #f5b544;
   color: #5a3d05;
 }
-/* Dauerbetrieb: laeuft ohne Ende (eigene Installation). */
-.landing .app-sidebar__active-event-pill--permanent {
-  background: color-mix(in oklab, var(--info, #3b82f6) 18%, transparent);
-  color: var(--info-ink, var(--ink));
-  text-transform: uppercase;
-}
-
 .landing .app-sidebar__group {
   display: flex;
   flex-direction: column;
