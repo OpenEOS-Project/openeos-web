@@ -150,3 +150,17 @@ export function taxRatesFor(
   if (vatExempt !== false) return EXEMPT;
   return countryTaxRates(country) ?? EXEMPT;
 }
+
+/**
+ * Sätze für eine Pfandart: alle Sätze des Landes (die API prüft dieselbe
+ * Liste). Der Satz wird auch bei steuerbefreiten Organisationen
+ * festgehalten, wirkt dort aber nicht. Unbekanntes Land: nur 0.
+ */
+export function pfandVatRateOptions(country: string | null | undefined): TaxRateOption[] {
+  return countryTaxRates(country) ?? [{ rate: 0, labelKey: 'zeroNotTaxable' }];
+}
+
+/** Voreingestellter Pfandsatz: Regelsatz des Landes, sonst 0 (wie die API). */
+export function defaultPfandVatRateFor(country: string | null | undefined): number {
+  return countryTaxRates(country)?.find((o) => o.labelKey === 'standard')?.rate ?? 0;
+}

@@ -236,7 +236,12 @@ export function OrganizationGeneralSection() {
               aber sofort und gehoert deshalb zu den Feldern. */}
           <SettingToggle
             label={t('vatExempt.label')}
-            hint={t('vatExempt.hint')}
+            hint={
+              /* § 19 UStG nur fuer deutsche Organisationen (und den Bestand ohne Land). */
+              (currentOrganization.organization?.country ?? 'DE').toUpperCase() === 'DE'
+                ? t('vatExempt.hint')
+                : t('vatExempt.hintNeutral')
+            }
             checked={currentOrganization.organization?.settings?.vatExempt !== false}
             disabled={!isAdmin || updateVatExempt.isPending || vatTarget !== null}
             onChange={(checked) =>

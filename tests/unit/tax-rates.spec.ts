@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { TAX_RATES_BY_COUNTRY, taxRatesFor } from '@/lib/tax-rates';
+import {
+  TAX_RATES_BY_COUNTRY,
+  defaultPfandVatRateFor,
+  pfandVatRateOptions,
+  taxRatesFor,
+} from '@/lib/tax-rates';
 
 /**
  * Dieselbe Liste steht in openeos-api `src/common/constants/tax-rates.spec.ts`:
@@ -66,5 +71,17 @@ test.describe('taxRatesFor', () => {
     expect(taxRatesFor('NL', undefined)).toEqual([{ rate: 0, labelKey: 'zero' }]);
     expect(taxRatesFor('US', false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
     expect(taxRatesFor(undefined, false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
+  });
+});
+
+test.describe('pfand rates', () => {
+  test('derive from the country like the API', () => {
+    expect(pfandVatRateOptions('DE').map((o) => o.rate)).toEqual([19, 7, 0]);
+    expect(pfandVatRateOptions('NL').map((o) => o.rate)).toEqual([21, 9, 0]);
+    expect(pfandVatRateOptions('US').map((o) => o.rate)).toEqual([0]);
+    expect(pfandVatRateOptions(null).map((o) => o.rate)).toEqual([0]);
+    expect(defaultPfandVatRateFor('DE')).toBe(19);
+    expect(defaultPfandVatRateFor('CH')).toBe(8.1);
+    expect(defaultPfandVatRateFor(undefined)).toBe(0);
   });
 });

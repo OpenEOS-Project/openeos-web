@@ -785,7 +785,8 @@
       "saveChanges": "Änderungen speichern",
       "vatExempt": {
         "label": "Keine Umsatzsteuer",
-        "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
+        "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
+        "hintNeutral": "Für Organisationen, die keine Umsatzsteuer ausweisen (z. B. Kleinunternehmerregelung). Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
       },
       "vatStatus": {
         "toLiable": {
@@ -2001,9 +2002,9 @@
       },
       "taxRate": {
         "label": "Mehrwertsteuer",
-        "standard": "{rate} % (Regelsatz)",
-        "reduced": "{rate} % (ermäßigt)",
-        "zero": "0 % (steuerfrei, § 19 UStG)",
+        "standard": "{rate, number} % (Regelsatz)",
+        "reduced": "{rate, number} % (ermäßigt)",
+        "zero": "0 % (steuerfrei, Kleinunternehmer)",
         "exemptHint": "Die Organisation weist keine Umsatzsteuer aus. Umstellbar in den Organisationseinstellungen.",
         "zeroNotTaxable": "0 % (nicht steuerbar)"
       },
@@ -2468,11 +2469,11 @@
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Pfand-Typen sind an der Kasse nutzbar.",
       "vatRate": "Mehrwertsteuer",
-      "vatRateHint": "Steuersatz der Getränke/Waren, für die dieses Pfand gilt – meist 19 %.",
+      "vatRateHint": "Steuersatz der Getränke/Waren, für die dieses Pfand gilt – meist der Regelsatz.",
       "vatRateExemptHint": "Deine Organisation weist keine Umsatzsteuer aus – auf Bons steht keine MwSt. Umstellbar in den Organisationseinstellungen.",
       "vatRateOptions": {
-        "standard": "{rate} % (Regelsatz)",
-        "reduced": "{rate} % (ermäßigt)",
+        "standard": "{rate, number} % (Regelsatz)",
+        "reduced": "{rate, number} % (ermäßigt)",
         "zero": "0 % (nicht steuerbar)"
       }
     },
@@ -6438,7 +6439,7 @@
       "singlePurposeTokens": "Einzweck-Marken: Die Umsatzsteuer entsteht schon beim Verkauf der Marke. Eingelöste Marken mindern die Spalte wieder, die Ware steht dafür unter „Ware“ – so wird nichts doppelt versteuert.",
       "multiPurposeTokens": "Mehrzweck-Wertmarken (nicht steuerbar): verkauft {sold}, zurückgetauscht {boughtBack}. Die Umsatzsteuer entsteht beim Einlösen und steht mit der Ware unter „Ware“.",
       "total": "Summe",
-      "rate": "{rate} %",
+      "rate": "{rate, number} %",
       "columns": {
         "rate": "Steuersatz",
         "goods": "Ware",
