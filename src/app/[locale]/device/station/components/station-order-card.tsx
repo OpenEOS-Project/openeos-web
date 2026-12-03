@@ -179,8 +179,11 @@ export function StationOrderCard({
           const ready = isItemReady(item);
           const options = stationOptionLines(item.options);
           return (
-            <div key={item.id} className="flex items-center justify-between px-4 py-3">
-              <div className="flex-1 min-w-0">
+            /* Umbrechen statt quetschen: Auf schmalen Karten (Telefon,
+               viele Spalten) rutscht „Fertig“ unter Name und Optionen,
+               statt den Namen auf null Breite zu druecken. */
+            <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
+              <div className="flex-1 min-w-[6rem]">
                 {/* Bis zu drei Zeilen statt einer: in der Kueche muss der ganze
                     Name lesbar sein, "Hausgemacht…" hilft dort niemandem. */}
                 <div className={cx('flex items-start gap-2', ready && 'text-tertiary line-through decoration-2')}>
@@ -201,7 +204,7 @@ export function StationOrderCard({
                       <li
                         key={`${o.kind}-${o.name}-${index}`}
                         className={cx(
-                          'rounded-md px-1.5 py-0.5 text-sm font-medium leading-5 ring-1 ring-inset',
+                          'whitespace-nowrap rounded-md px-1.5 py-0.5 text-sm font-medium leading-5 ring-1 ring-inset',
                           o.kind === 'without'
                             ? 'bg-red-50 text-red-700 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-800'
                             : 'bg-secondary text-secondary ring-secondary'
