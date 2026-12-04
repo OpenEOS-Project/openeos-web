@@ -893,7 +893,7 @@ export const eventsApi = {
     ),
 
   createCheckout: (organizationId: string, id: string, data?: { withTse?: boolean }) =>
-    apiClient.post<ApiResponse<{ checkoutUrl: string }>>(
+    apiClient.post<ApiResponse<{ checkoutUrl: string; unlockedWithoutPayment?: boolean }>>(
       `/organizations/${organizationId}/events/${id}/checkout`,
       data ?? {}
     ),

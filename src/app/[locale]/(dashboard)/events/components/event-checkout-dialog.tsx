@@ -33,6 +33,8 @@ import type { Event } from '@/types/event';
 import { CheckoutTseSection } from './checkout-tse-section';
 import { PurchaseMasterDataStep } from './purchase-master-data-step';
 import { PurchaseSummary } from './purchase-summary';
+import { MonthlyCapBreakdown } from './monthly-cap-breakdown';
+import { capReduces, hasMonthlyCap, showMonthRows } from '@/utils/monthly-cap';
 
 const MASTER_DATA_FORM_ID = 'checkout-master-data-form';
 
@@ -153,6 +155,8 @@ export function EventCheckoutDialog({
   const tseAnswer = tse?.offer === 'optional' ? (withTse ?? undefined) : undefined;
   const tseSurcharge = checkoutTseSurcharge(tse, withTse);
   const total = Math.round((billing.finalPrice + tseSurcharge) * 100) / 100;
+  // Im Monatsdeckel enthalten (unter Stripes Mindestbetrag): ohne Zahlung frei.
+  const free = hasMonthlyCap(billing) && Math.round(total * 100) < 50;
 
   const emailValid = EMAIL_RE.test(email.trim());
   const formValid =
@@ -209,17 +213,25 @@ export function EventCheckoutDialog({
   // Die Rechnung ist die Ausnahme, nicht der Regelweg: nur Organisationen,
   // denen sie ausdrücklich eingeräumt wurde, sehen das Adressformular.
   const payByInvoice = billing.billingMode === 'invoice';
-  const payOnline = !payByInvoice && billing.onlinePaymentAvailable;
+  // Nichts zu zahlen geht auch ohne Stripe (die API schaltet direkt frei).
+  const payOnline = !payByInvoice && (billing.onlinePaymentAvailable || free);
 
   const handlePayOnline = async () => {
     setError(null);
     try {
       await purchaseTerms.accept();
-      const { checkoutUrl } = await createCheckout.mutateAsync({
+      const { checkoutUrl, unlockedWithoutPayment } = await createCheckout.mutateAsync({
         organizationId,
         id: event.id,
         withTse: tseAnswer,
       });
+      if (unlockedWithoutPayment) {
+        // Im Monatsdeckel enthalten: schon freigeschaltet, kein Umweg über Stripe.
+        await activateEvent.mutateAsync({ organizationId, id: event.id });
+        toast.success(t('success'));
+        onClose();
+        return;
+      }
       // Vollständiger Seitenwechsel statt Router-Navigation — das Ziel liegt
       // bei Stripe, nicht in dieser Anwendung.
       window.location.href = checkoutUrl;
@@ -337,7 +349,7 @@ export function EventCheckoutDialog({
                 }}
               >
                 <div style={{ display: 'flex', alignItems: 'baseline', flexWrap: 'wrap', gap: 10 }}>
-                  {billing.discountPercent > 0 && (
+                  {(billing.discountPercent > 0 || capReduces(billing)) && (
                     <span
                       style={{
                         fontSize: 13,
@@ -373,6 +385,19 @@ export function EventCheckoutDialog({
                       pricePerDay: formatCurrency(billing.pricePerDay, locale),
                     })}
                   </div>
+                )}
+                {/* Monatsdeckel: je Monat, was nach dem Deckel bleibt. */}
+                {hasMonthlyCap(billing) && (
+                  <MonthlyCapBreakdown
+                    price={billing}
+                    locale={locale}
+                    style={{
+                      fontSize: 12,
+                      color: showMonthRows(billing)
+                        ? 'var(--ink)'
+                        : 'color-mix(in oklab, var(--ink) 55%, transparent)',
+                    }}
+                  />
                 )}
                 <div
                   style={{
@@ -473,7 +498,7 @@ export function EventCheckoutDialog({
                     color: 'var(--ink)',
                   }}
                 >
-                  {payOnline ? t('onlineNotice') : t('unavailableNotice')}
+                  {free ? t('cap.free') : payOnline ? t('onlineNotice') : t('unavailableNotice')}
                 </div>
               ) : (
                 <>
@@ -486,9 +511,11 @@ export function EventCheckoutDialog({
                   >
                     {/* Mit Stripe kommt die Rechnung sofort und nennt ein
                         Zahlungsziel; ohne Stripe stellt sie der Betreiber von Hand. */}
-                    {billing.invoiceViaStripe
-                      ? t('invoiceNoticeStripe', { days: billing.invoiceDaysUntilDue ?? 14 })
-                      : t('invoiceNotice')}
+                    {free
+                      ? t('cap.free')
+                      : billing.invoiceViaStripe
+                        ? t('invoiceNoticeStripe', { days: billing.invoiceDaysUntilDue ?? 14 })
+                        : t('invoiceNotice')}
                   </p>
 
                   <div style={{ position: 'relative' }}>
@@ -710,7 +737,7 @@ export function EventCheckoutDialog({
                   onClick={handleSubmit}
                   disabled={!formValid || isSubmitting}
                 >
-                  {isSubmitting ? tCommon('saving') : t('submit')}
+                  {isSubmitting ? tCommon('saving') : free ? t('cap.unlockFree') : t('submit')}
                 </button>
               )}
               {payOnline && (
@@ -720,7 +747,13 @@ export function EventCheckoutDialog({
                   onClick={handlePayOnline}
                   disabled={isSubmitting || !tseAnswered}
                 >
-                  {isSubmitting ? t('redirecting') : t('payOnline')}
+                  {isSubmitting
+                    ? free
+                      ? tCommon('saving')
+                      : t('redirecting')
+                    : free
+                      ? t('cap.unlockFree')
+                      : t('payOnline')}
                 </button>
               )}
             </>
