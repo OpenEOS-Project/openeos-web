@@ -642,10 +642,12 @@ function HistoryCard({
         <span className="legal-tse__kind">
           {t(`kinds.${entry.kind}`)} · {entry.establishmentName || entry.establishmentAddress}
         </span>
-        <span className={`badge ${STATUS_TONE[entry.status] ?? 'badge--neutral'}`}>
-          {t(`status.${entry.status}`)}
+        <span className="km-badges">
+          <span className={`badge ${STATUS_TONE[entry.status] ?? 'badge--neutral'}`}>
+            {t(`status.${entry.status}`)}
+          </span>
+          {entry.testMode && <span className="badge badge--warning">{t('history.testCase')}</span>}
         </span>
-        {entry.testMode && <span className="badge badge--warning">{t('history.testCase')}</span>}
       </div>
       <dl className="legal-facts">
         {entry.status === 'submitted' ? (

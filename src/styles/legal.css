@@ -717,3 +717,9 @@
   width: 16px;
   height: 16px;
 }
+.km-badges {
+  display: inline-flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
