@@ -610,7 +610,9 @@
       "till": "Kasse & Geräte",
       "payments": "Bezahlen",
       "organization": "Organisation"
-    }
+    },
+    "legalKassenmeldung": "Kassenmeldung",
+    "adminKassenmeldung": "Kassenmeldungen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -8109,7 +8111,9 @@
       "elsterTitle": "Angaben für die Finanzamt-Meldung (ELSTER)",
       "elsterText": "Software, Seriennummer der Kasse und TSE – die Werte, die du in ELSTER einträgst.",
       "shopTitle": "Rechtstexte für deinen Shop",
-      "shopText": "Vorlage für den Datenschutzhinweis im Shop und auf den Helferseiten, mit deinen Angaben vorbelegt."
+      "shopText": "Vorlage für den Datenschutzhinweis im Shop und auf den Helferseiten, mit deinen Angaben vorbelegt.",
+      "kassenmeldungTitle": "Kassenmeldung",
+      "kassenmeldungText": "Mitteilung deiner Kasse ans Finanzamt: Stand, Transferticket und Übertragungsprotokoll."
     },
     "elster": {
       "title": "Angaben für die Finanzamt-Meldung (ELSTER)",
@@ -8179,7 +8183,9 @@
       "establishmentVenue": "Festort",
       "establishmentEvents": "Veranstaltungen",
       "establishmentTse": "TSE",
-      "noEvents": "Noch keine bezahlten Veranstaltungen."
+      "noEvents": "Noch keine bezahlten Veranstaltungen.",
+      "kassenmeldungHint": "Stand der Übermittlung, Transferticket und Übertragungsprotokoll:",
+      "kassenmeldungLink": "Kassenmeldung"
     },
     "shop": {
       "title": "Rechtstexte für deinen Shop",
@@ -8235,6 +8241,171 @@
         "imprint": "Impressum"
       },
       "objectionNoteAvvAnnex": "Am Auftragsverarbeitungsvertrag ändern sich nur Anhang B/C: Die Änderung gilt als genehmigt, wenn du nicht innerhalb von vier Wochen nach unserer E-Mail in Textform widersprichst (hello@openeos.de)."
+    },
+    "kassenmeldung": {
+      "title": "Kassenmeldung",
+      "subtitle": "Mitteilung über elektronische Aufzeichnungssysteme an das Finanzamt (§ 146a Abs. 4 AO)",
+      "back": "Zurück zu Rechtliches",
+      "loadFailed": "Die Kassenmeldung konnte nicht geladen werden.",
+      "intro": "Jede elektronische Kasse mit TSE muss dem Finanzamt gemeldet werden – je Betriebsstätte, innerhalb eines Monats nach Inbetriebnahme und auch bei der Außerbetriebnahme.",
+      "save": "Speichern",
+      "saveFailed": "Speichern hat nicht geklappt.",
+      "fix": "eintragen",
+      "automatic": {
+        "badge": "Automatisch",
+        "unavailableBadge": "Gerade nicht erreichbar",
+        "testBadge": "Testbetrieb",
+        "text": "OpenEOS übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
+        "unavailableText": "Die Übermittlung ist im Moment nicht erreichbar. Geplante Mitteilungen werden automatisch nachgeholt.",
+        "testText": "Testbetrieb: Mitteilungen gehen als Testfall an die Steuerverwaltung und werden dort verworfen. Sie zählen nicht als Meldung.",
+        "tseChangeNo": "Ein reiner Wechsel der TSE (z. B. eine neue TSE für das nächste Fest) ist derzeit nicht meldepflichtig und löst keine Mitteilung aus. Die aktuelle TSE steht in jeder Mitteilung.",
+        "tseChangeYes": "Auch ein Wechsel der TSE wird gemeldet."
+      },
+      "manual": {
+        "text": "Auf diesem Server gibt es keine automatische Übermittlung. Du meldest deine Kasse selbst in Mein ELSTER – das dauert ein paar Minuten.",
+        "step1": "Die Werte für das Formular findest du unter",
+        "valuesLink": "Angaben für die Finanzamt-Meldung (ELSTER)",
+        "step2": "In Mein ELSTER das Formular „Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)“ öffnen:",
+        "formLink": "Zum Formular",
+        "step3": "Je Betriebsstätte eine Mitteilung ausfüllen – die Vorschau unten zeigt, was hineingehört.",
+        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen."
+      },
+      "requirements": {
+        "title": "Bevor OpenEOS meldet",
+        "text": "Diese vier Punkte müssen erledigt sein. Fehlt etwas, wartet die Mitteilung – du siehst sie unten im Verlauf.",
+        "mandate": "Auftrag zur Übermittlung",
+        "legalForm": "Rechtsform",
+        "legalFormText": "Das Finanzamt fragt nach der Rechtsform deiner Organisation.",
+        "legalFormChoose": "Bitte wählen …",
+        "legalFormSaved": "Rechtsform gespeichert",
+        "masterData": "Steuernummer und Anschrift",
+        "masterDataOk": "Vollständig.",
+        "notices": "Datenschutz-Hinweise der Steuerverwaltung"
+      },
+      "notices": {
+        "text": "Die Steuerverwaltung verlangt, dass du diese Hinweise vor der ersten Übermittlung liest. Die Datenschutz-Informationen bestätigst du einmal für deine Organisation.",
+        "required": "Bestätigung nötig",
+        "acknowledged": "Bestätigt",
+        "acknowledgedBy": "Bestätigt von {email} am {date}",
+        "confirmLabel": "Ich habe die Hinweise der Steuerverwaltung gelesen und zur Kenntnis genommen.",
+        "confirm": "Kenntnisnahme bestätigen",
+        "saved": "Kenntnisnahme gespeichert",
+        "unavailable": "Die Hinweise können gerade nicht geladen werden. Versuch es später noch einmal."
+      },
+      "planned": {
+        "title": "Was gemeldet wird",
+        "text": "So sieht die Mitteilung je Betriebsstätte aus. Die Werte kommen aus deinen Einstellungen, deinen Veranstaltungen und der Cloud-TSE.",
+        "empty": "Noch nichts zu melden. Die erste Mitteilung entsteht, sobald deine Kasse mit Cloud-TSE bei einer bezahlten Veranstaltung in Betrieb geht.",
+        "upToDate": "Übermittelt",
+        "toNotify": "Noch zu melden",
+        "toDeregister": "Abmeldung",
+        "check": "Angaben prüfen",
+        "checking": "Prüfe …",
+        "checkFailed": "Die Prüfung hat nicht geklappt.",
+        "valid": "Die Angaben sind vollständig.",
+        "invalid": "Die Angaben sind noch nicht vollständig.",
+        "taxOffice": "Finanzamt: {name}",
+        "preview": "Vorschau (PDF)",
+        "previewFailed": "Die Vorschau konnte nicht erstellt werden."
+      },
+      "fields": {
+        "establishment": "Betriebsstätte",
+        "home": "Anschrift der Organisation",
+        "venue": "Festort",
+        "taxpayer": "Steuerpflichtiger",
+        "taxNumber": "Steuernummer",
+        "system": "Kasse",
+        "serial": "Seriennummer der Kasse",
+        "acquired": "Anschaffung",
+        "commissioned": "Inbetriebnahme",
+        "decommissioned": "Außerbetriebnahme",
+        "tse": "TSE",
+        "tseSince": "seit {date}"
+      },
+      "systemKinds": {
+        "pc": "PC-Kassensystem",
+        "tablet": "Tablet-/App-Kassensystem",
+        "register": "Registrierkasse"
+      },
+      "issues": {
+        "error": "Fehler",
+        "hint": "Hinweis"
+      },
+      "history": {
+        "title": "Verlauf",
+        "empty": "Noch keine Mitteilung.",
+        "testCase": "Testfall",
+        "submittedAt": "Übermittelt am",
+        "transferTicket": "Transferticket",
+        "taxOffice": "Finanzamt",
+        "due": "Frist",
+        "waitingFor": "Wartet auf",
+        "nextAttempt": "Nächster Versuch",
+        "reason": "Anlass",
+        "error": "Letzter Fehler: {message}",
+        "receipt": "Übertragungsprotokoll",
+        "downloadFailed": "Das Übertragungsprotokoll konnte nicht geladen werden.",
+        "retry": "Erneut senden",
+        "retried": "Mitteilung übermittelt",
+        "retryQueued": "Mitteilung ist eingeplant",
+        "retryFailed": "Erneut senden hat nicht geklappt."
+      },
+      "kinds": {
+        "registration": "Anmeldung",
+        "change": "Änderung",
+        "deregistration": "Abmeldung"
+      },
+      "status": {
+        "pending": "Geplant",
+        "blocked": "Wartet auf dich",
+        "submitting": "Wird übermittelt",
+        "submitted": "Übermittelt",
+        "failed": "Fehler",
+        "superseded": "Ersetzt"
+      },
+      "blocked": {
+        "mandate_missing": "deinen Auftrag zur Übermittlung",
+        "notices_unacknowledged": "die Bestätigung der Datenschutz-Hinweise",
+        "data_incomplete": "fehlende Angaben (Rechtsform, Steuernummer oder Anschrift)"
+      },
+      "reasons": {
+        "system_commissioned": "Kasse in Betrieb genommen",
+        "system_decommissioned": "Kasse außer Betrieb genommen",
+        "taxpayer_changed": "Angaben zur Organisation geändert",
+        "establishment_changed": "Betriebsstätte geändert",
+        "tse_changed": "TSE gewechselt",
+        "system_changed": "Angaben zur Kasse geändert",
+        "data_changed": "Angaben geändert"
+      },
+      "legalForms": {
+        "registered_association": "Eingetragener Verein (e. V.)",
+        "unregistered_association": "Nicht eingetragener Verein",
+        "foundation": "Stiftung",
+        "gmbh": "GmbH",
+        "ggmbh": "gGmbH",
+        "ug": "UG (haftungsbeschränkt)",
+        "ag": "AG",
+        "cooperative": "Eingetragene Genossenschaft (eG)",
+        "gbr": "GbR",
+        "ohg": "OHG",
+        "kg": "KG",
+        "gmbh_co_kg": "GmbH & Co. KG",
+        "public_body": "Körperschaft des öffentlichen Rechts",
+        "religious_body": "Öffentlich-rechtliche Religionsgemeinschaft",
+        "municipality": "Gebietskörperschaft (Gemeinde, Kreis)",
+        "other_private_legal_person": "Sonstige juristische Person des privaten Rechts"
+      },
+      "admin": {
+        "title": "Kassenmeldungen",
+        "subtitle": "Offene, wartende und fehlgeschlagene Mitteilungen aller Organisationen",
+        "plugin": "Plugin",
+        "notConfigured": "Kein Plugin eingerichtet (KASSENMELDUNG_PLUGIN_URL).",
+        "ready": "bereit",
+        "notReady": "nicht bereit",
+        "empty": "Keine offenen Mitteilungen.",
+        "overdue": "Überfällig",
+        "organization": "Organisation"
+      }
     }
   },
   "privacy": {

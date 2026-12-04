@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowRight, ExternalLink, FileDown, FileText, Landmark, ShieldCheck, ShoppingBag } from 'lucide-react';
+import { ArrowRight, ExternalLink, FileDown, FileText, Landmark, Send, ShieldCheck, ShoppingBag } from 'lucide-react';
 
 import { Link } from '@/i18n/routing';
 import { useLegalStatus, useLegalVersions } from '@/hooks/use-legal';
@@ -157,6 +157,22 @@ export function LegalOverview() {
               <span className="legal-tile__copy">
                 <span className="legal-tile__title">{t('elsterTitle')}</span>
                 <span className="legal-tile__text">{t('elsterText')}</span>
+              </span>
+              <ArrowRight className="legal-tile__arrow" aria-hidden="true" />
+            </Link>
+          )}
+          {isAdmin && (
+            <Link
+              href="/legal/kassenmeldung"
+              className="legal-tile"
+              data-testid="legal-tile-kassenmeldung"
+            >
+              <span className="legal-tile__icon" aria-hidden="true">
+                <Send />
+              </span>
+              <span className="legal-tile__copy">
+                <span className="legal-tile__title">{t('kassenmeldungTitle')}</span>
+                <span className="legal-tile__text">{t('kassenmeldungText')}</span>
               </span>
               <ArrowRight className="legal-tile__arrow" aria-hidden="true" />
             </Link>
