@@ -12,6 +12,7 @@ import type {
 } from '@/types/dsfinvk';
 import type { OrganizationSettings } from '@/types/organization';
 import type { TseMasterDataField } from '@/types/tse';
+import { isWellFormedGermanTaxNumber } from '@/lib/german-tax-number';
 
 /** Zeitzone der Geschäftstage (wie die API). */
 const BUSINESS_TIME_ZONE = 'Europe/Berlin';
@@ -110,13 +111,23 @@ export function isValidTaxNumber(value: string): boolean {
 
 /**
  * Was für die Cloud-TSE (DSFinV-K-Stammdaten) noch fehlt — dieselbe Regel
- * wie die API: Steuernummer oder USt-IdNr., Straße, PLZ, Ort.
+ * wie die API: Straße, PLZ, Ort und in Deutschland (ohne Land: Deutschland,
+ * wie beim Kauf) eine gültige Steuernummer – die USt-IdNr. ersetzt sie
+ * nicht. Andere Länder: Steuernummer oder USt-IdNr.
  */
-export function missingMasterData(settings: Partial<OrganizationSettings> | null | undefined): TseMasterDataField[] {
+export function missingMasterData(
+  settings: Partial<OrganizationSettings> | null | undefined,
+  country?: string | null,
+): TseMasterDataField[] {
   const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
   const s = settings ?? {};
   const missing: TseMasterDataField[] = [];
-  if (!text(s.taxNumber) && !text(s.vatId)) missing.push('taxNumber');
+  const german = (country ?? 'DE').toUpperCase() === 'DE';
+  if (german) {
+    if (!isWellFormedGermanTaxNumber(text(s.taxNumber))) missing.push('taxNumber');
+  } else if (!text(s.taxNumber) && !text(s.vatId)) {
+    missing.push('taxNumber');
+  }
   if (!text(s.contact?.address) && !text(s.address?.street)) missing.push('street');
   if (!text(s.contact?.zipCode) && !text(s.address?.zip)) missing.push('zip');
   if (!text(s.contact?.city) && !text(s.address?.city)) missing.push('city');
