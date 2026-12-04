@@ -110,6 +110,10 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
         return t('locked.hasOrders');
       case 'online_refund_unavailable':
         return t('locked.refundUnavailable');
+      case 'month_cap_dependency':
+        return t('locked.capDependency', {
+          events: [...new Set((billing?.cancellation.capDependents ?? []).map((e) => `„${e.name}“`))].join(', '),
+        });
       case 'deadline_passed':
       default:
         return view.deadline

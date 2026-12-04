@@ -105,7 +105,28 @@ export interface PurchaseMasterDataInput {
   venue?: EventVenue | null;
 }
 
-export interface EventBilling {
+/** Ein Kalendermonat einer Freischaltung (Monatsdeckel). */
+export interface EventPriceMonth {
+  /** 'YYYY-MM' */
+  month: string;
+  days: number;
+  /** Tage × Tagespreis. */
+  base: number;
+  /** Nach dem Monatsdeckel, vor Nachlass. */
+  charged: number;
+}
+
+/** Monatsdeckel-Angaben der API (fehlen bei älteren API-Ständen). */
+export interface MonthlyCapFields {
+  /** Höchstens so viel je Organisation und Kalendermonat; 0 = kein Deckel. */
+  monthlyCap?: number;
+  /** Aufteilung auf die Kalendermonate. */
+  months?: EventPriceMonth[];
+  /** Summe nach Monatsdeckel, vor Nachlass. */
+  cappedPrice?: number;
+}
+
+export interface EventBilling extends MonthlyCapFields {
   /** Cloud-TSE zur Freischaltung (fehlt bei älteren API-Ständen). */
   tse?: EventTseTerms;
   /** Pflichtangaben vor dem Bezahlen (fehlt bei älteren API-Ständen = vollständig). */
@@ -172,7 +193,12 @@ export interface EventInvoiceSummary {
 
 /** Warum die Freischaltung gerade nicht storniert werden kann. */
 export type EventUnlockCancellationBlock =
-  'not_paid' | 'deadline_passed' | 'has_orders' | 'online_refund_unavailable';
+  | 'not_paid'
+  | 'deadline_passed'
+  | 'has_orders'
+  | 'online_refund_unavailable'
+  /** Monatsdeckel: spätere Freischaltungen im Monat hängen an dieser (`capDependents`). */
+  | 'month_cap_dependency';
 
 export interface EventUnlockCancellationInfo {
   allowed: boolean;
@@ -189,6 +215,8 @@ export interface EventUnlockCancellationInfo {
    * bezahlte Veranstaltung braucht sie). Nur bei `allowed`; ältere API: fehlt.
    */
   tseWillBeDeactivated?: boolean;
+  /** Bei `month_cap_dependency`: die Veranstaltungen, die am Monatsdeckel dieser hängen. */
+  capDependents?: { id: string; name: string; month: string }[];
 }
 
 export type EventRefundStatus = 'pending' | 'succeeded' | 'failed' | 'canceled' | 'requires_action';
@@ -319,7 +347,7 @@ export interface OrganizationInvoice {
 }
 
 /** Was eine Veranstaltung kosten wird, bevor es sie gibt. */
-export interface EventPricePreview {
+export interface EventPricePreview extends MonthlyCapFields {
   pricePerDay: number;
   days: number;
   /** Stunde, zu der ein Veranstaltungstag wechselt (Ortszeit der Organisation). */

@@ -1613,7 +1613,9 @@
         "reopen": "Wieder öffnen",
         "reopenPending": "Wird beim Speichern wieder geöffnet (ohne Ende).",
         "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
-      }
+      },
+      "priceCalcCapped": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}",
+      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass"
     },
     "status": {
       "active": "Aktiv",
@@ -1768,12 +1770,23 @@
         "tseSurcharge": "Cloud-TSE",
         "total": "Gesamt",
         "noVat": "Preise ohne Umsatzsteuer nach § 19 UStG",
-        "terms": "Es gelten unsere <agb>AGB</agb>."
+        "terms": "Es gelten unsere <agb>AGB</agb>.",
+        "discountFromCapped": "auf {price} nach Monatsdeckel"
       },
       "venue": {
         "label": "Festort:",
         "home": "an der Vereinsanschrift",
         "change": "Ändern"
+      },
+      "cap": {
+        "row": "{month}: {days, plural, one {# Tag} other {# Tage}} → {amount}",
+        "rowCapped": "{month}: {days, plural, one {# Tag} other {# Tage}} → {amount} (Monatsdeckel)",
+        "rowShared": "{month}: {days, plural, one {# Tag} other {# Tage}} → {amount} (Monatsdeckel, {paid} schon mit anderen Veranstaltungen bezahlt)",
+        "rowFree": "{month}: {days, plural, one {# Tag} other {# Tage}} → {amount} (im Monatsdeckel enthalten)",
+        "rule": "Höchstens {cap} pro Kalendermonat – egal, wie viele Veranstaltungstage.",
+        "free": "Im Monatsdeckel enthalten – für diese Veranstaltung ist nichts zu zahlen. Sie wird sofort freigeschaltet.",
+        "unlockFree": "Ohne Zahlung freischalten",
+        "summary": "Monatsdeckel"
       }
     },
     "count": "{count, plural, =0 {Keine Veranstaltungen} =1 {1 Veranstaltung} other {# Veranstaltungen}}",
@@ -1798,7 +1811,8 @@
         "deadlinePassed": "Die Frist für eine kostenlose Stornierung ist am {deadline} abgelaufen. Bitte wende dich an den Support.",
         "deadlinePassedNoDate": "Eine kostenlose Stornierung ist nicht mehr möglich. Bitte wende dich an den Support.",
         "hasOrders": "In dieser Veranstaltung gibt es schon Bestellungen, deshalb ist eine kostenlose Stornierung nicht mehr möglich. Bitte wende dich an den Support.",
-        "refundUnavailable": "Die Online-Erstattung ist gerade nicht verfügbar. Bitte versuche es später noch einmal oder wende dich an den Support."
+        "refundUnavailable": "Die Online-Erstattung ist gerade nicht verfügbar. Bitte versuche es später noch einmal oder wende dich an den Support.",
+        "capDependency": "Diese Freischaltung trägt den Monatsdeckel für {events} im selben Monat. Storniere zuerst diese Veranstaltung(en) oder wende dich an den Support."
       },
       "waivedNote": "Für diese Freischaltung wurde nichts berechnet – es gibt nichts zu erstatten.",
       "cancelButton": "Freischaltung stornieren",
@@ -5561,7 +5575,9 @@
     "PERMANENT_EVENT_SELF_HOSTED_ONLY": "Dauerbetrieb gibt es nur auf einer eigenen Installation.",
     "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Im Dauerbetrieb gibt es kein Enddatum – beende den Dauerbetrieb später.",
     "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
-    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb."
+    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb.",
+    "EVENT_CANCELLATION_CAP_DEPENDENCY": "Diese Freischaltung trägt den Monatsdeckel für andere Veranstaltungen im selben Monat ({events}). Storniere zuerst diese oder wende dich an den Support.",
+    "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support."
   },
   "shifts": {
     "title": "Schichtpläne",
