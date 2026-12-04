@@ -94,6 +94,13 @@ export function ElsterInfoView() {
         </p>
       </section>
 
+      <p className="legal-hint" data-testid="elster-kassenmeldung-link">
+        <Info aria-hidden="true" />
+        <span>
+          {t('kassenmeldungHint')} <Link href="/legal/kassenmeldung">{t('kassenmeldungLink')}</Link>
+        </span>
+      </p>
+
       {data.mandate && <MandateSection mandate={data.mandate} />}
 
       {missing && missing.length > 0 && (

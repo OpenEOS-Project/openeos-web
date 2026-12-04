@@ -591,3 +591,129 @@
   width: 15px;
   height: 15px;
 }
+
+/* ── Kassenmeldung ─────────────────────────────────────────────── */
+.km-steps,
+.km-list {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+.km-check {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.km-check > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  color: color-mix(in oklab, var(--ink) 40%, transparent);
+}
+.km-check--ok > svg {
+  color: var(--success, #16a34a);
+}
+.km-check__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.km-check__body [data-testid='settings-tax-mandate'] {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+  border-top: 0 !important;
+}
+.km-inline {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.km-inline .input {
+  max-width: 360px;
+  flex: 1 1 220px;
+}
+.km-notice {
+  border: 1px solid color-mix(in oklab, var(--ink) 8%, transparent);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-top: 8px;
+}
+.km-notice summary {
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.km-notice__body {
+  max-height: 360px;
+  overflow: auto;
+  margin-top: 8px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.km-md__h1 {
+  font-size: 15px;
+  margin: 4px 0 8px;
+}
+.km-md__h2 {
+  font-size: 14px;
+  margin: 12px 0 4px;
+}
+.km-md__p {
+  margin: 0 0 8px;
+}
+.km-md__list {
+  margin: 0 0 8px;
+  padding-left: 18px;
+}
+.km-md__nested {
+  margin-left: 16px;
+}
+.km-ack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+  align-items: flex-start;
+}
+.km-ack__check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 14px;
+}
+.km-ack__check input {
+  margin-top: 3px;
+}
+.km-muted {
+  font-size: 12px;
+  opacity: 0.7;
+}
+.km-section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.km-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.km-actions .btn svg,
+.km-section-head .btn svg {
+  width: 16px;
+  height: 16px;
+}

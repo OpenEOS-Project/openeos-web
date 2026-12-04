@@ -610,7 +610,9 @@
       "till": "Till & devices",
       "payments": "Payments",
       "organization": "Organization"
-    }
+    },
+    "legalKassenmeldung": "Tax office notification",
+    "adminKassenmeldung": "Tax office notifications"
   },
   "settings": {
     "title": "Settings",
@@ -8121,7 +8123,9 @@
       "elsterTitle": "Details for the tax office notification (ELSTER)",
       "elsterText": "Software, register serial number and TSE – the values you enter in ELSTER.",
       "shopTitle": "Legal texts for your shop",
-      "shopText": "Template for the privacy notice in your shop and on the helper pages, prefilled with your details."
+      "shopText": "Template for the privacy notice in your shop and on the helper pages, prefilled with your details.",
+      "kassenmeldungTitle": "Tax office notification",
+      "kassenmeldungText": "Notification of your cash register to the tax office: status, transfer ticket and transmission protocol."
     },
     "elster": {
       "title": "Details for the tax office notification (ELSTER)",
@@ -8191,7 +8195,9 @@
       "establishmentVenue": "Venue",
       "establishmentEvents": "Events",
       "establishmentTse": "TSE",
-      "noEvents": "No paid events yet."
+      "noEvents": "No paid events yet.",
+      "kassenmeldungHint": "Transmission status, transfer ticket and transmission protocol:",
+      "kassenmeldungLink": "Tax office notification"
     },
     "shop": {
       "title": "Legal texts for your shop",
@@ -8247,6 +8253,171 @@
         "imprint": "Imprint"
       },
       "objectionNoteAvvAnnex": "Only annex B/C of the data processing agreement changes: the change counts as approved unless you object in text form within four weeks of our e-mail (hello@openeos.de)."
+    },
+    "kassenmeldung": {
+      "title": "Tax office notification",
+      "subtitle": "Notification of electronic recording systems to the tax office (§ 146a (4) AO)",
+      "back": "Back to Legal",
+      "loadFailed": "Could not load the tax office notification.",
+      "intro": "Every electronic cash register with a TSE must be notified to the tax office – per establishment, within one month of commissioning and again when it is decommissioned.",
+      "save": "Save",
+      "saveFailed": "Saving failed.",
+      "fix": "add",
+      "automatic": {
+        "badge": "Automatic",
+        "unavailableBadge": "Currently unavailable",
+        "testBadge": "Test mode",
+        "text": "OpenEOS submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
+        "unavailableText": "The transmission is currently unavailable. Planned notifications are sent automatically later.",
+        "testText": "Test mode: notifications are sent to the tax administration as test cases and discarded there. They do not count as a notification.",
+        "tseChangeNo": "A mere change of the TSE (e.g. a new TSE for the next event) currently does not have to be notified and does not trigger a notification. Every notification contains the current TSE.",
+        "tseChangeYes": "A change of the TSE is notified as well."
+      },
+      "manual": {
+        "text": "This server has no automatic transmission. You notify your cash register yourself in Mein ELSTER – it takes a few minutes.",
+        "step1": "You find the values for the form under",
+        "valuesLink": "Data for the tax office notification (ELSTER)",
+        "step2": "In Mein ELSTER, open the form “Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)”:",
+        "formLink": "Open the form",
+        "step3": "Fill in one notification per establishment – the preview below shows what goes in.",
+        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation."
+      },
+      "requirements": {
+        "title": "Before OpenEOS submits",
+        "text": "These four points must be done. If something is missing, the notification waits – you see it in the history below.",
+        "mandate": "Mandate to submit",
+        "legalForm": "Legal form",
+        "legalFormText": "The tax office asks for the legal form of your organization.",
+        "legalFormChoose": "Please choose …",
+        "legalFormSaved": "Legal form saved",
+        "masterData": "Tax number and address",
+        "masterDataOk": "Complete.",
+        "notices": "Data protection notices of the tax administration"
+      },
+      "notices": {
+        "text": "The tax administration requires you to read these notices before the first transmission. You confirm the data protection information once for your organization.",
+        "required": "Confirmation required",
+        "acknowledged": "Confirmed",
+        "acknowledgedBy": "Confirmed by {email} on {date}",
+        "confirmLabel": "I have read and taken note of the notices of the tax administration.",
+        "confirm": "Confirm",
+        "saved": "Confirmation saved",
+        "unavailable": "The notices cannot be loaded right now. Please try again later."
+      },
+      "planned": {
+        "title": "What will be notified",
+        "text": "This is what the notification looks like per establishment. The values come from your settings, your events and the Cloud TSE.",
+        "empty": "Nothing to notify yet. The first notification is created as soon as your cash register goes live with a Cloud TSE at a paid event.",
+        "upToDate": "Submitted",
+        "toNotify": "To be notified",
+        "toDeregister": "Deregistration",
+        "check": "Check data",
+        "checking": "Checking …",
+        "checkFailed": "The check failed.",
+        "valid": "The data is complete.",
+        "invalid": "The data is not complete yet.",
+        "taxOffice": "Tax office: {name}",
+        "preview": "Preview (PDF)",
+        "previewFailed": "The preview could not be created."
+      },
+      "fields": {
+        "establishment": "Establishment",
+        "home": "Organization address",
+        "venue": "Event venue",
+        "taxpayer": "Taxpayer",
+        "taxNumber": "Tax number",
+        "system": "Cash register",
+        "serial": "Cash register serial number",
+        "acquired": "Acquisition",
+        "commissioned": "Commissioning",
+        "decommissioned": "Decommissioning",
+        "tse": "TSE",
+        "tseSince": "since {date}"
+      },
+      "systemKinds": {
+        "pc": "PC cash register system",
+        "tablet": "Tablet/app cash register system",
+        "register": "Electronic cash register"
+      },
+      "issues": {
+        "error": "Error",
+        "hint": "Hint"
+      },
+      "history": {
+        "title": "History",
+        "empty": "No notification yet.",
+        "testCase": "Test case",
+        "submittedAt": "Submitted on",
+        "transferTicket": "Transfer ticket",
+        "taxOffice": "Tax office",
+        "due": "Deadline",
+        "waitingFor": "Waiting for",
+        "nextAttempt": "Next attempt",
+        "reason": "Reason",
+        "error": "Last error: {message}",
+        "receipt": "Transmission protocol",
+        "downloadFailed": "The transmission protocol could not be loaded.",
+        "retry": "Send again",
+        "retried": "Notification submitted",
+        "retryQueued": "Notification is scheduled",
+        "retryFailed": "Sending again failed."
+      },
+      "kinds": {
+        "registration": "Registration",
+        "change": "Change",
+        "deregistration": "Deregistration"
+      },
+      "status": {
+        "pending": "Planned",
+        "blocked": "Waiting for you",
+        "submitting": "Submitting",
+        "submitted": "Submitted",
+        "failed": "Error",
+        "superseded": "Replaced"
+      },
+      "blocked": {
+        "mandate_missing": "your mandate to submit",
+        "notices_unacknowledged": "your confirmation of the data protection notices",
+        "data_incomplete": "missing data (legal form, tax number or address)"
+      },
+      "reasons": {
+        "system_commissioned": "Cash register commissioned",
+        "system_decommissioned": "Cash register decommissioned",
+        "taxpayer_changed": "Organization data changed",
+        "establishment_changed": "Establishment changed",
+        "tse_changed": "TSE changed",
+        "system_changed": "Cash register data changed",
+        "data_changed": "Data changed"
+      },
+      "legalForms": {
+        "registered_association": "Registered association (e. V.)",
+        "unregistered_association": "Unregistered association",
+        "foundation": "Foundation",
+        "gmbh": "GmbH",
+        "ggmbh": "gGmbH",
+        "ug": "UG (haftungsbeschränkt)",
+        "ag": "AG",
+        "cooperative": "Registered cooperative (eG)",
+        "gbr": "GbR",
+        "ohg": "OHG",
+        "kg": "KG",
+        "gmbh_co_kg": "GmbH & Co. KG",
+        "public_body": "Public-law corporation",
+        "religious_body": "Public-law religious community",
+        "municipality": "Regional authority (municipality, district)",
+        "other_private_legal_person": "Other legal person under private law"
+      },
+      "admin": {
+        "title": "Tax office notifications",
+        "subtitle": "Open, waiting and failed notifications of all organizations",
+        "plugin": "Plugin",
+        "notConfigured": "No plugin configured (KASSENMELDUNG_PLUGIN_URL).",
+        "ready": "ready",
+        "notReady": "not ready",
+        "empty": "No open notifications.",
+        "overdue": "Overdue",
+        "organization": "Organization"
+      }
     }
   },
   "privacy": {
