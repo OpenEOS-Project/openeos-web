@@ -11,6 +11,7 @@ import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import { toast } from '@/components/shared/toast';
 import { formatCurrency } from '@/utils/format';
+import { capRetentionEvents, monthLabel } from '@/utils/monthly-cap';
 import { describeEventUnlock, formatUnlockDeadline } from '@/utils/event-unlock';
 import { invoiceCancellationPath, invoiceDisplayStatus, isInvoicePayable } from '@/utils/stripe-invoice';
 import type { Event } from '@/types/event';
@@ -65,6 +66,15 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
   const invoicePath = billing && view && 'via' in view && view.via === 'invoice' ? invoiceCancellationPath(billing) : null;
   const invoiceStatus = billing?.invoice ? invoiceDisplayStatus(billing.invoice.status, billing.invoice.dueAt) : null;
   const amount = billing ? formatCurrency(billing.priceCharged ?? billing.finalPrice, locale) : '';
+  /* Monatsdeckel: ein Storno erstattet anteilig — was die übrigen
+     Veranstaltungen im Monat ohne diese mehr kosten würden, bleibt. */
+  const refundPreview = billing?.cancellation.refund;
+  const capRetained = refundPreview && refundPreview.capRetained > 0 ? refundPreview : null;
+  const refundAmount = refundPreview ? formatCurrency(refundPreview.refund, locale) : amount;
+  const capEvents = capRetained
+    ? capRetentionEvents(capRetained.months).map((name) => `„${name}“`).join(', ')
+    : '';
+  const capMonths = capRetained ? capRetained.months.map((m) => monthLabel(m.month, locale)).join(', ') : '';
   const deadlineLabel = (iso: string | null) =>
     iso && billing ? formatUnlockDeadline(iso, locale, billing.cancellation.timezone) : '';
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -110,10 +120,6 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
         return t('locked.hasOrders');
       case 'online_refund_unavailable':
         return t('locked.refundUnavailable');
-      case 'month_cap_dependency':
-        return t('locked.capDependency', {
-          events: [...new Set((billing?.cancellation.capDependents ?? []).map((e) => `„${e.name}“`))].join(', '),
-        });
       case 'deadline_passed':
       default:
         return view.deadline
@@ -204,6 +210,8 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
                       ` ${t('creditNote', { number: billing.lastCancellation.creditNoteNumber })}`}
                     {billing.lastCancellation.invoiceVoided && ` ${t('invoiceVoided')}`}
                     {billing.lastCancellation.manualRefundRequired && ` ${t('bankRefund')}`}
+                    {!!billing.lastCancellation.capRetained &&
+                      ` ${t('capRetainedNote', { amount: formatCurrency(billing.lastCancellation.capRetained, locale) })}`}
                   </div>
                 )}
               </div>
@@ -211,6 +219,11 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
               {view.kind === 'cancellable' && (
                 <p style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }} data-testid="unlock-deadline">
                   {t('deadline', { deadline: deadlineLabel(view.deadline) })}
+                  {capRetained &&
+                    ` ${t('refundReduced', {
+                      refund: refundAmount,
+                      retained: formatCurrency(capRetained.capRetained, locale),
+                    })}`}
                 </p>
               )}
 
@@ -244,15 +257,30 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
                 <div style={{ fontSize: 13, color: MUTED }}>
                   {invoicePath === 'invoice_open' ? t('confirm.amountLabelInvoiceOpen') : t('confirm.amountLabel')}
                 </div>
-                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>{amount}</div>
+                <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }} data-testid="unlock-cancel-amount">
+                  {refundAmount}
+                </div>
+                {capRetained && (
+                  <p style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }} data-testid="unlock-cancel-cap">
+                    {t('confirm.capNote', {
+                      charged: formatCurrency(capRetained.charged, locale),
+                      refund: refundAmount,
+                      retained: formatCurrency(capRetained.capRetained, locale),
+                      events: capEvents,
+                      months: capMonths,
+                    })}
+                  </p>
+                )}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
                 <strong style={{ fontSize: 13, color: 'var(--ink)' }}>{t('confirm.wayBackTitle')}</strong>
                 <p style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }}>
                   {view.via === 'stripe'
-                    ? t('confirm.wayBackStripe')
+                    ? t(capRetained ? 'confirm.wayBackStripePartial' : 'confirm.wayBackStripe')
                     : invoicePath === 'invoice_open'
-                      ? t('confirm.wayBackInvoiceOpen')
+                      ? capRetained
+                        ? t('confirm.capInvoiceOpen', { retained: formatCurrency(capRetained.capRetained, locale) })
+                        : t('confirm.wayBackInvoiceOpen')
                       : invoicePath === 'invoice_paid'
                         ? t('confirm.wayBackInvoicePaid')
                         : t('confirm.wayBackInvoice')}

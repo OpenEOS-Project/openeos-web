@@ -1794,6 +1794,8 @@
         "tseWillBeDeactivated": "The organization's cloud TSE will then be switched off (final export first) because no other paid event needs it.",
         "amountLabel": "Amount",
         "modeFull": "Everything refundable ({amount})",
+        "modeFullCap": "Proportional under the monthly cap ({amount}; {retained} stay for {events})",
+        "modeOverride": "Refund everything despite the monthly cap ({amount}) – give a reason",
         "modePartial": "Partial amount",
         "amountInput": "Partial amount in euros",
         "reasonLabel": "Reason (required)",
@@ -2391,8 +2393,7 @@
         "deadlinePassed": "The deadline for free cancellation passed on {deadline}. Please contact support.",
         "deadlinePassedNoDate": "Free cancellation is no longer possible. Please contact support.",
         "hasOrders": "This event already has orders, so free cancellation is no longer possible. Please contact support.",
-        "refundUnavailable": "Online refunds are unavailable right now. Please try again later or contact support.",
-        "capDependency": "This unlock carries the monthly cap for {events} in the same month. Cancel that event first or contact support."
+        "refundUnavailable": "Online refunds are unavailable right now. Please try again later or contact support."
       },
       "waivedNote": "Nothing was charged for this activation – there is nothing to refund.",
       "cancelButton": "Cancel activation",
@@ -2412,7 +2413,10 @@
         "submitting": "Cancelling …",
         "amountLabelInvoiceOpen": "Invoice amount you no longer owe",
         "wayBackInvoiceOpen": "The invoice has not been paid yet. It is cancelled and you don’t owe anything.",
-        "wayBackInvoicePaid": "The invoice has already been paid. You get a credit note and the full amount back: automatically for card or direct debit; for a bank transfer, Stripe sends you an email asking for the bank account to transfer it back to."
+        "wayBackInvoicePaid": "The invoice has already been paid. You get a credit note and the full amount back: automatically for card or direct debit; for a bank transfer, Stripe sends you an email asking for the bank account to transfer it back to.",
+        "capNote": "You paid {charged}. You get {refund} back: {retained} stay under the monthly cap ({months}) because {events} would cost more without this event. The other events don't pay anything extra.",
+        "capInvoiceOpen": "The invoice is not paid yet. We credit this amount; the invoice stays open for {retained}.",
+        "wayBackStripePartial": "The amount goes back to the card or account you paid with – usually within 5–10 business days for cards, about 5 for direct debit. A credit note for this amount appears under Invoices."
       },
       "toast": {
         "refunded": "Activation cancelled – {amount} will be refunded.",
@@ -2432,7 +2436,9 @@
         "pay": "Pay invoice"
       },
       "invoiceVoided": "The invoice was cancelled.",
-      "bankRefund": "For the transfer back, Stripe sent you an email asking for your bank account."
+      "bankRefund": "For the transfer back, Stripe sent you an email asking for your bank account.",
+      "refundReduced": "Because of the monthly cap you get {refund} back; {retained} stay for the other events in the same month.",
+      "capRetainedNote": "{amount} stayed under the monthly cap for other events in the same month."
     },
     "phase": {
       "label": {
@@ -5588,7 +5594,6 @@
     "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Permanent operation has no end date – end it later instead.",
     "EVENT_END_DATE_REQUIRED": "Without permanent operation the event needs an end date.",
     "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "The demo event cannot run in permanent operation.",
-    "EVENT_CANCELLATION_CAP_DEPENDENCY": "This unlock carries the monthly cap for other events in the same month ({events}). Cancel those first or contact support.",
     "EVENT_PAID_PERIOD_COSTS_MORE": "With the new period the unlock would cost {extra} € more than was paid (monthly cap). Choose a period within what was paid or contact support."
   },
   "shifts": {

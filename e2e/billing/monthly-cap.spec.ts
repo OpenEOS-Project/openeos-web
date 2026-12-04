@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, Route } from '@playwright/test';
 
 import { expect, test } from '../fixtures/auth.fixture';
 import { EventsPage } from '../pages/events.page';
@@ -117,5 +117,55 @@ test.describe('Monthly price cap in the checkout dialog', () => {
     await dialog.getByRole('button', { name: 'Ohne Zahlung freischalten' }).click();
     await expect(dialog).toBeHidden();
     expect(checkoutCalled).toBe(true);
+  });
+
+  test('cancel: proportional refund explained in the dialog', async ({ adminPage }) => {
+    const eventsPage = new EventsPage(adminPage);
+    await eventsPage.goto();
+    const eventName = unique('Adventsmarkt');
+    await eventsPage.createEvent({ name: eventName, startDate: '2099-12-01' });
+    await pretendHosted(adminPage);
+    await adminPage.route(/\/organizations\/[^/]+\/events(\?.*)?$/, async (route: Route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      const response = await route.fetch();
+      const json = await response.json();
+      for (const event of json.data ?? []) {
+        if (event.name === eventName) event.billingStatus = 'paid';
+      }
+      await route.fulfill({ response, json });
+    });
+    await adminPage.route(/\/events\/[^/]+\/billing$/, (route) =>
+      route.fulfill({
+        json: {
+          data: billingBody({
+            billingStatus: 'paid',
+            paidAt: '2099-11-01T10:00:00.000Z',
+            priceCharged: 149,
+            cancellation: {
+              allowed: true,
+              deadline: '2099-11-24T00:00:00.000Z',
+              timezone: 'Europe/Berlin',
+              blockedReason: null,
+              refund: {
+                charged: 149,
+                refund: 74,
+                capRetained: 75,
+                months: [{ month: '2099-12', retained: 75, events: ['Kinderfest'] }],
+              },
+            },
+          }),
+        },
+      })
+    );
+    await adminPage.reload();
+    await expect(adminPage.getByRole('heading', { name: 'Veranstaltungen', level: 1 })).toBeVisible();
+    await eventsPage.rowAction(eventName, 'Freischaltung');
+    const dialog = adminPage.getByRole('dialog');
+    await expect(dialog.getByTestId('unlock-deadline')).toContainText('74,00 € zurück; 75,00 € bleiben');
+    await dialog.getByRole('button', { name: 'Freischaltung stornieren' }).click();
+    await expect(dialog.getByTestId('unlock-cancel-amount')).toHaveText('74,00 €');
+    await expect(dialog.getByTestId('unlock-cancel-cap')).toContainText(
+      'Bezahlt hast du 149,00 €. Zurück bekommst du 74,00 €: 75,00 € bleiben im Monatsdeckel (Dezember 2099), weil „Kinderfest“ ohne diese Veranstaltung mehr kosten würde.'
+    );
   });
 });

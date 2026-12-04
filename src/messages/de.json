@@ -1811,8 +1811,7 @@
         "deadlinePassed": "Die Frist für eine kostenlose Stornierung ist am {deadline} abgelaufen. Bitte wende dich an den Support.",
         "deadlinePassedNoDate": "Eine kostenlose Stornierung ist nicht mehr möglich. Bitte wende dich an den Support.",
         "hasOrders": "In dieser Veranstaltung gibt es schon Bestellungen, deshalb ist eine kostenlose Stornierung nicht mehr möglich. Bitte wende dich an den Support.",
-        "refundUnavailable": "Die Online-Erstattung ist gerade nicht verfügbar. Bitte versuche es später noch einmal oder wende dich an den Support.",
-        "capDependency": "Diese Freischaltung trägt den Monatsdeckel für {events} im selben Monat. Storniere zuerst diese Veranstaltung(en) oder wende dich an den Support."
+        "refundUnavailable": "Die Online-Erstattung ist gerade nicht verfügbar. Bitte versuche es später noch einmal oder wende dich an den Support."
       },
       "waivedNote": "Für diese Freischaltung wurde nichts berechnet – es gibt nichts zu erstatten.",
       "cancelButton": "Freischaltung stornieren",
@@ -1832,7 +1831,10 @@
         "submitting": "Wird storniert …",
         "amountLabelInvoiceOpen": "Rechnungsbetrag, der entfällt",
         "wayBackInvoiceOpen": "Die Rechnung ist noch nicht bezahlt. Sie wird storniert, du musst nichts mehr zahlen.",
-        "wayBackInvoicePaid": "Die Rechnung ist schon bezahlt. Du bekommst eine Stornorechnung und den vollen Betrag zurück: bei Karte oder Lastschrift automatisch, bei Überweisung schickt dir Stripe eine E-Mail, in der du die Bankverbindung für die Rücküberweisung angibst."
+        "wayBackInvoicePaid": "Die Rechnung ist schon bezahlt. Du bekommst eine Stornorechnung und den vollen Betrag zurück: bei Karte oder Lastschrift automatisch, bei Überweisung schickt dir Stripe eine E-Mail, in der du die Bankverbindung für die Rücküberweisung angibst.",
+        "capNote": "Bezahlt hast du {charged}. Zurück bekommst du {refund}: {retained} bleiben im Monatsdeckel ({months}), weil {events} ohne diese Veranstaltung mehr kosten würde. Die anderen Veranstaltungen zahlen nichts nach.",
+        "capInvoiceOpen": "Die Rechnung ist noch nicht bezahlt. Wir schreiben diesen Betrag gut; die Rechnung bleibt über {retained} offen.",
+        "wayBackStripePartial": "Der Betrag geht auf die Karte bzw. das Konto zurück, mit dem du bezahlt hast – bei Karten meist in 5–10 Werktagen, bei Lastschrift in etwa 5 Werktagen. Unter Rechnungen erscheint eine Stornorechnung über diesen Betrag."
       },
       "toast": {
         "refunded": "Freischaltung storniert – {amount} werden erstattet.",
@@ -1852,7 +1854,9 @@
         "pay": "Rechnung bezahlen"
       },
       "invoiceVoided": "Die Rechnung wurde storniert.",
-      "bankRefund": "Für die Rücküberweisung hat dir Stripe eine E-Mail geschickt, in der du deine Bankverbindung angibst."
+      "bankRefund": "Für die Rücküberweisung hat dir Stripe eine E-Mail geschickt, in der du deine Bankverbindung angibst.",
+      "refundReduced": "Wegen des Monatsdeckels bekommst du dabei {refund} zurück; {retained} bleiben für die anderen Veranstaltungen im selben Monat.",
+      "capRetainedNote": "{amount} blieben im Monatsdeckel für andere Veranstaltungen im selben Monat."
     },
     "phase": {
       "label": {
@@ -3333,6 +3337,8 @@
         "tseWillBeDeactivated": "Die Cloud-TSE der Organisation wird danach abgemeldet (Abschlussexport zuerst), weil keine andere bezahlte Veranstaltung sie braucht.",
         "amountLabel": "Betrag",
         "modeFull": "Alles Erstattbare ({amount})",
+        "modeFullCap": "Anteilig nach Monatsdeckel ({amount}; {retained} bleiben für {events})",
+        "modeOverride": "Trotz Monatsdeckel alles erstatten ({amount}) – Grund angeben",
         "modePartial": "Teilbetrag",
         "amountInput": "Teilbetrag in Euro",
         "reasonLabel": "Grund (Pflicht)",
@@ -5576,7 +5582,6 @@
     "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Im Dauerbetrieb gibt es kein Enddatum – beende den Dauerbetrieb später.",
     "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
     "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb.",
-    "EVENT_CANCELLATION_CAP_DEPENDENCY": "Diese Freischaltung trägt den Monatsdeckel für andere Veranstaltungen im selben Monat ({events}). Storniere zuerst diese oder wende dich an den Support.",
     "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support."
   },
   "shifts": {

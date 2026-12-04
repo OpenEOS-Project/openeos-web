@@ -196,9 +196,19 @@ export type EventUnlockCancellationBlock =
   | 'not_paid'
   | 'deadline_passed'
   | 'has_orders'
-  | 'online_refund_unavailable'
-  /** Monatsdeckel: spätere Freischaltungen im Monat hängen an dieser (`capDependents`). */
-  | 'month_cap_dependency';
+  | 'online_refund_unavailable';
+
+/**
+ * Was ein Storno jetzt erstatten würde. Monatsdeckel: erstattet wird, um wie
+ * viel die Monatsbeträge ohne diese Freischaltung sinken; der Rest bleibt
+ * für die übrigen Veranstaltungen im Monat (`capRetained`).
+ */
+export interface EventUnlockRefundPreview {
+  charged: number;
+  refund: number;
+  capRetained: number;
+  months: { month: string; retained: number; events: string[] }[];
+}
 
 export interface EventUnlockCancellationInfo {
   allowed: boolean;
@@ -215,8 +225,8 @@ export interface EventUnlockCancellationInfo {
    * bezahlte Veranstaltung braucht sie). Nur bei `allowed`; ältere API: fehlt.
    */
   tseWillBeDeactivated?: boolean;
-  /** Bei `month_cap_dependency`: die Veranstaltungen, die am Monatsdeckel dieser hängen. */
-  capDependents?: { id: string; name: string; month: string }[];
+  /** Nur wenn stornierbar: was der Storno erstatten würde (fehlt bei älteren API-Ständen). */
+  refund?: EventUnlockRefundPreview;
 }
 
 export type EventRefundStatus = 'pending' | 'succeeded' | 'failed' | 'canceled' | 'requires_action';
@@ -255,6 +265,8 @@ export interface EventUnlockCancellation {
   manualRefundRequired?: boolean;
   /** Wie das Geld zurückgeht; null bei Altfällen (Rechnung von Hand). */
   refundVia?: EventRefundVia | null;
+  /** Monatsdeckel: einbehalten statt erstattet (fehlt bei älteren API-Ständen). */
+  capRetained?: number | null;
   /**
    * Storno (Freischaltung aufgehoben) oder Kulanz durch die Plattform
    * (Erstattung, Freischaltung bleibt). Ältere APIs liefern das Feld nicht.
@@ -275,6 +287,11 @@ export interface PlatformCancellationPreview {
   refundedSoFar: number;
   /** Höchstens noch erstattbar. */
   refundable: number;
+  /** Was ein Storno ohne Betrag erstattet (Monatsdeckel: anteilig). Fehlt bei älteren API-Ständen. */
+  suggestedRefund?: number;
+  /** Davon im Monatsdeckel einbehalten. */
+  capRetained?: number;
+  capMonths?: { month: string; retained: number; events: string[] }[];
   /** Echte Bestellungen (ohne Testbestellungen). */
   realOrders: number;
   deadline: string | null;

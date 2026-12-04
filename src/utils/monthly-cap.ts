@@ -82,3 +82,8 @@ export function monthLabel(month: string, locale: string): string {
     timeZone: 'UTC',
   }).format(new Date(Date.UTC(year, mm - 1, 15)));
 }
+
+/** Die Veranstaltungen, denen ein Storno-Einbehalt angerechnet wird (ohne Doppelte). */
+export function capRetentionEvents(months: { events: string[] }[]): string[] {
+  return [...new Set(months.flatMap((m) => m.events))];
+}
