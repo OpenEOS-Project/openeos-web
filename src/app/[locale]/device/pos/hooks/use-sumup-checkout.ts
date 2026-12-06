@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { deviceApi } from '@/lib/api-client';
 import { ApiException } from '@/types/api';
 
@@ -31,7 +31,7 @@ const POLL_MS = 2000;
 
 export function useSumupCheckout(onSuccess: (info: { transactionId: string | null }) => void) {
   const t = useTranslations('pos.sumupCheckout');
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [state, setState] = useState<SumupState>('idle');
   const [error, setError] = useState<string | null>(null);
   const pollRef = useRef<number | null>(null);

@@ -7,7 +7,7 @@ import { Banner, Button, Icon, Spinner } from '@openeos/ui';
 
 import { SettlementFigures } from '@/components/waiters/settlement-figures';
 import { SettlementTseLine } from '@/components/waiters/settlement-tse';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { deviceApi } from '@/lib/api-client';
@@ -44,7 +44,7 @@ export function WaiterSettleSheet({ mode, onClose, me, tiles, disabled = false }
   const t = useTranslations('waiterSettlement');
   const tPos = useTranslations('pos.waiter');
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const formatPrice = useFormatPrice();
   const { formatDateTime } = useLocaleFormat();
   const queryClient = useQueryClient();

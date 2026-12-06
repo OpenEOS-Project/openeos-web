@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { deviceApi } from '@/lib/api-client';
 import { handoverTargets, textOn, waiterInitials } from '@/lib/waiters';
 import type { DeviceWaiterTile } from '@/types/waiter';
@@ -30,7 +30,7 @@ interface WaiterHandoverSheetProps {
 export function WaiterHandoverSheet({ order, tiles, excludeId, onClose, onDone }: WaiterHandoverSheetProps) {
   const t = useTranslations('waiterSettlement');
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const targets = handoverTargets(tiles, excludeId);

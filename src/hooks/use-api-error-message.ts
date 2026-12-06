@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { useFormatPrice } from '@/hooks/use-format-price';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { ApiException, type ApiErrorParams } from '@/types/api';
 
@@ -129,4 +130,13 @@ export function useApiErrorMessage(formatMoney?: MoneyFormatter) {
     (error: unknown, fallback?: string) => apiErrorMessage(error, t, locale, fallback, money),
     [t, locale, money],
   );
+}
+
+/**
+ * Wie `useApiErrorMessage`, mit Beträgen in der Währung des Geräts. Alle
+ * Geräte-Bildschirme (Kasse, Station) nehmen diese Variante, denn dort gibt es
+ * keine Organisation im Login-Zustand und der Standard wäre EUR.
+ */
+export function useDeviceApiErrorMessage() {
+  return useApiErrorMessage(useFormatPrice());
 }

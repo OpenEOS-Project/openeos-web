@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, Chip, Chips, Field, Icon, Keypad, Spinner, type IconName } from '@openeos/ui';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useCreateDeviceCashbookEntry, useDeviceCashbook } from '@/hooks/use-dsfinvk';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
@@ -59,7 +59,7 @@ export function CashbookSheet({ open, onClose, disabled = false }: CashbookSheet
   const t = useTranslations('cashbook');
   const formatPrice = useFormatPrice();
   const { formatDate } = useLocaleFormat();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const day = useDeviceCashbook(open);
   const [action, setAction] = useState<CashbookEntryType | null>(null);
   const [last, setLast] = useState<CashbookEntryResult | null>(null);
@@ -270,7 +270,7 @@ function CashbookEntrySheet({ type, expected, suggestion, onClose, onBooked }: C
   const formatPrice = useFormatPrice();
   const { formatDate } = useLocaleFormat();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const create = useCreateDeviceCashbookEntry();
   const [digits, setDigits] = useState('');
   const [note, setNote] = useState('');

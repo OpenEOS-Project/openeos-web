@@ -78,7 +78,8 @@ export function PriceInput({
           onBlur={() => {
             setEditing(false);
             const result = read(text);
-            if (result.ok) setText(formatPriceInput(result.value, currency));
+            // Unlesbares zeigt den gespeicherten Wert (0), statt einen Preis vorzutäuschen.
+            setText(formatPriceInput(result.ok || result.error === 'notOnStep' ? result.value : 0, currency));
             onBlur?.();
           }}
         />

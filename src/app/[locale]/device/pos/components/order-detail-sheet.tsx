@@ -16,7 +16,7 @@ import {
 import { Badge, Banner, Button, Icon, Spinner } from '@openeos/ui';
 import { useMutation } from '@tanstack/react-query';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 
 import { deviceApi } from '@/lib/api-client';
@@ -71,7 +71,7 @@ export function OrderDetailSheet({
   const locale = useLocale();
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const invalidate = useInvalidateOrders();
   const gate = useRefundGate();
   const { data: order, isLoading } = useOrderDetail(orderId);

@@ -57,6 +57,14 @@ test.describe('parsePriceInput', () => {
     expect(checkPriceInput('4.35', CHF)).toEqual({ ok: true, value: 4.35 });
   });
 
+  test('ignores the currency label in front of or behind the amount', () => {
+    expect(parsePriceInput('4,50 €', EUR_FALLBACK)).toBe(4.5);
+    expect(parsePriceInput('€4.50', EUR_FALLBACK)).toBe(4.5);
+    expect(parsePriceInput('CHF 4.50', CHF)).toBe(4.5);
+    expect(parsePriceInput('Fr. 4.50', CHF)).toBe(4.5);
+    expect(parsePriceInput('4.50 Fr.', CHF)).toBe(4.5);
+  });
+
   test('EUR accepts every cent', () => {
     expect(parsePriceInput('4,33', EUR_FALLBACK)).toBe(4.33);
   });

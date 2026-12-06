@@ -60,7 +60,12 @@ test.describe('0 % label per context', () => {
  * Abrechnung (Freischaltung, Rechnungen) hat keine Texte mit „€“ in den
  * Nachrichten; ihre Beträge formatiert der Code (immer EUR).
  */
+const EURO_PATTERN = /€|::currency\/EUR|\bEUR\b|\bEuro|euros/;
+
 const EURO_ALLOW_LIST = [
+  // Plattform-Abrechnung (Admin): OpenEOS rechnet immer in EUR ab
+  'admin.pricing.',
+  'admin.events.cancelBilling.amountInput',
   // Bewirtungsbeleg (§ 33 UStDV): 250-€-Grenze, nur DE
   'pos.hospitality.',
   'apiErrors.HOSPITALITY_MASTER_DATA_REQUIRED',
@@ -87,14 +92,14 @@ test.describe('currency-neutral messages', () => {
   for (const lang of ['de', 'en'] as const) {
     test(`${lang}: no fixed euro sign or EUR currency skeleton outside the allow-list`, () => {
       const hits = entries(lang)
-        .filter(([key, value]) => /€|::currency\/EUR/.test(value) && !EURO_ALLOW_LIST.some((a) => key === a || (a.endsWith('.') && key.startsWith(a))))
+        .filter(([key, value]) => EURO_PATTERN.test(value) && !EURO_ALLOW_LIST.some((a) => key === a || (a.endsWith('.') && key.startsWith(a))))
         .map(([key]) => key);
       expect(hits).toEqual([]);
     });
   }
 
   test('the allow-list has no dead entries', () => {
-    const keys = entries('de').filter(([, v]) => v.includes('€')).map(([k]) => k);
+    const keys = entries('de').filter(([, v]) => EURO_PATTERN.test(v)).map(([k]) => k);
     for (const allowed of EURO_ALLOW_LIST) {
       expect(keys.some((k) => k === allowed || (allowed.endsWith('.') && k.startsWith(allowed)))).toBe(true);
     }

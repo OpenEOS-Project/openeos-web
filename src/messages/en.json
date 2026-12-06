@@ -3855,7 +3855,7 @@
       "splitPaidChange": "{amount} paid · change {change}",
       "tip": "Tip",
       "tipCustom": "Custom amount",
-      "tipCustomLabel": "Tip in euros",
+      "tipCustomLabel": "Tip in {currency}",
       "tipNone": "No tip",
       "tipRoundUp": "Round up to {amount}",
       "title": "Check out · {context}",

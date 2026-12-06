@@ -3843,7 +3843,7 @@
       "splitPaidChange": "{amount} bezahlt · Rückgeld {change}",
       "tip": "Trinkgeld",
       "tipCustom": "Eigener Betrag",
-      "tipCustomLabel": "Trinkgeld in Euro",
+      "tipCustomLabel": "Trinkgeld in {currency}",
       "tipNone": "Kein Trinkgeld",
       "tipRoundUp": "Aufrunden auf {amount}",
       "title": "Kassieren · {context}",

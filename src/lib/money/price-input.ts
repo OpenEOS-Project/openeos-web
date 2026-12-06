@@ -25,7 +25,11 @@ const DISPLAY_SPACES = /['’\s  ]/g;
  * (CHF 0.05), ist es `notOnStep`.
  */
 export function checkPriceInput(text: string, currency: CurrencyDefinition): PriceInputCheck {
-  const raw = text.replace(DISPLAY_SPACES, '');
+  let cleaned = text;
+  // Längste Beschriftung zuerst, damit „CHF“ nicht vor „CHF“-Teilen anderer Formen greift.
+  const labels = [...new Set([currency.symbol, currency.short, currency.ascii, '€'])].sort((a, b) => b.length - a.length);
+  for (const label of labels) cleaned = cleaned.split(label).join('');
+  const raw = cleaned.replace(DISPLAY_SPACES, '');
   if (!/^-?[\d.,]*\d[\d.,]*$|^-?\d+[.,]$/.test(raw)) return { ok: false, error: 'invalid' };
 
   const negative = raw.startsWith('-');
