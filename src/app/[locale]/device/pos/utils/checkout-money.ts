@@ -122,6 +122,11 @@ export function isManualDiscountValid(amount: number, currency: CurrencyDefiniti
   return isOnStep(amount, currency.roundingStep);
 }
 
+/** Erhaltener Barbetrag muss auf dem Rundungsschritt liegen (sonst 400 AMOUNT_NOT_ON_STEP). */
+export function isCashReceivedValid(amount: number, currency: CurrencyDefinition): boolean {
+  return isOnStep(amount, currency.roundingStep);
+}
+
 /** Kennung der Belastung: neu, wenn weder das Ergebnis (Wiederholung) noch ein offener Versuch eine hat. */
 export function withChargeRequestId(
   result: PayResult,

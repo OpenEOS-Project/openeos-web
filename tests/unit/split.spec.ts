@@ -1,5 +1,7 @@
 import { orderSplitPart, splitPartAmount } from '@/lib/money/cumulative-split';
 import vectors from '@/lib/money/rounding-vectors.json';
+import { isCashReceivedValid } from '@/app/[locale]/device/pos/utils/checkout-money';
+import type { CurrencyDefinition } from '@/lib/money/types';
 import { expect, test } from '@playwright/test';
 
 /* Teilzahlung nach Positionen: jeder Teil entspricht dem, was die API bucht. */
@@ -58,20 +60,40 @@ test.describe('orderSplitPart', () => {
   });
 
   test('Mehrfachmenge: 3 x 4.33 (Preis + Optionen), Stueck fuer Stueck', () => {
+    // Summe 12.99, gerundet 13.00 -> Rundung +0.01; Teile 4.30 + 4.35 + 4.35 = 13.00
     const base = { id: 'a', quantity: 3, unitPrice: 4.3, optionsPrice: 0.03, status: 'pending' };
     const parts = [0, 1, 2].map((paid) =>
-      orderSplitPart({ roundingAmount: 0, items: [{ ...base, paidQuantity: paid }] }, { a: 1 }, 0.05),
+      orderSplitPart({ roundingAmount: 0.01, items: [{ ...base, paidQuantity: paid }] }, { a: 1 }, 0.05),
     );
-    // P: 4.33 -> 4.30; 8.66 -> 8.65 (+4.35); Rest: 12.99 - 8.65 = 4.34
-    expect(parts).toEqual([4.3, 4.35, 4.34]);
+    expect(parts).toEqual([4.3, 4.35, 4.35]);
+    expect(parts.reduce((x, y) => x + y, 0)).toBeCloseTo(13, 10);
   });
 
   test('stornierte Positionen zaehlen nicht', () => {
+    // Summe 4.32 + 1.01 = 5.33, gerundet 5.35 -> Rundung +0.02
     const order = {
-      roundingAmount: 0,
+      roundingAmount: 0.02,
       items: [item('a', 4.32), { ...item('x', 9.99), status: 'cancelled' }, item('b', 1.01)],
     };
     expect(orderSplitPart(order, { a: 1 }, 0.05)).toBe(4.3);
-    expect(orderSplitPart(order, { a: 1, b: 1 }, 0.05)).toBe(5.33);
+    expect(orderSplitPart({ ...order, items: [{ ...order.items[0], paidQuantity: 1 }, order.items[1], order.items[2]] }, { b: 1 }, 0.05)).toBe(1.05);
+    expect(orderSplitPart(order, { a: 1, b: 1 }, 0.05)).toBe(5.35);
+  });
+
+  test('Teil 0: Auswahl erreicht keine Rundungsstufe (nicht abschliessend)', () => {
+    const order = { roundingAmount: 0, items: [item('a', 0.02), item('b', 9.98)] };
+    expect(orderSplitPart(order, { a: 1 }, 0.05)).toBe(0);
+  });
+});
+
+test.describe('isCashReceivedValid', () => {
+  const CHF = { roundingStep: 0.05 } as CurrencyDefinition;
+  const EUR = { roundingStep: 0.01 } as CurrencyDefinition;
+  test('CHF: nur Vielfache von 0.05', () => {
+    expect(isCashReceivedValid(10.05, CHF)).toBe(true);
+    expect(isCashReceivedValid(10.02, CHF)).toBe(false);
+  });
+  test('EUR: jeder Cent', () => {
+    expect(isCashReceivedValid(10.02, EUR)).toBe(true);
   });
 });

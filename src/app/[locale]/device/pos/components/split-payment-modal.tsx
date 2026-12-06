@@ -119,6 +119,9 @@ export function SplitPaymentModal({
     return parts;
   }, [orders, selection, currency.roundingStep]);
   const selectedTotal = Math.round([...partsByOrder.values()].reduce((sum, part) => sum + part, 0) * 100) / 100;
+  // CHF: eine Auswahl, die keine Rundungsstufe erreicht, ergibt Teil 0 — die API lehnt sie ab.
+  const hasZeroPart = [...partsByOrder.values()].some((part) => part < 0.01);
+  const hasSelection = Object.keys(selection).length > 0;
   const remaining = orders.reduce((sum, o) => sum + Number(o.total) - Number(o.paidAmount || 0), 0);
 
   const change = (entry: UnpaidItem, delta: number) =>
@@ -219,7 +222,7 @@ export function SplitPaymentModal({
                 ]}
               />
               <span className="pos-grow" />
-              <Button variant="ghost" size="sm" disabled={selectedTotal <= 0} onClick={() => setSelection({})}>
+              <Button variant="ghost" size="sm" disabled={!hasSelection} onClick={() => setSelection({})}>
                 {t('clearSelection')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => selectAll(unpaidItems)}>
@@ -235,11 +238,16 @@ export function SplitPaymentModal({
                 <small>{t('selectedAmount')}</small>
                 <b>{formatPrice(selectedTotal)}</b>
               </span>
+              {hasZeroPart && (
+                <span className="pos-hint" role="alert">
+                  {t('zeroPart')}
+                </span>
+              )}
               <Button
                 variant="primary"
                 size="lg"
                 className="oe-grow"
-                disabled={selectedTotal <= 0 || disabled}
+                disabled={selectedTotal <= 0 || hasZeroPart || disabled}
                 onClick={() => setPaying(true)}
               >
                 <Icon name="receipt" />
@@ -298,6 +306,7 @@ export function SplitPaymentModal({
         amount={selectedTotal}
         card={card}
         onPay={pay}
+        allowTip={false}
         disabled={disabled}
         testMode={testCheckout(orders, testMode)}
       />

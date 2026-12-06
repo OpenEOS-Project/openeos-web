@@ -30,6 +30,7 @@ import { errorReason } from '../hooks/use-pos-checkout';
 import { usePosCompact } from '../hooks/use-pos-compact';
 import {
   expectedTotalOf,
+  isCashReceivedValid,
   isManualDiscountValid,
   parseCustomTip,
   payErrorAction,
@@ -132,6 +133,8 @@ interface PaySheetProps {
   onRetryQuote?: () => void;
   /** Offene Bestellungen, die diese Belastung kassiert (werden am Ergebnis gespeichert). */
   chargeOrderIds?: string[];
+  /** Trinkgeld anbieten (Karte). Aus bei Teilzahlungen: die API bucht kein Trinkgeld. */
+  allowTip?: boolean;
 }
 
 const TIP_PRESETS = [0.5, 1, 2] as const;
@@ -204,6 +207,7 @@ export function PaySheet({
   quoteError = null,
   onRetryQuote,
   chargeOrderIds,
+  allowTip = true,
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
   const tApiErrors = useTranslations('apiErrors');
@@ -381,6 +385,8 @@ export function PaySheet({
   const cardTotal = (toCents(moneyDue) + toCents(tip)) / 100;
   /** Eigenes Trinkgeld nicht auf dem Rundungsschritt (CHF 0.05): nichts starten. */
   const tipInvalid = customTip !== null && !parseCustomTip(customTip, currency).valid;
+  /** Barbetrag nicht auf dem Rundungsschritt (CHF 0.05): Abschluss gesperrt, Hinweis. */
+  const givenOffStep = !!given && !isCashReceivedValid(givenAmount, currency);
   const cardBusy = sumup.busy || sumup.state === 'success';
   const locked = busy || cardBusy || !!unsaved;
 
@@ -548,7 +554,7 @@ export function PaySheet({
         size="lg"
         className="oe-grow"
         loading={busy}
-        disabled={disabled || !given || change < -0.0001}
+        disabled={disabled || !given || change < -0.0001 || givenOffStep}
         onClick={() => run({ method, amountReceived: givenAmount, tip: 0 })}
       >
         {!busy && <Icon name="check" />}
@@ -730,6 +736,11 @@ export function PaySheet({
             </Button>
           ))}
         </div>
+        {givenOffStep && (
+          <p className="pos-hint" role="alert">
+            {tApiErrors('AMOUNT_NOT_ON_STEP', { step: formatPrice(currency.roundingStep) })}
+          </p>
+        )}
         <Keypad
           keys={['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'backspace']}
           onKey={pressCash}
@@ -767,6 +778,7 @@ export function PaySheet({
               {sumup.state === 'failed' ? sumup.error : t('cardCancelled')}
             </Banner>
           )}
+          {allowTip && (
           <div className="pos-group">
             <span className="oe-label">{t('tip')}</span>
             <Chips>
@@ -815,6 +827,7 @@ export function PaySheet({
               </p>
             )}
           </div>
+          )}
           <Prompt
             icon="contactless"
             title={t('cardReadyTitle')}

@@ -3392,6 +3392,7 @@
       "pickedUpDone": "Bestellung abgeschlossen"
     },
     "splitPayment": {
+      "zeroPart": "Für eine Bestellung ergibt die Auswahl noch keinen Betrag (Rundung). Wähle weitere Artikel dazu.",
       "title": "Rechnung teilen",
       "selectItems": "Artikel auswählen",
       "selectedAmount": "Ausgewählt",

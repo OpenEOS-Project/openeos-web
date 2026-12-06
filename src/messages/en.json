@@ -3404,6 +3404,7 @@
       "pickedUpDone": "Order completed"
     },
     "splitPayment": {
+      "zeroPart": "For one order the selection does not yet amount to a payable sum (rounding). Select more items.",
       "title": "Split bill",
       "selectItems": "Select items",
       "selectedAmount": "Selected",
