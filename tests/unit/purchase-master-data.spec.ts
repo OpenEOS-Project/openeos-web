@@ -60,6 +60,10 @@ test.describe('Pflichtangaben beim Kauf', () => {
       vatId: 'vatIdInvalid',
     });
     expect(validatePurchaseMasterData(values({ vatId: 'de 123456789' }), { withTse: true, country: 'DE' })).toEqual({});
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 MWST' }), { withTse: true, country: 'CH' })).toEqual({});
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 VAT' }), { withTse: true, country: 'CH' })).toEqual({
+      vatId: 'vatIdInvalid',
+    });
     expect(validatePurchaseMasterData(values({ taxNumber: '12/345/67890' }), { withTse: true, country: 'DE' })).toEqual(
       {}
     );

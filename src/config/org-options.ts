@@ -16,8 +16,27 @@ export interface Option {
 export const CURRENCIES: readonly Option[] = [
   { value: 'EUR', label: '€ Euro' },
   { value: 'CHF', label: 'CHF Swiss Franc' },
-  { value: 'USD', label: '$ US Dollar' },
 ] as const;
+
+/** Codes der Währungs-Registry (es gibt keinen API-Endpunkt dafür). */
+export const REGISTRY_CURRENCY_CODES: readonly string[] = CURRENCIES.map((o) => o.value);
+
+const COUNTRY_CURRENCIES: Readonly<Record<string, readonly string[]>> = {
+  DE: ['EUR'],
+  AT: ['EUR'],
+  CH: ['CHF'],
+};
+
+/** Zulässige Währungen je Land – spiegelt `allowedCurrencies` der API (country-currency.ts). */
+export function allowedCurrencies(country: string | null | undefined): string[] {
+  const key = country ? country.toUpperCase() : '';
+  return [...(COUNTRY_CURRENCIES[key] ?? ['EUR'])];
+}
+
+/** Die Währung, die ein Land vorgibt (erste zulässige). */
+export function defaultCurrency(country: string | null | undefined): string {
+  return allowedCurrencies(country)[0];
+}
 
 /**
  * Anzeigename einer Waehrung in der Sprache der Oberflaeche

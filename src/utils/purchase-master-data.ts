@@ -42,7 +42,7 @@ export type MasterDataErrorKey = 'required' | 'taxRequired' | 'taxNumberInvalid'
 
 /**
  * Prüft das Formular wie die API: Name und Anschrift immer, mit Cloud-TSE
- * Steuernummer oder USt-IdNr. (deutsches Format); eine eingetragene
+ * Steuernummer oder USt-IdNr. (Format nach Land: DE, CH); eine eingetragene
  * Nummer muss immer stimmen.
  */
 export function validatePurchaseMasterData(
@@ -55,9 +55,9 @@ export function validatePurchaseMasterData(
   }
   const german = (options.country ?? 'DE').toUpperCase() === 'DE';
   const taxNumber = values.taxNumber.trim();
-  const vatId = normalizeVatId(values.vatId);
+  const vatId = normalizeVatId(values.vatId, options.country);
   if (taxNumber && german && !isValidTaxNumber(taxNumber)) errors.taxNumber = 'taxNumberInvalid';
-  if (vatId && !isValidVatId(vatId)) errors.vatId = 'vatIdInvalid';
+  if (vatId && !isValidVatId(vatId, options.country)) errors.vatId = 'vatIdInvalid';
   if (options.withTse && !taxNumber && !vatId) errors.taxNumber = 'taxRequired';
   return errors;
 }

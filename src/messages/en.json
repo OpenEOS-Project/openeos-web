@@ -774,7 +774,9 @@
       "saveChanges": "Save changes",
       "vatExempt": {
         "label": "No VAT",
-        "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen."
+        "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen.",
+        "labelCh": "No VAT",
+        "hintCh": "For organizations exempt from VAT. When on, products carry 0 % and there is no choice."
       },
       "vatStatus": {
         "toLiable": {
@@ -788,6 +790,15 @@
           "confirm": "Create closing and switch"
         },
         "closingFirst": "Your till has a Cloud TSE. OpenEOS therefore first creates a cash register closing so that all previous transactions are closed with the old tax status.",
+        "toLiableCh": {
+          "title": "Liable for VAT from now on?",
+          "effect": "All bookings up to now stay without VAT. From now on OpenEOS books with 8.1 % or 2.6 % VAT – check the VAT rates of your products afterwards."
+        },
+        "toExemptCh": {
+          "title": "Exempt from VAT again?",
+          "effect": "All bookings up to now stay booked with 8.1 % or 2.6 % VAT. From now on OpenEOS books without VAT and no longer shows it on the receipt."
+        },
+        "limitsCh": "Whether you are liable for VAT is something to clarify with your fiduciary or the Federal Tax Administration (FTA). The rates are 8.1 % (standard) and 2.6 % (reduced).",
         "limits": "Check the limits with your tax advisor: €25,000 revenue in the previous year and €100,000 in the current year. Already the revenue with which you exceed €100,000 is taxable.",
         "logged": "The change is logged with its time.",
         "changed": "Tax status changed.",
@@ -1439,6 +1450,9 @@
       "vatId": "VAT ID",
       "vatIdPlaceholder": "e.g. DE123456789",
       "vatIdInvalid": "Please enter a valid VAT ID: two letters followed by digits, e.g. DE123456789.",
+      "vatIdCh": "VAT number (MWST)",
+      "vatIdPlaceholderCh": "e.g. CHE-123.456.789 MWST",
+      "vatIdInvalidCh": "Please enter a valid Swiss VAT number, e.g. CHE-123.456.789 MWST (TVA or IVA also work, VAT does not).",
       "eitherHint": "One of the two numbers is enough. Most clubs only have a tax number.",
       "save": "Save changes",
       "saving": "Saving …",
@@ -3327,6 +3341,13 @@
       "newCountry": "New country",
       "saveCountry": "Change country",
       "countrySaved": "Country changed: {country}",
+      "countryCurrency": "Currency of the organization",
+      "countryCurrencyHint": "The new country has the default currency {currency}. It is set together with the country change.",
+      "currencyTitle": "Currency",
+      "currencyExplain": "Current: {currency}. The currency follows the country; as support you can override it here.",
+      "newCurrency": "New currency",
+      "saveCurrency": "Change currency",
+      "currencySaved": "Currency changed: {currency}",
       "history": "Operating mode history",
       "countryHistory": "Country history",
       "historyEntry": "{from} → {to}",
@@ -4868,6 +4889,8 @@
   "apiErrors": {
     "ACCOUNT_INACTIVE": "The account is deactivated.",
     "ACCOUNT_LOCKED": "Password login is paused for {minutes} minutes. The login link by e-mail gets you in right away.",
+    "CURRENCY_NOT_ALLOWED": "The currency {currency} is not allowed for the country {country}. Allowed: {allowed}.",
+    "CURRENCY_LOCKED": "The currency is fixed to {currency} because payments or receipts already exist. It can no longer be changed.",
     "ACCOUNT_TEMPORARILY_LOCKED": "The account is temporarily locked.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Only admins can create accounts with an initial password.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Only admins can edit admins.",
@@ -7068,6 +7091,7 @@
     "nameTooShort": "The name must be at least 2 characters long",
     "settingsIntro": "Default settings for receipts, invoices and display.",
     "currency": "Currency",
+    "currencyHint": "The currency follows the country.",
     "language": "Language",
     "timezone": "Time zone",
     "confirmIntro": "Please review your details. After creating it, you will be switched to the new organization automatically.",

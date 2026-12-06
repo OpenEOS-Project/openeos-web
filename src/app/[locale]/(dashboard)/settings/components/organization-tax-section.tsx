@@ -28,6 +28,7 @@ export function OrganizationTaxSection() {
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organization = currentOrganization?.organization;
   const settings = (organization?.settings ?? {}) as OrganizationSettings;
+  const isSwiss = (organization?.country ?? '').toUpperCase() === 'CH';
   const isGermany = (organization?.country ?? '').toUpperCase() === 'DE';
   const save = useUpdateCurrentOrganizationSettings();
   const { isAdmin } = usePermissions();
@@ -48,12 +49,12 @@ export function OrganizationTaxSection() {
 
   if (!currentOrganization || !organization) return null;
 
-  const vatError = !isValidVatId(values.vatId) ? t('vatIdInvalid') : null;
+  const vatError = !isValidVatId(values.vatId, organization?.country) ? t(isSwiss ? 'vatIdInvalidCh' : 'vatIdInvalid') : null;
   const taxError = !isValidTaxNumber(values.taxNumber) ? t('taxNumberInvalid') : null;
   const dirty =
     values.legalName.trim() !== initial.legalName.trim() ||
     values.taxNumber.trim() !== initial.taxNumber.trim() ||
-    normalizeVatId(values.vatId) !== normalizeVatId(initial.vatId);
+    normalizeVatId(values.vatId, organization?.country) !== normalizeVatId(initial.vatId, organization?.country);
   const missing = missingMasterData(settings);
 
   const submit = (event: FormEvent) => {
@@ -64,7 +65,7 @@ export function OrganizationTaxSection() {
       {
         legalName: values.legalName.trim(),
         taxNumber: values.taxNumber.trim(),
-        vatId: normalizeVatId(values.vatId),
+        vatId: normalizeVatId(values.vatId, organization?.country),
       },
       {
         onSuccess: () => toast.success(t('saved')),
@@ -125,7 +126,7 @@ export function OrganizationTaxSection() {
             {touched && taxError && <span className="auth-field__error" role="alert">{taxError}</span>}
           </div>
           <div className="auth-field">
-            <label className="auth-field__label" htmlFor="tax-vat-id">{t('vatId')}</label>
+            <label className="auth-field__label" htmlFor="tax-vat-id">{t(isSwiss ? 'vatIdCh' : 'vatId')}</label>
             <input
               id="tax-vat-id"
               className={`input${touched && vatError ? ' input--error' : ''}`}
@@ -133,7 +134,7 @@ export function OrganizationTaxSection() {
               maxLength={20}
               autoComplete="off"
               autoCapitalize="characters"
-              placeholder={t('vatIdPlaceholder')}
+              placeholder={t(isSwiss ? 'vatIdPlaceholderCh' : 'vatIdPlaceholder')}
               onChange={set('vatId')}
               onBlur={() => setTouched(true)}
               aria-invalid={touched && !!vatError}

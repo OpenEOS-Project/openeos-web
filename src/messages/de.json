@@ -774,7 +774,9 @@
       "saveChanges": "Änderungen speichern",
       "vatExempt": {
         "label": "Keine Umsatzsteuer",
-        "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
+        "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
+        "labelCh": "Keine Mehrwertsteuer",
+        "hintCh": "Für Organisationen, die von der Mehrwertsteuer befreit sind. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
       },
       "vatStatus": {
         "toLiable": {
@@ -788,6 +790,15 @@
           "confirm": "Abschluss erstellen und umstellen"
         },
         "closingFirst": "Deine Kasse hat eine Cloud-TSE. OpenEOS erstellt deshalb zuerst einen Kassenabschluss, damit alle bisherigen Vorgänge mit dem alten Steuerstatus abgeschlossen sind.",
+        "toLiableCh": {
+          "title": "Ab sofort mehrwertsteuerpflichtig?",
+          "effect": "Alle Buchungen bis jetzt bleiben ohne Mehrwertsteuer. Ab jetzt bucht OpenEOS mit 8.1 % bzw. 2.6 % MWST – prüfe danach die Steuersätze deiner Produkte."
+        },
+        "toExemptCh": {
+          "title": "Wieder von der Mehrwertsteuer befreit?",
+          "effect": "Alle Buchungen bis jetzt bleiben mit 8.1 % bzw. 2.6 % MWST gebucht. Ab jetzt bucht OpenEOS ohne Mehrwertsteuer und weist sie auf dem Beleg nicht mehr aus."
+        },
+        "limitsCh": "Ob du mehrwertsteuerpflichtig bist, klärst du mit deiner Treuhandstelle oder der Eidgenössischen Steuerverwaltung (ESTV). Die Sätze sind 8.1 % (Normalsatz) und 2.6 % (reduzierter Satz).",
         "limits": "Prüfe die Grenzen mit deinem Steuerberater: 25.000 € Umsatz im Vorjahr und 100.000 € im laufenden Jahr. Schon der Umsatz, mit dem du die 100.000 € überschreitest, ist steuerpflichtig.",
         "logged": "Der Wechsel wird mit Zeitpunkt protokolliert.",
         "changed": "Steuerstatus geändert.",
@@ -1427,6 +1438,9 @@
       "vatId": "USt-IdNr.",
       "vatIdPlaceholder": "z. B. DE123456789",
       "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein: zwei Buchstaben und Ziffern, z. B. DE123456789.",
+      "vatIdCh": "MWST-Nummer",
+      "vatIdPlaceholderCh": "z. B. CHE-123.456.789 MWST",
+      "vatIdInvalidCh": "Bitte gib eine gültige MWST-Nummer ein, z. B. CHE-123.456.789 MWST (auch TVA oder IVA, nicht VAT).",
       "eitherHint": "Eine der beiden Nummern genügt. Die meisten Vereine haben nur eine Steuernummer.",
       "save": "Änderungen speichern",
       "saving": "Speichern …",
@@ -2780,6 +2794,13 @@
       "newCountry": "Neues Land",
       "saveCountry": "Land ändern",
       "countrySaved": "Land geändert: {country}",
+      "countryCurrency": "Währung der Organisation",
+      "countryCurrencyHint": "Das neue Land hat die Standardwährung {currency}. Sie wird mit der Landesänderung gesetzt.",
+      "currencyTitle": "Währung",
+      "currencyExplain": "Aktuell: {currency}. Die Währung folgt dem Land; hier kannst du sie als Support übersteuern.",
+      "newCurrency": "Neue Währung",
+      "saveCurrency": "Währung ändern",
+      "currencySaved": "Währung geändert: {currency}",
       "history": "Verlauf der Betriebsart",
       "countryHistory": "Verlauf des Landes",
       "historyEntry": "{from} → {to}",
@@ -4856,6 +4877,8 @@
   "apiErrors": {
     "ACCOUNT_INACTIVE": "Das Konto ist deaktiviert.",
     "ACCOUNT_LOCKED": "Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
+    "CURRENCY_NOT_ALLOWED": "Die Währung {currency} ist für das Land {country} nicht zulässig. Erlaubt: {allowed}.",
+    "CURRENCY_LOCKED": "Die Währung ist auf {currency} festgelegt, weil es schon Zahlungen oder Belege gibt. Sie lässt sich nicht mehr ändern.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Das Konto ist vorübergehend gesperrt.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Nur Admins können Konten mit Startpasswort anlegen.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Nur Admins können Admins bearbeiten.",
@@ -7056,6 +7079,7 @@
     "nameTooShort": "Der Name muss mindestens 2 Zeichen lang sein",
     "settingsIntro": "Standard-Einstellungen für Bons, Rechnungen und Anzeige.",
     "currency": "Währung",
+    "currencyHint": "Die Währung richtet sich nach dem Land.",
     "language": "Sprache",
     "timezone": "Zeitzone",
     "confirmIntro": "Bitte prüfe deine Angaben. Nach dem Erstellen wechselst du automatisch zur neuen Organisation.",

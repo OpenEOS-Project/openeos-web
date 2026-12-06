@@ -52,6 +52,18 @@ const MONEY_PARAMS: Record<string, readonly string[]> = {
 /** Formatiert einen Betrag in der Währung des Kontexts (Verwaltung: Organisation, Gerät: Gerätewährung). */
 export type MoneyFormatter = (amount: number) => string;
 
+/**
+ * Listen werden mit Komma zusammengefügt, `null` wird leer; so lassen sich
+ * die Werte in eine Meldung einsetzen (CURRENCY_NOT_ALLOWED: `allowed`).
+ */
+export function flattenApiErrorParams(params: ApiErrorParams): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {};
+  for (const [name, value] of Object.entries(params)) {
+    out[name] = Array.isArray(value) ? value.join(', ') : (value ?? '');
+  }
+  return out;
+}
+
 function translate(
   t: Translator,
   key: string,
@@ -66,7 +78,7 @@ function translate(
   const placeholders = Array.from(raw.matchAll(/\{(\w+)/g), (match) => match[1]);
   if (placeholders.some((name) => params?.[name] === undefined)) return null;
   const values: Record<string, string | number> = {};
-  for (const [name, value] of Object.entries(params ?? {})) {
+  for (const [name, value] of Object.entries(params ? flattenApiErrorParams(params) : {})) {
     const amount = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
     if (formatMoney && MONEY_PARAMS[key]?.includes(name) && typeof amount === 'number' && Number.isFinite(amount)) {
       values[name] = formatMoney(amount);

@@ -7,11 +7,14 @@ import { ConfirmDialog, useRefreshCurrentOrganization } from '@/components/share
 import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { organizationsApi } from '@/lib/api-client';
+import { vatDialogTextKeys } from '@/lib/vat-status';
 
 interface VatStatusDialogProps {
   organizationId: string;
   /** Neuer Status: true = Kleinunternehmer, false = umsatzsteuerpflichtig. */
   vatExempt: boolean;
+  /** Land der Organisation: bestimmt Steuersätze und Hinweise im Text. */
+  country?: string | null;
   onClose: () => void;
 }
 
@@ -20,11 +23,11 @@ interface VatStatusDialogProps {
  * Kassenabschluss, damit alle bisherigen Vorgänge mit dem alten Status
  * abgeschlossen sind (DSFinV-K), dann gilt ab sofort der neue.
  */
-export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatusDialogProps) {
+export function VatStatusDialog({ organizationId, vatExempt, country, onClose }: VatStatusDialogProps) {
   const t = useTranslations('settings.organizationGeneral.vatStatus');
   const apiErrorMessage = useApiErrorMessage();
   const refresh = useRefreshCurrentOrganization();
-  const direction = vatExempt ? 'toExempt' : 'toLiable';
+  const keys = vatDialogTextKeys(vatExempt ? 'toExempt' : 'toLiable', country);
 
   const change = useMutation({
     mutationFn: async () => (await organizationsApi.changeVatStatus(organizationId, vatExempt)).data,
@@ -42,15 +45,15 @@ export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatu
   return (
     <ConfirmDialog
       id="vat-status-dialog"
-      title={t(`${direction}.title`)}
-      confirmLabel={t(`${direction}.confirm`)}
+      title={t(keys.title)}
+      confirmLabel={t(keys.confirm)}
       pending={change.isPending}
       onConfirm={() => change.mutate()}
       onCancel={onClose}
     >
       <p>{t('closingFirst')}</p>
-      <p>{t(`${direction}.effect`)}</p>
-      <p>{t('limits')}</p>
+      <p>{t(keys.effect)}</p>
+      <p>{t(keys.limits)}</p>
       <p className="mode-dialog__muted">{t('logged')}</p>
     </ConfirmDialog>
   );

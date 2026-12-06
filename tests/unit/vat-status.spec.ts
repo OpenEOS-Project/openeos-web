@@ -1,6 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-import { isVatStatusClosingError, smallBusinessNotice, vatStatusNeedsClosing } from '@/lib/vat-status';
+import {
+  isVatStatusClosingError,
+  smallBusinessNotice,
+  vatDialogTextKeys,
+  vatStatusNeedsClosing,
+} from '@/lib/vat-status';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 import { ApiException } from '@/types/api';
@@ -75,6 +80,43 @@ test.describe('Kleinunternehmergrenze im Dashboard', () => {
         expect(texts[key].title).toBeTruthy();
         expect(texts[key].text).toContain('{revenue}');
       }
+    }
+  });
+});
+
+test.describe('Steuerstatus-Dialog: Texte je Land', () => {
+  const dialog = de.settings.organizationGeneral.vatStatus as Record<string, unknown>;
+  const dialogEn = en.settings.organizationGeneral.vatStatus as Record<string, unknown>;
+  const lookup = (tree: Record<string, unknown>, key: string): unknown =>
+    key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], tree);
+
+  test('Germany keeps the existing texts', () => {
+    for (const country of ['DE', 'de', null, undefined, 'AT']) {
+      expect(vatDialogTextKeys('toLiable', country)).toEqual({
+        title: 'toLiable.title',
+        effect: 'toLiable.effect',
+        confirm: 'toLiable.confirm',
+        limits: 'limits',
+      });
+    }
+    expect(vatDialogTextKeys('toExempt', 'DE').effect).toBe('toExempt.effect');
+    expect(String(lookup(dialog, 'toLiable.effect'))).toContain('7 % bzw. 19 %');
+    expect(String(lookup(dialog, 'limits'))).toContain('25.000');
+  });
+
+  test('Switzerland has its own texts without the German limits', () => {
+    const liable = vatDialogTextKeys('toLiable', 'CH');
+    const exempt = vatDialogTextKeys('toExempt', 'CH');
+    expect(liable.effect).toBe('toLiableCh.effect');
+    expect(liable.limits).toBe('limitsCh');
+    expect(exempt.effect).toBe('toExemptCh.effect');
+    for (const tree of [dialog, dialogEn]) {
+      const text = [liable.effect, liable.limits, exempt.effect].map((key) => String(lookup(tree, key))).join(' ');
+      expect(text).toContain('8.1 %');
+      expect(text).toContain('2.6 %');
+      expect(text).not.toContain('19 %');
+      expect(text).not.toContain('§ 19');
+      expect(text).not.toContain('25.000');
     }
   });
 });

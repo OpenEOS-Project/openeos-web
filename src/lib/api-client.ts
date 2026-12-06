@@ -1426,9 +1426,16 @@ export const adminApi = {
     ),
 
   /** Land einer Organisation ändern (Support, Grund ist Pflicht). */
-  setOrganizationCountry: (id: string, data: { country: string; reason: string }) =>
+  setOrganizationCountry: (id: string, data: { country: string; currency?: string; reason: string }) =>
     apiClient.patch<ApiResponse<import('@/types/organization').OperatingModeState>>(
       `/admin/organizations/${id}/country`,
+      data,
+    ),
+
+  /** Währung einer Organisation übersteuern (Support, Grund ist Pflicht). */
+  setOrganizationCurrency: (id: string, data: { currency: string; reason: string }) =>
+    apiClient.patch<ApiResponse<import('@/types/organization').Organization>>(
+      `/admin/organizations/${id}/currency`,
       data,
     ),
 

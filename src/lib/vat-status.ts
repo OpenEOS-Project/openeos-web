@@ -61,3 +61,36 @@ export function smallBusinessNotice(status: SmallBusinessStatus | null | undefin
     percent: limit > 0 ? Math.floor((revenue / limit) * 100) : 0,
   };
 }
+
+export interface VatDialogTextKeys {
+  title: string;
+  effect: string;
+  confirm: string;
+  limits: string;
+}
+
+/**
+ * Textschlüssel (unter `settings.organizationGeneral.vatStatus`) des
+ * Steuerstatus-Dialogs je Land. Deutschland und alle anderen Länder: die
+ * bisherigen Texte (7 % bzw. 19 %, Grenzen nach § 19 UStG). Schweiz: 8.1 %
+ * bzw. 2.6 % MWST, ohne die deutschen Grenzen.
+ */
+export function vatDialogTextKeys(
+  direction: 'toLiable' | 'toExempt',
+  country: string | null | undefined,
+): VatDialogTextKeys {
+  if ((country ?? '').trim().toUpperCase() === 'CH') {
+    return {
+      title: `${direction}Ch.title`,
+      effect: `${direction}Ch.effect`,
+      confirm: `${direction}.confirm`,
+      limits: 'limitsCh',
+    };
+  }
+  return {
+    title: `${direction}.title`,
+    effect: `${direction}.effect`,
+    confirm: `${direction}.confirm`,
+    limits: 'limits',
+  };
+}

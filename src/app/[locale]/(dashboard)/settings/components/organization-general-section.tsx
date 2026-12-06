@@ -36,6 +36,7 @@ export function OrganizationGeneralSection() {
   const apiErrorMessage = useApiErrorMessage();
   const orgGeneralSchema = useMemo(() => createOrgGeneralSchema(tValidation), [tValidation]);
   const { currentOrganization, setCurrentOrganization } = useAuthStore();
+  const isSwiss = (currentOrganization?.organization?.country ?? '').toUpperCase() === 'CH';
   const { isAdmin } = usePermissions();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -235,8 +236,8 @@ export function OrganizationGeneralSection() {
               Schalter in der Fusszeile neben "Speichern" — er speichert
               aber sofort und gehoert deshalb zu den Feldern. */}
           <SettingToggle
-            label={t('vatExempt.label')}
-            hint={t('vatExempt.hint')}
+            label={t(isSwiss ? 'vatExempt.labelCh' : 'vatExempt.label')}
+            hint={t(isSwiss ? 'vatExempt.hintCh' : 'vatExempt.hint')}
             checked={currentOrganization.organization?.settings?.vatExempt !== false}
             disabled={!isAdmin || updateVatExempt.isPending || vatTarget !== null}
             onChange={(checked) =>
@@ -265,6 +266,7 @@ export function OrganizationGeneralSection() {
         <VatStatusDialog
           organizationId={currentOrganization.organizationId}
           vatExempt={vatTarget}
+          country={currentOrganization.organization?.country}
           onClose={() => setVatTarget(null)}
         />
       )}
