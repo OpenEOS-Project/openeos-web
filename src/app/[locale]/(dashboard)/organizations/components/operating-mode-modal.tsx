@@ -12,7 +12,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { adminOrganizationKeys } from '@/hooks/use-organizations';
 import { adminApi } from '@/lib/api-client';
-import { CURRENCIES, REGISTRY_CURRENCY_CODES, currencyLabel, defaultCurrency } from '@/config/org-options';
+import { CURRENCIES, REGISTRY_CURRENCY_CODES, countryChangeCurrencyField, currencyLabel } from '@/config/org-options';
 import { countryName } from '@/lib/countries';
 import {
   OPERATING_MODE_REASON_MAX,
@@ -77,12 +77,19 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
     setCountryReason('');
   }, [organizationId, state?.country, organization?.country]);
 
-  const currentCurrency = organization?.settings?.currency ?? 'EUR';
+  // `organization` ist ein Schnappschuss der Liste: nach dem Speichern gilt die zuletzt gespeicherte Währung.
+  const [savedCurrency, setSavedCurrency] = useState<string | null>(null);
+  useEffect(() => setSavedCurrency(null), [organizationId]);
+  const currentCurrency = savedCurrency ?? organization?.settings?.currency ?? 'EUR';
 
   // Neues Land mit anderer Standardwährung: Währungsfeld mit Vorbelegung zeigen.
-  const newCountryCurrency = country ? defaultCurrency(country) : currentCurrency;
-  const showCountryCurrency =
-    !!country && country !== (state?.country ?? organization?.country) && newCountryCurrency !== currentCurrency;
+  const countryField = countryChangeCurrencyField(
+    country,
+    country !== (state?.country ?? organization?.country),
+    currentCurrency,
+  );
+  const showCountryCurrency = countryField.show;
+  const newCountryCurrency = countryField.preset;
 
   useEffect(() => {
     setCountryCurrency(newCountryCurrency);
@@ -127,6 +134,8 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
         })
       ).data,
     onSuccess: () => {
+      if (showCountryCurrency) setSavedCurrency(countryCurrency);
+      setCountryReason('');
       toast.success(t('countrySaved', { country: countryName(country, locale) }));
       refresh();
     },
@@ -142,6 +151,8 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
         })
       ).data,
     onSuccess: () => {
+      setSavedCurrency(currencyOverride);
+      setCurrencyReason('');
       toast.success(t('currencySaved', { currency: currencyOverride }));
       refresh();
     },
@@ -264,8 +275,12 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
             {showCountryCurrency && (
               <label className="auth-field" style={{ margin: 0 }}>
                 <span>{t('countryCurrency')}</span>
-                <select className="select" value={countryCurrency} onChange={(e) => setCountryCurrency(e.target.value)}>
-                  {CURRENCIES.filter((o) => REGISTRY_CURRENCY_CODES.includes(o.value)).map((o) => (
+                <select
+                  className="select"
+                  value={countryCurrency}
+                  disabled={countryField.options.length <= 1}
+                  onChange={(e) => setCountryCurrency(e.target.value)}>
+                  {CURRENCIES.filter((o) => countryField.options.includes(o.value)).map((o) => (
                     <option key={o.value} value={o.value}>{currencyLabel(o, locale)}</option>
                   ))}
                 </select>

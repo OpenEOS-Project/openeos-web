@@ -33,6 +33,26 @@ export function allowedCurrencies(country: string | null | undefined): string[] 
   return [...(COUNTRY_CURRENCIES[key] ?? ['EUR'])];
 }
 
+/**
+ * Währungsfeld beim Landwechsel (Support): sichtbar, wenn das Land wechselt
+ * und die Standardwährung des neuen Landes von der aktuellen abweicht. Zur
+ * Wahl stehen nur die für das Land zulässigen Währungen (die API lehnt andere
+ * mit CURRENCY_NOT_ALLOWED ab), vorbelegt mit der Standardwährung; die freie
+ * Wahl gibt es nur über die separate Übersteuerung.
+ */
+export function countryChangeCurrencyField(
+  newCountry: string | null | undefined,
+  countryChanged: boolean,
+  currentCurrency: string,
+): { show: boolean; options: string[]; preset: string } {
+  const preset = defaultCurrency(newCountry);
+  return {
+    show: !!newCountry && countryChanged && preset !== currentCurrency,
+    options: allowedCurrencies(newCountry),
+    preset,
+  };
+}
+
 /** Die Währung, die ein Land vorgibt (erste zulässige). */
 export function defaultCurrency(country: string | null | undefined): string {
   return allowedCurrencies(country)[0];
