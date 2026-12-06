@@ -271,10 +271,10 @@ function PosApp() {
   const tableStatus = useTableStatus(eventId, { enabled: tablesEnabled, live: isConnected });
   const openTables = useMemo(() => {
     if (!tablesEnabled) return [];
-    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand);
+    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand, currency);
     // „Nur Bons“: keine offenen Beträge — der Tisch ist nur „offen“.
     return orderOnly ? entries.map((entry) => ({ ...entry, amount: 0 })) : entries;
-  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly]);
+  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly, currency]);
   // Bedienungen (Kurzname, Farbe) für Tischbesitz und Hinweise.
   const waiterTiles = useQuery({
     queryKey: ['device-waiters'],

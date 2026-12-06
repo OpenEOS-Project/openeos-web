@@ -21,6 +21,8 @@ import {
   settledFromOrder,
   withChargeRequestId,
 } from '@/app/[locale]/device/pos/utils/checkout-money';
+import { mergeOpenTables } from '@/app/[locale]/device/pos/utils/tables';
+import type { ParkedCart } from '@/stores/cart-store';
 import { EUR_FALLBACK } from '@/lib/money/currencies';
 import type { CurrencyDefinition } from '@/lib/money/types';
 
@@ -230,6 +232,20 @@ test.describe('fix round 1', () => {
     expect(stampCharge(stored, { orderIds: [], due: 0 })).toMatchObject({ orderIds: ['a', 'b'], payableDue: 12.35 });
     // frischer Verkauf ohne gespeicherte IDs: lokale offene Bestellungen
     expect(chargeTargetIds({ method: 'cash', tip: 0 }, ['x'])).toEqual(['x']);
+  });
+
+  test('parked-cart amount in the open-tables list is step-rounded', () => {
+    const parked = {
+      'ev:togo': {
+        context: { kind: 'togo' },
+        updatedAt: 1,
+        appliedVouchers: [],
+        pfandReturns: [],
+        items: [{ id: 'i', quantity: 1, unitPrice: 12.33, pfandType: null, refillCount: 0 }],
+      },
+    } as unknown as Record<string, ParkedCart>;
+    expect(mergeOpenTables([], parked, 'ev', false, CHF)[0].amount).toBe(12.35);
+    expect(mergeOpenTables([], parked, 'ev', false, EUR_FALLBACK)[0].amount).toBe(12.33);
   });
 
   test('manual discount must be on the step', () => {

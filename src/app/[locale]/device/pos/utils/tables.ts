@@ -1,4 +1,6 @@
+import type { CurrencyDefinition } from '@/lib/money/types';
 import { cartItemCount, cartPayable, type ParkedCart } from '@/stores/cart-store';
+import { roundedPayable } from './checkout-money';
 import type { Order } from '@/types/order';
 import type { TableSelectView } from '@/types/device';
 import type {
@@ -143,6 +145,7 @@ export function mergeOpenTables(
   parked: Record<string, ParkedCart>,
   eventId: string | null,
   chargePfand: boolean,
+  currency: CurrencyDefinition,
 ): OpenTableEntry[] {
   const byId = new Map<string, OpenTableEntry>();
   for (const s of status) {
@@ -173,7 +176,8 @@ export function mergeOpenTables(
     for (const [key, cart] of Object.entries(parked)) {
       if (!key.startsWith(`${eventId}:`) || cart.items.length === 0) continue;
       const id = contextId(cart.context);
-      const local = cartPayable(cart, chargePfand);
+      // Wie die Kasse kassiert: auf den Rundungsschritt gerundet (CHF 0.05).
+      const local = roundedPayable(cartPayable(cart, chargePfand), currency);
       const existing = byId.get(id);
       if (existing) {
         existing.amount += local;
