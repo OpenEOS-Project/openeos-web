@@ -4,8 +4,13 @@ import de from '../../src/messages/de.json';
 import en from '../../src/messages/en.json';
 import { batchPaymentFields, newChargeRequestId } from '@/app/[locale]/device/pos/utils/pay-result';
 import {
+  chargeTargetIds,
   checkoutDue,
   createAndPayFields,
+  displayPayable,
+  isManualDiscountValid,
+  roundedPayable,
+  stampCharge,
   discountSplit,
   dueFromMismatch,
   expectedTotalOf,
@@ -202,5 +207,34 @@ test.describe('custom tip', () => {
   test('EUR: cents as before', () => {
     expect(parseCustomTip('1,23', EUR_FALLBACK)).toEqual({ tip: 1.23, valid: true });
     expect(parseCustomTip('1.234', EUR_FALLBACK)).toEqual({ tip: 1.23, valid: true });
+  });
+});
+
+test.describe('fix round 1', () => {
+  test('displayed payable is step-rounded: CHF 12.33 -> 12.35, EUR unchanged', () => {
+    expect(roundedPayable(12.33, CHF)).toBe(12.35);
+    expect(roundedPayable(12.32, CHF)).toBe(12.3);
+    expect(roundedPayable(12.33, EUR_FALLBACK)).toBe(12.33);
+    // offene Bestellungen liegen schon auf dem Schritt: nur der Warenkorb wird gerundet
+    expect(displayPayable(12.33, 7.35, CHF)).toBe(19.7);
+    expect(displayPayable(0, 7.35, CHF)).toBe(7.35);
+  });
+
+  test('a charge stores its order set and due; a retry targets the stored ids even if none look open', () => {
+    const started = stampCharge({ method: 'sumup', tip: 0, transactionId: 'TX' }, { orderIds: ['a', 'b'], due: 12.35 });
+    expect(started).toMatchObject({ orderIds: ['a', 'b'], payableDue: 12.35 });
+    const stored = JSON.parse(JSON.stringify(started));
+    // erster Versuch gebucht, Antwort verloren: lokal sind die Bestellungen jetzt bezahlt
+    expect(chargeTargetIds(stored, [])).toEqual(['a', 'b']);
+    // spätere Stempelung überschreibt nichts (Wiederholung)
+    expect(stampCharge(stored, { orderIds: [], due: 0 })).toMatchObject({ orderIds: ['a', 'b'], payableDue: 12.35 });
+    // frischer Verkauf ohne gespeicherte IDs: lokale offene Bestellungen
+    expect(chargeTargetIds({ method: 'cash', tip: 0 }, ['x'])).toEqual(['x']);
+  });
+
+  test('manual discount must be on the step', () => {
+    expect(isManualDiscountValid(2.5, CHF)).toBe(true);
+    expect(isManualDiscountValid(2.33, CHF)).toBe(false);
+    expect(isManualDiscountValid(2.33, EUR_FALLBACK)).toBe(true);
   });
 });

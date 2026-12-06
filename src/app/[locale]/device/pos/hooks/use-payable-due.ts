@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { deviceApi } from '@/lib/api-client';
 import type { CurrencyDefinition } from '@/lib/money/types';
-import { discountSplit, payableDue } from '../utils/checkout-money';
+import { discountSplit, payableDue, roundedPayable } from '../utils/checkout-money';
 import type { CheckoutTotals } from './use-pos-checkout';
 
 interface PayableDue {
@@ -13,6 +13,8 @@ interface PayableDue {
   /** Offene Bestellungen, deren Betrag noch fehlt oder nicht geholt werden konnte: nicht kassieren. */
   blocked: boolean;
   error: boolean;
+  /** Fehler der Abfrage (für `apiErrorMessage`). */
+  errorObject: unknown;
   refetch: () => void;
   /** Bar: die API nannte `params.due` (PAYABLE_TOTAL_MISMATCH) — dieser Betrag gilt jetzt. */
   applyMismatch: (due: number) => void;
@@ -72,9 +74,12 @@ export function usePayableDue({
   });
 
   return {
-    due: activeOverride ?? computed ?? totals.due,
+    // Solange die Abfrage läuft, nur eine gerundete Schätzung (nicht kassierbar: `blocked`);
+    // nie der ungerundete lokale Betrag.
+    due: activeOverride ?? computed ?? roundedPayable(totals.due, currency),
     blocked: hasOpen && activeOverride === null && (quote.isPending || quote.isError || quote.isFetching),
     error: hasOpen && activeOverride === null && quote.isError,
+    errorObject: quote.error,
     refetch: () => void quote.refetch(),
     applyMismatch: (due) => setOverride({ signature, due }),
   };

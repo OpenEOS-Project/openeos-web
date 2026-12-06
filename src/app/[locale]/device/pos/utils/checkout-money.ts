@@ -86,6 +86,42 @@ export function expectedTotalOf({ due, tip, tokenValue }: { due: number; tip: nu
   return fromCents(Math.max(0, toCents(due) + toCents(tip) - toCents(tokenValue)));
 }
 
+/** Betrag, den Kassierer und Gast sehen: auf den Rundungsschritt der Währung gerundet (CHF 0.05, EUR unverändert). */
+export function roundedPayable(amount: number, currency: CurrencyDefinition): number {
+  return roundToStep(amount, currency.roundingStep);
+}
+
+/** Anzeige „zu zahlen“: Warenkorb gerundet, offene Bestellungen (liegen schon auf dem Schritt) dazu. */
+export function displayPayable(cartPart: number, openAmount: number, currency: CurrencyDefinition): number {
+  return fromCents(toCents(roundedPayable(cartPart, currency)) + toCents(openAmount));
+}
+
+/**
+ * Beim Start einer Belastung festhalten, was belastet wird (Bestellungen und
+ * Betrag). Das Ergebnis liegt bei Fehlern im sessionStorage; „Erneut
+ * speichern“ bucht damit dieselben Bestellungen, auch wenn sie lokal nach dem
+ * ersten (gebuchten, aber unbeantworteten) Versuch nicht mehr offen aussehen.
+ * Schon Gestempeltes bleibt.
+ */
+export function stampCharge(result: PayResult, charge: { orderIds?: string[]; due: number }): PayResult {
+  const orderIds = result.orderIds ?? charge.orderIds;
+  return {
+    ...result,
+    ...(orderIds ? { orderIds } : {}),
+    payableDue: result.payableDue ?? charge.due,
+  };
+}
+
+/** Bestellungen, die kassiert werden: die gespeicherten der Belastung, sonst die lokal offenen. */
+export function chargeTargetIds(result: PayResult, localOpenIds: string[]): string[] {
+  return result.orderIds ?? localOpenIds;
+}
+
+/** Eigener Rabatt (Tastatur) muss auf dem Rundungsschritt liegen (sonst 400 AMOUNT_NOT_ON_STEP bei der Abfrage). */
+export function isManualDiscountValid(amount: number, currency: CurrencyDefinition): boolean {
+  return isOnStep(amount, currency.roundingStep);
+}
+
 /** Kennung der Belastung: neu, wenn weder das Ergebnis (Wiederholung) noch ein offener Versuch eine hat. */
 export function withChargeRequestId(
   result: PayResult,

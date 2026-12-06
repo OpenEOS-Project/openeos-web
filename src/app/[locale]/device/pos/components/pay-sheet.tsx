@@ -28,7 +28,14 @@ import { initialPayMethod, isTestPayMethod, type PayMethod, type PosCardMode } f
 import { toCents } from '@/lib/money/rounding';
 import { errorReason } from '../hooks/use-pos-checkout';
 import { usePosCompact } from '../hooks/use-pos-compact';
-import { expectedTotalOf, parseCustomTip, payErrorAction, withChargeRequestId } from '../utils/checkout-money';
+import {
+  expectedTotalOf,
+  isManualDiscountValid,
+  parseCustomTip,
+  payErrorAction,
+  stampCharge,
+  withChargeRequestId,
+} from '../utils/checkout-money';
 import { useSumupCheckout } from '../hooks/use-sumup-checkout';
 import { PosSheet } from './pos-sheet';
 
@@ -60,6 +67,13 @@ export interface PayResult {
   requestId?: string;
   /** Was die Zahlart kassiert (Geld nach Marken, inkl. Trinkgeld) — der angezeigte Betrag. */
   expectedTotal?: number;
+  /**
+   * Beim Start der Belastung festgehalten (`stampCharge`): die offenen
+   * Bestellungen und der Zahlbetrag. Eine Wiederholung bucht genau diese,
+   * auch wenn sie lokal inzwischen bezahlt aussehen (gebucht, Antwort verloren).
+   */
+  orderIds?: string[];
+  payableDue?: number;
 }
 
 export interface PayDiscount {
@@ -111,10 +125,13 @@ interface PaySheetProps {
   /**
    * Der Betrag stammt von der API (Abfrage der offenen Bestellungen) und
    * konnte nicht geholt werden: Hinweis mit „Erneut abfragen“, kassieren
-   * gesperrt (über `disabled`).
+   * gesperrt (über `disabled`). Text der Meldung (Grund der API, z. B.
+   * AMOUNT_NOT_ON_STEP, ORDER_ALREADY_PAID).
    */
-  quoteError?: boolean;
+  quoteError?: string | null;
   onRetryQuote?: () => void;
+  /** Offene Bestellungen, die diese Belastung kassiert (werden am Ergebnis gespeichert). */
+  chargeOrderIds?: string[];
 }
 
 const TIP_PRESETS = [0.5, 1, 2] as const;
@@ -184,8 +201,9 @@ export function PaySheet({
   persistKey,
   tokenTypes = [],
   testMode = false,
-  quoteError = false,
+  quoteError = null,
   onRetryQuote,
+  chargeOrderIds,
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
   const tApiErrors = useTranslations('apiErrors');
@@ -233,17 +251,28 @@ export function PaySheet({
 
   /** Kennung des laufenden Versuchs: bleibt nach einem Fehler für den nächsten Versuch derselben Belastung. */
   const pendingRequestId = useRef<string | null>(null);
+  const sumupStarted = useRef<{
+    total: number;
+    tip: number;
+    due: number;
+    orderIds?: string[];
+    tokens: Pick<PayResult, 'tokens' | 'tokenExcessAsTip' | 'tokenValue'>;
+  } | null>(null);
 
   const run = async (base: PayResult) => {
     const withTokens = base.tokens ? base : { ...base, ...tokenFields() };
     // Wiederholung („Erneut speichern“): requestId und expectedTotal des
     // ersten Versuchs bleiben. Sonst: Betrag der Anzeige, neue Kennung.
-    const withTotal: PayResult = {
-      ...withTokens,
-      expectedTotal:
-        withTokens.expectedTotal ??
-        expectedTotalOf({ due: amount, tip: withTokens.tip, tokenValue: withTokens.tokenValue ?? 0 }),
-    };
+    // Bestellungen und Betrag der Belastung werden mitgespeichert (`stampCharge`).
+    const withTotal: PayResult = stampCharge(
+      {
+        ...withTokens,
+        expectedTotal:
+          withTokens.expectedTotal ??
+          expectedTotalOf({ due: amount, tip: withTokens.tip, tokenValue: withTokens.tokenValue ?? 0 }),
+      },
+      { orderIds: chargeOrderIds, due: amount },
+    );
     const result = withChargeRequestId(withTotal, pendingRequestId.current);
     pendingRequestId.current = result.requestId ?? null;
     setBusy(true);
@@ -270,8 +299,34 @@ export function PaySheet({
   };
 
   const sumup = useSumupCheckout(({ transactionId }) => {
-    void run({ method: 'sumup', tip, transactionId });
+    // Was beim Start am Lesegerät belastet wurde, nicht der Stand bei Erfolg:
+    // während des Wartens kann sich Betrag oder Bestellungen ändern (Gastbestellung).
+    const started = sumupStarted.current;
+    void run(
+      started
+        ? {
+            method: 'sumup',
+            tip: started.tip,
+            transactionId,
+            expectedTotal: started.total,
+            payableDue: started.due,
+            ...(started.orderIds ? { orderIds: started.orderIds } : {}),
+            ...started.tokens,
+          }
+        : { method: 'sumup', tip, transactionId },
+    );
   });
+  /** Belastung am Lesegerät beginnt: Betrag, Trinkgeld, Marken und Bestellungen festhalten. */
+  const startSumup = () => {
+    sumupStarted.current = {
+      total: cardTotal,
+      tip,
+      due: amount,
+      orderIds: chargeOrderIds,
+      tokens: tokenFields(),
+    };
+    sumup.start(cardTotal);
+  };
   const setTokenCount = (id: string, count: number) => {
     setTokenCounts((prev) => ({ ...prev, [id]: Math.max(0, Math.min(999, count)) }));
     setExcessAsTip(false);
@@ -412,8 +467,11 @@ export function PaySheet({
     });
   };
 
+  /** Eingegebener Rabatt (Tastatur) liegt nicht auf dem Rundungsschritt (CHF 0.05). */
+  const manualOffStep = !!manualValue && !isManualDiscountValid(parseInt(manualValue, 10) / 100, currency);
+
   const confirmManual = () => {
-    if (!discount || !manual || !manualValue) return;
+    if (!discount || !manual || !manualValue || manualOffStep) return;
     discount.onApply({
       id: manual.id,
       name: manual.name,
@@ -538,7 +596,7 @@ export function PaySheet({
         className="oe-grow"
         loading={busy || sumup.state === 'success'}
         disabled={disabled || tipInvalid}
-        onClick={() => sumup.start(cardTotal)}
+        onClick={startSumup}
       >
         {!(busy || sumup.state === 'success') && <Icon name="contactless" />}
         {sumup.state === 'failed' || sumup.state === 'cancelled'
@@ -772,6 +830,11 @@ export function PaySheet({
           <span className="oe-label">{t('discountManualFor', { name: manual.name })}</span>
           <b>{manualValue ? formatPrice(parseInt(manualValue, 10) / 100) : ''}</b>
         </div>
+        {manualOffStep && (
+          <p className="pos-hint" role="alert">
+            {tApiErrors('AMOUNT_NOT_ON_STEP', { step: formatPrice(currency.roundingStep) })}
+          </p>
+        )}
         <Keypad
           keys={['1', '2', '3', '4', '5', '6', '7', '8', '9', '00', '0', 'backspace']}
           onKey={pressManual}
@@ -782,7 +845,7 @@ export function PaySheet({
           <Button variant="ghost" onClick={() => setManual(null)}>
             {t('back')}
           </Button>
-          <Button variant="secondary" className="oe-grow" disabled={!manualValue} onClick={confirmManual}>
+          <Button variant="secondary" className="oe-grow" disabled={!manualValue || manualOffStep} onClick={confirmManual}>
             <Icon name="check" />
             {t('discountApply')}
           </Button>
@@ -877,7 +940,7 @@ export function PaySheet({
         </div>
         <div className="pos-pay__r">
           {quoteError && !unsaved && (
-            <Banner tone="danger" icon={<Icon name="alert" />} title={t('quoteFailed')}>
+            <Banner tone="danger" icon={<Icon name="alert" />} title={quoteError}>
               {onRetryQuote && (
                 <Button variant="secondary" size="sm" onClick={onRetryQuote}>
                   <Icon name="refresh" />

@@ -18,7 +18,7 @@ import {
 } from '@/stores/cart-store';
 import { ApiException } from '@/types/api';
 import type { CreateOrderData, Order } from '@/types/order';
-import type { PaymentsBatchData, PosTableContext } from '@/types/table';
+import type { PaymentsBatchData, PaymentsBatchResponse, PosTableContext } from '@/types/table';
 import { uuidV4 } from '@/utils/uuid';
 import type { DoneInfo } from '../components/done-sheet';
 import type { PayResult } from '../components/pay-sheet';
@@ -26,6 +26,7 @@ import { usePosToast } from '../components/pos-toast';
 import { billOf, contextId } from '../utils/tables';
 import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
 import {
+  chargeTargetIds,
   checkoutDue,
   createAndPayFields,
   dueFromMismatch,
@@ -90,8 +91,10 @@ export interface CheckoutTotals {
 
 /**
  * Summen fürs Kassieren (Spezifikation §5.2.3). Ohne gesendete Bestellungen
- * identisch mit `getPayableTotal()` des Warenkorbs (CHF: auf 0.05 gerundet);
- * mit ihnen darf ein Rabatt auch deren Positionen (ohne Pfand) mindern.
+ * `getPayableTotal()` des Warenkorbs (selbst ungerundet) auf den Rundungsschritt
+ * der Währung gerundet (CHF 0.05) — der Betrag, den die API bucht. Mit ihnen
+ * darf ein Rabatt auch deren Positionen (ohne Pfand) mindern; dann ist `due`
+ * nur eine Schätzung (siehe `due`).
  */
 export function checkoutTotals(
   cart: CartContents,
@@ -286,7 +289,16 @@ export function usePosCheckout({
    */
   const pay = async (result: PayResult, payableDue: number): Promise<DoneInfo> => {
     const cart = useCartStore.getState();
-    const totals = { ...checkoutTotals(cart, chargePfand, sentOrders, currency), due: payableDue };
+    const local = checkoutTotals(cart, chargePfand, sentOrders, currency);
+    // Eine Wiederholung („Erneut speichern“, auch nach Neuladen) bucht die beim
+    // Start gespeicherten Bestellungen und den gespeicherten Betrag — lokal
+    // sehen sie nach einem gebuchten, aber unbeantworteten Versuch bezahlt aus
+    // und die API würde nie gefragt (`replayed` käme nie zurück).
+    const totals = {
+      ...local,
+      due: result.payableDue ?? payableDue,
+      openOrderIds: chargeTargetIds(result, local.openOrderIds),
+    };
     const hasOpen = totals.openOrderIds.length > 0;
     const sentLines = sentOrders.flatMap((order) =>
       (order.items ?? [])
@@ -363,7 +375,20 @@ export function usePosCheckout({
     };
 
     /** Wiederholung (`replayed`): gebuchte Beträge aus der Antwort, nicht aus lokalen Summen. */
-    let settled: Partial<Pick<DoneInfo, 'amount' | 'tip' | 'change' | 'tokenValue'>> = {};
+    let settled: Partial<Pick<DoneInfo, 'amount' | 'tip' | 'change' | 'tokenValue' | 'lines'>> = {};
+    let bookedOrders: Order[] = [];
+    const fromReplay = (data: PaymentsBatchResponse) => {
+      bookedOrders = data.orders ?? [];
+      settled = {
+        ...settledFromBatch(data),
+        // Lokal gibt es die (inzwischen bezahlten) Bestellungen nicht mehr: Positionen aus der Antwort.
+        lines: bookedOrders.flatMap((order) =>
+          (order.items ?? [])
+            .filter((item) => item.status !== 'cancelled')
+            .map((item) => ({ qty: `${item.quantity}x`, name: item.productName, total: formatPrice(item.totalPrice) })),
+        ),
+      };
+    };
 
     // 1. Ungesendete Positionen: Bestellung und Zahlung in einem Schritt —
     //    scheitert die Zahlung, gibt es auch keine Bestellung (kein
@@ -395,7 +420,7 @@ export function usePosCheckout({
             orderIds: Array.from(new Set([...totals.openOrderIds, created.id])),
           });
           tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
-          if (batch.data?.replayed) settled = settledFromBatch(batch.data);
+          if (batch.data?.replayed) fromReplay(batch.data);
         }
       } catch (error) {
         handleTableError(error);
@@ -408,7 +433,7 @@ export function usePosCheckout({
       try {
         const batch = await deviceTablesApi.payBatch({ ...payment, orderIds: totals.openOrderIds });
         tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
-        if (batch.data?.replayed) settled = settledFromBatch(batch.data);
+        if (batch.data?.replayed) fromReplay(batch.data);
       } catch (error) {
         failed(error);
         throw error;
@@ -427,7 +452,12 @@ export function usePosCheckout({
       ...settled,
       tse: reportTse(tseViews),
       orderIds,
-      orderNumber: single ? (number ?? sentOrders.find((o) => o.id === orderIds[0])?.orderNumber ?? null) : null,
+      orderNumber: single
+        ? (number ??
+          sentOrders.find((o) => o.id === orderIds[0])?.orderNumber ??
+          bookedOrders.find((o) => o.id === orderIds[0])?.orderNumber ??
+          null)
+        : null,
       heading: single ? null : t('tables.doneHeading', { context: contextLabel, count: orderIds.length }),
     };
   };

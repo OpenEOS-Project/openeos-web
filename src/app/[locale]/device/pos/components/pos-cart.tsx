@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, CartLine, EmptyState, Icon, IconBox, Spinner, useSwipeToClose } from '@openeos/ui';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
+import { roundedPayable } from '../utils/checkout-money';
 import { useCartHydration, useCartStore, type CartItem } from '@/stores/cart-store';
 import { tableCloseState } from '@/lib/operating-mode';
 import type { Order, OrderItem } from '@/types/order';
@@ -95,6 +97,7 @@ export function PosCart({
   const t = useTranslations('pos.cartV2');
   const tTables = useTranslations('pos.tables');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const hydrated = useCartHydration();
   const {
     items,
@@ -125,7 +128,8 @@ export function PosCart({
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = getTotal();
   const discount = getDiscount();
-  const payable = chargePfand ? getPayableTotal() : getNetTotal();
+  // Angezeigt wird, was kassiert wird: auf den Rundungsschritt gerundet (CHF 0.05).
+  const payable = roundedPayable(chargePfand ? getPayableTotal() : getNetTotal(), currency);
   const credited = chargePfand ? getPfandOffset().convertedSum : 0;
   const tokensShown = chargePfand && (getNewPfandUnits() > 0 || getReturnedPfandUnits() > 0);
   const netTokens = chargePfand ? getNetPfandUnits() : 0;

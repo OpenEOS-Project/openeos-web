@@ -249,7 +249,7 @@ function PosApp() {
   // „Nur Bons“: kein Pfand (keine Beträge, keine Auszahlung).
   const chargePfand =
     !orderOnly && resolveChargePfand(orgSettings?.pfand, context?.kind === 'table' ? 'table' : 'counter');
-  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly);
+  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly, currency);
 
   const orderingMode = effectiveOrderingMode(
     activeEvent?.settings?.orderingMode || orgSettings?.pos?.orderingMode,
@@ -731,8 +731,9 @@ function PosApp() {
             setDone(info);
           }}
           disabled={offline || payable.blocked}
-          quoteError={payable.error}
+          quoteError={payable.error ? apiErrorMessage(payable.errorObject, t('pay.quoteFailed')) : null}
           onRetryQuote={payable.refetch}
+          chargeOrderIds={totals.openOrderIds}
           persistKey={UNSAVED_KEY}
           tokenTypes={tokenTypes}
           testMode={isTest}
