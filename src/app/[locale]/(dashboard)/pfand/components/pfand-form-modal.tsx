@@ -8,6 +8,7 @@ import { z } from 'zod';
 
 import { useCreatePfandType, useUpdatePfandType } from '@/hooks/use-pfand-types';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import type { PfandType } from '@/types/pfand';
 import { SettingToggle } from '@/components/shared/setting-toggle';
@@ -49,6 +50,7 @@ interface PfandFormModalProps {
 
 export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: PfandFormModalProps) {
   const t = useTranslations('pfand');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const validationSchema = useMemo(() => createPfandSchema(tValidation), [tValidation]);
@@ -133,7 +135,7 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
               control={control}
               render={({ field }) => (
                 <label className="auth-field">
-                  <span>{t('form.amount')} <span className="auth-field__req">*</span></span>
+                  <span>{t('form.amount', { currency: currency.symbol })} <span className="auth-field__req">*</span></span>
                   <PriceInput
                     value={field.value ?? 0}
                     onChange={field.onChange}

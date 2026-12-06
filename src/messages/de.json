@@ -1497,7 +1497,7 @@
         "endsNextDay": "Endet am Folgetag",
         "openingHoursHint": "Eine Endzeit vor der Startzeit bedeutet, dass der Shop über Mitternacht hinaus geöffnet bleibt. Tage ohne Häkchen bleiben geschlossen. Im Testmodus ist der Shop unabhängig von den Öffnungszeiten erreichbar. Vor dem Verkaufsstart nimmt der Shop nur mit Vorverkauf Bestellungen an, nach dem Ende der Veranstaltung gar nicht mehr.",
         "serviceFee": "Servicegebühr",
-        "serviceFeeUnit": "EUR pro Bestellung",
+        "serviceFeeUnit": "{currency} pro Bestellung",
         "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr."
       },
       "tables": {
@@ -1867,7 +1867,7 @@
       "typeIngredients": "Zutatenliste",
       "required": "Pflichtfeld",
       "optionName": "Name",
-      "optionPrice": "Preis (€)",
+      "optionPrice": "Preis ({currency})",
       "defaultOption": "Standard",
       "includedOption": "Inkludiert",
       "addOption": "Option hinzufügen",
@@ -2022,7 +2022,7 @@
       },
       "text": {
         "label": "Speisekarte als Text",
-        "placeholder": "Vom Grill\nBratwurst im Brötchen 3,50\nSteak mit Brot 8,00\n\nGetränke\nPils 0,3 l 3,00 / 0,5 l 4,00 zzgl. 2 € Pfand",
+        "placeholder": "Vom Grill\nBratwurst im Brötchen 3,50\nSteak mit Brot 8,00\n\nGetränke\nPils 0,3 l 3,00 / 0,5 l 4,00 zzgl. 2,00 Pfand",
         "count": "{count} von {max} Zeichen"
       },
       "fileProblems": {
@@ -2068,7 +2068,7 @@
         "selectRow": "{name} übernehmen",
         "name": "Name",
         "category": "Kategorie",
-        "price": "Preis (€)",
+        "price": "Preis ({currency})",
         "taxRate": "MwSt.",
         "pfand": "Pfand",
         "variants": "Varianten",
@@ -2081,7 +2081,7 @@
       "variants": {
         "add": "Variante",
         "name": "Name",
-        "modifier": "Aufpreis (€)",
+        "modifier": "Aufpreis ({currency})",
         "remove": "Variante entfernen"
       },
       "icon": {
@@ -2286,13 +2286,13 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "z. B. Künstler-Bon 3 €",
+      "namePlaceholder": "z. B. Künstler-Bon",
       "description": "Beschreibung",
       "descriptionPlaceholder": "Optionale Beschreibung",
       "type": "Art",
       "typeFixedHint": "Fester Rabattbetrag, der an der Kasse abgezogen wird.",
       "typeManualHint": "Der Betrag wird beim Einlösen an der Kasse eingegeben.",
-      "amount": "Betrag (€)",
+      "amount": "Betrag ({currency})",
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Bons sind an der Kasse auswählbar.",
       "allowMultiple": "Mehrfach pro Bestellung",
@@ -2333,7 +2333,7 @@
     "form": {
       "name": "Name",
       "namePlaceholder": "z. B. Becher",
-      "amount": "Pfandbetrag (€)",
+      "amount": "Pfandbetrag ({currency})",
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Pfand-Typen sind an der Kasse nutzbar.",
       "vatRate": "Mehrwertsteuer",
@@ -2383,7 +2383,7 @@
     },
     "empty": {
       "title": "Noch keine Wertmarken",
-      "description": "Leg Markentypen an, z. B. eine 2-€-Marke. Gäste kaufen sie an der Kasse und bezahlen damit wie mit Bargeld."
+      "description": "Leg Markentypen an, z. B. eine Getränkemarke. Gäste kaufen sie an der Kasse und bezahlen damit wie mit Bargeld."
     },
     "table": {
       "name": "Name",
@@ -2417,8 +2417,8 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "z. B. 2-€-Marke",
-      "value": "Nennwert (€)",
+      "namePlaceholder": "z. B. Getränkemarke",
+      "value": "Nennwert ({currency})",
       "valueHint": "Verkaufspreis und Einlösewert zugleich.",
       "color": "Farbe",
       "colorHint": "So findet dein Team die Marke an der Kasse schneller – am besten die Farbe der echten Marke.",
@@ -2456,7 +2456,7 @@
       "errors": {
         "nameRequired": "Gib der Marke einen Namen.",
         "nameTooLong": "Der Name darf höchstens {max} Zeichen haben.",
-        "valueRange": "Der Nennwert liegt zwischen 0,01 € und 1.000 € (höchstens zwei Nachkommastellen).",
+        "valueRange": "Der Nennwert liegt zwischen {minValue} und {maxValue} (höchstens zwei Nachkommastellen).",
         "smallBusiness": "Als Kleinunternehmer buchst du Wertmarken immer als Mehrzweckgutschein.",
         "rateRequired": "Wähle den Steuersatz, für den der Einzweckgutschein gilt.",
         "restrictionRequiresEvent": "Kategorien und Artikel gehören zu einer Veranstaltung. Wähle die Veranstaltung – oder lass die Auswahl leer.",
@@ -4864,6 +4864,7 @@
     "AI_PROVIDER_ERROR": "Der Assistent ist gerade nicht erreichbar – bitte versuch es später noch einmal.",
     "AI_QUOTA_EXCEEDED": "Das Tageskontingent ({used} von {limit}) ist aufgebraucht – morgen geht es weiter.",
     "ALREADY_MEMBER": "Du bist bereits Mitglied dieser Organisation.",
+    "AMOUNT_NOT_ON_STEP": "Der Betrag muss ein Vielfaches von {step} sein.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "Dieser Endpunkt ist für API-Tokens nicht freigegeben.",
     "API_TOKEN_EXPIRES_IN_PAST": "Das Ablaufdatum muss in der Zukunft liegen.",
     "API_TOKEN_INVALID": "Der Zugang ist ungültig, abgelaufen oder widerrufen.",
@@ -5061,8 +5062,8 @@
     "REFRESH_TOKEN_INVALID": "Deine Sitzung ist ungültig. Bitte melde dich erneut an.",
     "REFRESH_TOKEN_REVOKED": "Die Anmeldung wurde widerrufen. Bitte melde dich erneut an.",
     "REFUND_AMOUNT_INVALID": "Gib einen Betrag größer 0 ein.",
-    "REFUND_EXCEEDS_PAYMENT": "Über diese Zahlung sind höchstens {max} € erstattbar.",
-    "REFUND_EXCEEDS_REFUNDABLE": "Erstattbar sind höchstens {max} €.",
+    "REFUND_EXCEEDS_PAYMENT": "Über diese Zahlung sind höchstens {max} erstattbar.",
+    "REFUND_EXCEEDS_REFUNDABLE": "Erstattbar sind höchstens {max}.",
     "REFUND_FAILED": "Die Erstattung ist fehlgeschlagen. Es wurde nichts storniert – bitte versuche es später noch einmal.",
     "REFUND_ITEMS_REQUIRED": "Wähle mindestens eine Position.",
     "REFUND_NOTHING_TO_REFUND": "Für diese Bestellung ist nichts mehr zu erstatten.",
@@ -5173,8 +5174,8 @@
     "TOKEN_SINGLE_PURPOSE_NO_PRODUCTS": "In den gewählten Kategorien bzw. Artikeln sind keine Artikel. Wähle Artikel aus, für die die Marke gilt.",
     "TOKEN_SINGLE_PURPOSE_MIXED_RATES": "Ein Einzweckgutschein geht nur, wenn alle zugeordneten Artikel denselben Steuersatz haben. Gefunden: {rates}. Nimm einen Mehrzweckgutschein oder passe die Auswahl an.",
     "TOKEN_NOT_ELIGIBLE": "Mindestens eine Marke gilt hier nicht – für eine andere Veranstaltung oder nicht für diese Artikel. Nimm weniger Marken und kassiere den Rest anders.",
-    "TOKEN_OVERPAYMENT": "Die Marken sind {excess, number, ::currency/EUR} mehr wert als der offene Betrag. Wechselgeld in Marken gibt es nicht: Nimm weniger Marken oder buche den Rest als Trinkgeld.",
-    "TOKEN_AMOUNT_INSUFFICIENT": "Die Marken reichen nicht: {missing, number, ::currency/EUR} sind noch offen. Kassiere den Rest bar oder mit Karte.",
+    "TOKEN_OVERPAYMENT": "Die Marken sind {excess} mehr wert als der offene Betrag. Wechselgeld in Marken gibt es nicht: Nimm weniger Marken oder buche den Rest als Trinkgeld.",
+    "TOKEN_AMOUNT_INSUFFICIENT": "Die Marken reichen nicht: {missing} sind noch offen. Kassiere den Rest bar oder mit Karte.",
     "TOKEN_BUYBACK_NOT_ALLOWED": "Für {tokenType} ist kein Rücktausch vorgesehen. Schalte ihn in der Verwaltung unter Wertmarken frei, wenn ihr Marken zurücknehmt.",
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "Von {tokenType} sind laut OpenEOS nur {max} Stück im Umlauf – mehr kannst du nicht zurücktauschen.",
     "TOKEN_TRANSACTION_NOT_FOUND": "Diesen Vorgang gibt es nicht (mehr).",
@@ -5269,7 +5270,7 @@
     "ORGANIZATION_SETTING_NOT_UPDATABLE": "Diese Einstellung änderst du in ihrem eigenen Bereich. Lade die Seite neu und versuch es noch einmal.",
     "ORGANIZATION_SETTINGS_INVALID": "Diese Einstellung ist ungültig. Prüf die Angaben und versuch es noch einmal.",
     "TIP_PAYOUT_NOT_EMPLOYEE": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein.",
-    "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0 €.",
+    "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0.",
     "CURRENT_PASSWORD_REQUIRED": "Gib dein aktuelles Passwort ein.",
     "EMAIL_CHANGE_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen."
   },

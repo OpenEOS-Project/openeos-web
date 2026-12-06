@@ -13,12 +13,15 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useCategories } from '@/hooks/use-categories';
 import { useEvents } from '@/hooks/use-events';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useOrganization } from '@/hooks/use-organizations';
 import { useProducts } from '@/hooks/use-products';
 import { useCreateTokenType, useUpdateTokenType } from '@/hooks/use-token-types';
 import {
   DEFAULT_TOKEN_COLOR,
   TOKEN_NAME_MAX,
+  TOKEN_VALUE_MAX,
+  TOKEN_VALUE_MIN,
   formatRate,
   hasRestriction,
   lockedTokenFields,
@@ -69,6 +72,7 @@ function TokenTypeForm({
 }) {
   const t = useTranslations('tokens');
   const tForm = useTranslations('tokens.form');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
@@ -121,7 +125,11 @@ function TokenTypeForm({
           rate: formatRate(issue.rate ?? 0, locale),
           rates: (issue.rates ?? []).map((r) => formatRate(r, locale)).join(', '),
         })
-      : tForm(`errors.${issue.error}`, { max: TOKEN_NAME_MAX });
+      : tForm(`errors.${issue.error}`, {
+          max: TOKEN_NAME_MAX,
+          minValue: formatCurrency(TOKEN_VALUE_MIN),
+          maxValue: formatCurrency(TOKEN_VALUE_MAX),
+        });
 
   const fieldError = (field: TokenFormField) => {
     // Gemischte Sätze zeigt die Auswahl sofort, alles andere nach dem ersten Speichern.
@@ -232,7 +240,7 @@ function TokenTypeForm({
 
               <label className="auth-field">
                 <span>
-                  {tForm('value')} <span className="auth-field__req">*</span>
+                  {tForm('value', { currency: currency.symbol })} <span className="auth-field__req">*</span>
                 </span>
                 {locked.value ? (
                   <input type="text" value={formatCurrency(values.value)} disabled readOnly />

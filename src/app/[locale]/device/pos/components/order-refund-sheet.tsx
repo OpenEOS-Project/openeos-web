@@ -71,7 +71,7 @@ export function OrderRefundSheet({ preset, order, onClose, run, onDone }: OrderR
   const t = useTranslations('pos.orderHistory');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useApiErrorMessage(formatPrice);
   const open = preset !== null;
 
   // Bargeldlos: nur auf die unbare Zahlung zurück, nie aus der Kasse.

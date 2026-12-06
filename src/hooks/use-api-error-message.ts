@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 
+import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { ApiException, type ApiErrorParams } from '@/types/api';
 
 /**
@@ -35,7 +36,27 @@ const UNINFORMATIVE_CODES = new Set(['INTERNAL_ERROR', 'UNKNOWN_ERROR']);
 
 type Translator = ReturnType<typeof useTranslations>;
 
-function translate(t: Translator, key: string, params?: ApiErrorParams): string | null {
+/**
+ * Betrags-Parameter der API (Zahl oder Zahl als Text) je Meldung; die Meldung
+ * bekommt sie fertig formatiert. `max` steht auch für Anzahlen, darum je Schlüssel.
+ */
+const MONEY_PARAMS: Record<string, readonly string[]> = {
+  REFUND_EXCEEDS_PAYMENT: ['max'],
+  REFUND_EXCEEDS_REFUNDABLE: ['max'],
+  TOKEN_OVERPAYMENT: ['excess'],
+  TOKEN_AMOUNT_INSUFFICIENT: ['missing'],
+  AMOUNT_NOT_ON_STEP: ['step'],
+};
+
+/** Formatiert einen Betrag in der Währung des Kontexts (Verwaltung: Organisation, Gerät: Gerätewährung). */
+export type MoneyFormatter = (amount: number) => string;
+
+function translate(
+  t: Translator,
+  key: string,
+  params?: ApiErrorParams,
+  formatMoney?: MoneyFormatter,
+): string | null {
   if (!t.has(key)) return null;
   const raw = t.raw(key);
   if (typeof raw !== 'string') return null;
@@ -45,7 +66,12 @@ function translate(t: Translator, key: string, params?: ApiErrorParams): string 
   if (placeholders.some((name) => params?.[name] === undefined)) return null;
   const values: Record<string, string | number> = {};
   for (const [name, value] of Object.entries(params ?? {})) {
-    values[name] = typeof value === 'boolean' ? String(value) : value;
+    const amount = typeof value === 'string' && value.trim() !== '' ? Number(value) : value;
+    if (formatMoney && MONEY_PARAMS[key]?.includes(name) && typeof amount === 'number' && Number.isFinite(amount)) {
+      values[name] = formatMoney(amount);
+    } else {
+      values[name] = typeof value === 'boolean' ? String(value) : value;
+    }
   }
   return t(key, values);
 }
@@ -59,11 +85,12 @@ export function apiErrorMessage(
   t: Translator,
   locale: string,
   fallback?: string,
+  formatMoney?: MoneyFormatter,
 ): string {
   if (error instanceof ApiException) {
     for (const key of [error.reason, error.code]) {
       if (key && !GENERAL_CODES.has(key)) {
-        const text = translate(t, key, error.params);
+        const text = translate(t, key, error.params, formatMoney);
         if (text) return text;
       }
     }
@@ -76,7 +103,7 @@ export function apiErrorMessage(
     }
 
     if (!UNINFORMATIVE_CODES.has(error.code)) {
-      const general = translate(t, error.code, error.params);
+      const general = translate(t, error.code, error.params, formatMoney);
       if (general) return general;
     }
     return fallback ?? t('UNKNOWN_ERROR');
@@ -86,12 +113,20 @@ export function apiErrorMessage(
   return fallback ?? t('UNKNOWN_ERROR');
 }
 
-/** `(error, fallback?) => string` for the current locale. */
-export function useApiErrorMessage() {
+/**
+ * `(error, fallback?) => string` for the current locale.
+ *
+ * Beträge in der Meldung (`max`, `excess`, `missing`, `step`) formatiert
+ * `formatMoney`; ohne Angabe in der Währung der Organisation. Geräte-
+ * Bildschirme reichen `useFormatPrice()` durch.
+ */
+export function useApiErrorMessage(formatMoney?: MoneyFormatter) {
   const t = useTranslations('apiErrors');
   const locale = useLocale();
+  const { formatCurrency } = useLocaleFormat();
+  const money = formatMoney ?? formatCurrency;
   return useCallback(
-    (error: unknown, fallback?: string) => apiErrorMessage(error, t, locale, fallback),
-    [t, locale],
+    (error: unknown, fallback?: string) => apiErrorMessage(error, t, locale, fallback, money),
+    [t, locale, money],
   );
 }

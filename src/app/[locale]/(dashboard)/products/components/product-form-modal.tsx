@@ -3,6 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -67,6 +68,7 @@ interface ProductFormModalProps {
 
 export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductFormModalProps) {
   const t = useTranslations('products');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const tIcon = useTranslations('posIconPicker');
@@ -640,7 +642,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                       <div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 84px var(--oe-control-h-md, 34px)', gap: 6, marginBottom: 4 }}>
                           <span className="auth-field__label">{t('form.optionName')}</span>
-                          <span className="auth-field__label">{t('form.optionPrice')}</span>
+                          <span className="auth-field__label">{t('form.optionPrice', { currency: currency.symbol })}</span>
                           <span className="auth-field__label">
                             {group.type === 'ingredients' ? t('form.includedOption') : t('form.defaultOption')}
                           </span>

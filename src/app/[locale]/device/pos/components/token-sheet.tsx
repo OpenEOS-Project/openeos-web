@@ -51,7 +51,7 @@ export function TokenSheet({ mode, onClose, tokenTypes, eventId, card, disabled 
   const tDone = useTranslations('pos.done');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useApiErrorMessage(formatPrice);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [method, setMethod] = useState<SaleMethod>('cash');
   const [given, setGiven] = useState<number | null>(null);

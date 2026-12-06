@@ -51,3 +51,63 @@ test.describe('0 % label per context', () => {
     expect(taxRatesFor('AT', false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
   });
 });
+
+/*
+ * Währungsneutral: Texte nennen keinen Euro fest. Beträge kommen als
+ * `{currency}` (Symbol), vorformatierte `{amount}`/`{max}` oder per Intl.
+ * Ausnahmen sind gesetzliche Schwellen in EUR (deutsche/österreichische
+ * Steuerregeln) — gelten nur für DE/AT-Vereine, nicht für CHF. Die Plattform-
+ * Abrechnung (Freischaltung, Rechnungen) hat keine Texte mit „€“ in den
+ * Nachrichten; ihre Beträge formatiert der Code (immer EUR).
+ */
+const EURO_ALLOW_LIST = [
+  // Bewirtungsbeleg (§ 33 UStDV): 250-€-Grenze, nur DE
+  'pos.hospitality.',
+  'apiErrors.HOSPITALITY_MASTER_DATA_REQUIRED',
+  'apiErrors.HOSPITALITY_RECIPIENT_REQUIRED',
+  // Kleinunternehmer-Grenzen (§ 19 UStG) und RKSV-Grenzen (AT): gesetzliche EUR-Beträge
+  'settings.organizationGeneral.vatStatus.limits',
+  'operatingMode.countryNotice.at.text',
+];
+
+function entries(lang: 'de' | 'en'): Array<[string, string]> {
+  const file = path.join(process.cwd(), 'src', 'messages', `${lang}.json`);
+  const out: Array<[string, string]> = [];
+  const walk = (value: unknown, key: string) => {
+    if (typeof value === 'string') out.push([key, value]);
+    else if (value && typeof value === 'object') {
+      for (const [k, v] of Object.entries(value)) walk(v, key ? `${key}.${k}` : k);
+    }
+  };
+  walk(JSON.parse(readFileSync(file, 'utf8')), '');
+  return out;
+}
+
+test.describe('currency-neutral messages', () => {
+  for (const lang of ['de', 'en'] as const) {
+    test(`${lang}: no fixed euro sign or EUR currency skeleton outside the allow-list`, () => {
+      const hits = entries(lang)
+        .filter(([key, value]) => /€|::currency\/EUR/.test(value) && !EURO_ALLOW_LIST.some((a) => key === a || (a.endsWith('.') && key.startsWith(a))))
+        .map(([key]) => key);
+      expect(hits).toEqual([]);
+    });
+  }
+
+  test('the allow-list has no dead entries', () => {
+    const keys = entries('de').filter(([, v]) => v.includes('€')).map(([k]) => k);
+    for (const allowed of EURO_ALLOW_LIST) {
+      expect(keys.some((k) => k === allowed || (allowed.endsWith('.') && k.startsWith(allowed)))).toBe(true);
+    }
+  });
+
+  test('amount labels and the step error use placeholders', () => {
+    for (const lang of ['de', 'en'] as const) {
+      const map = new Map(entries(lang));
+      expect(map.get('apiErrors.AMOUNT_NOT_ON_STEP')).toContain('{step}');
+      expect(map.get('apiErrors.REFUND_EXCEEDS_PAYMENT')).toContain('{max}');
+      expect(map.get('apiErrors.TOKEN_OVERPAYMENT')).toContain('{excess}');
+      expect(map.get('apiErrors.TOKEN_AMOUNT_INSUFFICIENT')).toContain('{missing}');
+      expect(map.get('products.form.optionPrice')).toContain('({currency})');
+    }
+  });
+});

@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+import { EUR_FALLBACK } from '@/lib/money/currencies';
 import { assistantUsable, privacyUrl, quotaLine } from '@/lib/assistant';
 import {
   EMPTY_MENU_SUGGESTION,
@@ -169,20 +170,26 @@ test.describe('checkMenuFiles', () => {
 
 test.describe('prices', () => {
   test('parses German and English input', () => {
-    expect(parsePrice('4,50')).toBe(4.5);
-    expect(parsePrice('4.5')).toBe(4.5);
-    expect(parsePrice(' 12 € ')).toBe(12);
-    expect(parsePrice('3,999')).toBe(4);
-    expect(parsePrice(2.345)).toBe(2.35);
-    expect(parsePrice('')).toBeNull();
-    expect(parsePrice('abc')).toBeNull();
-    expect(parsePrice('1,2,3')).toBeNull();
+    expect(parsePrice('4,50', EUR_FALLBACK)).toBe(4.5);
+    expect(parsePrice('4.5', EUR_FALLBACK)).toBe(4.5);
+    expect(parsePrice(' 12 € ', EUR_FALLBACK)).toBe(12);
+    expect(parsePrice('3,999', EUR_FALLBACK)).toBe(4);
+    expect(parsePrice(2.345, EUR_FALLBACK)).toBe(2.35);
+    expect(parsePrice('', EUR_FALLBACK)).toBeNull();
+    expect(parsePrice('abc', EUR_FALLBACK)).toBeNull();
+    expect(parsePrice('1,2,3', EUR_FALLBACK)).toBeNull();
+  });
+
+  test('ignores the currency label of the organization', () => {
+    const chf = { ...EUR_FALLBACK, code: 'CHF', symbol: 'CHF', short: 'Fr.', ascii: 'CHF' };
+    expect(parsePrice('CHF 4.50', chf)).toBe(4.5);
+    expect(parsePrice('4,50 Fr.', chf)).toBe(4.5);
   });
 
   test('formats for the input field', () => {
-    expect(formatPriceInput(3.5)).toBe('3.50');
-    expect(formatPriceInput(0)).toBe('0.00');
-    expect(formatPriceInput(1.005)).toBe('1.00');
+    expect(formatPriceInput(3.5, EUR_FALLBACK)).toBe('3.50');
+    expect(formatPriceInput(0, EUR_FALLBACK)).toBe('0.00');
+    expect(formatPriceInput(1.005, EUR_FALLBACK)).toBe('1.00');
   });
 });
 
@@ -200,7 +207,7 @@ test.describe('matchPfandType', () => {
 
 test.describe('buildPreview', () => {
   test('prefills every row from the suggestion', () => {
-    const state = buildPreview(suggestion, {
+    const state = buildPreview(suggestion, EUR_FALLBACK, {
       pfandTypes,
       existingCategories: [
         { id: 'cat-drinks', name: 'Getränke' },
@@ -244,17 +251,18 @@ test.describe('buildPreview', () => {
   });
 
   test('yields no rows for a menu without products (done, not failed)', () => {
-    expect(buildPreview(EMPTY_MENU_SUGGESTION)).toEqual({ categories: [], rows: [] });
+    expect(buildPreview(EMPTY_MENU_SUGGESTION, EUR_FALLBACK)).toEqual({ categories: [], rows: [] });
     // Warnings travel alongside; existing categories still become options.
     const state = buildPreview(
       { categories: [], products: [], warnings: ['Nichts erkannt'] },
+      EUR_FALLBACK,
       { existingCategories: [{ id: 'cat-drinks', name: 'Getränke' }] }
     );
     expect(state.rows).toEqual([]);
     expect(state.categories).toEqual([
       { key: 'e1', name: 'Getränke', existingCategoryId: 'cat-drinks' },
     ]);
-    expect(buildApplyPayload(state)).toEqual({
+    expect(buildApplyPayload(state, EUR_FALLBACK)).toEqual({
       data: { categories: [], products: [] },
       problems: {},
       counts: { create: 0, update: 0 },
@@ -262,20 +270,20 @@ test.describe('buildPreview', () => {
   });
 
   test('works without pfand types and existing categories', () => {
-    const state = buildPreview({ categories: [], products: [], warnings: [] });
+    const state = buildPreview({ categories: [], products: [], warnings: [] }, EUR_FALLBACK);
     expect(state).toEqual({ categories: [], rows: [] });
   });
 });
 
 test.describe('buildApplyPayload', () => {
   test('sends only selected rows and the categories they use', () => {
-    const state = buildPreview(suggestion, { pfandTypes });
+    const state = buildPreview(suggestion, EUR_FALLBACK, { pfandTypes });
     state.rows[2].selected = false;
     state.rows[0].name = '  Bratwurst  ';
     state.rows[0].price = '3,80';
     state.rows[1].variants[1].priceModifier = '1,50';
 
-    const build = buildApplyPayload(state);
+    const build = buildApplyPayload(state, EUR_FALLBACK);
     expect(build.problems).toEqual({});
     expect(build.counts).toEqual({ create: 1, update: 1 });
     expect(build.data.categories).toEqual([
@@ -311,9 +319,9 @@ test.describe('buildApplyPayload', () => {
   });
 
   test('creates instead of updating when the user switches the action', () => {
-    const state = buildPreview(suggestion, { pfandTypes });
+    const state = buildPreview(suggestion, EUR_FALLBACK, { pfandTypes });
     state.rows[1].action = 'create';
-    const build = buildApplyPayload(state);
+    const build = buildApplyPayload(state, EUR_FALLBACK);
     const pils = build.data.products.find((product) => product.key === 'p2');
     expect(pils).toMatchObject({ action: 'create' });
     expect(pils).not.toHaveProperty('existingProductId');
@@ -321,21 +329,21 @@ test.describe('buildApplyPayload', () => {
   });
 
   test('reports incomplete rows instead of sending them', () => {
-    const state = buildPreview(suggestion, { pfandTypes });
+    const state = buildPreview(suggestion, EUR_FALLBACK, { pfandTypes });
     state.rows[0].name = ' ';
     state.rows[1].price = 'drei';
     state.rows[2].variants = [{ name: 'groß', priceModifier: '' }];
-    const build = buildApplyPayload(state);
+    const build = buildApplyPayload(state, EUR_FALLBACK);
     expect(build.problems).toEqual({ p1: 'name', p2: 'price', p3: 'variant' });
     expect(build.data.products).toEqual([]);
     expect(build.data.categories).toEqual([]);
   });
 
   test('ignores problems in rows that are not selected', () => {
-    const state = buildPreview(suggestion, { pfandTypes });
+    const state = buildPreview(suggestion, EUR_FALLBACK, { pfandTypes });
     state.rows[0].name = '';
     state.rows[0].selected = false;
-    expect(buildApplyPayload(state).problems).toEqual({});
+    expect(buildApplyPayload(state, EUR_FALLBACK).problems).toEqual({});
   });
 });
 
@@ -377,7 +385,7 @@ test.describe('preselectIcon', () => {
         },
       ],
       warnings: [],
-    });
+    }, EUR_FALLBACK);
     expect(state.rows[0].icon).toBeNull();
     expect(state.rows[0].iconSuggestions).toHaveLength(1);
   });

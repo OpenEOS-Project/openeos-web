@@ -1,37 +1,29 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { useOrgCurrency } from '@/hooks/use-org-currency';
+import { formatMoney } from '@/lib/money/format-money';
+import { checkPriceInput, formatPriceInput } from '@/lib/money/price-input';
+import type { CurrencyDefinition } from '@/lib/money/types';
 
 interface PriceInputProps {
   /** Betrag, so wie er im Formular steht. */
   value: number | string;
   onChange: (value: number) => void;
   onBlur?: () => void;
-  /** Anhang rechts. Standard EUR; Organisationen können eine andere Währung führen. */
-  currency?: string;
+  /** Waehrung; Standard die der Organisation (Verwaltung). Geraete reichen useDeviceCurrency() durch. */
+  currency?: CurrencyDefinition;
   placeholder?: string;
   invalid?: boolean;
-}
-
-/** Anzeige mit Komma, weil hier deutsch gerechnet wird. */
-function format(value: number | string): string {
-  const amount = typeof value === 'number' ? value : parseFloat(String(value).replace(',', '.'));
-  if (!Number.isFinite(amount)) return '';
-  return amount.toFixed(2).replace('.', ',');
-}
-
-/** Liest Komma wie Punkt und ignoriert alles andere. */
-function parse(text: string): number {
-  const cleaned = text.replace(/[^\d,.-]/g, '').replace(',', '.');
-  const amount = parseFloat(cleaned);
-  return Number.isFinite(amount) ? Math.round(amount * 100) / 100 : 0;
 }
 
 /**
  * Betragseingabe: ein Feld mit der Währung als Anhang.
  *
  * Es bleibt ein Textfeld, kein `type="number"`. Dessen Pfeile springen in
- * Ein-Cent-Schritten, das Mausrad verstellt versehentlich den Preis, und
+ * Ein-Cent-Schritten (CHF: 5 Rappen), das Mausrad verstellt versehentlich den Preis, und
  * je nach Tastatur wird mal Komma und mal Punkt akzeptiert. Hier gelten
  * beide.
  *
@@ -42,41 +34,61 @@ export function PriceInput({
   value,
   onChange,
   onBlur,
-  currency = 'EUR',
-  placeholder = '0,00',
+  currency: currencyProp,
+  placeholder,
   invalid,
 }: PriceInputProps) {
-  const [text, setText] = useState(() => format(value));
+  const org = useOrgCurrency().currency;
+  const currency = currencyProp ?? org;
+  const t = useTranslations('apiErrors');
+  const [text, setText] = useState(() => formatPriceInput(value, currency));
+  const [offStep, setOffStep] = useState(false);
   const [editing, setEditing] = useState(false);
 
   /* Von außen gesetzte Werte übernehmen — etwa beim Öffnen des Dialogs mit
      einem bestehenden Produkt. Während des Tippens nicht, sonst würde die
      Eingabe unter dem Cursor umgeschrieben. */
   useEffect(() => {
-    if (!editing) setText(format(value));
-  }, [value, editing]);
+    if (!editing) setText(formatPriceInput(value, currency));
+  }, [value, editing, currency]);
+
+  const read = (input: string) => {
+    if (input.trim() === '') return { ok: true, value: 0 } as const;
+    return checkPriceInput(input, currency);
+  };
 
   return (
-    <div className="oe-input-group price-group">
-      <input
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        className={`input${invalid ? ' input--error' : ''}`}
-        placeholder={placeholder}
-        value={text}
-        onFocus={() => setEditing(true)}
-        onChange={(event) => {
-          setText(event.target.value);
-          onChange(parse(event.target.value));
-        }}
-        onBlur={() => {
-          setEditing(false);
-          setText(format(parse(text)));
-          onBlur?.();
-        }}
-      />
-      <span className="oe-input-group__addon">{currency}</span>
-    </div>
+    <>
+      <div className="oe-input-group price-group">
+        <input
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          className={`input${invalid || offStep ? ' input--error' : ''}`}
+          placeholder={placeholder ?? formatPriceInput(0, currency)}
+          value={text}
+          data-step={currency.roundingStep}
+          onFocus={() => setEditing(true)}
+          onChange={(event) => {
+            setText(event.target.value);
+            const result = read(event.target.value);
+            setOffStep(!result.ok && result.error === 'notOnStep');
+            onChange(result.ok || result.error === 'notOnStep' ? result.value : 0);
+          }}
+          onBlur={() => {
+            setEditing(false);
+            const result = read(text);
+            if (result.ok) setText(formatPriceInput(result.value, currency));
+            onBlur?.();
+          }}
+        />
+        <span className="oe-input-group__addon">{currency.symbol}</span>
+      </div>
+      {offStep && (
+        <span role="alert" className="auth-field__error">
+          {t('AMOUNT_NOT_ON_STEP', { step: formatMoney(currency.roundingStep, currency) })}
+        </span>
+      )}
+    </>
   );
 }

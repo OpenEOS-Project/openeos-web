@@ -34,6 +34,7 @@ import type { Event } from '@/types';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { useTableAreas } from '@/hooks/use-tables';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { resolveOrderingMode } from '@/utils/ordering-mode';
 import { Link } from '@/i18n/routing';
 import type { TableMode } from '@/types/table';
@@ -96,6 +97,7 @@ const EMPTY_FORM: EventFormData = {
 
 export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) {
   const t = useTranslations('events');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const tTables = useTranslations('events.form.tables');
@@ -724,7 +726,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                                 style={{ flex: 1, fontFamily: 'var(--oe-f-mono)' }}
                               />
                               <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
-                                {t('form.shop.serviceFeeUnit')}
+                                {t('form.shop.serviceFeeUnit', { currency: currency.code })}
                               </span>
                             </div>
                           )}

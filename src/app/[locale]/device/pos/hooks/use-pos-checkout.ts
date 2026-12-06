@@ -138,7 +138,7 @@ export function usePosCheckout({
   const formatPrice = useFormatPrice();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useApiErrorMessage(formatPrice);
   const [isSending, setIsSending] = useState(false);
 
   /** Positionen für die API; mit Pfand verrechnete Einheiten gehen als Nachfüllen. */

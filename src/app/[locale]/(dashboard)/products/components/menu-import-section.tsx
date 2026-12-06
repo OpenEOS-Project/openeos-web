@@ -16,6 +16,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useAssistantStatus } from '@/hooks/use-assistant';
 import { useBreakpoint } from '@/hooks/use-breakpoint';
 import { useCategories } from '@/hooks/use-categories';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import {
   useApplyMenuImport,
@@ -89,6 +90,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
   const tCommon = useTranslations('common');
   const apiErrorMessage = useApiErrorMessage();
   const { formatCurrency } = useLocaleFormat();
+  const { currency } = useOrgCurrency();
   const baseId = useId();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const compact = !useBreakpoint('sm');
@@ -142,13 +144,13 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
     if (!importId || preview || categoriesLoading) return;
     if (importData?.status === 'done') {
       setPreview(
-        buildPreview(importData.suggestion ?? EMPTY_MENU_SUGGESTION, {
+        buildPreview(importData.suggestion ?? EMPTY_MENU_SUGGESTION, currency, {
           pfandTypes: pfandTypes ?? [],
           existingCategories: categories ?? [],
         })
       );
     }
-  }, [importId, importData, preview, categoriesLoading, pfandTypes, categories]);
+  }, [importId, importData, preview, categoriesLoading, pfandTypes, categories, currency]);
 
   useEffect(() => {
     onWideChange?.(step === 'preview');
@@ -249,7 +251,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
     );
   };
 
-  const build = useMemo(() => (preview ? buildApplyPayload(preview) : null), [preview]);
+  const build = useMemo(() => (preview ? buildApplyPayload(preview, currency) : null), [preview, currency]);
   const problemCount = build ? Object.keys(build.problems).length : 0;
   const selectedCount = preview ? preview.rows.filter((row) => row.selected).length : 0;
   const allSelected = !!preview && preview.rows.length > 0 && selectedCount === preview.rows.length;
@@ -495,7 +497,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
       className="input menu-import__price"
       inputMode="decimal"
       value={row.price}
-      aria-label={t('table.price')}
+      aria-label={t('table.price', { currency: currency.symbol })}
       onChange={(e) => updateRow(row.key, { price: e.target.value })}
     />
   );
@@ -571,7 +573,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
             inputMode="decimal"
             value={variant.priceModifier}
             placeholder="0.00"
-            aria-label={t('variants.modifier')}
+            aria-label={t('variants.modifier', { currency: currency.symbol })}
             onChange={(e) =>
               updateRow(row.key, {
                 variants: row.variants.map((v, i) =>
@@ -837,7 +839,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
                       </th>
                       <th>{t('table.name')}</th>
                       <th>{t('table.category')}</th>
-                      <th className="text-right">{t('table.price')}</th>
+                      <th className="text-right">{t('table.price', { currency: currency.symbol })}</th>
                       <th>{t('table.taxRate')}</th>
                       <th>{t('table.pfand')}</th>
                       <th>{t('table.variants')}</th>

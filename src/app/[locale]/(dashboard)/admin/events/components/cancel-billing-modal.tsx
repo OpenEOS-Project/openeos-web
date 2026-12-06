@@ -35,14 +35,15 @@ export function CancelBillingModal({ event, onClose }: CancelBillingModalProps) 
   const locale = useLocale();
   const preview = useCancelEventBillingPreview(event.id);
   const cancelBilling = useCancelEventBilling();
-  const apiErrorMessage = useApiErrorMessage();
+  // Plattform-Abrechnung ist immer EUR, auch in Fehlermeldungen (REFUND_EXCEEDS_*).
+  const money = (value: number) => formatCurrency(value, locale, 'EUR');
+  const apiErrorMessage = useApiErrorMessage(money);
   const [mode, setMode] = useState<PlatformRefundMode>('full');
   const [amountText, setAmountText] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const data = preview.data;
-  const money = (value: number) => formatCurrency(value, locale, 'EUR');
   const plan = data ? planPlatformRefund(data, { mode, amountText, reason }) : null;
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const invoiceStatus = data?.invoice ? invoiceDisplayStatus(data.invoice.status, data.invoice.dueAt) : null;

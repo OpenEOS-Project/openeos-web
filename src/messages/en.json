@@ -2044,7 +2044,7 @@
         "endsNextDay": "Ends the next day",
         "openingHoursHint": "An end time before the start time means the shop stays open past midnight. Days without a checkmark stay closed. In test mode the shop is reachable regardless of the opening hours. Before sales start the shop only takes orders with pre-sale, after the event ends not at all.",
         "serviceFee": "Service fee",
-        "serviceFeeUnit": "EUR per order",
+        "serviceFeeUnit": "{currency} per order",
         "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee."
       },
       "tables": {
@@ -2414,7 +2414,7 @@
       "typeIngredients": "Ingredients list",
       "required": "Required",
       "optionName": "Name",
-      "optionPrice": "Price (€)",
+      "optionPrice": "Price ({currency})",
       "defaultOption": "Default",
       "includedOption": "Included",
       "addOption": "Add option",
@@ -2569,7 +2569,7 @@
       },
       "text": {
         "label": "Menu as text",
-        "placeholder": "From the grill\nBratwurst in a roll 3.50\nSteak with bread 8.00\n\nDrinks\nLager 0.3 l 3.00 / 0.5 l 4.00 plus 2 € deposit",
+        "placeholder": "From the grill\nBratwurst in a roll 3.50\nSteak with bread 8.00\n\nDrinks\nLager 0.3 l 3.00 / 0.5 l 4.00 plus 2.00 deposit",
         "count": "{count} of {max} characters"
       },
       "fileProblems": {
@@ -2615,7 +2615,7 @@
         "selectRow": "Include {name}",
         "name": "Name",
         "category": "Category",
-        "price": "Price (€)",
+        "price": "Price ({currency})",
         "taxRate": "VAT",
         "pfand": "Deposit",
         "variants": "Variants",
@@ -2628,7 +2628,7 @@
       "variants": {
         "add": "Variant",
         "name": "Name",
-        "modifier": "Surcharge (€)",
+        "modifier": "Surcharge ({currency})",
         "remove": "Remove variant"
       },
       "icon": {
@@ -2833,13 +2833,13 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "e.g. Artist voucher €3",
+      "namePlaceholder": "e.g. Artist voucher",
       "description": "Description",
       "descriptionPlaceholder": "Optional description",
       "type": "Type",
       "typeFixedHint": "Fixed discount amount deducted at the till.",
       "typeManualHint": "The amount is entered when redeemed at the till.",
-      "amount": "Amount (€)",
+      "amount": "Amount ({currency})",
       "isActive": "Active",
       "isActiveHint": "Only active vouchers can be selected at the till.",
       "allowMultiple": "Multiple per order",
@@ -2880,7 +2880,7 @@
     "form": {
       "name": "Name",
       "namePlaceholder": "e.g. Cup",
-      "amount": "Deposit amount (€)",
+      "amount": "Deposit amount ({currency})",
       "isActive": "Active",
       "isActiveHint": "Only active deposit types can be used at the till.",
       "vatRate": "VAT rate",
@@ -2930,7 +2930,7 @@
     },
     "empty": {
       "title": "No tokens yet",
-      "description": "Create token types, e.g. a €2 token. Guests buy them at the till and pay with them like cash."
+      "description": "Create token types, e.g. a drink token. Guests buy them at the till and pay with them like cash."
     },
     "table": {
       "name": "Name",
@@ -2964,8 +2964,8 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "e.g. €2 token",
-      "value": "Face value (€)",
+      "namePlaceholder": "e.g. Drink token",
+      "value": "Face value ({currency})",
       "valueHint": "Selling price and redemption value at the same time.",
       "color": "Color",
       "colorHint": "Helps your team find the token at the till – ideally the color of the physical token.",
@@ -3003,7 +3003,7 @@
       "errors": {
         "nameRequired": "Give the token a name.",
         "nameTooLong": "The name can have at most {max} characters.",
-        "valueRange": "The face value must be between €0.01 and €1,000 (at most two decimal places).",
+        "valueRange": "The face value must be between {minValue} and {maxValue} (at most two decimal places).",
         "smallBusiness": "As a small business, you always book tokens as multi-purpose vouchers.",
         "rateRequired": "Choose the VAT rate the single-purpose voucher is valid for.",
         "restrictionRequiresEvent": "Categories and items belong to an event. Choose the event – or leave the selection empty.",
@@ -4876,6 +4876,7 @@
     "AI_PROVIDER_ERROR": "The assistant is currently unavailable – please try again later.",
     "AI_QUOTA_EXCEEDED": "The daily quota ({used} of {limit}) is used up – it resets tomorrow.",
     "ALREADY_MEMBER": "You are already a member of this organization.",
+    "AMOUNT_NOT_ON_STEP": "The amount must be a multiple of {step}.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "This endpoint is not available for API tokens.",
     "API_TOKEN_EXPIRES_IN_PAST": "The expiry date must be in the future.",
     "API_TOKEN_INVALID": "The access token is invalid, expired or revoked.",
@@ -5073,8 +5074,8 @@
     "REFRESH_TOKEN_INVALID": "Your session is invalid. Please sign in again.",
     "REFRESH_TOKEN_REVOKED": "The sign-in was revoked. Please sign in again.",
     "REFUND_AMOUNT_INVALID": "Enter an amount greater than 0.",
-    "REFUND_EXCEEDS_PAYMENT": "At most {max} € can be refunded via this payment.",
-    "REFUND_EXCEEDS_REFUNDABLE": "At most {max} € can be refunded.",
+    "REFUND_EXCEEDS_PAYMENT": "At most {max} can be refunded via this payment.",
+    "REFUND_EXCEEDS_REFUNDABLE": "At most {max} can be refunded.",
     "REFUND_FAILED": "The refund failed. Nothing was cancelled – please try again later.",
     "REFUND_ITEMS_REQUIRED": "Select at least one item.",
     "REFUND_NOTHING_TO_REFUND": "There is nothing left to refund for this order.",
@@ -5185,8 +5186,8 @@
     "TOKEN_SINGLE_PURPOSE_NO_PRODUCTS": "The selected categories or items contain no items. Choose the items the token is valid for.",
     "TOKEN_SINGLE_PURPOSE_MIXED_RATES": "A single-purpose voucher only works if all assigned items have the same VAT rate. Found: {rates}. Use a multi-purpose voucher or adjust the selection.",
     "TOKEN_NOT_ELIGIBLE": "At least one token is not valid here – it belongs to another event or does not cover these items. Take fewer tokens and collect the rest another way.",
-    "TOKEN_OVERPAYMENT": "The tokens are worth {excess, number, ::currency/EUR} more than the amount due. There is no change in tokens: take fewer tokens or book the rest as a tip.",
-    "TOKEN_AMOUNT_INSUFFICIENT": "The tokens are not enough: {missing, number, ::currency/EUR} is still due. Collect the rest in cash or by card.",
+    "TOKEN_OVERPAYMENT": "The tokens are worth {excess} more than the amount due. There is no change in tokens: take fewer tokens or book the rest as a tip.",
+    "TOKEN_AMOUNT_INSUFFICIENT": "The tokens are not enough: {missing} is still due. Collect the rest in cash or by card.",
     "TOKEN_BUYBACK_NOT_ALLOWED": "Buyback is not enabled for {tokenType}. Enable it in the dashboard under Tokens if you take tokens back.",
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "According to OpenEOS, only {max} of {tokenType} are in circulation – you cannot buy back more.",
     "TOKEN_TRANSACTION_NOT_FOUND": "This transaction does not exist (anymore).",
@@ -5281,7 +5282,7 @@
     "ORGANIZATION_SETTING_NOT_UPDATABLE": "This setting is changed in its own section. Reload the page and try again.",
     "ORGANIZATION_SETTINGS_INVALID": "This setting is invalid. Check your input and try again.",
     "TIP_PAYOUT_NOT_EMPLOYEE": "Card tips can only be paid out to servers marked “Employee (payroll account)”. For volunteers, tips belong to the club.",
-    "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than €0.",
+    "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than 0.",
     "CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
     "EMAIL_CHANGE_LINK_INVALID": "The confirmation link is invalid or has expired."
   },
