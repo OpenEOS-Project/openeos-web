@@ -7,6 +7,8 @@ import { Button, EmptyState, Icon, Segment, Spinner, Stepper } from '@openeos/ui
 import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
+import { orderSplitPart } from '@/lib/money/cumulative-split';
 import { amountReceivedFor } from '@/utils/cash-tender';
 import type { OrderItem } from '@/types/order';
 import type { PaymentMethod } from '@/types/payment';
@@ -65,6 +67,7 @@ export function SplitPaymentModal({
   const queryClient = useQueryClient();
   const toast = usePosToast();
   const apiErrorMessage = useDeviceApiErrorMessage();
+  const currency = useDeviceCurrency();
 
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [groupBy, setGroupBy] = useState<GroupBy>('order');
@@ -104,10 +107,18 @@ export function SplitPaymentModal({
     return [...map.values()];
   }, [unpaidItems, orders, groupBy, t]);
 
-  const selectedTotal = unpaidItems.reduce(
-    (sum, entry) => sum + entry.unitPrice * (selection[entry.item.id] || 0),
-    0,
-  );
+  // Zu zahlender Teil je Bestellung (kumulativ auf den Rundungsschritt, wie die API
+  // bucht); EUR: Summe der gewählten Positionen.
+  const partsByOrder = useMemo(() => {
+    const parts = new Map<string, number>();
+    for (const order of orders) {
+      const items = order.items ?? [];
+      if (!items.some((item) => (selection[item.id] || 0) > 0)) continue;
+      parts.set(order.id, orderSplitPart(order, selection, currency.roundingStep));
+    }
+    return parts;
+  }, [orders, selection, currency.roundingStep]);
+  const selectedTotal = Math.round([...partsByOrder.values()].reduce((sum, part) => sum + part, 0) * 100) / 100;
   const remaining = orders.reduce((sum, o) => sum + Number(o.total) - Number(o.paidAmount || 0), 0);
 
   const change = (entry: UnpaidItem, delta: number) =>
@@ -138,7 +149,7 @@ export function SplitPaymentModal({
       if (qty <= 0) continue;
       const bucket = byOrder.get(entry.orderId) ?? { items: [], amount: 0 };
       bucket.items.push({ orderItemId: entry.item.id, quantity: qty });
-      bucket.amount += entry.unitPrice * qty;
+      bucket.amount = partsByOrder.get(entry.orderId) ?? 0;
       byOrder.set(entry.orderId, bucket);
     }
     const payments = [...byOrder.entries()];
