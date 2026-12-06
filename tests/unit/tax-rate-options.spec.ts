@@ -4,8 +4,8 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
 import type { TaxRateOption } from '@/lib/money/types';
-import { pfandSendsVatRate, productRateOptions } from '@/lib/tax-rate-options';
-import { tokenKindTextKeys } from '@/lib/token-admin';
+import { defaultProductTaxRate, pfandSendsVatRate, productRateOptions } from '@/lib/tax-rate-options';
+import { tokenFormErrorKey, tokenKindTextKeys } from '@/lib/token-admin';
 
 type Messages = Record<string, unknown>;
 
@@ -41,6 +41,27 @@ test.describe('productRateOptions', () => {
   });
 });
 
+test.describe('defaultProductTaxRate', () => {
+  test('CH new products default to the standard rate from the API list', () => {
+    expect(defaultProductTaxRate('CH', CH)).toBe(8.1);
+    expect(defaultProductTaxRate('ch', CH)).toBe(8.1);
+  });
+
+  test('CH without a standard entry (loading) falls back to 0', () => {
+    expect(defaultProductTaxRate('CH', [])).toBe(0);
+  });
+
+  test('DE and others keep today default 0', () => {
+    const list: TaxRateOption[] = [
+      { rate: 19, labelKey: 'standard' },
+      { rate: 7, labelKey: 'reduced' },
+      { rate: 0, labelKey: 'zeroNotTaxable' },
+    ];
+    expect(defaultProductTaxRate('DE', list)).toBe(0);
+    expect(defaultProductTaxRate(undefined, list)).toBe(0);
+  });
+});
+
 test.describe('pfandSendsVatRate', () => {
   test('Swiss deposits carry no VAT rate', () => {
     expect(pfandSendsVatRate('CH')).toBe(false);
@@ -60,10 +81,45 @@ test.describe('token kind help texts', () => {
     const expected = {
       multi: { name: 'kindMulti.name', text: 'kindMulti.text' },
       single: { name: 'kindSingle.name', text: 'kindSingle.text' },
+      smallBusinessHint: 'smallBusinessHint',
     };
     expect(tokenKindTextKeys('DE')).toEqual(expected);
     expect(tokenKindTextKeys(null)).toEqual(expected);
     expect(tokenKindTextKeys(undefined)).toEqual(expected);
+    for (const error of ['smallBusiness', 'rateRequired', 'mixedRates', 'nameRequired'] as const) {
+      expect(tokenFormErrorKey('DE', error)).toBe(`errors.${error}`);
+    }
+  });
+
+  test('CH single-purpose text gives no non-alcoholic example (rate not determinable)', () => {
+    const keys = tokenKindTextKeys('CH');
+    for (const lang of ['de', 'en'] as const) {
+      const form = (messages(lang).tokens as Messages).form;
+      const text = read(form, keys.single.text) ?? '';
+      expect(text).not.toMatch(/alkoholfrei|non-alcoholic/i);
+      expect(text).toMatch(/8[,.]1/);
+    }
+  });
+
+  test('CH small-business hint and errors use Wertgutschein / Leistungsgutschein wording', () => {
+    const keys = tokenKindTextKeys('CH');
+    expect(keys.smallBusinessHint).toBe('smallBusinessHintCh');
+    for (const lang of ['de', 'en'] as const) {
+      const form = (messages(lang).tokens as Messages).form;
+      expect(read(form, keys.smallBusinessHint), lang).toBeTruthy();
+      for (const error of ['smallBusiness', 'rateRequired', 'mixedRates'] as const) {
+        const key = tokenFormErrorKey('CH', error);
+        expect(key).toBe(`errorsCh.${error}`);
+        expect(read(form, key), `${lang} ${key}`).toBeTruthy();
+      }
+      expect(read(form, 'errorsCh.mixedRates')).toContain('{rates}');
+    }
+    const de = (messages('de').tokens as Messages).form;
+    for (const key of ['smallBusinessHintCh', 'errorsCh.smallBusiness', 'errorsCh.rateRequired', 'errorsCh.mixedRates']) {
+      expect(read(de, key)).not.toMatch(/Kleinunternehmer|Einzweck|Mehrzweck/);
+    }
+    // Fehler ohne CH-Variante bleiben beim gemeinsamen Text.
+    expect(tokenFormErrorKey('CH', 'nameRequired')).toBe('errors.nameRequired');
   });
 
   test('DE texts are unchanged', () => {

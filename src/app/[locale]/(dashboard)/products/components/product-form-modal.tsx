@@ -32,7 +32,7 @@ import { AiSuggestionLabel } from '@/components/shared/ai-suggestion-label';
 import { hasModelSuggestion } from '@/lib/assistant';
 import { PriceInput } from '@/components/shared/price-input';
 import { useTaxRates } from '@/hooks/use-tax-rates';
-import { productRateOptions } from '@/lib/tax-rate-options';
+import { defaultProductTaxRate, productRateOptions } from '@/lib/tax-rate-options';
 import { parsePosIcon } from '@/utils/product-icon';
 import '@/styles/assistant.css';
 
@@ -91,6 +91,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
      ein steuerbefreiter Verein bekommt nur 0 %. */
   const { data: apiTaxRates, isLoading: taxRatesLoading } = useTaxRates(organizationId || undefined);
   const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
+  const defaultTaxRate = defaultProductTaxRate(currentOrganization?.organization?.country, taxRates);
   const taxExempt = taxRates.length === 1 && taxRates[0].rate === 0;
   const { data: pfandTypes } = usePfandTypes(organizationId || undefined);
 
@@ -116,6 +117,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<ProductFormData>({
     resolver: zodResolver(validationSchema),
@@ -203,6 +205,14 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
       setIcon(null);
     }
   }, [product, reset, defaultStockUnit]);
+
+  // Neues Produkt: Vorgabe-Satz (CH: Normalsatz), sobald die Sätze da sind —
+  // aber nur, solange der Nutzer noch nichts gewählt hat (Feld auf 0).
+  useEffect(() => {
+    if (isOpen && !product && defaultTaxRate !== 0 && getValues('taxRate') === 0) {
+      setValue('taxRate', defaultTaxRate);
+    }
+  }, [isOpen, product, defaultTaxRate, getValues, setValue]);
 
   const handleAddGroup = () => {
     setOptionGroups([...optionGroups, { name: '', type: 'multiple', required: false, options: [] }]);

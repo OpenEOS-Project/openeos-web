@@ -29,6 +29,7 @@ import {
   normalizeTokenApiError,
   restrictedProducts,
   singlePurposeRates,
+  tokenFormErrorKey,
   tokenKindTextKeys,
   tokenTypeFormDefaults,
   tokenTypePayload,
@@ -125,11 +126,11 @@ function TokenTypeForm({
 
   const issueText = (issue: TokenFormIssue) =>
     issue.error === 'mixedRates'
-      ? tForm('errors.mixedRates', {
+      ? tForm(tokenFormErrorKey(country, 'mixedRates'), {
           rate: formatRate(issue.rate ?? 0, locale),
           rates: (issue.rates ?? []).map((r) => formatRate(r, locale)).join(', '),
         })
-      : tForm(`errors.${issue.error}`, {
+      : tForm(tokenFormErrorKey(country, issue.error), {
           max: TOKEN_NAME_MAX,
           minValue: formatCurrency(TOKEN_VALUE_MIN),
           maxValue: formatCurrency(TOKEN_VALUE_MAX),
@@ -306,7 +307,7 @@ function TokenTypeForm({
                 </label>
               )}
             </fieldset>
-            {!showSinglePurpose && <p className="token-form__hint">{tForm('smallBusinessHint')}</p>}
+            {!showSinglePurpose && <p className="token-form__hint">{tForm(kindKeys.smallBusinessHint)}</p>}
             {fieldError('kind')}
 
             {values.kind === 'single_purpose' && (

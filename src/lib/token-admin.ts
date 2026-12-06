@@ -97,6 +97,7 @@ export function singlePurposeAvailable(options: TaxRateOption[]): boolean {
 export function tokenKindTextKeys(country: string | null | undefined): {
   multi: { name: string; text: string };
   single: { name: string; text: string };
+  smallBusinessHint: string;
 } {
   const ch = (country ?? '').toUpperCase() === 'CH';
   const multi = ch ? 'kindMultiCh' : 'kindMulti';
@@ -104,7 +105,16 @@ export function tokenKindTextKeys(country: string | null | undefined): {
   return {
     multi: { name: `${multi}.name`, text: `${multi}.text` },
     single: { name: `${single}.name`, text: `${single}.text` },
+    smallBusinessHint: ch ? 'smallBusinessHintCh' : 'smallBusinessHint',
   };
+}
+
+/** Fehlertext-Schlüssel (unter `tokens.form`); Schweiz mit Wert-/Leistungsgutschein-Wortlaut. */
+export function tokenFormErrorKey(country: string | null | undefined, error: TokenFormError): string {
+  const ch = (country ?? '').toUpperCase() === 'CH';
+  return ch && (error === 'smallBusiness' || error === 'rateRequired' || error === 'mixedRates')
+    ? `errorsCh.${error}`
+    : `errors.${error}`;
 }
 
 /** Werte des Formulars für einen bestehenden oder neuen Markentyp. */

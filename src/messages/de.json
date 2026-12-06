@@ -2454,8 +2454,9 @@
       },
       "kindSingleCh": {
         "name": "Leistungsgutschein",
-        "text": "Nur für Leistungen mit genau einem Steuersatz, z. B. nur alkoholfreie Getränke. Die Mehrwertsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
+        "text": "Nur für Leistungen mit genau einem Steuersatz, z. B. nur Bier oder nur alkoholische Getränke (immer 8,1 %). Die Mehrwertsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
       },
+      "smallBusinessHintCh": "Deine Organisation ist nicht mehrwertsteuerpflichtig. Ohne MWST-Pflicht buchst du Wertmarken immer als Wertgutschein.",
       "smallBusinessHint": "Deine Organisation weist keine Umsatzsteuer aus (Kleinunternehmer). Wertmarken buchst du deshalb immer als Mehrzweckgutschein.",
       "vatRate": "Steuersatz",
       "vatRatePick": "Satz wählen",
@@ -2486,6 +2487,11 @@
         "restrictionRequiresEvent": "Kategorien und Artikel gehören zu einer Veranstaltung. Wähle die Veranstaltung – oder lass die Auswahl leer.",
         "noProducts": "In der Auswahl sind keine Artikel. Wähle Artikel aus, für die die Marke gilt.",
         "mixedRates": "Ein Einzweckgutschein geht nur, wenn alle gewählten Artikel denselben Steuersatz haben ({rate}). Gefunden: {rates}. Nimm einen Mehrzweckgutschein oder passe die Auswahl an."
+      },
+      "errorsCh": {
+        "smallBusiness": "Ohne MWST-Pflicht buchst du Wertmarken immer als Wertgutschein.",
+        "rateRequired": "Wähle den Steuersatz, für den der Leistungsgutschein gilt.",
+        "mixedRates": "Ein Leistungsgutschein geht nur, wenn alle gewählten Leistungen denselben Steuersatz haben ({rate}). Gefunden: {rates}. Nimm einen Wertgutschein oder passe die Auswahl an."
       }
     },
     "deleteConfirm": {

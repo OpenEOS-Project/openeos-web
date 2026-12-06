@@ -3001,8 +3001,9 @@
       },
       "kindSingleCh": {
         "name": "Service voucher (Leistungsgutschein)",
-        "text": "Only for services with exactly one VAT rate, e.g. non-alcoholic drinks only. VAT is due when the token is sold; none is due on redemption."
+        "text": "Only for services with exactly one VAT rate, e.g. only beer or only alcoholic drinks (always 8.1 %). VAT is due when the token is sold; none is due on redemption."
       },
+      "smallBusinessHintCh": "Your organization is not VAT-registered. Without VAT liability you always book tokens as value vouchers (Wertgutschein).",
       "smallBusinessHint": "Your organization does not charge VAT (small business). You therefore always book tokens as multi-purpose vouchers.",
       "vatRate": "VAT rate",
       "vatRatePick": "Choose rate",
@@ -3033,6 +3034,11 @@
         "restrictionRequiresEvent": "Categories and items belong to an event. Choose the event – or leave the selection empty.",
         "noProducts": "The selection contains no items. Choose the items the token is valid for.",
         "mixedRates": "A single-purpose voucher only works if all selected items have the same VAT rate ({rate}). Found: {rates}. Use a multi-purpose voucher or adjust the selection."
+      },
+      "errorsCh": {
+        "smallBusiness": "Without VAT liability you always book tokens as value vouchers (Wertgutschein).",
+        "rateRequired": "Choose the VAT rate the service voucher (Leistungsgutschein) is valid for.",
+        "mixedRates": "A service voucher (Leistungsgutschein) only works if all selected items have the same VAT rate ({rate}). Found: {rates}. Use a value voucher (Wertgutschein) or adjust the selection."
       }
     },
     "deleteConfirm": {
