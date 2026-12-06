@@ -25,7 +25,10 @@ import type { DiscountVoucher } from '@/types/discount-voucher';
 import { tokenTenders, tokenValue, tokensValueCents, type TokenTender, type TokenType } from '@/types/token';
 import { shouldOpenCashDrawer } from '@/utils/cash-drawer';
 import { initialPayMethod, isTestPayMethod, type PayMethod, type PosCardMode } from '@/utils/pos-card-mode';
+import { toCents } from '@/lib/money/rounding';
+import { errorReason } from '../hooks/use-pos-checkout';
 import { usePosCompact } from '../hooks/use-pos-compact';
+import { expectedTotalOf, parseCustomTip, payErrorAction, withChargeRequestId } from '../utils/checkout-money';
 import { useSumupCheckout } from '../hooks/use-sumup-checkout';
 import { PosSheet } from './pos-sheet';
 
@@ -48,6 +51,15 @@ export interface PayResult {
   tokenExcessAsTip?: boolean;
   /** Wert der Marken (Euro), für das Abschluss-Blatt. */
   tokenValue?: number;
+  /**
+   * Kennung der Belastung (UUID): das Blatt legt sie je Kassierung an. Sie steht
+   * am Ergebnis, das als „nicht gespeichert“ im sessionStorage liegt — „Erneut
+   * speichern“ wiederholt damit dieselbe Belastung (die API bucht sie nicht
+   * doppelt); ein neuer Verkauf bekommt eine neue.
+   */
+  requestId?: string;
+  /** Was die Zahlart kassiert (Geld nach Marken, inkl. Trinkgeld) — der angezeigte Betrag. */
+  expectedTotal?: number;
 }
 
 export interface PayDiscount {
@@ -96,6 +108,13 @@ interface PaySheetProps {
    * speichern“ erreichbar statt erneut zu kassieren.
    */
   persistKey?: string;
+  /**
+   * Der Betrag stammt von der API (Abfrage der offenen Bestellungen) und
+   * konnte nicht geholt werden: Hinweis mit „Erneut abfragen“, kassieren
+   * gesperrt (über `disabled`).
+   */
+  quoteError?: boolean;
+  onRetryQuote?: () => void;
 }
 
 const TIP_PRESETS = [0.5, 1, 2] as const;
@@ -165,8 +184,11 @@ export function PaySheet({
   persistKey,
   tokenTypes = [],
   testMode = false,
+  quoteError = false,
+  onRetryQuote,
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
+  const tApiErrors = useTranslations('apiErrors');
   const formatPrice = useFormatPrice();
   const currency = useDeviceCurrency();
   const compact = usePosCompact();
@@ -209,15 +231,36 @@ export function PaySheet({
         }
       : {};
 
+  /** Kennung des laufenden Versuchs: bleibt nach einem Fehler für den nächsten Versuch derselben Belastung. */
+  const pendingRequestId = useRef<string | null>(null);
+
   const run = async (base: PayResult) => {
-    const result = base.tokens ? base : { ...base, ...tokenFields() };
+    const withTokens = base.tokens ? base : { ...base, ...tokenFields() };
+    // Wiederholung („Erneut speichern“): requestId und expectedTotal des
+    // ersten Versuchs bleiben. Sonst: Betrag der Anzeige, neue Kennung.
+    const withTotal: PayResult = {
+      ...withTokens,
+      expectedTotal:
+        withTokens.expectedTotal ??
+        expectedTotalOf({ due: amount, tip: withTokens.tip, tokenValue: withTokens.tokenValue ?? 0 }),
+    };
+    const result = withChargeRequestId(withTotal, pendingRequestId.current);
+    pendingRequestId.current = result.requestId ?? null;
     setBusy(true);
     try {
       await onPay(result);
+      pendingRequestId.current = null;
       setUnsaved(null);
       writeUnsaved(persistKey, null);
-    } catch {
-      if (result.method === 'sumup') {
+    } catch (error) {
+      if (payErrorAction(errorReason(error)) === 'abandon-retry') {
+        // Die Belastung ist schon gebucht (für andere Bestellungen): nicht
+        // noch einmal anbieten, weder „Erneut speichern“ noch neu kassieren.
+        pendingRequestId.current = null;
+        setUnsaved(null);
+        writeUnsaved(persistKey, null);
+        onClose();
+      } else if (result.method === 'sumup') {
         setUnsaved(result);
         writeUnsaved(persistKey, result);
       }
@@ -245,6 +288,7 @@ export function PaySheet({
     setManual(null);
     setManualValue('');
     setUnsaved(readUnsaved(persistKey));
+    pendingRequestId.current = null;
     setTokenCounts({});
     setExcessAsTip(false);
     drawerOpened.current = false;
@@ -278,6 +322,10 @@ export function PaySheet({
   const change = givenAmount - moneyDue;
   const quick = useMemo(() => quickAmounts(moneyDue), [moneyDue]);
   const roundUpTip = Math.max(0, Math.round((Math.ceil(moneyDue - 0.0001) - moneyDue) * 100) / 100);
+  /** Karte: Betrag + Trinkgeld — dieselbe Zahl in Anzeige, Lesegerät und expectedTotal. */
+  const cardTotal = (toCents(moneyDue) + toCents(tip)) / 100;
+  /** Eigenes Trinkgeld nicht auf dem Rundungsschritt (CHF 0.05): nichts starten. */
+  const tipInvalid = customTip !== null && !parseCustomTip(customTip, currency).valid;
   const cardBusy = sumup.busy || sumup.state === 'success';
   const locked = busy || cardBusy || !!unsaved;
 
@@ -489,13 +537,13 @@ export function PaySheet({
         size="lg"
         className="oe-grow"
         loading={busy || sumup.state === 'success'}
-        disabled={disabled}
-        onClick={() => sumup.start(moneyDue + tip)}
+        disabled={disabled || tipInvalid}
+        onClick={() => sumup.start(cardTotal)}
       >
         {!(busy || sumup.state === 'success') && <Icon name="contactless" />}
         {sumup.state === 'failed' || sumup.state === 'cancelled'
           ? t('cardRetry')
-          : t('cardStart', { amount: formatPrice(moneyDue + tip) })}
+          : t('cardStart', { amount: formatPrice(cardTotal) })}
       </Button>
     );
   } else if (method === 'discount' && firstMethod && firstMethod !== 'discount') {
@@ -521,7 +569,9 @@ export function PaySheet({
     right = (
       <Banner tone="danger" icon={<Icon name="alert" />} title={t('unsavedTitle')}>
         {t('unsavedText', {
-          amount: formatPrice(Math.max(0, amount - (unsaved.tokenValue ?? 0)) + unsaved.tip),
+          amount: formatPrice(
+            unsaved.expectedTotal ?? Math.max(0, amount - (unsaved.tokenValue ?? 0)) + unsaved.tip,
+          ),
           id: unsaved.transactionId ?? '-',
         })}
       </Banner>
@@ -645,7 +695,7 @@ export function PaySheet({
           text={
             sumup.state === 'initiating'
               ? t('cardProcessing')
-              : t('cardWaitText', { amount: formatPrice(moneyDue + tip) })
+              : t('cardWaitText', { amount: formatPrice(cardTotal) })
           }
         >
           <Spinner />
@@ -693,18 +743,24 @@ export function PaySheet({
                 aria-label={t('tipCustomLabel', { currency: currency.symbol })}
                 placeholder={t('tipCustomLabel', { currency: currency.symbol })}
                 value={customTip}
+                aria-invalid={tipInvalid || undefined}
                 onChange={(e) => {
                   setCustomTip(e.target.value);
-                  const parsed = parseFloat(e.target.value.replace(',', '.'));
-                  setTip(Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0);
+                  // Auf dem Rundungsschritt (CHF 0.05) oder 0; Eingabe daneben: Hinweis, kein Start.
+                  setTip(parseCustomTip(e.target.value, currency).tip);
                 }}
               />
+            )}
+            {tipInvalid && (
+              <p className="pos-hint" role="alert">
+                {tApiErrors('AMOUNT_NOT_ON_STEP', { step: formatPrice(currency.roundingStep) })}
+              </p>
             )}
           </div>
           <Prompt
             icon="contactless"
             title={t('cardReadyTitle')}
-            text={t('cardWaitText', { amount: formatPrice(moneyDue + tip) })}
+            text={t('cardWaitText', { amount: formatPrice(cardTotal) })}
           />
         </>
       );
@@ -820,6 +876,16 @@ export function PaySheet({
           )}
         </div>
         <div className="pos-pay__r">
+          {quoteError && !unsaved && (
+            <Banner tone="danger" icon={<Icon name="alert" />} title={t('quoteFailed')}>
+              {onRetryQuote && (
+                <Button variant="secondary" size="sm" onClick={onRetryQuote}>
+                  <Icon name="refresh" />
+                  {t('quoteRetry')}
+                </Button>
+              )}
+            </Banner>
+          )}
           {right ??
             (amount > 0 && !method ? (
               <Banner tone="warn" icon={<Icon name="alert" />} title={t('cashlessNoMethodTitle')}>

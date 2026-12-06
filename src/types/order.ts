@@ -64,6 +64,11 @@ export interface Order {
    * aktive Cloud-TSE.
    */
   tseTransactions?: import('@/types/tse').TseReceiptView[];
+  /**
+   * Nur in der Antwort von POST /device-api/orders mit `payment`: `true`, wenn
+   * die Zahlung schon gebucht war (Wiederholung) und nichts neu gebucht wurde.
+   */
+  paymentReplayed?: boolean;
   organizationId: string;
   eventId: string | null;
   orderNumber: string;
@@ -152,7 +157,7 @@ export interface CreateOrderData {
    * nichts). Pflicht im Kassiermodus `immediate`; `orderIds` = weitere
    * offene Bestellungen, die mitbezahlt werden (die neue kommt als letzte).
    */
-  payment?: Omit<import('./table').PaymentsBatchData, 'orderIds'> & { orderIds?: string[] };
+  payment?: Omit<import('./table').PaymentsBatchData, 'orderIds' | 'requestId'> & { orderIds?: string[] };
 }
 
 export interface UpdateOrderData {

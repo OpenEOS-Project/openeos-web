@@ -47,6 +47,7 @@ const MONEY_PARAMS: Record<string, readonly string[]> = {
   TOKEN_OVERPAYMENT: ['excess'],
   TOKEN_AMOUNT_INSUFFICIENT: ['missing'],
   AMOUNT_NOT_ON_STEP: ['step'],
+  PAYABLE_TOTAL_MISMATCH: ['due', 'expected'],
 };
 
 /** Formatiert einen Betrag in der Währung des Kontexts (Verwaltung: Organisation, Gerät: Gerätewährung). */

@@ -1978,11 +1978,19 @@ export const deviceApi = {
       { useDeviceAuth: true }
     ),
 
-  // SumUp card reader checkout
-  initiateCheckout: (amount: number, currency: string = 'EUR') =>
+  // Zahlbetrag offener Bestellungen abfragen (bucht nichts); die Kasse kassiert genau `due`
+  quoteOrders: (data: import('@/types/table').BatchQuoteData) =>
+    apiClient.post<ApiResponse<import('@/types/table').BatchQuoteResponse>>(
+      '/device-api/orders/quote',
+      data,
+      { useDeviceAuth: true }
+    ),
+
+  // SumUp card reader checkout (die Währung bestimmt die API serverseitig)
+  initiateCheckout: (amount: number) =>
     apiClient.post<ApiResponse<unknown>>(
       '/device-api/sumup/checkout',
-      { amount, currency },
+      { amount },
       { useDeviceAuth: true }
     ),
 
