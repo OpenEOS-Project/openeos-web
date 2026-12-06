@@ -10,7 +10,8 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useCreateEvent, useUpdateEvent } from '@/hooks/use-events';
 import { useEventPricePreview } from '@/hooks/use-event-price-preview';
 import { useDeployment } from '@/components/providers/setup-provider';
-import { useLocaleFormat, useIntlLocale } from '@/hooks/use-locale-format';
+import { useIntlLocale } from '@/hooks/use-locale-format';
+import { formatCurrency } from '@/utils/format';
 import { shopUrlForEvent } from '@/lib/shop-url';
 import { LegalInfoWarning } from '@/components/shared/legal-info-warning';
 import { getShopUrl } from '@/lib/runtime-config';
@@ -102,7 +103,6 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
   const validationSchema = useMemo(() => createEventSchema(tValidation, tTables), [tValidation, tTables]);
   const tErrors = useTranslations('errors');
   const locale = useIntlLocale();
-  const { formatCurrency } = useLocaleFormat();
   const dayFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
     [locale],
@@ -390,19 +390,19 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
               {deployment.billingEnabled && preis && days > 0 && (
                 <div className="event-price-hint">
                   <strong className="event-price-hint__sum">
-                    {t('form.priceSum', { price: formatCurrency(preis.finalPrice) })}
+                    {t('form.priceSum', { price: formatCurrency(preis.finalPrice, locale, 'EUR') })}
                   </strong>
                   <span className="event-price-hint__calc">
                     {preis.discountPercent > 0
                       ? t('form.priceCalcDiscounted', {
                           days: preis.days,
-                          perDay: formatCurrency(preis.pricePerDay),
-                          gross: formatCurrency(preis.price),
+                          perDay: formatCurrency(preis.pricePerDay, locale, 'EUR'),
+                          gross: formatCurrency(preis.price, locale, 'EUR'),
                           percent: preis.discountPercent,
                         })
                       : t('form.priceCalc', {
                           days: preis.days,
-                          perDay: formatCurrency(preis.pricePerDay),
+                          perDay: formatCurrency(preis.pricePerDay, locale, 'EUR'),
                         })}
                   </span>
                   {/* Nur hier, wo es um den Preis geht: die Tage oben zaehlen
@@ -417,7 +417,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                   {preis.tse?.offer && preis.tse.surcharge > 0 && (
                     <span className="event-price-hint__calc" data-testid="event-price-tse">
                       {t(preis.tse.offer === 'included' ? 'form.priceTse' : 'form.priceTseOptional', {
-                        amount: formatCurrency(preis.tse.surcharge),
+                        amount: formatCurrency(preis.tse.surcharge, locale, 'EUR'),
                       })}
                     </span>
                   )}

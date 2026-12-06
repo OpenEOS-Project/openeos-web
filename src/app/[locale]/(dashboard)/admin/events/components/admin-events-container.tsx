@@ -13,6 +13,7 @@ import {
 } from '@openeos/ui';
 import { BadgePercent, FileDown, MailCheck, Send } from 'lucide-react';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { formatCurrency } from '@/utils/format';
 import {
   useAdminEvents,
   useMarkEventInvoiced,
@@ -124,7 +125,7 @@ function StripeInvoiceCell({ event }: { event: AdminEventListItem }) {
 /** Rechnung als außerhalb von Stripe bezahlt verbuchen — mit Rückfrage, weil es Stripe schreibt. */
 function MarkInvoicePaidModal({ event, onClose }: { event: AdminEventListItem; onClose: () => void }) {
   const t = useTranslations();
-  const { formatCurrency } = useLocaleFormat();
+  const { locale } = useLocaleFormat();
   const apiErrorMessage = useApiErrorMessage();
   const markPaid = useMarkEventInvoicePaid();
   const [error, setError] = useState<string | null>(null);
@@ -155,7 +156,7 @@ function MarkInvoicePaidModal({ event, onClose }: { event: AdminEventListItem; o
           <p style={{ fontSize: 13, fontWeight: 600, marginTop: 8 }}>
             {event.name} — {event.organizationName}
             {event.invoiceNumber ? ` · ${event.invoiceNumber}` : ''}
-            {typeof event.priceCharged === 'number' ? ` · ${formatCurrency(event.priceCharged)}` : ''}
+            {typeof event.priceCharged === 'number' ? ` · ${formatCurrency(event.priceCharged, locale, 'EUR')}` : ''}
           </p>
           {error && (
             <p role="alert" style={{ fontSize: 13, color: 'var(--danger)', marginTop: 8 }}>{error}</p>

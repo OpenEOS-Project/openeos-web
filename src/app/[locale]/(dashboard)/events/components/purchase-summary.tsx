@@ -61,7 +61,7 @@ export function PurchaseSummary({
         </div>
         <div>
           <dt>{t('days')}</dt>
-          <dd>{t('daysValue', { days: billing.days, pricePerDay: formatCurrency(billing.pricePerDay, locale) })}</dd>
+          <dd>{t('daysValue', { days: billing.days, pricePerDay: formatCurrency(billing.pricePerDay, locale, 'EUR') })}</dd>
         </div>
         {discounted && (
           <div>
@@ -71,7 +71,7 @@ export function PurchaseSummary({
                 ? t('discountFirstEvent', { percent: billing.discountPercent })
                 : t('discountPercent', { percent: billing.discountPercent })}
               <span className="purchase-summary__sub">
-                {t('discountFrom', { price: formatCurrency(billing.price, locale) })}
+                {t('discountFrom', { price: formatCurrency(billing.price, locale, 'EUR') })}
               </span>
             </dd>
           </div>
@@ -79,12 +79,12 @@ export function PurchaseSummary({
         {tseSurcharge > 0 && (
           <div>
             <dt>{t('tseSurcharge')}</dt>
-            <dd>{formatCurrency(tseSurcharge, locale)}</dd>
+            <dd>{formatCurrency(tseSurcharge, locale, 'EUR')}</dd>
           </div>
         )}
         <div className="purchase-summary__total">
           <dt>{t('total')}</dt>
-          <dd data-testid="purchase-summary-total">{formatCurrency(total, locale)}</dd>
+          <dd data-testid="purchase-summary-total">{formatCurrency(total, locale, 'EUR')}</dd>
         </div>
       </dl>
       <p className="purchase-summary__fine">{t('noVat')}</p>

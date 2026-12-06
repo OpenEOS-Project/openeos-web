@@ -308,11 +308,11 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                         color: 'color-mix(in oklab, var(--ink) 45%, transparent)',
                       }}
                     >
-                      {formatCurrency(billing.price, locale)}
+                      {formatCurrency(billing.price, locale, 'EUR')}
                     </span>
                   )}
                   <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>
-                    {formatCurrency(billing.finalPrice, locale)}
+                    {formatCurrency(billing.finalPrice, locale, 'EUR')}
                   </span>
                   {billing.discountPercent > 0 && (
                     <span className="badge badge--success">
@@ -328,7 +328,7 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                   <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
                     {t('breakdown', {
                       days: billing.days,
-                      pricePerDay: formatCurrency(billing.pricePerDay, locale),
+                      pricePerDay: formatCurrency(billing.pricePerDay, locale, 'EUR'),
                     })}
                   </div>
                 )}
@@ -341,8 +341,8 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                 {tseSurcharge > 0 && (
                   <div style={{ fontSize: 12, color: 'var(--ink)' }} data-testid="checkout-tse-total">
                     {t('tse.total', {
-                      surcharge: formatCurrency(tseSurcharge, locale),
-                      total: formatCurrency(total, locale),
+                      surcharge: formatCurrency(tseSurcharge, locale, 'EUR'),
+                      total: formatCurrency(total, locale, 'EUR'),
                     })}
                   </div>
                 )}

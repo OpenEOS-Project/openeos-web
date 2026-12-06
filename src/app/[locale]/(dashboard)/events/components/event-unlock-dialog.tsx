@@ -64,7 +64,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
   // Auf Rechnung: offene Stripe-Rechnung, bezahlte Stripe-Rechnung oder Altfall.
   const invoicePath = billing && view && 'via' in view && view.via === 'invoice' ? invoiceCancellationPath(billing) : null;
   const invoiceStatus = billing?.invoice ? invoiceDisplayStatus(billing.invoice.status, billing.invoice.dueAt) : null;
-  const amount = billing ? formatCurrency(billing.priceCharged ?? billing.finalPrice, locale) : '';
+  const amount = billing ? formatCurrency(billing.priceCharged ?? billing.finalPrice, locale, 'EUR') : '';
   const deadlineLabel = (iso: string | null) =>
     iso && billing ? formatUnlockDeadline(iso, locale, billing.cancellation.timezone) : '';
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -73,7 +73,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
     setError(null);
     try {
       const result = await cancelUnlock.mutateAsync({ organizationId, id: event.id });
-      const refunded = formatCurrency(result.cancellation.amount, locale);
+      const refunded = formatCurrency(result.cancellation.amount, locale, 'EUR');
       toast.success(
         result.cancellation.previousBillingStatus === 'paid' ||
           (result.cancellation.previousBillingStatus === 'invoice' && result.cancellation.creditNoteNumber)
@@ -194,7 +194,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
                   <div style={{ fontSize: 13, color: 'var(--ink)' }}>
                     {t('lastCancellation', {
                       date: dateFormat.format(new Date(billing.lastCancellation.cancelledAt)),
-                      amount: formatCurrency(billing.lastCancellation.amount, locale),
+                      amount: formatCurrency(billing.lastCancellation.amount, locale, 'EUR'),
                     })}
                     {billing.lastCancellation.creditNoteNumber &&
                       ` ${t('creditNote', { number: billing.lastCancellation.creditNoteNumber })}`}

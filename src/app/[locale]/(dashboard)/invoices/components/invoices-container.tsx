@@ -138,7 +138,7 @@ export function InvoicesContainer() {
       num: true,
       mobile: 'trailing',
       // Eine Stornorechnung hebt einen Betrag auf — als negativer Wert lesbar.
-      cell: (invoice) => formatCurrency(invoice.kind === 'credit_note' ? -invoice.total : invoice.total, locale),
+      cell: (invoice) => formatCurrency(invoice.kind === 'credit_note' ? -invoice.total : invoice.total, locale, 'EUR'),
     },
     {
       id: 'status',

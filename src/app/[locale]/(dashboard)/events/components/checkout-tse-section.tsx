@@ -65,7 +65,7 @@ export function CheckoutTseSection({
   }
   if (!tse.offer) return null;
 
-  const surcharge = tse.surcharge > 0 ? formatCurrency(tse.surcharge, locale) : null;
+  const surcharge = tse.surcharge > 0 ? formatCurrency(tse.surcharge, locale, 'EUR') : null;
   const muted = {
     fontSize: 12,
     color: 'color-mix(in oklab, var(--ink) 55%, transparent)',

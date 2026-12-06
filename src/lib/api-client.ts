@@ -1802,6 +1802,8 @@ export const deviceApi = {
         name: string;
         settings: import('@/types/organization').OrganizationSettings;
         country?: string | null;
+        currency?: import('@/lib/money/types').CurrencyDefinition;
+        taxRates?: import('@/lib/money/types').TaxRateOption[];
         operatingMode?: import('@/lib/operating-mode').OperatingMode;
         operatingModeLegacy?: boolean;
         operatingModeSince?: string | null;
