@@ -56,11 +56,23 @@ test.describe('operating mode', () => {
 
 test.describe('kind rules', () => {
   test('single-purpose only with VAT rates > 0, never as small business', () => {
-    expect(singlePurposeRates('DE', false)).toEqual([19, 7]);
-    expect(singlePurposeRates('DE', true)).toEqual([]);
-    expect(singlePurposeRates('DE', undefined)).toEqual([]);
-    expect(singlePurposeAvailable('de', false)).toBe(true);
-    expect(singlePurposeAvailable('AT', false)).toBe(false);
+    const de = [
+      { rate: 19, labelKey: 'standard' as const },
+      { rate: 7, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    const exempt = [{ rate: 0, labelKey: 'zero' as const }];
+    const ch = [
+      { rate: 8.1, labelKey: 'standard' as const },
+      { rate: 2.6, labelKey: 'reduced' as const },
+      { rate: 3.8, labelKey: 'special' as const },
+      { rate: 0, labelKey: 'exempt' as const },
+    ];
+    expect(singlePurposeRates(de)).toEqual([19, 7]);
+    expect(singlePurposeRates(exempt)).toEqual([]);
+    expect(singlePurposeRates(ch)).toEqual([8.1, 2.6, 3.8]);
+    expect(singlePurposeAvailable(de)).toBe(true);
+    expect(singlePurposeAvailable(exempt)).toBe(false);
   });
 
   test('kind badge', () => {

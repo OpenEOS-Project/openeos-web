@@ -15,6 +15,7 @@ import { useEvents } from '@/hooks/use-events';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useTaxRates } from '@/hooks/use-tax-rates';
 import { useProducts } from '@/hooks/use-products';
 import { useCreateTokenType, useUpdateTokenType } from '@/hooks/use-token-types';
 import {
@@ -28,6 +29,7 @@ import {
   normalizeTokenApiError,
   restrictedProducts,
   singlePurposeRates,
+  tokenKindTextKeys,
   tokenTypeFormDefaults,
   tokenTypePayload,
   validateTokenTypeForm,
@@ -91,7 +93,9 @@ function TokenTypeForm({
   const { data: organization } = useOrganization(organizationId);
   const vatExempt = organization?.settings?.vatExempt;
   const country = organization?.country;
-  const rates = useMemo(() => singlePurposeRates(country, vatExempt), [country, vatExempt]);
+  const { data: apiTaxRates, isLoading: taxRatesLoading } = useTaxRates(organizationId);
+  const rates = useMemo(() => singlePurposeRates(apiTaxRates ?? []), [apiTaxRates]);
+  const kindKeys = tokenKindTextKeys(country);
   // Einzweck nur, wo es Sätze gibt (nicht als Kleinunternehmer) — ein
   // bestehender Einzweck-Typ bleibt sichtbar, damit nichts verschwindet.
   const showSinglePurpose = rates.length > 0 || values.kind === 'single_purpose';
@@ -276,10 +280,10 @@ function TokenTypeForm({
                 />
                 <span className="mode-card__body">
                   <span className="mode-card__head">
-                    <b className="mode-card__name">{tForm('kindMulti.name')}</b>
+                    <b className="mode-card__name">{tForm(kindKeys.multi.name)}</b>
                     <span className="mode-card__badge is-current">{tForm('kindMulti.badge')}</span>
                   </span>
-                  <span className="mode-card__text">{tForm('kindMulti.text')}</span>
+                  <span className="mode-card__text">{tForm(kindKeys.multi.text)}</span>
                 </span>
               </label>
               {showSinglePurpose && (
@@ -295,9 +299,9 @@ function TokenTypeForm({
                   />
                   <span className="mode-card__body">
                     <span className="mode-card__head">
-                      <b className="mode-card__name">{tForm('kindSingle.name')}</b>
+                      <b className="mode-card__name">{tForm(kindKeys.single.name)}</b>
                     </span>
-                    <span className="mode-card__text">{tForm('kindSingle.text')}</span>
+                    <span className="mode-card__text">{tForm(kindKeys.single.text)}</span>
                   </span>
                 </label>
               )}
@@ -464,7 +468,7 @@ function TokenTypeForm({
             <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>
               {tCommon('cancel')}
             </button>
-            <button type="submit" className="btn btn--primary" disabled={pending} data-testid="token-type-submit">
+            <button type="submit" className="btn btn--primary" disabled={pending || taxRatesLoading} data-testid="token-type-submit">
               {pending ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
             </button>
           </div>

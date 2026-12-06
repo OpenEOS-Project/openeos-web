@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { useCreatePfandType, useUpdatePfandType } from '@/hooks/use-pfand-types';
 import { useOrganization } from '@/hooks/use-organizations';
 import { useOrgCurrency } from '@/hooks/use-org-currency';
+import { pfandSendsVatRate } from '@/lib/tax-rate-options';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import type { PfandType } from '@/types/pfand';
 import { SettingToggle } from '@/components/shared/setting-toggle';
@@ -73,6 +74,8 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
   // sichtbar, aber gesperrt — wie der Steuersatz im Produktformular.
   const { data: organization } = useOrganization(organizationId);
   const vatExempt = organization?.settings?.vatExempt !== false;
+  // Schweiz: Pfand trägt keine Umsatzsteuer — kein Feld, kein vatRate im Request.
+  const sendsVatRate = pfandSendsVatRate(organization?.country);
 
   useEffect(() => {
     if (pfandType) {
@@ -88,7 +91,10 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
     }
   }, [pfandType, reset]);
 
-  const onSubmit = async (data: PfandFormData) => {
+  const onSubmit = async (formData: PfandFormData) => {
+    // Nicht-CH-Organisationen: wie bisher. CH: vatRate weglassen.
+    const { vatRate, ...withoutRate } = formData;
+    const data = sendsVatRate ? { ...withoutRate, vatRate } : withoutRate;
     try {
       if (isEditing && pfandType) {
         await updateType.mutateAsync({ id: pfandType.id, data });
@@ -147,6 +153,7 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
               )}
             />
 
+            {sendsVatRate && (
             <Controller
               name="vatRate"
               control={control}
@@ -172,6 +179,7 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
                 </label>
               )}
             />
+            )}
 
             {/* Ohne Wrapper: SettingToggle bringt seinen Rahmen selbst mit,
                 der aeussere ergab einen Kasten im Kasten. */}

@@ -24,7 +24,7 @@ import {
   useDeleteMenuImport,
   useMenuImport,
 } from '@/hooks/use-menu-import';
-import { useOrganization } from '@/hooks/use-organizations';
+import { useTaxRates } from '@/hooks/use-tax-rates';
 import { usePfandTypes } from '@/hooks/use-pfand-types';
 
 import { AiSuggestionLabel } from '@/components/shared/ai-suggestion-label';
@@ -42,7 +42,7 @@ import {
   menuImportAccept,
   menuImportPending,
 } from '@/lib/menu-import';
-import { taxRatesFor } from '@/lib/tax-rates';
+import { productRateOptions } from '@/lib/tax-rate-options';
 
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -98,11 +98,8 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId ?? '';
 
-  const { data: organization } = useOrganization(organizationId);
-  const taxRates = taxRatesFor(
-    organization?.country ?? organization?.settings?.address?.country ?? undefined,
-    organization?.settings?.vatExempt
-  );
+  const { data: apiTaxRates } = useTaxRates(organizationId || undefined);
+  const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
   const { data: pfandTypes } = usePfandTypes(organizationId || undefined);
   const { data: categories, isLoading: categoriesLoading } = useCategories(eventId);
   const status = useAssistantStatus(organizationId || undefined);

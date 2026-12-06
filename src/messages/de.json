@@ -1907,7 +1907,9 @@
         "reduced": "{rate} % (ermäßigt)",
         "zero": "0 % (steuerfrei, § 19 UStG)",
         "exemptHint": "Die Organisation weist keine Umsatzsteuer aus. Umstellbar in den Organisationseinstellungen.",
-        "zeroNotTaxable": "0 % (nicht steuerbar)"
+        "zeroNotTaxable": "0 % (nicht steuerbar)",
+        "special": "{rate} % (Sondersatz)",
+        "exempt": "Von der Steuer ausgenommen"
       },
       "defaultStockUnit": "Stück",
       "iconSuggest": {
@@ -2445,6 +2447,14 @@
       "kindSingle": {
         "name": "Einzweckgutschein",
         "text": "Nur für Artikel mit genau einem Steuersatz, z. B. nur Getränke zu 19 %. Die Umsatzsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
+      },
+      "kindMultiCh": {
+        "name": "Wertgutschein",
+        "text": "Für alles einlösbar, z. B. eine Getränkemarke für alkoholische und alkoholfreie Getränke (ESTV, Beispiel 4). Der Verkauf ist kein Umsatz – die Mehrwertsteuer entsteht erst beim Einlösen, mit dem Satz der Ware."
+      },
+      "kindSingleCh": {
+        "name": "Leistungsgutschein",
+        "text": "Nur für Leistungen mit genau einem Steuersatz, z. B. nur alkoholfreie Getränke. Die Mehrwertsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
       },
       "smallBusinessHint": "Deine Organisation weist keine Umsatzsteuer aus (Kleinunternehmer). Wertmarken buchst du deshalb immer als Mehrzweckgutschein.",
       "vatRate": "Steuersatz",

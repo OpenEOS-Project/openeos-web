@@ -477,6 +477,12 @@ export const organizationsApi = {
   delete: (id: string) =>
     apiClient.delete(`/organizations/${id}`),
 
+  /** Umsatzsteuersätze, die die Organisation heute wählen darf. */
+  getTaxRates: (id: string) =>
+    apiClient.get<ApiResponse<import('@/lib/money/types').TaxRateOption[]>>(
+      `/organizations/${id}/tax-rates`,
+    ),
+
   /**
    * Steuerstatus wechseln (Admins): erst Kassenabschluss, dann
    * Kleinunternehmer ↔ umsatzsteuerpflichtig. Mit TSE-Vorgängen der einzige

@@ -2454,7 +2454,9 @@
         "reduced": "{rate}% (reduced)",
         "zero": "0% (tax-exempt, small business)",
         "exemptHint": "This organization does not charge VAT. Change it in the organization settings.",
-        "zeroNotTaxable": "0% (not taxable)"
+        "zeroNotTaxable": "0% (not taxable)",
+        "special": "{rate}% (special rate)",
+        "exempt": "Exempt from tax"
       },
       "defaultStockUnit": "pcs",
       "iconSuggest": {
@@ -2992,6 +2994,14 @@
       "kindSingle": {
         "name": "Single-purpose voucher",
         "text": "Only for items with exactly one VAT rate, e.g. drinks at 19 % only. VAT is due when the token is sold; none is due on redemption."
+      },
+      "kindMultiCh": {
+        "name": "Value voucher (Wertgutschein)",
+        "text": "Redeemable for everything, e.g. a drink token valid for alcoholic and non-alcoholic drinks (ESTV, example 4). Selling the token is not revenue – VAT only arises on redemption, at the rate of the goods."
+      },
+      "kindSingleCh": {
+        "name": "Service voucher (Leistungsgutschein)",
+        "text": "Only for services with exactly one VAT rate, e.g. non-alcoholic drinks only. VAT is due when the token is sold; none is due on redemption."
       },
       "smallBusinessHint": "Your organization does not charge VAT (small business). You therefore always book tokens as multi-purpose vouchers.",
       "vatRate": "VAT rate",

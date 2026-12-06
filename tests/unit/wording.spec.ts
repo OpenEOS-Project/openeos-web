@@ -3,8 +3,6 @@ import path from 'node:path';
 
 import { expect, test } from '@playwright/test';
 
-import { taxRatesFor } from '@/lib/tax-rates';
-
 /*
  * Einheitliche Begriffe in den Oberflächentexten (Doku-Abgleich 2026-11):
  * DE „Kassenlade“ und „Rechnung teilen“, EN „till“ für Gerät und App
@@ -42,13 +40,23 @@ test.describe('wording', () => {
 });
 
 test.describe('0 % label per context', () => {
+  // Welcher Schluessel gilt, entscheidet die API (GET /tax-rates); hier der Wortlaut.
+  const labels = (lang: 'de' | 'en') => {
+    const file = path.join(process.cwd(), 'src', 'messages', `${lang}.json`);
+    return JSON.parse(readFileSync(file, 'utf8')).products.form.taxRate as Record<string, string>;
+  };
+
   test('VAT-liable German organizations: 0 % is "not taxable" (DSFinV-K key 5)', () => {
-    expect(taxRatesFor('DE', false).find((o) => o.rate === 0)?.labelKey).toBe('zeroNotTaxable');
+    expect(labels('de').zeroNotTaxable).toBe('0 % (nicht steuerbar)');
   });
 
   test('organizations without VAT (small business, § 19 UStG): 0 % is "tax-exempt" (key 6)', () => {
-    expect(taxRatesFor('DE', true)).toEqual([{ rate: 0, labelKey: 'zero' }]);
-    expect(taxRatesFor('AT', false)).toEqual([{ rate: 0, labelKey: 'zero' }]);
+    expect(labels('de').zero).toBe('0 % (steuerfrei, § 19 UStG)');
+  });
+
+  test('Swiss VAT-exempt 0 % never prints a rate', () => {
+    expect(labels('de').exempt).not.toContain('{rate}');
+    expect(labels('en').exempt).not.toContain('{rate}');
   });
 });
 

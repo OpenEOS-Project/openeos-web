@@ -31,8 +31,8 @@ import { SettingToggle } from '@/components/shared/setting-toggle';
 import { AiSuggestionLabel } from '@/components/shared/ai-suggestion-label';
 import { hasModelSuggestion } from '@/lib/assistant';
 import { PriceInput } from '@/components/shared/price-input';
-import { useOrganization } from '@/hooks/use-organizations';
-import { taxRatesFor } from '@/lib/tax-rates';
+import { useTaxRates } from '@/hooks/use-tax-rates';
+import { productRateOptions } from '@/lib/tax-rate-options';
 import { parsePosIcon } from '@/utils/product-icon';
 import '@/styles/assistant.css';
 
@@ -89,11 +89,8 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
 
   /* Welche Steuersätze zur Auswahl stehen, hängt an der Organisation:
      ein steuerbefreiter Verein bekommt nur 0 %. */
-  const { data: organization } = useOrganization(organizationId);
-  const taxRates = taxRatesFor(
-    organization?.country ?? organization?.settings?.address?.country ?? undefined,
-    organization?.settings?.vatExempt,
-  );
+  const { data: apiTaxRates, isLoading: taxRatesLoading } = useTaxRates(organizationId || undefined);
+  const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
   const taxExempt = taxRates.length === 1 && taxRates[0].rate === 0;
   const { data: pfandTypes } = usePfandTypes(organizationId || undefined);
 
@@ -780,7 +777,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
               <button type="button" className="btn btn--ghost" onClick={handleClose} disabled={isSubmitting}>
                 {tCommon('cancel')}
               </button>
-              <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+              <button type="submit" className="btn btn--primary" disabled={isSubmitting || taxRatesLoading}>
                 {isSubmitting ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
               </button>
             </div>
