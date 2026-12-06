@@ -160,7 +160,7 @@ export function WaiterSettleSheet({ mode, onClose, me, tiles, disabled = false }
             {t('tipPayout.paid', { amount: formatPrice(done.tipPayout.amount), name: done.settlement.subject.name })}
           </p>
         )}
-        <SettlementFigures totals={done.settlement.totals} />
+        <SettlementFigures totals={done.settlement.totals} money={formatPrice} />
       </div>
     );
   } else if (summary.isLoading) {
@@ -218,7 +218,7 @@ export function WaiterSettleSheet({ mode, onClose, me, tiles, disabled = false }
             ? t('period.since', { from: formatDateTime(data.periodFrom), number: data.lastSettlement?.number ?? '–' })
             : t('period.start')}
         </p>
-        {data.empty ? <p className="pos-hint">{t('empty')}</p> : <SettlementFigures totals={data.totals} />}
+        {data.empty ? <p className="pos-hint">{t('empty')}</p> : <SettlementFigures totals={data.totals} money={formatPrice} />}
 
         {openTables.length > 0 && (
           <div className="settle-open" data-testid="pos-settle-open">
