@@ -103,6 +103,7 @@ test.describe('several reduced rates (BE, FR, HU, SE, SK)', () => {
           expect(read(messages(lang), `${tree}.${key}`), `${lang} ${tree}.${key}`).toContain('{rate, number}');
         }
       }
+      expect(read(messages(lang), 'products.form.taxRate.special')).toContain('{rate, number}');
     }
   });
 });

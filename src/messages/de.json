@@ -2073,7 +2073,7 @@
         "zero": "0 % (steuerfrei, Kleinunternehmer)",
         "exemptHint": "Die Organisation weist keine Umsatzsteuer aus. Umstellbar in den Organisationseinstellungen.",
         "zeroNotTaxable": "0 % (nicht steuerbar)",
-        "special": "{rate} % (Sondersatz)",
+        "special": "{rate, number} % (Sondersatz)",
         "exempt": "Von der Steuer ausgenommen"
       },
       "defaultStockUnit": "Stück",

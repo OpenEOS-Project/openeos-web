@@ -2696,7 +2696,7 @@
         "zero": "0% (tax-exempt, small business)",
         "exemptHint": "This organization does not charge VAT. Change it in the organization settings.",
         "zeroNotTaxable": "0% (not taxable)",
-        "special": "{rate}% (special rate)",
+        "special": "{rate, number}% (special rate)",
         "exempt": "Exempt from tax"
       },
       "defaultStockUnit": "pcs",
