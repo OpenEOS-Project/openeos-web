@@ -6090,6 +6090,7 @@
         "organization_name": "Organization Name",
         "organization_address": "Address",
         "organization_phone": "Phone",
+        "vat_number": "VAT number",
         "event_name": "Event",
         "order_number": "Order Number",
         "daily_number": "Daily Number",

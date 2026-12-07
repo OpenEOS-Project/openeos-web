@@ -16,6 +16,7 @@ export type TemplateFieldType =
   | 'organization_name'
   | 'organization_address'
   | 'organization_phone'
+  | 'vat_number'
   | 'event_name'
   | 'order_number'
   | 'daily_number'

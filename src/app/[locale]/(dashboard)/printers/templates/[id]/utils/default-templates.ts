@@ -30,6 +30,7 @@ function getReceiptDefault(): TemplateElement[] {
     { id: nextId(), type: 'field', field: 'organization_name', align: 'center', bold: true, big: true },
     { id: nextId(), type: 'field', field: 'organization_address', align: 'center', condition: 'organization.address' },
     { id: nextId(), type: 'field', field: 'organization_phone', align: 'center', label: 'Tel: ', condition: 'organization.phone' },
+    { id: nextId(), type: 'field', field: 'vat_number', align: 'center', condition: 'organization.vat_number' },
     { id: nextId(), type: 'separator', char: '=' },
     { id: nextId(), type: 'field', field: 'event_name', align: 'center', condition: 'event_name' },
     { id: nextId(), type: 'separator', char: '-' },

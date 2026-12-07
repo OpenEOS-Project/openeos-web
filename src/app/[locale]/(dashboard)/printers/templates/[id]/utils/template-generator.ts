@@ -1,6 +1,18 @@
 import type { TemplateElement, PrintTemplateDesign } from '@/types/print-template';
 
 /**
+ * Waehrung im Druckauftrag: verbatim `CURRENCY_DEFAULT` aus openeos-api
+ * (src/modules/print-jobs/builtin-templates.ts). Der Versand-Patch der API
+ * erkennt diese Zeile und aendert eine Vorlage damit nicht mehr; aeltere
+ * Auftraege ohne `currency` rendern weiter in EUR.
+ */
+export const CURRENCY_DEFAULT =
+  "{% set currency = currency if currency is defined and currency is mapping else {'ascii':'EUR','short':'EUR','format':{'decimalSeparator':',','groupSeparator':'.','symbolFirst':False}} %}";
+
+/** Betrag mit der ASCII-Form der Waehrung (Bondrucker drucken kein „€“ zuverlaessig). */
+const CUR = '|currency(currency.ascii)';
+
+/**
  * Generates a Jinja2 + ESC/POS markup template from designer elements.
  * This output is what the printer agent renders.
  */
@@ -12,6 +24,9 @@ export function generateTemplate(design: PrintTemplateDesign): string {
   lines.push(`{% set cols = ${cols} %}`);
   lines.push(`{% set sep = "=" * cols %}`);
   lines.push(`{% set line = "-" * cols %}`);
+  lines.push(CURRENCY_DEFAULT);
+  // Steuerwort: in der Schweiz „MWST“ (tax_label der API), sonst „MwSt“.
+  lines.push('{% set tax_word = tax_label|default("MwSt", true) %}');
 
   for (const element of design.elements) {
     const generated = generateElement(element, cols);
@@ -102,6 +117,14 @@ function generateField(el: TemplateElement, cols: number): string | null {
         el.condition ?? 'organization.phone',
       );
 
+    case 'vat_number':
+      // MWST-Nummer eingetragener Schweizer Organisationen (Art. 26 MWSTG).
+      return wrapCondition(
+        'organization.vat_number',
+        formatText('{{ organization.vat_number }}', el),
+        el.condition ?? 'organization.vat_number',
+      );
+
     case 'event_name':
       return wrapCondition(
         'event_name',
@@ -175,29 +198,42 @@ function generateField(el: TemplateElement, cols: number): string | null {
     case 'subtotal':
       return wrapCondition(
         'subtotal',
-        generateAmountField(`"${label || 'Zwischensumme:'}"`, 'subtotal|currency', el),
+        generateAmountField(`"${label || 'Zwischensumme:'}"`, `subtotal${CUR}`, el),
         el.condition ?? 'subtotal',
       );
 
     case 'tax': {
       // Bei gemischten Steuersaetzen liefert die API kein einzelnes tax_rate
       // mehr (waere sonst irrefuehrend) und stattdessen tax_lines, eine Zeile
-      // pro Satz. Ohne tax_lines bleibt die alte einzeilige Darstellung.
-      const fallbackLbl = label
-        ? `"${label}"`
-        : '"MwSt " ~ tax_rate|default("19") ~ "%:"';
-      const fallbackLine = generateAmountField(fallbackLbl, 'tax_amount|currency', el);
+      // pro Satz. Ohne tax_lines bleibt die einzeilige Darstellung, aber nur
+      // mit einem Satz, den die API schickt (kein geratener Rueckfall).
+      // Schweizer Organisationen (tax_label „MWST“) zeigen je Satz den
+      // Bruttobetrag, auf den er sich bezieht (wie die Vorlage der API).
+      const rate = '(tax_line.rate|int if tax_line.rate == tax_line.rate|int else tax_line.rate)';
+      const fallbackLbl = label ? `"${label}"` : 'tax_word ~ " " ~ tax_rate ~ "%:"';
+      const fallbackLine = generateAmountField(fallbackLbl, `tax_amount${CUR}`, el);
       const perRateLine = generateAmountField(
-        '"enth. MwSt " ~ tax_line.rate ~ "%:"',
-        'tax_line.tax|currency',
+        `"enth. " ~ tax_word ~ " " ~ ${rate} ~ "%:"`,
+        `tax_line.tax${CUR}`,
         el,
       );
       const content = [
         '{% if tax_lines is defined and tax_lines %}',
         '{% for tax_line in tax_lines %}',
-        perRateLine,
-        '{% endfor %}',
+        '{% if tax_word == "MWST" and tax_line.gross is defined %}',
+        `{% set tl_label = "enth. MWST " ~ ${rate} ~ "% auf " ~ tax_line.gross${CUR} ~ ":" %}`,
+        `{% set tl_tax = tax_line.tax${CUR} %}`,
+        '{% if tl_label|length + tl_tax|length + 1 <= cols %}',
+        '{{ tl_label.ljust(cols - tl_tax|length) }}{{ tl_tax }}',
         '{% else %}',
+        '{{ tl_label|wordwrap(cols, true, "\\n") }}',
+        '{{ tl_tax|rjust(cols) }}',
+        '{% endif %}',
+        '{% else %}',
+        perRateLine,
+        '{% endif %}',
+        '{% endfor %}',
+        '{% elif tax_rate is defined and tax_rate %}',
         fallbackLine,
         '{% endif %}',
       ].join('\n');
@@ -209,15 +245,22 @@ function generateField(el: TemplateElement, cols: number): string | null {
       // this is the difference between subtotal and total.
       return wrapCondition(
         'pfand_total',
-        generateAmountField(`"${label || 'Pfand:'}"`, 'pfand_total|currency', el),
+        generateAmountField(`"${label || 'Pfand:'}"`, `pfand_total${CUR}`, el),
         el.condition ?? 'pfand_total',
       );
 
     case 'total': {
-      const totalContent = generateAmountField(`"${label || 'GESAMT:'}"`, 'total|default(0)|currency', el);
-      return el.bold !== false
-        ? `<<BOLD>>${totalContent}<</BOLD>>`
-        : totalContent;
+      const totalContent = generateAmountField(`"${label || 'GESAMT:'}"`, `total|default(0)${CUR}`, el);
+      // Rundungszeile (CHF auf 0.05) direkt ueber der Summe; nur wenn die
+      // Bestellung gerundet wurde (EUR nie).
+      const roundingRow = [
+        '{% if rounding_amount is defined and rounding_amount|float != 0 %}',
+        generateAmountField('"Rundung:"', `rounding_amount|float${CUR}`, { ...el, bold: undefined }),
+        '{% endif %}',
+      ].join('\n');
+      return `${roundingRow}\n${
+        el.bold !== false ? `<<BOLD>>${totalContent}<</BOLD>>` : totalContent
+      }`;
     }
 
     case 'payment_method':
@@ -231,12 +274,12 @@ function generateField(el: TemplateElement, cols: number): string | null {
     case 'paid_amount':
       return wrapCondition(
         'paid_amount',
-        generateAmountField(`"${label || 'Bezahlt:'}"`, 'paid_amount|currency', el),
+        generateAmountField(`"${label || 'Bezahlt:'}"`, `paid_amount${CUR}`, el),
         el.condition ?? 'paid_amount',
       );
 
     case 'change': {
-      const changeContent = generateAmountField(`"${label || 'Rueckgeld:'}"`, 'change|currency', el);
+      const changeContent = generateAmountField(`"${label || 'Rueckgeld:'}"`, `change${CUR}`, el);
       return `{% if change is defined and change > 0 %}\n${changeContent}\n{% endif %}`;
     }
 
@@ -301,8 +344,16 @@ function generateItemsList(el: TemplateElement, cols: number): string {
   };
 
   if (el.showPrice !== false) {
-    const row = `{{ "%-3s"|format(item.quantity ~ "x") }} {{ item.name.ljust(cols - 14) }} {{ item.total|currency|rjust(10) }}`;
-    lines.push(wrapEmphasis(row));
+    // Betrag rechtsbuendig am Zeilenende, der Name nimmt den Rest und bricht
+    // in Folgezeilen um (CHF-Betraege sind laenger als EUR-Betraege).
+    lines.push(`{% set amount = item.total${CUR} %}`);
+    lines.push('{% set qty = "%-3s"|format(item.quantity ~ "x") %}');
+    lines.push('{% set name_width = cols - qty|length - amount|length - 2 %}');
+    lines.push('{% set name_lines = (item.name|wordwrap(name_width, true, "\\n")).split("\\n") %}');
+    lines.push(wrapEmphasis('{{ qty }} {{ name_lines[0].ljust(name_width) }} {{ amount }}'));
+    lines.push('{% for rest in name_lines[1:] %}');
+    lines.push('{{ " " * (qty|length + 1) }}{{ rest }}');
+    lines.push('{% endfor %}');
   } else {
     lines.push(wrapEmphasis('{{ item.quantity }}x {{ item.name }}'));
   }

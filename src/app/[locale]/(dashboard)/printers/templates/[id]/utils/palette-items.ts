@@ -12,6 +12,8 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { type: 'field', field: 'organization_name', labelKey: 'fields.organization_name', icon: 'building', category: 'organization' },
   { type: 'field', field: 'organization_address', labelKey: 'fields.organization_address', icon: 'marker-pin', category: 'organization' },
   { type: 'field', field: 'organization_phone', labelKey: 'fields.organization_phone', icon: 'phone', category: 'organization' },
+  // MWST-Nummer (Schweiz, Art. 26 MWSTG); druckt nur, wenn die API sie schickt.
+  { type: 'field', field: 'vat_number', labelKey: 'fields.vat_number', icon: 'receipt', category: 'organization' },
   { type: 'field', field: 'event_name', labelKey: 'fields.event_name', icon: 'calendar', category: 'organization' },
 
   // Order fields
@@ -35,7 +37,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { type: 'field', field: 'subtotal', labelKey: 'fields.subtotal', icon: 'calculator', category: 'payment' },
   { type: 'field', field: 'tax', labelKey: 'fields.tax', icon: 'receipt', category: 'payment' },
   { type: 'field', field: 'pfand', labelKey: 'fields.pfand', icon: 'coins', category: 'payment' },
-  { type: 'field', field: 'total', labelKey: 'fields.total', icon: 'currency-euro', category: 'payment' },
+  { type: 'field', field: 'total', labelKey: 'fields.total', icon: 'bank-note', category: 'payment' },
   { type: 'field', field: 'payment_method', labelKey: 'fields.payment_method', icon: 'credit-card', category: 'payment' },
   { type: 'field', field: 'paid_amount', labelKey: 'fields.paid_amount', icon: 'bank-note', category: 'payment' },
   { type: 'field', field: 'change', labelKey: 'fields.change', icon: 'coins', category: 'payment' },

@@ -17,7 +17,7 @@ interface PreviewLine {
 type AmountFormatter = (value: number) => string;
 
 const SAMPLE_DATA = {
-  organization: { name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789' },
+  organization: { name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789', vat_number: 'CHE-123.456.789 MWST' },
   event_name: 'Sommerfest 2026',
   order_number: '2026-0042',
   daily_number: '42',
@@ -125,6 +125,9 @@ function renderField(el: TemplateElement, cols: number, fmt: AmountFormatter): P
 
     case 'organization_phone':
       return [{ text: `${label || 'Tel: '}${SAMPLE_DATA.organization.phone}`, align: el.align as PreviewLine['align'], elementId: el.id }];
+
+    case 'vat_number':
+      return [{ text: SAMPLE_DATA.organization.vat_number, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'event_name':
       return [{ text: SAMPLE_DATA.event_name, align: el.align as PreviewLine['align'], elementId: el.id }];

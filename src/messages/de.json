@@ -6078,6 +6078,7 @@
         "organization_name": "Organisationsname",
         "organization_address": "Adresse",
         "organization_phone": "Telefon",
+        "vat_number": "MWST-Nummer",
         "event_name": "Veranstaltung",
         "order_number": "Bestellnummer",
         "daily_number": "Tagesnummer",
