@@ -80,6 +80,8 @@ export interface OrganizationSettings {
     merchantCode: string;
     affiliateKey?: string;
     appId?: string;
+    /** Währung des SumUp-Kontos, von der API beim Verbindungstest abgelegt. */
+    merchantCurrency?: string;
   };
   orderFlow?: {
     receiptPrinting?: {

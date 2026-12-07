@@ -879,6 +879,7 @@
         "appIdPlaceholder": "SumUp App ID",
         "testConnection": "Test Connection",
         "testFailed": "Connection test failed. Please check your credentials.",
+        "currencyMismatchTitle": "SumUp currency does not match",
         "saveFailed": "Save failed",
         "success": "Connection successful"
       },
@@ -5184,6 +5185,7 @@
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "The subscription configuration was not found.",
     "SUMUP_API_ERROR": "SumUp rejected the request. Please try again later or check the credentials.",
     "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take cash or book the card payment manually.",
+    "SUMUP_CURRENCY_MISMATCH": "The SumUp account uses {merchantCurrency}, the organization uses {currency}. Please connect a SumUp account in {currency}.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp credentials invalid – please check",
     "SUMUP_NOT_CONFIGURED": "SumUp is not set up yet. Please enter the API key and merchant code first.",
     "SUMUP_NO_CHECKOUT_URL": "SumUp did not return a checkout page. Please try again.",
