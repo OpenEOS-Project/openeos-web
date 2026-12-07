@@ -2786,6 +2786,41 @@ export const dsfinvkApi = {
 };
 
 // Kassenbuch der ganzen Kasse (Verwaltung). Nur Admins.
+/** Kassenmeldung (§ 146a Abs. 4 AO) über ein Plugin, nur für Admins. */
+export const taxOfficeNotificationsApi = {
+  overview: (orgId: string, locale: string) =>
+    apiClient.get<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationsOverview>
+    >(`/organizations/${orgId}/tax-office-notifications?locale=${locale === 'en' ? 'en' : 'de'}`),
+  acknowledgeNotices: (orgId: string, items: { id: string; version: string }[]) =>
+    apiClient.post<ApiResponse<import('@/types/tax-office-notifications').ProviderNotice[]>>(
+      `/organizations/${orgId}/tax-office-notifications/notices/acknowledge`,
+      { items }
+    ),
+  setLegalForm: (orgId: string, legalForm: string) =>
+    apiClient.put<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationsOverview>
+    >(`/organizations/${orgId}/tax-office-notifications/legal-form`, { legalForm }),
+  validate: (orgId: string) =>
+    apiClient.post<ApiResponse<import('@/types/tax-office-notifications').ValidationResult>>(
+      `/organizations/${orgId}/tax-office-notifications/validate`
+    ),
+  retry: (orgId: string, notificationId: string) =>
+    apiClient.post<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationEntry>
+    >(`/organizations/${orgId}/tax-office-notifications/${notificationId}/retry`),
+  preview: (orgId: string, establishmentKey: string) =>
+    authorizedDownload(
+      `/organizations/${orgId}/tax-office-notifications/preview?establishment=${encodeURIComponent(establishmentKey)}`
+    ),
+  receipt: (orgId: string, notificationId: string) =>
+    authorizedDownload(`/organizations/${orgId}/tax-office-notifications/${notificationId}/receipt`),
+  adminList: () =>
+    apiClient.get<
+      ApiResponse<import('@/types/tax-office-notifications').AdminTaxOfficeNotifications>
+    >('/admin/tax-office-notifications'),
+};
+
 export const cashbookApi = {
   day: (organizationId: string, params: { date?: string; deviceId?: string } = {}) => {
     const query = new URLSearchParams();
