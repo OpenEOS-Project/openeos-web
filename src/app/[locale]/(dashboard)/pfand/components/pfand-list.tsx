@@ -77,7 +77,8 @@ export function PfandList({ organizationId, onCreateClick, onSettingsClick, onEd
       num: true,
       // Ohne Umsatzsteuer steht dort nur „–“: auf dem Telefon weglassen.
       mobile: vatExempt ? 'hidden' : 'meta',
-      cell: (type) => (vatExempt ? <CellNone /> : `${formatNumber(Number(type.vatRate ?? 19))} %`),
+      cell: (type) =>
+        vatExempt || type.vatRate == null ? <CellNone /> : `${formatNumber(Number(type.vatRate))} %`,
     },
     {
       id: 'status',

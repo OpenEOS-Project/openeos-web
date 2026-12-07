@@ -7,7 +7,7 @@ import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import type { PfandReturn, PfandType } from '@/types/pfand';
-import type { CartPfandReturnLine } from '@/stores/cart-store';
+import { pfandRate, type CartPfandReturnLine } from '@/stores/cart-store';
 import { reportTse } from '../hooks/use-pos-tse';
 import { PosSheet } from './pos-sheet';
 import { usePosToast } from './pos-toast';
@@ -100,7 +100,7 @@ export function PfandReturnModal({
           name: pt.name,
           unitAmount: Number(pt.amount),
           quantity: counts[pt.id],
-          vatRate: Number(pt.vatRate ?? 19),
+          vatRate: pfandRate(pt.vatRate),
         })),
     );
   };
