@@ -8,7 +8,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useActivateEvent, useCreateEventCheckout, useOrderInvoice } from '@/hooks/use-events';
 import { usePurchaseTermsAcceptance } from '@/hooks/use-legal';
 import { billingApi } from '@/lib/api-client';
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { DEFAULT_BUSINESS_DAY_START_HOUR } from '@/lib/event-schedule';
 import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
@@ -308,11 +308,11 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                         color: 'color-mix(in oklab, var(--ink) 45%, transparent)',
                       }}
                     >
-                      {formatCurrency(billing.price, locale, 'EUR')}
+                      {formatPlatformMoney(billing.price, locale)}
                     </span>
                   )}
                   <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>
-                    {formatCurrency(billing.finalPrice, locale, 'EUR')}
+                    {formatPlatformMoney(billing.finalPrice, locale)}
                   </span>
                   {billing.discountPercent > 0 && (
                     <span className="badge badge--success">
@@ -328,7 +328,7 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                   <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
                     {t('breakdown', {
                       days: billing.days,
-                      pricePerDay: formatCurrency(billing.pricePerDay, locale, 'EUR'),
+                      pricePerDay: formatPlatformMoney(billing.pricePerDay, locale),
                     })}
                   </div>
                 )}
@@ -341,8 +341,8 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                 {tseSurcharge > 0 && (
                   <div style={{ fontSize: 12, color: 'var(--ink)' }} data-testid="checkout-tse-total">
                     {t('tse.total', {
-                      surcharge: formatCurrency(tseSurcharge, locale, 'EUR'),
-                      total: formatCurrency(total, locale, 'EUR'),
+                      surcharge: formatPlatformMoney(tseSurcharge, locale),
+                      total: formatPlatformMoney(total, locale),
                     })}
                   </div>
                 )}

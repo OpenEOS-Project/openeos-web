@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { useLegalVersions } from '@/hooks/use-legal';
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import type { EventBilling } from '@/types/billing';
 
 import '@/styles/legal.css';
@@ -61,7 +61,7 @@ export function PurchaseSummary({
         </div>
         <div>
           <dt>{t('days')}</dt>
-          <dd>{t('daysValue', { days: billing.days, pricePerDay: formatCurrency(billing.pricePerDay, locale, 'EUR') })}</dd>
+          <dd>{t('daysValue', { days: billing.days, pricePerDay: formatPlatformMoney(billing.pricePerDay, locale) })}</dd>
         </div>
         {discounted && (
           <div>
@@ -71,7 +71,7 @@ export function PurchaseSummary({
                 ? t('discountFirstEvent', { percent: billing.discountPercent })
                 : t('discountPercent', { percent: billing.discountPercent })}
               <span className="purchase-summary__sub">
-                {t('discountFrom', { price: formatCurrency(billing.price, locale, 'EUR') })}
+                {t('discountFrom', { price: formatPlatformMoney(billing.price, locale) })}
               </span>
             </dd>
           </div>
@@ -79,12 +79,12 @@ export function PurchaseSummary({
         {tseSurcharge > 0 && (
           <div>
             <dt>{t('tseSurcharge')}</dt>
-            <dd>{formatCurrency(tseSurcharge, locale, 'EUR')}</dd>
+            <dd>{formatPlatformMoney(tseSurcharge, locale)}</dd>
           </div>
         )}
         <div className="purchase-summary__total">
           <dt>{t('total')}</dt>
-          <dd data-testid="purchase-summary-total">{formatCurrency(total, locale, 'EUR')}</dd>
+          <dd data-testid="purchase-summary-total">{formatPlatformMoney(total, locale)}</dd>
         </div>
       </dl>
       <p className="purchase-summary__fine">{t('noVat')}</p>
