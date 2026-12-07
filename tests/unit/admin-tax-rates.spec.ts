@@ -5,6 +5,8 @@ import {
   adminToday,
   buildCloseTaxRateBody,
   buildCreateTaxRateBody,
+  REPLACES_NONE,
+  taxRateSeries,
   groupTaxRatesByCountry,
   taxRateStatus,
   type AdminTaxRate,
@@ -135,5 +137,40 @@ test.describe('admin tax rates helpers', () => {
       for (const key of ADMIN_TAX_LABEL_ORDER) expect(m.admin.taxRates.labels[key]).toBeTruthy();
       expect(m.navigation.adminTaxRates).toBeTruthy();
     }
+  });
+
+  test('create body declares the successor only when rows exist', () => {
+    const base = { country: 'CH', rateText: '8,1', labelKey: 'standard', validFrom: '2030-01-01' };
+    const existing = [{ id: 'r1' }, { id: 'r2' }];
+    const none = buildCreateTaxRateBody(base, '2026-01-01');
+    expect(none).toEqual({
+      ok: true,
+      body: { country: 'CH', rate: 8.1, labelKey: 'standard', validFrom: '2030-01-01' },
+    });
+    expect(buildCreateTaxRateBody({ ...base, existing: [], replaces: 'r1' }, '2026-01-01')).toEqual(none);
+    expect(buildCreateTaxRateBody({ ...base, existing, replaces: 'r2' }, '2026-01-01')).toMatchObject({
+      ok: true,
+      body: { replacesId: 'r2' },
+    });
+    const parallel = buildCreateTaxRateBody({ ...base, existing, replaces: REPLACES_NONE }, '2026-01-01');
+    expect(parallel).toMatchObject({ ok: true, body: { replacesNone: true } });
+    expect(parallel.ok && 'replacesId' in parallel.body).toBe(false);
+    expect(buildCreateTaxRateBody({ ...base, existing, replaces: '' }, '2026-01-01')).toEqual({
+      ok: false,
+      error: 'replaces',
+    });
+    expect(buildCreateTaxRateBody({ ...base, existing, replaces: 'zzz' }, '2026-01-01')).toEqual({
+      ok: false,
+      error: 'replaces',
+    });
+  });
+
+  test('taxRateSeries lists open rows first', () => {
+    const rows = [
+      row({ country: 'CH', labelKey: 'standard', validFrom: '2018-01-01', validTo: '2024-01-01' }),
+      row({ country: 'CH', labelKey: 'standard', validFrom: '2024-01-01' }),
+      row({ country: 'CH', labelKey: 'special', validFrom: '2024-01-01' }),
+    ];
+    expect(taxRateSeries(rows, 'ch', 'standard').map((r) => r.validFrom)).toEqual(['2024-01-01', '2018-01-01']);
   });
 });

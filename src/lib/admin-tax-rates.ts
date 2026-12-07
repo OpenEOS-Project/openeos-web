@@ -28,7 +28,13 @@ export interface CreateTaxRateBody {
   rate: number;
   labelKey: AdminTaxLabelKey;
   validFrom: string;
+  /** Nur wenn es für Land und Label schon Sätze gibt: genau eines von beiden. */
+  replacesId?: string;
+  replacesNone?: true;
 }
+
+/** Auswahlwert für "Zusätzlicher Satz (ersetzt nichts)". */
+export const REPLACES_NONE = 'none';
 
 export interface CloseTaxRateBody {
   validTo: string;
@@ -41,7 +47,7 @@ export interface AdminTaxRateGroup {
 
 export type TaxRateStatus = 'upcoming' | 'open' | 'closed';
 
-export type CreateTaxRateError = 'country' | 'rate' | 'labelKey' | 'validFrom' | 'validFromPast';
+export type CreateTaxRateError = 'country' | 'rate' | 'labelKey' | 'validFrom' | 'validFromPast' | 'replaces';
 export type CloseTaxRateError = 'validTo' | 'validToBeforeFrom' | 'validToPast' | 'alreadyClosed';
 
 type Result<B, E> = { ok: true; body: B } | { ok: false; error: E };
@@ -100,12 +106,30 @@ export function canCloseTaxRate(row: Pick<AdminTaxRate, 'validTo'>): boolean {
   return row.validTo == null;
 }
 
+/** Sätze von Land und Label, offene zuerst, dann neueste Gültigkeit zuerst. */
+export function taxRateSeries(rows: readonly AdminTaxRate[], country: string, labelKey: string): AdminTaxRate[] {
+  const normalized = normalizeCountry(country);
+  if (!normalized) return [];
+  return rows
+    .filter((r) => r.country === normalized && r.labelKey === labelKey)
+    .sort((a, b) => Number(b.validTo == null) - Number(a.validTo == null) || b.validFrom.localeCompare(a.validFrom));
+}
+
 /**
  * Prüft wie CreateTaxRateDto/Service und baut den Request-Body.
+ * `existing` sind die Sätze von Land und Label; gibt es welche, ist `replaces`
+ * Pflicht: die id des abgelösten Satzes oder REPLACES_NONE.
  * `rateText` darf Komma oder Punkt haben, höchstens 2 Nachkommastellen, 0..100.
  */
 export function buildCreateTaxRateBody(
-  input: { country: string; rateText: string; labelKey: string; validFrom: string },
+  input: {
+    country: string;
+    rateText: string;
+    labelKey: string;
+    validFrom: string;
+    existing?: readonly Pick<AdminTaxRate, 'id'>[];
+    replaces?: string;
+  },
   today: string,
 ): Result<CreateTaxRateBody, CreateTaxRateError> {
   const country = normalizeCountry(input.country);
@@ -122,10 +146,22 @@ export function buildCreateTaxRateBody(
   if (!isRealDay(input.validFrom)) return { ok: false, error: 'validFrom' };
   if (input.validFrom < today) return { ok: false, error: 'validFromPast' };
 
-  return {
-    ok: true,
-    body: { country, rate, labelKey: input.labelKey as AdminTaxLabelKey, validFrom: input.validFrom },
+  const body: CreateTaxRateBody = {
+    country,
+    rate,
+    labelKey: input.labelKey as AdminTaxLabelKey,
+    validFrom: input.validFrom,
   };
+  if (input.existing && input.existing.length > 0) {
+    if (input.replaces === REPLACES_NONE) {
+      body.replacesNone = true;
+    } else if (input.replaces && input.existing.some((r) => r.id === input.replaces)) {
+      body.replacesId = input.replaces;
+    } else {
+      return { ok: false, error: 'replaces' };
+    }
+  }
+  return { ok: true, body };
 }
 
 /** Prüft wie CloseTaxRateDto/Service und baut den Request-Body. */

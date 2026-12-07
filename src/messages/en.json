@@ -1927,6 +1927,7 @@
       "successorHint": "The open rate of the same country and type ends when the new rate starts.",
       "empty": { "title": "No tax rates", "description": "No tax rates have been created yet." },
       "fields": {
+        "replaces": "Replaces",
         "country": "Country",
         "countryPlaceholder": "Choose a country",
         "rate": "Rate in %",
@@ -1944,12 +1945,18 @@
         "exempt": "Exempt from tax"
       },
       "status": { "upcoming": "Upcoming", "open": "Valid", "closed": "Closed" },
+      "replaces": {
+        "choose": "Choose a rate",
+        "option": "{rate} % ({from} to {to})",
+        "none": "Additional rate (replaces nothing)"
+      },
       "openEnded": "open-ended",
       "errors": {
         "country": "Please choose a country.",
         "rate": "The rate must be between 0 and 100 with at most 2 decimals.",
         "labelKey": "Please choose a type.",
         "validFrom": "Please enter a start date.",
+        "replaces": "Please state which rate the new one replaces, or that it is additional.",
         "validFromPast": "The start date must not be in the past.",
         "validTo": "Please enter an end date.",
         "validToBeforeFrom": "The end date must be after the rate starts.",

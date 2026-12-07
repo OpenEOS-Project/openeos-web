@@ -3476,6 +3476,7 @@
       "successorHint": "Der offene Satz desselben Landes und derselben Art endet am Beginn des neuen Satzes.",
       "empty": { "title": "Keine Steuersätze", "description": "Es sind noch keine Steuersätze angelegt." },
       "fields": {
+        "replaces": "Ersetzt",
         "country": "Land",
         "countryPlaceholder": "Land wählen",
         "rate": "Satz in %",
@@ -3493,12 +3494,18 @@
         "exempt": "Von der Steuer ausgenommen"
       },
       "status": { "upcoming": "Geplant", "open": "Gültig", "closed": "Beendet" },
+      "replaces": {
+        "choose": "Satz wählen",
+        "option": "{rate} % ({from} bis {to})",
+        "none": "Zusätzlicher Satz (ersetzt nichts)"
+      },
       "openEnded": "unbefristet",
       "errors": {
         "country": "Bitte ein Land wählen.",
         "rate": "Der Satz muss zwischen 0 und 100 liegen, mit höchstens 2 Nachkommastellen.",
         "labelKey": "Bitte eine Art wählen.",
         "validFrom": "Bitte ein Startdatum angeben.",
+        "replaces": "Bitte angeben, welchen Satz der neue ersetzt oder ob er zusätzlich gilt.",
         "validFromPast": "Das Startdatum darf nicht in der Vergangenheit liegen.",
         "validTo": "Bitte ein Enddatum angeben.",
         "validToBeforeFrom": "Das Enddatum muss nach dem Beginn des Satzes liegen.",

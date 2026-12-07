@@ -16,11 +16,13 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 
 import {
   ADMIN_TAX_LABEL_ORDER,
+  REPLACES_NONE,
   adminToday,
   buildCloseTaxRateBody,
   buildCreateTaxRateBody,
   canCloseTaxRate,
   groupTaxRatesByCountry,
+  taxRateSeries,
   taxRateStatus,
   type AdminTaxRate,
   type TaxRateStatus,
@@ -162,7 +164,7 @@ export function AdminTaxRatesContainer() {
       )}
 
       {dialog?.kind === 'create' && (
-        <CreateRateModal prefill={dialog.prefill} today={today} onClose={() => setDialog(null)} />
+        <CreateRateModal prefill={dialog.prefill} allRates={query.data ?? []} today={today} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'close' && (
         <CloseRateModal rate={dialog.rate} today={today} onClose={() => setDialog(null)} />
@@ -173,25 +175,35 @@ export function AdminTaxRatesContainer() {
 
 function CreateRateModal({
   prefill,
+  allRates,
   today,
   onClose,
 }: {
   prefill?: AdminTaxRate;
+  allRates: AdminTaxRate[];
   today: string;
   onClose: () => void;
 }) {
   const t = useTranslations('admin.taxRates');
   const tRoot = useTranslations();
+  const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
   const create = useCreateTaxRate();
   const [country, setCountry] = useState(prefill?.country ?? '');
   const [labelKey, setLabelKey] = useState<string>(prefill?.labelKey ?? 'standard');
   const [rateText, setRateText] = useState(prefill ? String(prefill.rate) : '');
   const [validFrom, setValidFrom] = useState('');
+  // Vorbelegt mit dem Satz, dessen Nachfolger angelegt wird.
+  const [replaces, setReplaces] = useState(prefill?.id ?? '');
   const [error, setError] = useState<string | null>(null);
 
+  const existing = taxRateSeries(allRates, country, labelKey);
+  const dayFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
+  const rateFormat = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  const day = (key: string) => dayFormat.format(parseDayKey(key));
+
   function submit() {
-    const result = buildCreateTaxRateBody({ country, rateText, labelKey, validFrom }, today);
+    const result = buildCreateTaxRateBody({ country, rateText, labelKey, validFrom, existing, replaces }, today);
     if (!result.ok) {
       setError(t(`errors.${result.error}`));
       return;
@@ -278,6 +290,35 @@ function CreateRateModal({
               style={{ maxWidth: 180 }}
             />
           </div>
+          {existing.length > 0 && (
+            <div className="auth-field">
+              <label className="auth-field__label" htmlFor="tax-rate-replaces">
+                {t('fields.replaces')}
+              </label>
+              <select
+                id="tax-rate-replaces"
+                className="select"
+                required
+                value={replaces === REPLACES_NONE || existing.some((r) => r.id === replaces) ? replaces : ''}
+                onChange={(e) => setReplaces(e.target.value)}
+                data-testid="tax-rate-replaces"
+              >
+                <option value="" disabled>
+                  {t('replaces.choose')}
+                </option>
+                {existing.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {t('replaces.option', {
+                      rate: rateFormat.format(r.rate),
+                      from: day(r.validFrom),
+                      to: r.validTo ? day(r.validTo) : t('openEnded'),
+                    })}
+                  </option>
+                ))}
+                <option value={REPLACES_NONE}>{t('replaces.none')}</option>
+              </select>
+            </div>
+          )}
           {error && (
             <p role="alert" style={{ fontSize: 13, color: 'var(--danger)', margin: 0 }}>
               {error}
