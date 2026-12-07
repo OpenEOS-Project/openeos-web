@@ -3937,7 +3937,10 @@
         "receipt_email_failed": "Beleg-Mail fehlgeschlagen",
         "hospitality_receipt_issued": "Bewirtungsbeleg {number} ausgestellt",
         "hospitality_receipt_output": "Bewirtungsbeleg ausgegeben",
-        "transferred": "Tisch übergeben von {from} an {to}"
+        "transferred": "Tisch übergeben von {from} an {to}",
+        "payment_total_mismatch": "Kartenzahlung mit abweichendem Betrag gebucht, zur Prüfung markiert",
+        "review_resolved": "Als geprüft markiert",
+        "payment_repeat_ignored": "Wiederholte Zahlung erkannt, nicht doppelt gebucht"
       },
       "optionWithout": "ohne {option}",
       "itemRefunded": "{count} erstattet",
@@ -4673,7 +4676,10 @@
         "receipt_email_failed": "Beleg-Mail fehlgeschlagen",
         "hospitality_receipt_issued": "Bewirtungsbeleg {number} ausgestellt",
         "hospitality_receipt_output": "Bewirtungsbeleg ausgegeben",
-        "transferred": "Tisch übergeben von {from} an {to}"
+        "transferred": "Tisch übergeben von {from} an {to}",
+        "payment_total_mismatch": "Kartenzahlung mit abweichendem Betrag gebucht, zur Prüfung markiert",
+        "review_resolved": "Als geprüft markiert",
+        "payment_repeat_ignored": "Wiederholte Zahlung erkannt, nicht doppelt gebucht"
       },
       "payments": "Zahlungen"
     },

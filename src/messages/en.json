@@ -3949,7 +3949,10 @@
         "receipt_email_failed": "Receipt e-mail failed",
         "hospitality_receipt_issued": "Hospitality receipt {number} issued",
         "hospitality_receipt_output": "Hospitality receipt handed out",
-        "transferred": "Table handed over from {from} to {to}"
+        "transferred": "Table handed over from {from} to {to}",
+        "payment_total_mismatch": "Card payment booked with a different amount, flagged for review",
+        "review_resolved": "Marked as reviewed",
+        "payment_repeat_ignored": "Repeated payment detected, not booked twice"
       },
       "optionWithout": "without {option}",
       "itemRefunded": "{count} refunded",
@@ -4685,7 +4688,10 @@
         "receipt_email_failed": "Receipt e-mail failed",
         "hospitality_receipt_issued": "Hospitality receipt {number} issued",
         "hospitality_receipt_output": "Hospitality receipt handed out",
-        "transferred": "Table handed over from {from} to {to}"
+        "transferred": "Table handed over from {from} to {to}",
+        "payment_total_mismatch": "Card payment booked with a different amount, flagged for review",
+        "review_resolved": "Marked as reviewed",
+        "payment_repeat_ignored": "Repeated payment detected, not booked twice"
       },
       "payments": "Payments"
     },

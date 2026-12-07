@@ -522,7 +522,8 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                         onBlur={field.onBlur}
                         invalid={!!errors.price}
                       />
-                      {errors.price && <span role="alert" className="auth-field__error">{errors.price.message}</span>}
+                      {/* invalid_type = unlesbare Eingabe (NaN); das meldet PriceInput selbst. */}
+                      {errors.price && errors.price.type !== 'invalid_type' && <span role="alert" className="auth-field__error">{errors.price.message}</span>}
                     </label>
                   )}
                 />

@@ -189,7 +189,8 @@ export function DiscountFormModal({ isOpen, organizationId, voucher, onClose }: 
                       onBlur={field.onBlur}
                       invalid={!!errors.amount}
                     />
-                    {errors.amount && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
+                    {/* invalid_type = unlesbare Eingabe (NaN); das meldet PriceInput selbst. */}
+                    {errors.amount && errors.amount.type !== 'invalid_type' && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
                   </label>
                 )}
               />
