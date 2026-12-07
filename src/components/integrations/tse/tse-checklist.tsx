@@ -24,7 +24,7 @@ interface TseChecklistProps {
 export function TseChecklist({ requirements, input, step, variant = 'full' }: TseChecklistProps) {
   const t = useTranslations('integrations.tse.setup');
   const locale = useLocale();
-  const { formatDate } = useLocaleFormat();
+  const { formatDate, formatDateTime } = useLocaleFormat();
   const compact = variant === 'compact';
   const event = input.events?.event ?? null;
 
@@ -50,6 +50,9 @@ export function TseChecklist({ requirements, input, step, variant = 'full' }: Ts
       case 'setup':
         if (compact || requirement.ok) return t('check.setup');
         if (step === 'creating') return t('check.setupCreating');
+        if (step === 'too_early' && input.events?.tooEarlyReason === 'cancellation_window' && input.events.availableAt) {
+          return t('check.setupFromCancellation', { date: formatDateTime(input.events.availableAt) });
+        }
         if (step === 'too_early' && input.events?.availableFrom) {
           return t('check.setupFrom', { date: formatDate(input.events.availableFrom) });
         }

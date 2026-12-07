@@ -237,7 +237,15 @@ export function OrganizationGeneralSection() {
               aber sofort und gehoert deshalb zu den Feldern. */}
           <SettingToggle
             label={t(isSwiss ? 'vatExempt.labelCh' : 'vatExempt.label')}
-            hint={t(isSwiss ? 'vatExempt.hintCh' : 'vatExempt.hint')}
+            hint={
+              /* Schweiz: eigener Text (MWST-Befreiung). § 19 UStG nur fuer
+                 deutsche Organisationen (und den Bestand ohne Land). */
+              isSwiss
+                ? t('vatExempt.hintCh')
+                : (currentOrganization.organization?.country ?? 'DE').toUpperCase() === 'DE'
+                  ? t('vatExempt.hint')
+                  : t('vatExempt.hintNeutral')
+            }
             checked={currentOrganization.organization?.settings?.vatExempt !== false}
             disabled={!isAdmin || updateVatExempt.isPending || vatTarget !== null}
             onChange={(checked) =>

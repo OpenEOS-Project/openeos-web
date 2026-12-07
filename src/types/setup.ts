@@ -13,6 +13,16 @@ export interface DeploymentInfo {
   billingEnabled: boolean;
   /** Duerfen mehrere Organisationen nebeneinander existieren? */
   multiTenant: boolean;
+  /**
+   * Nur eigene Installation: der Betreiber hat Bargeld ohne TSE mit
+   * `ALLOW_CASH_WITHOUT_TSE=true` freigegeben (§ 146a AO). Fehlt bei
+   * aelteren Servern.
+   */
+  allowCashWithoutTse?: boolean;
+  /** Dauerbetrieb (Veranstaltung ohne Ende) möglich — nur eigene Installation; fehlt bei älteren Servern. */
+  permanentEvents?: boolean;
+  /** Tageswechsel der Geschäftstage (`BUSINESS_DAY_START_HOUR`, Standard 6). */
+  businessDayStartHour?: number;
   /** Standard-Schranken dieser Installation (0 = unbegrenzt); fehlt bei aelteren Servern. */
   limits?: {
     organizationsPerUser: number;

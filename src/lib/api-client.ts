@@ -700,6 +700,33 @@ export const supportApi = {
   sendMessage: (orgId: string, body: string) =>
     apiClient.post<ApiResponse<import('@/types/support').SupportMessage>>(`/organizations/${orgId}/support/messages`, { body }),
 
+  /** Anfragen im Ticketsystem (Admins: alle der Organisation, sonst eigene). */
+  tickets: (orgId: string) =>
+    apiClient.get<ApiResponse<import('@/types/support').SupportTicketList>>(`/organizations/${orgId}/support/tickets`),
+
+  ticket: (orgId: string, ticketId: string) =>
+    apiClient.get<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+      `/organizations/${orgId}/support/tickets/${ticketId}`,
+    ),
+
+  createTicket: (orgId: string, input: import('@/types/support').CreateSupportTicketInput) =>
+    apiClient.post<ApiResponse<import('@/types/support').SupportTicketSummary>>(
+      `/organizations/${orgId}/support/tickets`,
+      input,
+    ),
+
+  replyToTicket: (orgId: string, ticketId: string, body: string) =>
+    apiClient.post<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+      `/organizations/${orgId}/support/tickets/${ticketId}/replies`,
+      { body },
+    ),
+
+  /** Anhang (auch Bilder im Text) mit Zugangstoken als Blob. */
+  ticketAttachment: (orgId: string, ticketId: string, articleId: string, attachmentId: number) =>
+    authorizedDownload(
+      `/organizations/${orgId}/support/tickets/${ticketId}/attachments/${articleId}/${attachmentId}`,
+    ),
+
   /** Notfall-Support (AGB 18.2): Rufnummer nur mit gebuchter Veranstaltung. */
   emergency: (orgId: string) =>
     apiClient.get<ApiResponse<import('@/types/support').EmergencySupportInfo>>(`/organizations/${orgId}/support/emergency`),
@@ -816,6 +843,18 @@ export const eventsApi = {
   list: (organizationId: string) =>
     apiClient.get<ApiResponse<import('@/types/event').Event[]>>(`/organizations/${organizationId}/events`),
 
+  /** Alle Veranstaltungen (die Liste oben liefert nur die erste Seite). */
+  listAll: async (organizationId: string) => {
+    const all: import('@/types/event').Event[] = [];
+    for (let page = 1; ; page++) {
+      const { data } = await apiClient.get<ApiResponse<import('@/types/event').Event[]>>(
+        `/organizations/${organizationId}/events?limit=500&page=${page}`
+      );
+      all.push(...data);
+      if (data.length < 500) return all;
+    }
+  },
+
   active: (organizationId: string) =>
     apiClient.get<ApiResponse<import('@/types/event').Event | null>>(`/organizations/${organizationId}/events/active`),
 
@@ -823,7 +862,7 @@ export const eventsApi = {
     apiClient.get<ApiResponse<import('@/types/event').Event>>(`/organizations/${organizationId}/events/${id}`),
 
   create: (organizationId: string, data: import('@/types/event').CreateEventData) =>
-    apiClient.post<ApiResponse<import('@/types/event').Event>>(`/organizations/${organizationId}/events`, data),
+    apiClient.post<ApiResponse<import('@/types/event').CreatedEvent>>(`/organizations/${organizationId}/events`, data),
 
   update: (organizationId: string, id: string, data: import('@/types/event').UpdateEventData) =>
     apiClient.patch<ApiResponse<import('@/types/event').Event>>(`/organizations/${organizationId}/events/${id}`, data),
@@ -876,16 +915,33 @@ export const eventsApi = {
       `/organizations/${organizationId}/events/${id}/billing/cancel`
     ),
 
-  copyProductsFrom: (
+  copyFrom: (
     organizationId: string,
     targetEventId: string,
     sourceEventId: string,
-    options?: { categoryIds?: string[]; productIds?: string[]; copyStock?: boolean }
+    data: import('@/types/event').CopyCatalogData
   ) =>
-    apiClient.post<ApiResponse<{ categoriesCopied: number; productsCopied: number }>>(
+    apiClient.post<ApiResponse<import('@/types/event').CatalogCopyResult>>(
       `/organizations/${organizationId}/events/${targetEventId}/copy-from/${sourceEventId}`,
-      options || {}
+      data
     ),
+
+  duplicate: (organizationId: string, id: string, data: import('@/types/event').DuplicateEventData) =>
+    apiClient.post<ApiResponse<import('@/types/event').DuplicateEventResult>>(
+      `/organizations/${organizationId}/events/${id}/duplicate`,
+      data
+    ),
+};
+
+// Demo-Veranstaltung mit Beispieldaten (eine je Organisation)
+export const demoEventApi = {
+  get: (organizationId: string) =>
+    apiClient.get<ApiResponse<import('@/types/event').Event | null>>(`/organizations/${organizationId}/demo-event`),
+
+  create: (organizationId: string) =>
+    apiClient.post<ApiResponse<import('@/types/event').DemoEventCreateResult>>(`/organizations/${organizationId}/demo-event`),
+
+  delete: (organizationId: string) => apiClient.delete(`/organizations/${organizationId}/demo-event`),
 };
 
 // Billing API (company lookup for "Kauf auf Rechnung")
@@ -993,6 +1049,9 @@ export const productsApi = {
 
   reorder: (eventId: string, items: { id: string; sortOrder: number }[]) =>
     apiClient.post(`/events/${eventId}/products/reorder`, { items }),
+
+  /** CSV im Format des Imports. */
+  exportCsv: (eventId: string) => authorizedDownload(`/events/${eventId}/products/export`),
 
   import: (eventId: string, data: { csv: string; mode: 'skip' | 'update' | 'create'; dryRun: boolean }) =>
     apiClient.post<ApiResponse<import('@/types/product').ProductImportResult>>(`/events/${eventId}/products/import`, data),
@@ -1576,6 +1635,9 @@ export const adminApi = {
   // Support Chat (Super-Admin inbox)
   getSupportThreads: () =>
     apiClient.get<ApiResponse<import('@/types/support').AdminSupportThread[]>>('/admin/support/threads'),
+
+  getSupportTickets: () =>
+    apiClient.get<ApiResponse<import('@/types/support').AdminSupportTickets>>('/admin/support/tickets'),
 
   getSupportMessages: (orgId: string) =>
     apiClient.get<ApiResponse<import('@/types/support').SupportMessage[]>>(`/admin/support/${orgId}/messages`),
@@ -2765,6 +2827,41 @@ export const dsfinvkApi = {
 };
 
 // Kassenbuch der ganzen Kasse (Verwaltung). Nur Admins.
+/** Kassenmeldung (§ 146a Abs. 4 AO) über ein Plugin, nur für Admins. */
+export const taxOfficeNotificationsApi = {
+  overview: (orgId: string, locale: string) =>
+    apiClient.get<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationsOverview>
+    >(`/organizations/${orgId}/tax-office-notifications?locale=${locale === 'en' ? 'en' : 'de'}`),
+  acknowledgeNotices: (orgId: string, items: { id: string; version: string }[]) =>
+    apiClient.post<ApiResponse<import('@/types/tax-office-notifications').ProviderNotice[]>>(
+      `/organizations/${orgId}/tax-office-notifications/notices/acknowledge`,
+      { items }
+    ),
+  setLegalForm: (orgId: string, legalForm: string) =>
+    apiClient.put<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationsOverview>
+    >(`/organizations/${orgId}/tax-office-notifications/legal-form`, { legalForm }),
+  validate: (orgId: string) =>
+    apiClient.post<ApiResponse<import('@/types/tax-office-notifications').ValidationResult>>(
+      `/organizations/${orgId}/tax-office-notifications/validate`
+    ),
+  retry: (orgId: string, notificationId: string) =>
+    apiClient.post<
+      ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationEntry>
+    >(`/organizations/${orgId}/tax-office-notifications/${notificationId}/retry`),
+  preview: (orgId: string, establishmentKey: string) =>
+    authorizedDownload(
+      `/organizations/${orgId}/tax-office-notifications/preview?establishment=${encodeURIComponent(establishmentKey)}`
+    ),
+  receipt: (orgId: string, notificationId: string) =>
+    authorizedDownload(`/organizations/${orgId}/tax-office-notifications/${notificationId}/receipt`),
+  adminList: () =>
+    apiClient.get<
+      ApiResponse<import('@/types/tax-office-notifications').AdminTaxOfficeNotifications>
+    >('/admin/tax-office-notifications'),
+};
+
 export const cashbookApi = {
   day: (organizationId: string, params: { date?: string; deviceId?: string } = {}) => {
     const query = new URLSearchParams();

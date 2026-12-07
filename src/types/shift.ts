@@ -1,5 +1,6 @@
 export type ShiftPlanStatus = 'draft' | 'published' | 'closed';
-export type ShiftRegistrationStatus = 'pending_email' | 'pending_approval' | 'confirmed' | 'rejected' | 'cancelled';
+export type ShiftRegistrationStatus =
+  'pending_email' | 'pending_approval' | 'confirmed' | 'rejected' | 'cancelled';
 
 export interface ShiftPlanSettings {
   requireApproval: boolean;

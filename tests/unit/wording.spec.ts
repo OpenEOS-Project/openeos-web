@@ -51,7 +51,9 @@ test.describe('0 % label per context', () => {
   });
 
   test('organizations without VAT (small business, § 19 UStG): 0 % is "tax-exempt" (key 6)', () => {
-    expect(labels('de').zero).toBe('0 % (steuerfrei, § 19 UStG)');
+    // Ohne deutsches Recht im Text: der Schlüssel gilt auch für andere Länder.
+    expect(labels('de').zero).toBe('0 % (steuerfrei, Kleinunternehmer)');
+    expect(labels('de').zero).not.toContain('UStG');
   });
 
   test('Swiss VAT-exempt 0 % never prints a rate', () => {

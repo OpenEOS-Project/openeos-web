@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { useIntlLocale } from '@/hooks/use-locale-format';
-import { Check, Mail } from 'lucide-react';
+import { Check, ExternalLink, Mail, Ticket } from 'lucide-react';
 
 import { adminApi } from '@/lib/api-client';
 import { ApiException } from '@/types/api';
@@ -105,6 +105,21 @@ export function FeedbackContainer() {
                 </time>
                 {/* Ohne Benachrichtigung hat die Zuschrift niemanden erreicht —
                     das muss man sehen, sonst bleibt sie unbeantwortet liegen. */}
+                {eintrag.ticket && (
+                  <span className="feedback-admin__ticket">
+                    <Ticket />
+                    {eintrag.ticket.number
+                      ? t('ticket', { number: eintrag.ticket.number })
+                      : eintrag.ticket.deliveryStatus === 'pending'
+                        ? t('ticketPending')
+                        : t('ticketMailed')}
+                    {eintrag.ticket.zammadUrl && (
+                      <a href={eintrag.ticket.zammadUrl} target="_blank" rel="noopener noreferrer" title={t('openInZammad')}>
+                        <ExternalLink />
+                      </a>
+                    )}
+                  </span>
+                )}
                 {!eintrag.notifiedAt && (
                   <span className="feedback-admin__warn" title={t('notNotifiedHint')}>
                     <Mail />

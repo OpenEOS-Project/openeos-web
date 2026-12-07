@@ -4,10 +4,17 @@ import { Rocket } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useAdminSendSupportMessage, useAdminSupportMessages, useAdminSupportThreads } from '@/hooks/use-support';
+import {
+  useAdminSendSupportMessage,
+  useAdminSupportMessages,
+  useAdminSupportThreads,
+  useAdminSupportTickets,
+} from '@/hooks/use-support';
 import { ListError, ListLoading } from '@/components/shared/list-states';
 import { toast } from '@/components/shared/toast';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+
+import { AdminSupportTicketsSection } from './admin-support-tickets';
 
 export function AdminSupportContainer() {
   const t = useTranslations('admin.support');
@@ -15,6 +22,9 @@ export function AdminSupportContainer() {
   const { formatChatTimestamp } = useLocaleFormat();
 
   const { data: threads, isLoading, isError, refetch } = useAdminSupportThreads();
+  // With the ticket system the chats are read-only history; answers go via Zammad.
+  const tickets = useAdminSupportTickets();
+  const ticketing = tickets.data?.ticketing === true;
   const [selectedOrgId, setSelectedOrgId] = useState<string | null>(null);
 
   const { data: messages } = useAdminSupportMessages(selectedOrgId ?? undefined);
@@ -59,7 +69,7 @@ export function AdminSupportContainer() {
     }
   };
 
-  return (
+  const chat = (
     <div className="support-layout">
       <div className="app-card support-threads">
         {!threads || threads.length === 0 ? (
@@ -118,29 +128,47 @@ export function AdminSupportContainer() {
               ))}
             </div>
 
-            <div className="chat-input-row">
-              <textarea
-                ref={textareaRef}
-                className="input chat-textarea"
-                rows={1}
-                placeholder={t('input.placeholder')}
-                value={draft}
-                maxLength={2000}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={handleKeyDown}
-              />
-              <button
-                type="button"
-                className="btn btn--primary"
-                disabled={!draft.trim() || sendMessage.isPending}
-                onClick={handleSend}
-              >
-                {t('input.send')}
-              </button>
-            </div>
+            {!ticketing && (
+              <div className="chat-input-row">
+                <textarea
+                  ref={textareaRef}
+                  className="input chat-textarea"
+                  rows={1}
+                  placeholder={t('input.placeholder')}
+                  value={draft}
+                  maxLength={2000}
+                  onChange={(e) => setDraft(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                />
+                <button
+                  type="button"
+                  className="btn btn--primary"
+                  disabled={!draft.trim() || sendMessage.isPending}
+                  onClick={handleSend}
+                >
+                  {t('input.send')}
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
+    </div>
+  );
+
+  if (!ticketing || !tickets.data) return chat;
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+      <AdminSupportTicketsSection data={tickets.data} />
+      {threads && threads.length > 0 && (
+        <section className="support-admin-section">
+          <div>
+            <h2>{t('tickets.legacyTitle')}</h2>
+            <p className="support-muted">{t('tickets.legacyHint')}</p>
+          </div>
+          {chat}
+        </section>
+      )}
     </div>
   );
 }

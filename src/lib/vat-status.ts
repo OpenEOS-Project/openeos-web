@@ -29,6 +29,16 @@ export function isVatStatusClosingError(error: unknown): boolean {
   return error instanceof ApiException && error.reason === VAT_STATUS_CLOSING_REASON;
 }
 
+/**
+ * Gelten die deutschen Kleinunternehmer-Grenzen (§ 19 UStG: 25.000 € im
+ * Vorjahr, 100.000 € im laufenden Jahr)? Nur für deutsche Organisationen —
+ * und für den Bestand ohne Land, der aus Deutschland stammt (wie der
+ * Hinweis am Schalter „Keine Umsatzsteuer“).
+ */
+export function smallBusinessLimitsApply(country: string | null | undefined): boolean {
+  return (country || 'DE').toUpperCase() === 'DE';
+}
+
 export interface SmallBusinessNotice {
   kind: 'approaching' | 'exceeded';
   /** Welche Grenze: 100.000 € im laufenden oder 25.000 € im Vorjahr. */
@@ -66,14 +76,18 @@ export interface VatDialogTextKeys {
   title: string;
   effect: string;
   confirm: string;
-  limits: string;
+  /** `null`: kein Hinweis auf Grenzen (Länder ohne geprüften Text). */
+  limits: string | null;
 }
 
 /**
  * Textschlüssel (unter `settings.organizationGeneral.vatStatus`) des
- * Steuerstatus-Dialogs je Land. Deutschland und alle anderen Länder: die
- * bisherigen Texte (7 % bzw. 19 %, Grenzen nach § 19 UStG). Schweiz: 8.1 %
- * bzw. 2.6 % MWST, ohne die deutschen Grenzen.
+ * Steuerstatus-Dialogs je Land:
+ * - Deutschland und Bestand ohne Land: 7 % bzw. 19 %, Grenzen nach § 19 UStG.
+ * - Schweiz: 8.1 % bzw. 2.6 % MWST, ohne die deutschen Grenzen.
+ * - Andere Länder: neutral, ohne Sätze und ohne Grenzen. Die Sätze des
+ *   Landes liefert die API nur für umsatzsteuerpflichtige Organisationen
+ *   (`GET …/tax-rates`), der Wechsel dorthin startet aber als Kleinunternehmer.
  */
 export function vatDialogTextKeys(
   direction: 'toLiable' | 'toExempt',
@@ -87,10 +101,11 @@ export function vatDialogTextKeys(
       limits: 'limitsCh',
     };
   }
+  const germany = smallBusinessLimitsApply((country ?? '').trim());
   return {
     title: `${direction}.title`,
-    effect: `${direction}.effect`,
+    effect: direction === 'toLiable' && !germany ? 'toLiable.effectNeutral' : `${direction}.effect`,
     confirm: `${direction}.confirm`,
-    limits: 'limits',
+    limits: germany ? 'limits' : null,
   };
 }

@@ -4,7 +4,13 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 
 import type { TaxRateOption } from '@/lib/money/types';
-import { defaultProductTaxRate, pfandSendsVatRate, productRateOptions } from '@/lib/tax-rate-options';
+import {
+  defaultPfandVatRate,
+  defaultProductTaxRate,
+  pfandRateOptions,
+  pfandSendsVatRate,
+  productRateOptions,
+} from '@/lib/tax-rate-options';
 import { tokenFormErrorKey, tokenKindTextKeys } from '@/lib/token-admin';
 
 type Messages = Record<string, unknown>;
@@ -59,6 +65,89 @@ test.describe('defaultProductTaxRate', () => {
     ];
     expect(defaultProductTaxRate('DE', list)).toBe(0);
     expect(defaultProductTaxRate(undefined, list)).toBe(0);
+  });
+});
+
+/*
+ * Sätze der API (`GET …/tax-rates`), wie sie openeos-api für eine
+ * umsatzsteuerpflichtige Organisation liefert: Regelsatz, ermäßigte Sätze
+ * absteigend, 0 zuletzt. Die Liste selbst prüft die API (Tabelle tax_rates).
+ */
+const DE: TaxRateOption[] = [
+  { rate: 19, labelKey: 'standard' },
+  { rate: 7, labelKey: 'reduced' },
+  { rate: 0, labelKey: 'zeroNotTaxable' },
+];
+const BE: TaxRateOption[] = [
+  { rate: 21, labelKey: 'standard' },
+  { rate: 12, labelKey: 'reduced' },
+  { rate: 6, labelKey: 'reduced' },
+  { rate: 0, labelKey: 'zeroNotTaxable' },
+];
+const FI: TaxRateOption[] = [
+  { rate: 25.5, labelKey: 'standard' },
+  { rate: 13.5, labelKey: 'reduced' },
+  { rate: 0, labelKey: 'zeroNotTaxable' },
+];
+
+test.describe('several reduced rates (BE, FR, HU, SE, SK)', () => {
+  test('product choices keep every reduced rate in API order', () => {
+    expect(productRateOptions(BE).map((o) => o.rate)).toEqual([21, 12, 6, 0]);
+    expect(productRateOptions(BE).filter((o) => o.labelKey === 'reduced')).toHaveLength(2);
+  });
+
+  test('rate labels print the rate, locale-formatted, so two reduced rates stay distinct', () => {
+    for (const lang of ['de', 'en'] as const) {
+      for (const tree of ['products.form.taxRate', 'pfand.form.vatRateOptions']) {
+        for (const key of ['standard', 'reduced']) {
+          expect(read(messages(lang), `${tree}.${key}`), `${lang} ${tree}.${key}`).toContain('{rate, number}');
+        }
+      }
+    }
+  });
+});
+
+test.describe('pfandRateOptions', () => {
+  test('offers the API rates of the country; 0 % is always "not taxable" for deposits', () => {
+    expect(pfandRateOptions(DE, null)).toEqual([
+      { rate: 19, labelKey: 'standard' },
+      { rate: 7, labelKey: 'reduced' },
+      { rate: 0, labelKey: 'zero' },
+    ]);
+    expect(pfandRateOptions(BE, null).map((o) => o.rate)).toEqual([21, 12, 6, 0]);
+    expect(pfandRateOptions(FI, null).map((o) => o.rate)).toEqual([25.5, 13.5, 0]);
+  });
+
+  test('unknown country (API: only 0 %) offers only 0', () => {
+    expect(pfandRateOptions([{ rate: 0, labelKey: 'zero' }], null)).toEqual([{ rate: 0, labelKey: 'zero' }]);
+  });
+
+  test('a special rate has no deposit label and shows as a number', () => {
+    expect(pfandRateOptions([{ rate: 3.8, labelKey: 'special' }], null)).toEqual([{ rate: 3.8, labelKey: null }]);
+  });
+
+  test('keeps a stored rate the list no longer has, without a label', () => {
+    expect(pfandRateOptions(DE, 16)).toEqual([...pfandRateOptions(DE, null), { rate: 16, labelKey: null }]);
+    expect(pfandRateOptions(DE, 19)).toEqual(pfandRateOptions(DE, null));
+    // Kleinunternehmer beim Ändern: keine API-Sätze, nur der gespeicherte.
+    expect(pfandRateOptions([], 19)).toEqual([{ rate: 19, labelKey: null }]);
+    expect(pfandRateOptions([], null)).toEqual([]);
+  });
+
+  test('default is the standard rate from the API, otherwise 0 (like the API)', () => {
+    expect(defaultPfandVatRate(DE)).toBe(19);
+    expect(defaultPfandVatRate(FI)).toBe(25.5);
+    expect(defaultPfandVatRate([{ rate: 0, labelKey: 'zero' }])).toBe(0);
+    expect(defaultPfandVatRate([])).toBe(0);
+  });
+
+  test('pfand labels exist in both languages', () => {
+    for (const lang of ['de', 'en'] as const) {
+      for (const key of ['standard', 'reduced', 'zero']) {
+        expect(read(messages(lang), `pfand.form.vatRateOptions.${key}`), `${lang} ${key}`).toBeTruthy();
+      }
+      expect(read(messages(lang), 'pfand.form.vatRateCountryDefault'), lang).toBeTruthy();
+    }
   });
 });
 

@@ -123,7 +123,10 @@ export function tokenValue(type: Pick<TokenType, 'value'>): number {
 
 /** Wert der Marken in Cent (exakt). */
 export function tokensValueCents(types: TokenType[], counts: Record<string, number>): number {
-  return types.reduce((sum, t) => sum + Math.round(tokenValue(t) * 100) * Math.max(0, counts[t.id] || 0), 0);
+  return types.reduce(
+    (sum, t) => sum + Math.round(tokenValue(t) * 100) * Math.max(0, counts[t.id] || 0),
+    0
+  );
 }
 
 /** Marken mit Anzahl > 0 für die API. */

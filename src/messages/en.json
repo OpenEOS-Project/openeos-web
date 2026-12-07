@@ -527,8 +527,10 @@
       "period": {
         "today": "today",
         "week": "last 7 days",
-        "event": "event"
-      }
+        "event": "event",
+        "month": "this month"
+      },
+      "month": "Month"
     },
     "tile": {
       "move": "Move {label}",
@@ -574,7 +576,7 @@
     "settings": "Settings",
     "pos": "POS",
     "members": "Members",
-    "shifts": "Shift Plans",
+    "shifts": "Shift plans",
     "users": "Users",
     "admin": "Admin",
     "productionStations": "Stations",
@@ -599,7 +601,20 @@
     "legalElster": "ELSTER details",
     "legalShop": "Shop legal texts",
     "waiters": "Servers",
-    "adminLegal": "Legal texts"
+    "adminLegal": "Legal texts",
+    "shiftPlan": "Shift plans",
+    "help": "Help & support",
+    "docs": "Documentation",
+    "personalSettings": "Personal settings",
+    "catalogTabs": "Products and categories",
+    "groups": {
+      "event": "Event",
+      "till": "Till & devices",
+      "payments": "Payments",
+      "organization": "Organization"
+    },
+    "legalKassenmeldung": "Tax office notification",
+    "adminKassenmeldung": "Tax office notifications"
   },
   "settings": {
     "title": "Settings",
@@ -778,17 +793,19 @@
         "label": "No VAT",
         "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen.",
         "labelCh": "No VAT",
-        "hintCh": "For organizations exempt from VAT. When on, products carry 0 % and there is no choice."
+        "hintCh": "For organizations exempt from VAT. When on, products carry 0 % and there is no choice.",
+        "hintNeutral": "For organizations that don't charge VAT (e.g. small business exemption). When on, products carry 0% and no rate can be chosen."
       },
       "vatStatus": {
         "toLiable": {
           "title": "Liable for VAT from now on?",
           "effect": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with 7 % or 19 % – check the VAT rates of your products afterwards.",
+          "effectNeutral": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with the VAT rates of your products – check them afterwards.",
           "confirm": "Create closing and switch"
         },
         "toExempt": {
           "title": "Small business again?",
-          "effect": "All bookings up to now stay booked with 7 % or 19 %. From now on OpenEOS books tax-free as a small business (key 6), without VAT on the receipt.",
+          "effect": "All bookings up to now stay booked with their previous VAT rates. From now on OpenEOS books tax-free as a small business (key 6), without VAT on the receipt.",
           "confirm": "Create closing and switch"
         },
         "closingFirst": "Your till has a Cloud TSE. OpenEOS therefore first creates a cash register closing so that all previous transactions are closed with the old tax status.",
@@ -918,7 +935,7 @@
       "testMode": {
         "title": "Test mode",
         "activeTitle": "Test mode active – no SumUp card payments",
-        "text": "While an event is in test mode, the till does not start real SumUp card payments: the payment method is grayed out at the till and the server refuses card reader payments. Cash and manual card bookings keep working; refunds of test orders are only booked."
+        "text": "While an event is in test mode, the till does not start real SumUp card payments, and the server refuses card reader payments. At the till you take test orders with “Cash (test)” or “Card (test)” – no real money moves. Refunds of test orders are only booked."
       }
     },
     "organizationNotifications": {
@@ -1444,12 +1461,12 @@
       "tab": "Tax details",
       "title": "Tax details",
       "description": "Used for cash register closings and the DSFinV-K export.",
-      "tseHint": "For the cloud TSE (DSFinV-K export) you need a tax number or VAT ID and the address (tab “Contact”).",
+      "tseHint": "For the cloud TSE (DSFinV-K export) you need the tax number – the VAT ID does not replace it there – and the address (tab “Contact”).",
       "legalName": "Official name",
       "legalNameHint": "As registered with the tax office or the register of associations. Leave empty if it matches the organization name.",
       "taxNumber": "Tax number",
       "taxNumberPlaceholder": "e.g. 12/345/67890",
-      "taxNumberInvalid": "Please enter a valid tax number (10–13 digits, e.g. 12/345/67890).",
+      "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice (e.g. 12/345/67890) or 13 digits in ELSTER format.",
       "vatId": "VAT ID",
       "vatIdPlaceholder": "e.g. DE123456789",
       "vatIdInvalid": "Please enter a valid VAT ID: two letters followed by digits, e.g. DE123456789.",
@@ -1460,7 +1477,40 @@
       "save": "Save changes",
       "saving": "Saving …",
       "saved": "Tax details saved.",
-      "saveFailed": "The tax details could not be saved."
+      "saveFailed": "The tax details could not be saved.",
+      "taxNumberHint": "For the Cloud-TSE and the tax office notification you need the tax number – the VAT ID does not replace it there.",
+      "taxState": "Federal state of the tax office",
+      "taxStatePlaceholder": "Please choose",
+      "taxStateRequired": "Choose the state – the tax number is structured differently in every state.",
+      "taxStateMismatch": "The tax number does not match this state – please check both.",
+      "taxElster": "13-digit for ELSTER: {number} · tax office number {office}",
+      "wIdNr": "W-IdNr. (optional)",
+      "wIdNrPlaceholder": "e.g. DE123456789-00001",
+      "wIdNrHint": "Business identification number, once your club has one.",
+      "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+      "mandate": {
+        "title": "Tax office notification",
+        "status": {
+          "none": "no mandate",
+          "granted": "mandate granted",
+          "revoked": "revoked"
+        },
+        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
+        "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
+        "revokedText": "You revoked the mandate. Until you grant it again, OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification. Your next purchase with Cloud-TSE asks for the mandate again.",
+        "grantedBy": "Granted by {email} on {date}",
+        "revokedBy": "Revoked by {email} on {date}",
+        "grant": "Grant mandate",
+        "confirmGrant": "Confirm and grant",
+        "revoke": "Revoke mandate",
+        "revokeConfirmText": "Until you grant the mandate again, OpenEOS does not submit the notification – you report yourself. Your next purchase with Cloud-TSE asks for the mandate again. Really revoke?",
+        "confirmRevoke": "Revoke",
+        "cancel": "Cancel",
+        "granted": "Mandate granted.",
+        "revoked": "Mandate revoked.",
+        "failed": "That did not work.",
+        "docs": "More about the tax office notification"
+      }
     },
     "organizationReadOnly": "Only admins of your organization can change these details. They are shown here for reference.",
     "organizationId": {
@@ -1555,14 +1605,40 @@
       "input": {
         "placeholder": "Write a reply…",
         "send": "Send"
+      },
+      "tickets": {
+        "title": "Tickets (Zammad)",
+        "description": "Requests from the app and the website become tickets in Zammad – replies are written there. This list shows which ticket belongs to which organization.",
+        "outboxPending": "{count, plural, one {# message is} other {# messages are}} waiting for delivery to Zammad.",
+        "outboxUndelivered": "{count, plural, one {# message went} other {# messages went}} out by email instead of Zammad (or not at all – see the log).",
+        "empty": "No tickets yet.",
+        "website": "Website",
+        "openInZammad": "Open in Zammad",
+        "columns": {
+          "ticket": "Ticket",
+          "organization": "Organization",
+          "status": "Status",
+          "updated": "Updated"
+        },
+        "legacyTitle": "Earlier support chats",
+        "legacyHint": "Read-only. Reply in Zammad."
       }
     },
     "reports": {
       "title": "Content reports",
       "description": "Reports via “Report content” from shops and helper pages (Digital Services Act): review, decide, give reasons.",
       "filterLabel": "Status",
-      "filter": { "open": "Open", "in_review": "In review", "closed": "Closed", "all": "All" },
-      "status": { "open": "Open", "in_review": "In review", "closed": "Closed" },
+      "filter": {
+        "open": "Open",
+        "in_review": "In review",
+        "closed": "Closed",
+        "all": "All"
+      },
+      "status": {
+        "open": "Open",
+        "in_review": "In review",
+        "closed": "Closed"
+      },
       "target": {
         "shop": "Shop “{event}” of {organization}",
         "helper_page": "Helper page “{plan}” of {organization}",
@@ -1636,7 +1712,11 @@
       "notNotified": "not delivered",
       "notNotifiedHint": "No notification went out — check the recipient address in settings.",
       "forbidden": "Your account is not permitted to see this. Messages are for platform administrators only.",
-      "error": "The messages could not be loaded. Please try again later."
+      "error": "The messages could not be loaded. Please try again later.",
+      "ticket": "Ticket #{number}",
+      "ticketPending": "Ticket being delivered",
+      "ticketMailed": "forwarded by email",
+      "openInZammad": "Open in Zammad"
     },
     "events": {
       "title": "Events & billing",
@@ -1730,6 +1810,7 @@
         },
         "ordersWarning": "This event has {count, plural, one {# real order} other {# real orders}}. They stay unchanged, as do the activation and the status — the refund is a goodwill gesture.",
         "deadlinePassed": "The deadline for free cancellation ({deadline}) has passed; it does not apply to you.",
+        "tseWillBeDeactivated": "The organization's cloud TSE will then be switched off (final export first) because no other paid event needs it.",
         "amountLabel": "Amount",
         "modeFull": "Everything refundable ({amount})",
         "modePartial": "Partial amount",
@@ -1921,6 +2002,8 @@
       "postponedBefore": "{count, plural, one {postponed once} other {postponed # times}}",
       "keptBooked": "stays active in {month} – {events} booked, no new activation",
       "keptRunning": "stays active in {month} – {events} runs past the month end",
+      "keptWindow": "stays active until {events} in {month} (in {monthsAhead, plural, one {# month} other {# months}}) – {idle} without an event, cheaper than a new TSE",
+      "keptWindowCost": "{count, plural, one {Idle month} other {Idle months}} – OpenEOS bears the cost",
       "keptDecided": "decided",
       "keptForecast": "forecast",
       "expected": "expected {date}",
@@ -2105,7 +2188,21 @@
         "openingHoursHint": "An end time before the start time means the shop stays open past midnight. Days without a checkmark stay closed. In test mode the shop is reachable regardless of the opening hours. Before sales start the shop only takes orders with pre-sale, after the event ends not at all.",
         "serviceFee": "Service fee",
         "serviceFeeUnit": "{currency} per order",
-        "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee."
+        "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee.",
+        "weekly": {
+          "title": "Opening hours per weekday",
+          "hint": "Applies every week and rolls forward automatically. With no day ticked, the shop is open around the clock while the event is running.",
+          "dayOpen": "Open on {day}",
+          "days": {
+            "mon": "Mon",
+            "tue": "Tue",
+            "wed": "Wed",
+            "thu": "Thu",
+            "fri": "Fri",
+            "sat": "Sat",
+            "sun": "Sun"
+          }
+        }
       },
       "tables": {
         "allAreas": "All areas",
@@ -2135,6 +2232,29 @@
         "presaleHint": "The shop takes real orders before the event – until sales start. Without pre-sale the shop opens with the event.",
         "datesLocked": "Sales have started: the start is fixed and you can only bring the end forward. If you need to move the event, contact support.",
         "datesEnded": "The event has ended and its dates are fixed. You can still settle and refund open orders."
+      },
+      "venue": {
+        "question": "Does the event take place at the club's address?",
+        "home": "Yes",
+        "elsewhere": "No, somewhere else",
+        "name": "Name of the venue",
+        "street": "Street and number",
+        "zip": "Postcode",
+        "city": "City",
+        "incomplete": "Please enter name, street, postcode and city of the venue.",
+        "hint": "For the tax office notification (business premises of the register). Without it, your organization's address applies."
+      },
+      "schedule": {
+        "label": "Type",
+        "period": "Time period",
+        "permanent": "Permanent operation",
+        "periodHint": "Festival, tournament, market: start and end are fixed.",
+        "permanentHint": "Club house, kiosk, canteen: runs without an end and sells every day. A new business day starts daily at {time} – daily closing, cash book and reports work per business day.",
+        "since": "Running since",
+        "endedOn": "Permanent operation ended – last business day {date}.",
+        "reopen": "Reopen",
+        "reopenPending": "Will be reopened (without an end) when you save.",
+        "switchToPeriod": "Switching to a period needs an end date."
       }
     },
     "status": {
@@ -2150,12 +2270,15 @@
       "deactivate": "Deactivate",
       "testMode": "Test Mode",
       "openShop": "Open shop",
-      "unlock": "Activation"
+      "unlock": "Activation",
+      "duplicate": "Duplicate event",
+      "useAsTemplate": "Use as template"
     },
     "deleteConfirm": {
       "title": "Delete Event",
       "message": "Are you sure you want to delete this event? This action cannot be undone.",
-      "confirm": "Delete"
+      "confirm": "Delete",
+      "demoMessage": "The demo event will be deleted for good, with all test orders, servers, tables and the helper plan."
     },
     "notifications": {
       "created": "Event created successfully",
@@ -2236,14 +2359,40 @@
         "missing": {
           "legalName": "legal name",
           "address": "billing address",
-          "tax": "tax number or VAT ID"
+          "tax": "tax number or VAT ID",
+          "taxNumber": "tax number",
+          "taxState": "federal state of the tax number",
+          "mandate": "mandate to submit to the tax office"
         },
         "errors": {
           "required": "Please fill in.",
           "taxRequired": "Please enter the tax number or the VAT ID.",
-          "taxNumberInvalid": "Please enter a valid tax number (10–13 digits).",
-          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789."
-        }
+          "taxNumberInvalid": "Please enter a valid tax number: 10 or 11 digits as on the notice, or 13 digits in ELSTER format.",
+          "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789.",
+          "taxNumberRequired": "Please enter your club's tax number.",
+          "stateRequired": "Please choose the federal state of your tax office.",
+          "stateMismatch": "The tax number does not match this state – please check both.",
+          "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
+          "mandateRequired": "Please confirm the mandate to submit."
+        },
+        "textWithNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE and the tax office notification, the tax number. We keep the details for future purchases.",
+        "taxTitleNotification": "Tax details",
+        "taxHintNotification": "Your club's tax number (from the tax office, e.g. on the exemption notice) is the key of the tax office notification – the VAT ID does not replace it. The Cloud-TSE also writes it into every cash register closing.",
+        "taxState": "Federal state of the tax office",
+        "taxStatePlaceholder": "Please choose",
+        "taxStateHint": "Needed because the tax number is structured differently in every state. With the 13-digit number it follows automatically.",
+        "taxElster": "{state} · 13-digit for ELSTER: {number}",
+        "wIdNr": "W-IdNr. (optional)",
+        "wIdNrPlaceholder": "e.g. DE123456789-00001",
+        "venueQuestion": "Does the event take place at the club's address?",
+        "venueElsewhere": "No, somewhere else",
+        "venueName": "Name of the venue",
+        "venueNamePlaceholder": "e.g. Lakeside fairground",
+        "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
+        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and OpenEOS submits the tax office notification for you.",
+        "mandateDocs": "More about the tax office notification",
+        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
+        "venueHomePlain": "Yes"
       },
       "summary": {
         "title": "Your booking",
@@ -2262,6 +2411,11 @@
         "total": "Total",
         "noVat": "Prices without VAT pursuant to § 19 UStG",
         "terms": "Our <agb>terms and conditions</agb> apply."
+      },
+      "venue": {
+        "label": "Venue:",
+        "home": "at the club's address",
+        "change": "Change"
       }
     },
     "count": "{count, plural, =0 {No events} =1 {1 event} other {# events}}",
@@ -2299,6 +2453,7 @@
         "consequencesTitle": "What happens next",
         "consequenceTestMode": "The event is no longer activated and continues in test mode. Your setup stays.",
         "consequenceReactivate": "You can activate it again later; the price is then recalculated.",
+        "consequenceTse": "The cloud TSE will be switched off because no other paid event needs it. OpenEOS collects the final export first; a new TSE is created automatically for your next event.",
         "consequenceEmail": "A confirmation goes to {email}.",
         "back": "Back",
         "submit": "Cancel now",
@@ -2340,6 +2495,46 @@
         "plannedPresale": "Starts on {date} at {time} · shop pre-sale is running",
         "active": "Sales until {date}, {time}",
         "ended": "Ended on {date} at {time} – you can still settle open orders"
+      }
+    },
+    "copyFrom": {
+      "line": "Menu, categories and stations are taken over from “{name}”.",
+      "lineNone": "The event starts without a menu, categories and stations.",
+      "label": "Take over from",
+      "none": "Take over nothing",
+      "created": "Taken over from “{name}”: {products} products, {categories} categories, {stations} stations."
+    },
+    "duplicate": {
+      "title": "Duplicate event",
+      "suffix": "copy",
+      "intro": "Taken over from “{name}”:",
+      "itemCatalog": "Categories, products and stations",
+      "itemSettings": "Settings: checkout mode, tables, lead time, shop including its opening days",
+      "itemShifts": "Shift plans as drafts, without sign-ups – dates moved accordingly",
+      "itemStaff": "Servers and tokens that belong only to this event – servers get new PINs",
+      "never": "Activation, TSE, orders and settlements stay with the old event.",
+      "copyStock": "Take over product stock",
+      "submit": "Duplicate",
+      "success": "“{name}” created: {products} products, {plans, plural, one {one shift plan} other {# shift plans}}.",
+      "skippedShiftPlans": "Shift plans were not taken over – you don’t have the “Shift plans” permission.",
+      "skippedWaiters": "Servers were not taken over – you don’t have the “Servers” permission."
+    },
+    "permanent": {
+      "badge": "Permanent operation",
+      "since": "since {date}",
+      "ended": "{start} – {end}",
+      "hint": "Day changes at {time}",
+      "end": {
+        "action": "End permanent operation",
+        "title": "End permanent operation",
+        "description": "“{name}” gets an end date. After the last business day the till still accepts orders for {grace} hours, then no new ones – you can still settle open tables. You can reopen it later.",
+        "lastDay": "Last business day",
+        "confirm": "End",
+        "success": "Permanent operation ended – last business day {date}."
+      },
+      "reopen": {
+        "action": "Reopen permanent operation",
+        "success": "Permanent operation is running again."
       }
     }
   },
@@ -2496,8 +2691,8 @@
       },
       "taxRate": {
         "label": "VAT",
-        "standard": "{rate}% (standard)",
-        "reduced": "{rate}% (reduced)",
+        "standard": "{rate, number}% (standard)",
+        "reduced": "{rate, number}% (reduced)",
         "zero": "0% (tax-exempt, small business)",
         "exemptHint": "This organization does not charge VAT. Change it in the organization settings.",
         "zeroNotTaxable": "0% (not taxable)",
@@ -2567,7 +2762,7 @@
       },
       "columnHint": {
         "title": "Column reference",
-        "body": "category, name, description, price, pfand, icon – Required: category, name, price. ingredients: separated by | (e.g. Lettuce | Tomato). choices: group with options (e.g. Sauce: Ketchup | Mayonnaise). extras: add-on with surcharge (e.g. Extra Cheese +0.50)."
+        "body": "category, name, description, price, pfand, icon – Required: category, name, price. ingredients: separated by | (e.g. Lettuce | Tomato). choices: group with options (e.g. Sauce: Ketchup | Mayonnaise). extras: add-on with surcharge (e.g. Extra Cheese +0.50). taxRate: VAT rate in percent. A ? after the group name makes a choice optional, * marks the preselected option, surcharges also work in choices. Separate several extra groups with || (e.g. Sauces: Mayo | Mustard || Side!: Fries), ! = required. A CSV export can be imported again unchanged."
       },
       "fatalError": "Fatal error:",
       "summary": {
@@ -2738,6 +2933,25 @@
       "clear": "Show all products",
       "emptyTitle": "No products in this category",
       "emptyText": "The category is empty – you can delete it now."
+    },
+    "copyFrom": {
+      "trigger": "Take over from event",
+      "title": "Take over from event",
+      "source": "Event",
+      "noSources": "There is no other event yet.",
+      "emptySource": "This event has no categories or products.",
+      "selectAll": "Select all",
+      "emptyCategory": "no products",
+      "includeDuplicates": "Take over duplicates anyway",
+      "hint": "Categories with the same name are merged, existing products are skipped. The products’ stations come along, stock does not.",
+      "submit": "{count, plural, one {Take over one product} other {Take over # products}}",
+      "result": "{copied} taken over",
+      "resultSkipped": "{copied} taken over, {skipped} skipped (already exist)",
+      "resultDetails": "Categories: {categories} new, {categoriesMerged} merged. Stations: {stations} new, {stationsMerged} merged."
+    },
+    "export": {
+      "trigger": "Export as CSV",
+      "filename": "products.csv"
     }
   },
   "productionStations": {
@@ -2946,11 +3160,12 @@
       "isActive": "Active",
       "isActiveHint": "Only active deposit types can be used at the till.",
       "vatRate": "VAT rate",
-      "vatRateHint": "VAT rate of the drinks/goods this deposit belongs to – usually 19 %.",
+      "vatRateHint": "VAT rate of the drinks/goods this deposit belongs to – usually the standard rate.",
       "vatRateExemptHint": "Your organization does not charge VAT – receipts show no VAT. You can change this in the organization settings.",
+      "vatRateCountryDefault": "Standard rate of the country",
       "vatRateOptions": {
-        "standard": "{rate}% (standard rate)",
-        "reduced": "{rate}% (reduced rate)",
+        "standard": "{rate, number}% (standard rate)",
+        "reduced": "{rate, number}% (reduced rate)",
         "zero": "0% (not taxable)"
       }
     },
@@ -3175,7 +3390,68 @@
     },
     "emergency": {
       "title": "Emergency support on your event day:",
-      "text": "Only for critical problems during your booked event, e.g. the till fails. Otherwise please use the support chat or e-mail."
+      "text": "Only for critical problems during your booked event, e.g. the till fails. Otherwise please send a request here in support or by e-mail."
+    },
+    "tickets": {
+      "newRequest": "New request",
+      "scopeOrganization": "You see all requests of your organization.",
+      "scopeOwn": "You see your own requests. Admins see all requests of the organization.",
+      "sections": {
+        "open": "Open ({count})",
+        "done": "Done ({count})",
+        "earlier": "Earlier"
+      },
+      "empty": {
+        "title": "No requests yet",
+        "description": "Ask your first question – we reply here and by email."
+      },
+      "status": {
+        "new": "Received",
+        "open": "In progress",
+        "pending": "Awaiting reply",
+        "closed": "Done"
+      },
+      "delivery": {
+        "pending": "Being delivered",
+        "mailed": "Forwarded by email"
+      },
+      "updated": "Updated {time}",
+      "createdBy": "by {name}",
+      "back": "Overview",
+      "select": {
+        "title": "Select a request",
+        "description": "Or ask us something new."
+      },
+      "legacyChat": {
+        "title": "Earlier support chat",
+        "meta": "{count, plural, one {# message} other {# messages}} · read-only",
+        "hint": "History from the earlier support chat. Please ask new questions as a new request."
+      },
+      "form": {
+        "title": "New request",
+        "subject": "Subject (optional)",
+        "subjectPlaceholder": "What is it about?",
+        "message": "Your message",
+        "messagePlaceholder": "What did you want to do, and what happened instead?",
+        "hint": "Helpful: what you wanted to do, what happened instead, on which device and roughly when. We reply here and by email to {email}.",
+        "submit": "Send request",
+        "cancel": "Cancel",
+        "sent": "Request sent",
+        "queued": "Request saved – it will be delivered as soon as our ticket system is reachable."
+      },
+      "conversation": {
+        "you": "You",
+        "support": "OpenEOS Support",
+        "viaEmail": "by email",
+        "pendingMessage": "being delivered",
+        "mailedMessage": "forwarded by email",
+        "historyUnavailable": "The history is not available right now. Your messages are not lost.",
+        "replyPlaceholder": "Write a reply…",
+        "send": "Send",
+        "reopenHint": "This request is done. Replying reopens it.",
+        "attachmentFailed": "The attachment could not be loaded.",
+        "organization": "Your organization"
+      }
     }
   },
   "members": {
@@ -3205,7 +3481,7 @@
       "events": "Events",
       "devices": "Devices",
       "members": "Members",
-      "shiftPlans": "Shift Plans",
+      "shiftPlans": "Shift plans",
       "discounts": "Discount Vouchers",
       "pfand": "Deposit (Pfand)",
       "adminHint": "Administrators automatically have access to all modules.",
@@ -3974,10 +4250,12 @@
       "testHint": "Test mode · no money",
       "testTitle": "Test payment – no real money",
       "testCashText": "Simulated: the change calculator helps you practise, the cash drawer stays closed. None of this is in the cash book or the settlement – everything is deleted when you activate the event.",
+      "testDemoText": "Demo event – everything is just for trying out, nothing is billed. The change calculator helps you practise, the cash drawer stays closed.",
       "testComplete": "Complete test payment",
       "testCardBook": "Book test payment · {amount}",
       "testCardTitle": "Card (test)",
-      "testCardText": "Simulates {amount} by card – no reader, no real charge. The test payment is deleted when you activate the event."
+      "testCardText": "Simulates {amount} by card – no reader, no real charge. The test payment is deleted when you activate the event.",
+      "testCardDemoText": "Demo event – everything is just for trying out, nothing is billed. Simulates {amount} by card, no reader and no real charge."
     },
     "done": {
       "change": "Change {amount}",
@@ -4223,7 +4501,9 @@
       "receiptNote": "Tokens (multi-purpose voucher, not taxable) are not change.",
       "noPrinter": "No receipt printer for this till",
       "done": "Done"
-    }
+    },
+    "demoMode": "Demo event in test mode – sample data, sales don't count",
+    "demoModeShort": "Demo – sales don't count"
   },
   "orders": {
     "title": "Orders",
@@ -4610,7 +4890,10 @@
       "done": "Done",
       "markReadyError": "Item not marked as ready",
       "markReadyErrorHint": "Please try again.",
-      "dismiss": "Dismiss notice"
+      "dismiss": "Dismiss notice",
+      "optionWithout": "without {option}",
+      "optionExtra": "+ {option}",
+      "optionsLabel": "Options"
     }
   },
   "devices": {
@@ -5230,7 +5513,7 @@
     "STRIPE_WEBHOOK_SECRET_MISSING": "Online payment is currently unavailable.",
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "The subscription configuration was not found.",
     "SUMUP_API_ERROR": "SumUp rejected the request. Please try again later or check the credentials.",
-    "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take cash or book the card payment manually.",
+    "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take test orders with “Cash (test)” or “Card (test)”.",
     "SUMUP_CURRENCY_MISMATCH": "The SumUp account uses {merchantCurrency}, the organization uses {currency}. Please connect a SumUp account in {currency}.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp credentials invalid – please check",
     "SUMUP_NOT_CONFIGURED": "SumUp is not set up yet. Please enter the API key and merchant code first.",
@@ -5284,8 +5567,8 @@
     "COUNTRY_INVALID": "Please choose a country from the list.",
     "COUNTRY_UNCHANGED": "The organization already has this country.",
     "ORDER_CLOSED_WITHOUT_PAYMENT": "This order was already closed without payment (paid outside OpenEOS). Reload the open orders.",
-    "TSE_REQUIRED_FOR_CASH": "In Germany cash is only possible with an active cloud TSE. Take card or online payment.",
-    "TSE_REQUIRED_FOR_TOKENS": "In Germany, tokens require an active cloud TSE: accepting tokens in place of money is a till function, just like cash.",
+    "TSE_REQUIRED_FOR_CASH": "In Germany cash is only possible with an active certified TSE. Take card or online payment.",
+    "TSE_REQUIRED_FOR_TOKENS": "In Germany, tokens require an active certified TSE: accepting tokens in place of money is a till function, just like cash.",
     "TOKEN_TYPE_NOT_FOUND": "This token type does not exist (anymore). Reload the page.",
     "TOKEN_TYPE_INACTIVE": "{tokenType} is deactivated and is currently neither sold nor accepted.",
     "TOKEN_TYPE_IN_USE": "This token has already been sold or accepted. Deactivate it instead of deleting it – that keeps sales and redemptions traceable.",
@@ -5302,7 +5585,7 @@
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "According to OpenEOS, only {max} of {tokenType} are in circulation – you cannot buy back more.",
     "TOKEN_TRANSACTION_NOT_FOUND": "This transaction does not exist (anymore).",
     "TOKEN_LINES_INVALID": "The token selection does not fit. Check tokens, categories and items.",
-    "OPERATING_MODE_FULL_REQUIRES_TSE": "In Germany “All features” is only available with an active cloud TSE.",
+    "OPERATING_MODE_FULL_REQUIRES_TSE": "In Germany “All features” is only available with an active certified TSE.",
     "COUNTRY_REQUIRED": "Set the country of your organization first.",
     "CERTIFICATE_NOT_AVAILABLE": "The certificate is only available in Germany as long as OpenEOS cannot record cash: in “Orders only”, “Cashless” and “All features” without an active cloud TSE.",
     "TSE_NOT_AVAILABLE": "No cloud TSE is set up on this server.",
@@ -5317,7 +5600,7 @@
     "TSE_PROVIDER_ERROR": "The TSE service is not responding right now. Please try again in a moment.",
     "TSE_EXPORT_NOT_FOUND": "This export does not exist (anymore).",
     "TSE_EXPORT_NOT_READY": "The export is not ready yet. Please try again in a moment.",
-    "TSE_MASTER_DATA_REQUIRED": "For the cloud TSE we need the tax number or VAT ID and the address of your organization. Enter them under Settings, Organization.",
+    "TSE_MASTER_DATA_REQUIRED": "For the cloud TSE we need the tax number and the address of your organization. Enter them under Settings, Organization.",
     "DSFINVK_PENDING_TRANSACTIONS": "TSE transactions are still running. Please try again in a minute.",
     "DSFINVK_NOTHING_TO_CLOSE": "There were no transactions since the last cash register closing.",
     "DSFINVK_CLOSING_NOT_FOUND": "This cash register closing doesn't exist.",
@@ -5394,10 +5677,20 @@
     "TIP_PAYOUT_NOT_EMPLOYEE": "Card tips can only be paid out to servers marked “Employee (payroll account)”. For volunteers, tips belong to the club.",
     "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than 0.",
     "CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
-    "EMAIL_CHANGE_LINK_INVALID": "The confirmation link is invalid or has expired."
+    "EMAIL_CHANGE_LINK_INVALID": "The confirmation link is invalid or has expired.",
+    "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list.",
+    "DEMO_EVENT_NOT_BILLABLE": "The demo event stays in test mode and cannot be unlocked or activated. Create your own event and use the menu as a template.",
+    "DEMO_EVENT_REAL_SALES_RUNNING": "“{eventName}” is selling right now. You can start the demo once that event is over.",
+    "DEMO_EVENT_HAS_REAL_ORDERS": "The demo event contains real orders and will not be deleted.",
+    "DEMO_EVENT_REQUIRED": "Only demo events can be deleted this way.",
+    "SUPPORT_TICKET_NOT_FOUND": "This request does not exist or you may not see it.",
+    "PERMANENT_EVENT_SELF_HOSTED_ONLY": "Permanent operation is only available on a self-hosted installation.",
+    "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Permanent operation has no end date – end it later instead.",
+    "EVENT_END_DATE_REQUIRED": "Without permanent operation the event needs an end date.",
+    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "The demo event cannot run in permanent operation."
   },
   "shifts": {
-    "title": "Shift Plans",
+    "title": "Shift plans",
     "description": "Create and manage shift plans for your events",
     "createPlan": "Create shift plan",
     "noPlans": "No Shift Plans",
@@ -5824,7 +6117,11 @@
     "count": "{count, plural, =0 {No shift plans} =1 {1 shift plan} other {# shift plans}}"
   },
   "setup": {
-    "token": {"sectionTitle": "Setup code", "label": "Setup code", "hint": "Printed to the API log on first start (e.g. docker compose logs api) or set in SETUP_TOKEN."},
+    "token": {
+      "sectionTitle": "Setup code",
+      "label": "Setup code",
+      "hint": "Printed to the API log on first start (e.g. docker compose logs api) or set in SETUP_TOKEN."
+    },
     "title": "Welcome to OpenEOS",
     "submit": "Complete Setup",
     "modeSelect": {
@@ -6247,7 +6544,10 @@
       "yesterday": "Yesterday",
       "all": "All time",
       "from": "From",
-      "to": "To"
+      "to": "To",
+      "week": "This week",
+      "month": "This month",
+      "businessDays": "Business days from {time}"
     },
     "kpi": {
       "revenue": "Total revenue",
@@ -6408,7 +6708,7 @@
       "singlePurposeTokens": "Single-purpose tokens: VAT is due when the token is sold. Redeemed tokens reduce this column again, while the goods appear under “Goods” – so nothing is taxed twice.",
       "multiPurposeTokens": "Multi-purpose tokens (not taxable): sold {sold}, bought back {boughtBack}. VAT arises on redemption and is included with the goods under “Goods”.",
       "total": "Total",
-      "rate": "{rate} %",
+      "rate": "{rate, number} %",
       "columns": {
         "rate": "VAT rate",
         "goods": "Goods",
@@ -6670,7 +6970,7 @@
       "name": "Cloud TSE",
       "vendor": "Fiscal security",
       "description": "Signs every till transaction under the German KassenSichV – required for cash in Germany.",
-      "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects the Swissbit Cloud TSE 2 for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
+      "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects a BSI-certified cloud TSE for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
       "screenshots": {
         "status": "Cloud TSE with serial number, signatures and last export",
         "posReceipt": "Receipt at the till with TSE data and QR code",
@@ -6723,7 +7023,7 @@
           "action": "Switch on cloud TSE"
         },
         "masterData": {
-          "short": "Add your tax number or VAT ID and address",
+          "short": "Add your tax number and address",
           "title": "Add tax details and address",
           "text": "The cloud TSE writes these details into every cash register closing (DSFinV-K). Without them we cannot create the TSE.",
           "action": "Add details"
@@ -6732,6 +7032,11 @@
           "short": "Possible from {date} (month of “{name}”)",
           "title": "Possible from {date} (month of the event)",
           "text": "Your event “{name}” starts on {start}. We don't set up the TSE before then – so you don't pay for a month without an event."
+        },
+        "tooEarlyCancellation": {
+          "short": "Possible from {date} (after the free cancellation period of “{name}”)",
+          "title": "Possible from {date} (after the free cancellation period)",
+          "text": "Your event “{name}” starts on {start}. Until {date} you can still cancel the unlock for free – so we only create the TSE after that. That way it costs nothing if you cancel."
         },
         "failed": {
           "short": "Setup failed – try again",
@@ -6783,22 +7088,26 @@
           "country": "Organization in Germany",
           "countryMissing": "Organization's country set",
           "countryOther": "Organization in Germany (yours: {country})",
-          "masterData": "Tax number or VAT ID and address",
+          "masterData": "Tax number and address",
           "paidEvent": "Paid event",
           "paidEventNamed": "Paid event: “{name}” from {date}",
           "integration": "Integration switched on",
           "setup": "TSE set up",
           "setupFrom": "TSE set up – possible from {date} (month of the event)",
+          "setupFromCancellation": "TSE set up – possible from {date} (after the free cancellation period)",
           "setupReady": "TSE set up – possible now, otherwise automatically on the first day of the event",
           "setupCreating": "Setting up the TSE …",
           "done": "done",
           "open": "open"
         },
-        "autoNote": "We set up the TSE automatically on the first day of the event – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event.",
+        "autoNote": "We set up the TSE automatically on the first day of the event – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event, at the earliest 7 days before it starts (it's not possible while you can still cancel for free).",
         "createNow": "Set up now",
         "retry": "Try again",
         "starting": "Starting …",
         "createDisabled": "Possible as soon as all requirements are met.",
+        "createFrom": "Possible from {date} (month of the event).",
+        "createFromCancellation": "Possible from {date} – until then you can still cancel the event for free.",
+        "tooEarlyCancellation": "You can create the cloud TSE from {date}. Until then you can still cancel the event “{name}” for free.",
         "costNote": "From setup on, the TSE fee applies for every month started.",
         "started": "The TSE is being set up.",
         "failedToStart": "The setup could not be started.",
@@ -6832,6 +7141,7 @@
         "plannedDeactivationPostponed": "Postponed because {event} runs past the end of the month.",
         "keptBooked": "Stays active in {month} because {events} {count, plural, one {is} other {are}} already booked.",
         "keptRunning": "Stays active in {month} because {events} {count, plural, one {runs} other {run}} past the end of the month.",
+        "keptWindow": "Stays active until {events} in {month} – cheaper than a new TSE.",
         "trigger": {
           "manual": "set up manually",
           "auto": "set up automatically",
@@ -6921,7 +7231,7 @@
           "manual": "Manual",
           "final": "Before deactivation",
           "deactivation": "Final",
-          "swissbit": "Automatic (Swissbit)"
+          "swissbit": "Automatic (Cloud TSE)"
         },
         "archivedAt": "archived {date}",
         "download": "Download",
@@ -6961,12 +7271,12 @@
         "taxNumberPlaceholder": "e.g. 12/345/67890",
         "vatId": "VAT ID",
         "vatIdPlaceholder": "e.g. DE123456789",
-        "eitherHint": "One of the two numbers is enough.",
+        "vatIdHint": "The VAT ID is optional. The cloud TSE needs the tax number – the VAT ID does not replace it.",
         "street": "Street and number",
         "zip": "Postcode",
         "city": "City",
         "required": "Please fill in.",
-        "taxRequired": "Please enter the tax number or the VAT ID.",
+        "taxRequired": "Please enter your club's tax number.",
         "taxNumberInvalid": "Please enter a valid tax number (10–13 digits).",
         "vatIdInvalid": "Please enter a valid VAT ID, e.g. DE123456789.",
         "save": "Save",
@@ -7086,7 +7396,9 @@
       "activated": "activated",
       "activateNow": "Activate",
       "testRunningFree": "Test · {used} orders",
-      "activateFree": "Enable selling"
+      "activateFree": "Enable selling",
+      "ownEvent": "Create your own event",
+      "demoHint": "Or look around with sample data first – no setup needed."
     },
     "tour": {
       "title": "Tour",
@@ -7126,7 +7438,7 @@
         },
         "help": {
           "title": "If something goes wrong",
-          "text": "Support reaches us directly. You can restart this tour any time from the settings."
+          "text": "Support reaches us directly. You can restart this tour any time from your personal settings."
         }
       }
     }
@@ -7157,14 +7469,17 @@
       "test": "Test mode",
       "activateHint": "Click to activate",
       "plannedFrom": "Planned · from {date} {time}",
-      "ended": "Ended"
+      "ended": "Ended",
+      "permanent": "Permanent operation"
     },
     "pendingInvitations": "{count, plural, one {# pending invitation} other {# pending invitations}}",
     "language": "Language",
     "appearance": "Appearance",
     "breadcrumb": "Breadcrumb",
     "organizationLimitReached": "You are in {limit} organizations – that is the maximum. Contact support for more.",
-    "organizationCreateDeletionScheduled": "Your account is being deleted – you can no longer create organizations."
+    "organizationCreateDeletionScheduled": "Your account is being deleted – you can no longer create organizations.",
+    "navigation": "Main navigation",
+    "groupHasActivePage": "{group} – contains the current page and stays open"
   },
   "createOrganization": {
     "steps": {
@@ -7526,7 +7841,7 @@
       "current": "Active",
       "legacy": "Active (existing)",
       "available": "Available",
-          "country_required": "Set the country first",
+      "country_required": "Set the country first",
       "unavailable": "Not available"
     },
     "section": {
@@ -7546,7 +7861,9 @@
       "countryLocked": "Can only be changed by support",
       "cashBlocked": {
         "title": "Cash comes with the cloud TSE",
-        "text": "Your organization uses “All features”, but no cloud TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. In test mode you can try the till with “Cash (test)” and “Card (test)”."
+        "text": "Your organization uses “All features”, but no cloud TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. In test mode you can try the till with “Cash (test)” and “Card (test)”.",
+        "titleSelfHosted": "Cash only with a TSE",
+        "textSelfHosted": "Your organization uses “All features”, but no TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. The OpenEOS cloud TSE is only available in the hosted offering; on your own installation the operator can set up a TSE. In test mode you can try the till with “Cash (test)” and “Card (test)”."
       },
       "noSumup": {
         "title": "SumUp is not switched on",
@@ -7611,7 +7928,9 @@
         "title": "Cash requires a TSE in Germany – please choose your operating mode",
         "text": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. Please choose “All features” (card and online right away, cash with the cloud TSE under Integrations), “Cashless” (card and online) or “Orders only” (no prices and payments). Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
         "textComingSoon": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. The OpenEOS cloud TSE is coming soon. Choose “All features” (card and online right away, cash with the cloud TSE), “Cashless” (card and online) or “Orders only” (no prices or payments). Until you choose, everything stays as it is – OpenEOS doesn't switch anything automatically.",
-        "noCountry": "Set the country of your organization first."
+        "noCountry": "Set the country of your organization first.",
+        "textSelfHosted": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE (§ 146a AO) – your club is responsible for that. The OpenEOS cloud TSE is only available in the hosted offering. So choose “Cashless” (card and online) or “Orders only” (no prices and payments) – or have your own TSE set up on your server and then choose “All features”. Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
+        "operatorSelfHosted": "After you choose, cash without a TSE only works if the server operator deliberately allows it with ALLOW_CASH_WITHOUT_TSE=true – which violates § 146a AO in Germany."
       },
       "confirm": {
         "title": "Please confirm your operating mode",
@@ -7619,7 +7938,8 @@
       },
       "adminOnly": "An admin of your organization can choose.",
       "noTaxAdvice": "This is not tax advice.",
-      "faqLink": "More in the FAQ"
+      "faqLink": "More in the FAQ",
+      "docsLink": "More in the docs"
     },
     "setCountry": {
       "title": "Country of your organization",
@@ -7639,7 +7959,8 @@
       "de": {
         "title": "Till rules in Germany",
         "text": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That is why cash in “All features” is only available with an active cloud TSE (Integrations → Cloud TSE); without a TSE you take card and online payments there. As long as OpenEOS cannot record cash (“Orders only”, “Cashless” or “All features” without a TSE), you get a manufacturer certificate for your records.",
-        "textComingSoon": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That's why cash in “All features” is only available with an active cloud TSE – which is coming soon. Until then you take card and online payments in “All features”. As long as OpenEOS cannot record cash, you get a manufacturer's certificate for your records."
+        "textComingSoon": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That's why cash in “All features” is only available with an active cloud TSE – which is coming soon. Until then you take card and online payments in “All features”. As long as OpenEOS cannot record cash, you get a manufacturer's certificate for your records.",
+        "textSelfHosted": "In Germany a till that can record cash needs a certified TSE (§ 146a AO, KassenSichV). That is why cash in “All features” is only available with an active TSE; without a TSE you take card and online payments there. The OpenEOS cloud TSE is only available in the hosted offering – on your own installation the operator sets up a TSE themselves, otherwise use “Cashless” or “Orders only”. Your club is responsible."
       },
       "at": {
         "title": "Cash register obligation in Austria",
@@ -7670,6 +7991,13 @@
       "needsEvent": "OpenEOS sets up the cloud TSE automatically as soon as you activate an event. Cash works from then on.",
       "toEvents": "Go to events",
       "confirm": "The cloud TSE will be set up automatically on {date}. Until then the till accepts no cash."
+    },
+    "fullDeHintSelfHosted": "In Germany cash is only available with an active TSE (on your own installation the operator sets it up). Without a TSE you take card and online payments, in test mode “Cash (test)” and “Card (test)”.",
+    "cashWithoutTse": {
+      "title": "Cash without a TSE – allowed by the operator",
+      "text": "This installation allows cash without a certified TSE (ALLOW_CASH_WITHOUT_TSE). In Germany a till that records cash without a certified TSE violates § 146a AO – the operator and your club are responsible. Set up a TSE or choose “Cashless” or “Orders only”.",
+      "noTaxAdvice": "This is not tax advice.",
+      "docsLink": "More in the docs"
     }
   },
   "tse": {
@@ -7875,7 +8203,12 @@
       "later": "Remind me later",
       "titleAnlage1": "New service description and price list",
       "titleMany": "New versions of our contract terms",
-      "names": {"agb": "the terms and conditions", "avv": "the data processing agreement", "anlage1": "annex 1 to the terms and conditions (service description and price list)", "anlage1WithAgb": "annex 1 (service description and price list)"},
+      "names": {
+        "agb": "the terms and conditions",
+        "avv": "the data processing agreement",
+        "anlage1": "annex 1 to the terms and conditions (service description and price list)",
+        "anlage1WithAgb": "annex 1 (service description and price list)"
+      },
       "objectionNoteAvvAnnex": "Only annex B (sub-processors) or annex C (technical and organizational measures) of the data processing agreement has changed (AVV clause 6.3). The change counts as approved unless you object in text form within four weeks of our notice, e.g. by e-mail to {email}. If you object and no solution is found, either party may terminate the contract with one month's notice to the end of a month (AVV clause 6.4)."
     },
     "overview": {
@@ -7898,13 +8231,15 @@
       "legacyAccount": "Existing account: your contract was concluded before acceptances were recorded.",
       "subprocessors": "Subprocessors (AVV annex B)",
       "tseConditionsTitle": "Conditions of use of the Cloud-TSE (environmental protection concept)",
-      "tseConditionsPending": "The manufacturer of the Cloud-TSE (Swissbit) defines the conditions under which the TSE may be used. We will provide them here as soon as they are available; follow them when you take payments with the Cloud-TSE.",
+      "tseConditionsPending": "The manufacturer of the Cloud-TSE defines the conditions under which the TSE may be used. We will provide them here as soon as they are available; follow them when you take payments with the Cloud-TSE.",
       "tseConditionsOpen": "Open conditions of use",
       "dataAct": "Data Act: locations, data export and switching",
       "elsterTitle": "Details for the tax office notification (ELSTER)",
       "elsterText": "Software, register serial number and TSE – the values you enter in ELSTER.",
       "shopTitle": "Legal texts for your shop",
-      "shopText": "Template for the privacy notice in your shop and on the helper pages, prefilled with your details."
+      "shopText": "Template for the privacy notice in your shop and on the helper pages, prefilled with your details.",
+      "kassenmeldungTitle": "Tax office notification",
+      "kassenmeldungText": "Notification of your cash register to the tax office: status, transfer ticket and transmission protocol."
     },
     "elster": {
       "title": "Details for the tax office notification (ELSTER)",
@@ -7945,7 +8280,38 @@
         "deactivated": "Decommissioned"
       },
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "missingTitle": "Still missing for the notification",
+      "missingItem": {
+        "legalName": "legal name",
+        "street": "street of the business premises",
+        "zip": "postcode of the business premises",
+        "city": "city of the business premises",
+        "taxNumber": "tax number",
+        "taxState": "federal state of the tax number",
+        "transmissionMandate": "mandate to submit (or you report yourself)"
+      },
+      "fix": "enter",
+      "taxState": "Federal state",
+      "taxElster": "Tax number (13 digits, ELSTER)",
+      "taxOffice": "Tax office number",
+      "wIdNr": "W-IdNr.",
+      "mandateTitle": "Submission",
+      "mandate": {
+        "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
+        "revoked": "You revoked the mandate to submit – until you grant it again, you file the notification yourself, with the values on this page. Your next purchase with Cloud-TSE asks for the mandate again.",
+        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
+      },
+      "mandateSettings": "Go to tax details",
+      "establishmentsTitle": "Business premises",
+      "establishmentsText": "There is one notification per business premises. By default it is your organization's address; events with their own venue are listed separately. Whether a venue counts as separate business premises is something to clarify with your tax advisor if in doubt.",
+      "establishmentHome": "Organization address",
+      "establishmentVenue": "Venue",
+      "establishmentEvents": "Events",
+      "establishmentTse": "TSE",
+      "noEvents": "No paid events yet.",
+      "kassenmeldungHint": "Transmission status, transfer ticket and transmission protocol:",
+      "kassenmeldungLink": "Tax office notification"
     },
     "shop": {
       "title": "Legal texts for your shop",
@@ -8001,6 +8367,171 @@
         "imprint": "Imprint"
       },
       "objectionNoteAvvAnnex": "Only annex B/C of the data processing agreement changes: the change counts as approved unless you object in text form within four weeks of our e-mail (hello@openeos.de)."
+    },
+    "kassenmeldung": {
+      "title": "Tax office notification",
+      "subtitle": "Notification of electronic recording systems to the tax office (§ 146a (4) AO)",
+      "back": "Back to Legal",
+      "loadFailed": "Could not load the tax office notification.",
+      "intro": "Every electronic cash register with a TSE must be notified to the tax office – per establishment, within one month of commissioning and again when it is decommissioned.",
+      "save": "Save",
+      "saveFailed": "Saving failed.",
+      "fix": "add",
+      "automatic": {
+        "badge": "Automatic",
+        "unavailableBadge": "Currently unavailable",
+        "testBadge": "Test mode",
+        "text": "OpenEOS submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
+        "unavailableText": "The transmission is currently unavailable. Planned notifications are sent automatically later.",
+        "testText": "Test mode: notifications are sent to the tax administration as test cases and discarded there. They do not count as a notification.",
+        "tseChangeNo": "A mere change of the TSE (e.g. a new TSE for the next event) currently does not have to be notified and does not trigger a notification. Every notification contains the current TSE.",
+        "tseChangeYes": "A change of the TSE is notified as well."
+      },
+      "manual": {
+        "text": "This server has no automatic transmission. You notify your cash register yourself in Mein ELSTER – it takes a few minutes.",
+        "step1": "You find the values for the form under",
+        "valuesLink": "Data for the tax office notification (ELSTER)",
+        "step2": "In Mein ELSTER, open the form “Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)”:",
+        "formLink": "Open the form",
+        "step3": "Fill in one notification per establishment – the preview below shows what goes in.",
+        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation."
+      },
+      "requirements": {
+        "title": "Before OpenEOS submits",
+        "text": "These four points must be done. If something is missing, the notification waits – you see it in the history below.",
+        "mandate": "Mandate to submit",
+        "legalForm": "Legal form",
+        "legalFormText": "The tax office asks for the legal form of your organization.",
+        "legalFormChoose": "Please choose …",
+        "legalFormSaved": "Legal form saved",
+        "masterData": "Tax number and address",
+        "masterDataOk": "Complete.",
+        "notices": "Data protection notices of the tax administration"
+      },
+      "notices": {
+        "text": "The tax administration requires you to read these notices before the first transmission. You confirm the data protection information once for your organization.",
+        "required": "Confirmation required",
+        "acknowledged": "Confirmed",
+        "acknowledgedBy": "Confirmed by {email} on {date}",
+        "confirmLabel": "I have read and taken note of the notices of the tax administration.",
+        "confirm": "Confirm",
+        "saved": "Confirmation saved",
+        "unavailable": "The notices cannot be loaded right now. Please try again later."
+      },
+      "planned": {
+        "title": "What will be notified",
+        "text": "This is what the notification looks like per establishment. The values come from your settings, your events and the Cloud TSE.",
+        "empty": "Nothing to notify yet. The first notification is created as soon as your cash register goes live with a Cloud TSE at a paid event.",
+        "upToDate": "Submitted",
+        "toNotify": "To be notified",
+        "toDeregister": "Deregistration",
+        "check": "Check data",
+        "checking": "Checking …",
+        "checkFailed": "The check failed.",
+        "valid": "The data is complete.",
+        "invalid": "The data is not complete yet.",
+        "taxOffice": "Tax office: {name}",
+        "preview": "Preview (PDF)",
+        "previewFailed": "The preview could not be created."
+      },
+      "fields": {
+        "establishment": "Establishment",
+        "home": "Organization address",
+        "venue": "Event venue",
+        "taxpayer": "Taxpayer",
+        "taxNumber": "Tax number",
+        "system": "Cash register",
+        "serial": "Cash register serial number",
+        "acquired": "Acquisition",
+        "commissioned": "Commissioning",
+        "decommissioned": "Decommissioning",
+        "tse": "TSE",
+        "tseSince": "since {date}"
+      },
+      "systemKinds": {
+        "pc": "PC cash register system",
+        "tablet": "Tablet/app cash register system",
+        "register": "Electronic cash register"
+      },
+      "issues": {
+        "error": "Error",
+        "hint": "Hint"
+      },
+      "history": {
+        "title": "History",
+        "empty": "No notification yet.",
+        "testCase": "Test case",
+        "submittedAt": "Submitted on",
+        "transferTicket": "Transfer ticket",
+        "taxOffice": "Tax office",
+        "due": "Deadline",
+        "waitingFor": "Waiting for",
+        "nextAttempt": "Next attempt",
+        "reason": "Reason",
+        "error": "Last error: {message}",
+        "receipt": "Transmission protocol",
+        "downloadFailed": "The transmission protocol could not be loaded.",
+        "retry": "Send again",
+        "retried": "Notification submitted",
+        "retryQueued": "Notification is scheduled",
+        "retryFailed": "Sending again failed."
+      },
+      "kinds": {
+        "registration": "Registration",
+        "change": "Change",
+        "deregistration": "Deregistration"
+      },
+      "status": {
+        "pending": "Planned",
+        "blocked": "Waiting for you",
+        "submitting": "Submitting",
+        "submitted": "Submitted",
+        "failed": "Error",
+        "superseded": "Replaced"
+      },
+      "blocked": {
+        "mandate_missing": "your mandate to submit",
+        "notices_unacknowledged": "your confirmation of the data protection notices",
+        "data_incomplete": "missing data (legal form, tax number or address)"
+      },
+      "reasons": {
+        "system_commissioned": "Cash register commissioned",
+        "system_decommissioned": "Cash register decommissioned",
+        "taxpayer_changed": "Organization data changed",
+        "establishment_changed": "Establishment changed",
+        "tse_changed": "TSE changed",
+        "system_changed": "Cash register data changed",
+        "data_changed": "Data changed"
+      },
+      "legalForms": {
+        "registered_association": "Registered association (e. V.)",
+        "unregistered_association": "Unregistered association",
+        "foundation": "Foundation",
+        "gmbh": "GmbH",
+        "ggmbh": "gGmbH",
+        "ug": "UG (haftungsbeschränkt)",
+        "ag": "AG",
+        "cooperative": "Registered cooperative (eG)",
+        "gbr": "GbR",
+        "ohg": "OHG",
+        "kg": "KG",
+        "gmbh_co_kg": "GmbH & Co. KG",
+        "public_body": "Public-law corporation",
+        "religious_body": "Public-law religious community",
+        "municipality": "Regional authority (municipality, district)",
+        "other_private_legal_person": "Other legal person under private law"
+      },
+      "admin": {
+        "title": "Tax office notifications",
+        "subtitle": "Open, waiting and failed notifications of all organizations",
+        "plugin": "Plugin",
+        "notConfigured": "No plugin configured (KASSENMELDUNG_PLUGIN_URL).",
+        "ready": "ready",
+        "notReady": "not ready",
+        "empty": "No open notifications.",
+        "overdue": "Overdue",
+        "organization": "Organization"
+      }
     }
   },
   "privacy": {
@@ -8504,5 +9035,87 @@
       "failed": "{count, plural, one {# ticket} other {# tickets}} failed in the last {minutes} minutes – you can reprint them at the till in the order history."
     },
     "link": "Go to printers"
+  },
+  "demoEvent": {
+    "badge": "Demo",
+    "tryWithSampleData": "Try it with sample data",
+    "createButton": "Create demo event",
+    "openDemo": "Open demo",
+    "creating": "Creating …",
+    "createError": "The demo could not be created. Please try again in a moment.",
+    "emptyHint": "Want to look around first? With sample data you can try the till, tables, kitchen and statistics in a minute – free and without real money.",
+    "created": {
+      "title": "Your demo is ready",
+      "existingTitle": "Your demo event",
+      "intro": "“{name}” is ready with {products} products, {tables} tables, a helper plan and {orders} test orders.",
+      "started": "The demo runs in test mode – your tills show it right away.",
+      "notStarted": "Another event is running right now. The demo stays paused until you start it from the guide.",
+      "pinsTitle": "Server PINs",
+      "pinsHint": "Use them to sign in at the till. Keep them in mind – after a reload only this browser shows them until you close it.",
+      "safe": "Everything runs in test mode: no real money, no TSE, nothing counts towards revenue or billing. The demo is deleted automatically after 30 days.",
+      "toGuide": "Open the guide",
+      "close": "Close"
+    },
+    "guide": {
+      "title": "How to try it",
+      "subtitle": "“{name}” is a demo in test mode: no real money, no TSE, nothing counts towards revenue or billing.",
+      "autoDelete": "It will be deleted automatically in {days, plural, =0 {a moment} one {# day} other {# days}}.",
+      "paused": "The demo is paused.",
+      "pausedOther": "The demo is paused because “{name}” is running on the tills.",
+      "start": "Start demo",
+      "startedToast": "The demo now runs in test mode.",
+      "startConfirm": {
+        "title": "Start the demo?",
+        "message": "Your tills will switch to the demo and “{name}” will be paused. You can start “{name}” again under Events afterwards.",
+        "confirm": "Start demo",
+        "cancel": "Cancel"
+      },
+      "steps": {
+        "pos": {
+          "title": "1. Open the till",
+          "text": "Open the till on this or another device and pair it. Confirm the code shown under Devices.",
+          "action": "Open till",
+          "devices": "Devices"
+        },
+        "waiters": {
+          "title": "2. Sign in as a server",
+          "text": "Sign in at the till with a PIN, ring up some drinks and food and take payment with “Cash (test)” or “Card (test)”.",
+          "noPins": "The PINs were shown when the demo was created. You can assign new ones under Servers.",
+          "action": "Servers"
+        },
+        "kitchen": {
+          "title": "3. Kitchen display",
+          "text": "Pair a second device as a display and pick the “Kitchen” station – ordered food shows up there.",
+          "action": "Pair display"
+        },
+        "phone": {
+          "title": "4. Order by phone",
+          "text": "Scan the code with your phone and see the menu the way your guests see it.",
+          "action": "Open link",
+          "qrLabel": "QR code for the demo ordering page"
+        },
+        "tables": {
+          "title": "5. Tables and helper plan",
+          "text": "The festival tent has ten tables, the helper plan has shifts for set-up, bar, grill and till.",
+          "tables": "Tables",
+          "shifts": "Helper plan"
+        },
+        "stats": {
+          "title": "6. Statistics",
+          "text": "Dashboard and reports show the test orders of the last few hours – pick the demo there.",
+          "dashboard": "Dashboard",
+          "reports": "Reports"
+        }
+      },
+      "foot": "Like the menu? Create your own event and use it as a template. You can delete the demo at any time.",
+      "template": "Use as template",
+      "delete": "Delete demo",
+      "deleteConfirm": {
+        "title": "Delete the demo event?",
+        "message": "“{name}” will be deleted for good, with all test orders, servers, tables and the helper plan.",
+        "confirm": "Delete for good"
+      },
+      "deleted": "The demo event has been deleted."
+    }
   }
 }

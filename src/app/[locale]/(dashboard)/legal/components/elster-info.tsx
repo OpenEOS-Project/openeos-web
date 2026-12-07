@@ -1,20 +1,26 @@
 'use client';
 
 import type { ReactNode } from 'react';
+
 import { useTranslations } from 'next-intl';
+
+import { Link } from '@/i18n/routing';
+import '@/styles/legal.css';
 import { ExternalLink, Info, Landmark, TriangleAlert } from 'lucide-react';
 
 import { DetailPageHead } from '@/components/shared/detail-page-head';
-import { Link } from '@/i18n/routing';
+
+import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useElsterInfo } from '@/hooks/use-legal';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+
+import { shortSerial } from '@/lib/tse';
+
 import { useAuthStore } from '@/stores/auth-store';
-import type { ElsterTseUnit } from '@/types/legal';
+
+import type { ElsterEstablishment, ElsterInfo, ElsterTseUnit } from '@/types/legal';
 
 import { CopyValue } from './copy-value';
-
-import '@/styles/legal.css';
 
 const ELSTER_URL = 'https://www.elster.de/eportal/start';
 
@@ -65,8 +71,13 @@ export function ElsterInfoView() {
   }
 
   const { software, register, location, taxNumber, vatId, tse } = data;
-  const address = [location.street, [location.zip, location.city].filter(Boolean).join(' ')].filter(Boolean).join(', ');
+  const address = [location.street, [location.zip, location.city].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ');
   const taxMissing = !taxNumber && !vatId;
+  // Neue API (2026-11-30): Liste der fehlenden Angaben statt der alten Prüfung.
+  const missing = data.missing;
+  const details = data.taxNumberDetails;
 
   return (
     <div className="legal-page">
@@ -83,7 +94,34 @@ export function ElsterInfoView() {
         </p>
       </section>
 
-      {(!location.complete || taxMissing) && (
+      <p className="legal-hint" data-testid="elster-kassenmeldung-link">
+        <Info aria-hidden="true" />
+        <span>
+          {t('kassenmeldungHint')} <Link href="/legal/kassenmeldung">{t('kassenmeldungLink')}</Link>
+        </span>
+      </p>
+
+      {data.mandate && <MandateSection mandate={data.mandate} />}
+
+      {missing && missing.length > 0 && (
+        <div className="legal-warning" role="status" data-testid="elster-missing">
+          <p className="legal-warning__title">
+            <TriangleAlert aria-hidden="true" />
+            {t('missingTitle')}
+          </p>
+          <ul className="legal-warning__text" style={{ margin: 0, paddingLeft: 18 }}>
+            {missing.map((field) => (
+              <li key={field}>
+                {t.has(`missingItem.${field}`) ? t(`missingItem.${field}`) : field}
+                {' – '}
+                <Link href={MISSING_TAB[field] ?? '/settings?tab=org-tax'}>{t('fix')}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {!missing && (!location.complete || taxMissing) && (
         <div className="legal-warning" role="status" data-testid="elster-incomplete">
           <p className="legal-warning__title">
             <TriangleAlert aria-hidden="true" />
@@ -91,9 +129,7 @@ export function ElsterInfoView() {
           </p>
           <p className="legal-warning__text">{t('incompleteText')}</p>
           <p className="legal-warning__text legal-warning__links">
-            {!location.complete && (
-              <Link href="/settings?tab=org-contact">{t('fixAddress')}</Link>
-            )}
+            {!location.complete && <Link href="/settings?tab=org-contact">{t('fixAddress')}</Link>}
             {taxMissing && <Link href="/settings?tab=org-tax">{t('fixTax')}</Link>}
           </p>
         </div>
@@ -136,6 +172,26 @@ export function ElsterInfoView() {
           <Fact label={t('taxNumber')}>
             <CopyValue value={taxNumber} mono />
           </Fact>
+          {details?.stateName && (
+            <Fact label={t('taxState')}>
+              <CopyValue value={details.stateName} />
+            </Fact>
+          )}
+          {details?.elster && (
+            <Fact label={t('taxElster')}>
+              <CopyValue value={details.elster} mono />
+            </Fact>
+          )}
+          {details?.taxOffice && (
+            <Fact label={t('taxOffice')}>
+              <CopyValue value={details.taxOffice} mono />
+            </Fact>
+          )}
+          {data.wIdNr && (
+            <Fact label={t('wIdNr')}>
+              <CopyValue value={data.wIdNr} mono />
+            </Fact>
+          )}
           {vatId && (
             <Fact label={t('vatId')}>
               <CopyValue value={vatId} mono />
@@ -143,6 +199,24 @@ export function ElsterInfoView() {
           )}
         </dl>
       </section>
+
+      {data.establishments && data.establishments.length > 0 && (
+        <section
+          className="app-card"
+          aria-labelledby="elster-establishments-title"
+          data-testid="elster-establishments"
+        >
+          <h2 id="elster-establishments-title" className="legal-card__title">
+            {t('establishmentsTitle')}
+          </h2>
+          <p className="legal-card__text">{t('establishmentsText')}</p>
+          <div className="legal-tse-list">
+            {data.establishments.map((group) => (
+              <EstablishmentCard key={group.key} group={group} formatDate={formatDate} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <section className="app-card" aria-labelledby="elster-tse-title" data-testid="elster-tse">
         <h2 id="elster-tse-title" className="legal-card__title">
@@ -158,7 +232,11 @@ export function ElsterInfoView() {
             <p className="legal-card__text">{t('tseText')}</p>
             <div className="legal-tse-list">
               {tse.map((unit, index) => (
-                <TseCard key={`${unit.clientId}-${unit.serialNumber ?? index}`} unit={unit} formatDate={formatDate} />
+                <TseCard
+                  key={`${unit.clientId}-${unit.serialNumber ?? index}`}
+                  unit={unit}
+                  formatDate={formatDate}
+                />
               ))}
             </div>
           </>
@@ -168,10 +246,111 @@ export function ElsterInfoView() {
   );
 }
 
-function TseCard({ unit, formatDate }: { unit: ElsterTseUnit; formatDate: (d: string | null) => string }) {
+const MISSING_TAB: Record<string, string> = {
+  street: '/settings?tab=org-contact',
+  zip: '/settings?tab=org-contact',
+  city: '/settings?tab=org-contact',
+  legalName: '/settings?tab=org-tax',
+  taxNumber: '/settings?tab=org-tax',
+  taxState: '/settings?tab=org-tax',
+  transmissionMandate: '/settings?tab=org-tax',
+};
+
+function MandateSection({ mandate }: { mandate: NonNullable<ElsterInfo['mandate']> }) {
   const t = useTranslations('legal.elster');
   const tone =
-    unit.state === 'active' ? 'badge--success' : unit.state === 'failed' ? 'badge--error' : 'badge--neutral';
+    mandate.status === 'granted'
+      ? 'badge--success'
+      : mandate.status === 'revoked'
+        ? 'badge--warning'
+        : 'badge--neutral';
+  const tStatus = useTranslations('settings.organizationTax.mandate.status');
+  return (
+    <section
+      className="app-card"
+      aria-labelledby="elster-mandate-title"
+      data-testid="elster-mandate"
+    >
+      <h2 id="elster-mandate-title" className="legal-card__title">
+        {t('mandateTitle')} <span className={`badge ${tone}`}>{tStatus(mandate.status)}</span>
+      </h2>
+      <p className="legal-card__text">{t(`mandate.${mandate.status}`)}</p>
+      <p className="legal-card__text">
+        <Link href="/settings?tab=org-tax">{t('mandateSettings')}</Link>
+      </p>
+    </section>
+  );
+}
+
+function EstablishmentCard({
+  group,
+  formatDate,
+}: {
+  group: ElsterEstablishment;
+  formatDate: (d: string | null) => string;
+}) {
+  const t = useTranslations('legal.elster');
+  const address = [group.street, [group.zip, group.city].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(', ');
+  return (
+    <article className="legal-tse" data-testid={`elster-establishment-${group.kind}`}>
+      <div className="legal-tse__head">
+        <span className="legal-tse__kind">{group.name || '–'}</span>
+        <span className="badge badge--neutral">
+          {t(group.kind === 'organization' ? 'establishmentHome' : 'establishmentVenue')}
+        </span>
+      </div>
+      <dl className="legal-facts">
+        <Fact label={t('locationName')}>
+          <CopyValue value={group.name || null} />
+        </Fact>
+        <Fact label={t('locationAddress')}>
+          <CopyValue value={address || null} />
+        </Fact>
+        <Fact label={t('establishmentEvents')}>
+          {group.events.length === 0 ? (
+            t('noEvents')
+          ) : (
+            <ul style={{ margin: 0, paddingLeft: 18 }}>
+              {group.events.map((event) => (
+                <li key={event.id}>
+                  {event.name}
+                  {event.startDate ? ` · ${formatDate(event.startDate)}` : ''}
+                  {event.endDate && event.endDate !== event.startDate
+                    ? ` – ${formatDate(event.endDate)}`
+                    : ''}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Fact>
+        {group.tseSerialNumbers.length > 0 && (
+          <Fact label={t('establishmentTse')}>
+            <span className="tse-mono" title={group.tseSerialNumbers.join(', ')}>
+              {group.tseSerialNumbers.map((serial) => shortSerial(serial)).join(', ')}
+            </span>
+          </Fact>
+        )}
+      </dl>
+    </article>
+  );
+}
+
+function TseCard({
+  unit,
+  formatDate,
+}: {
+  unit: ElsterTseUnit;
+  formatDate: (d: string | null) => string;
+}) {
+  const t = useTranslations('legal.elster');
+  const tone =
+    unit.state === 'active'
+      ? 'badge--success'
+      : unit.state === 'failed'
+        ? 'badge--error'
+        : 'badge--neutral';
   return (
     <article className="legal-tse">
       <div className="legal-tse__head">
@@ -186,7 +365,9 @@ function TseCard({ unit, formatDate }: { unit: ElsterTseUnit; formatDate: (d: st
           <CopyValue value={unit.certificationId} mono />
         </Fact>
         <Fact label={t('tseCertificateUntil')}>
-          <CopyValue value={unit.certificateExpiresAt ? formatDate(unit.certificateExpiresAt) : null} />
+          <CopyValue
+            value={unit.certificateExpiresAt ? formatDate(unit.certificateExpiresAt) : null}
+          />
         </Fact>
         <Fact label={t('tseKind')}>
           <CopyValue value={unit.kind} />

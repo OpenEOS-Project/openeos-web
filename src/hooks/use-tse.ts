@@ -168,7 +168,7 @@ export function useTseSetup(organizationId: string | undefined) {
       // dieselbe Regel aus den Einstellungen.
       masterDataMissing:
         (fromApiState ? tseMasterDataMissingFromEligibility(data?.eligibility) : undefined) ??
-        missingMasterData(organization?.settings),
+        missingMasterData(organization?.settings, organization?.country),
       unitState: data ? data.unit?.state : organization?.tse?.state,
     };
     const step = tseSetupStepFrom(input);

@@ -13,9 +13,17 @@ import { phaseMoment } from '@/lib/event-phase';
  * ganze Satz steht im Tooltip. Mit Cloud-TSE sind es Trainingsbuchungen —
  * das deckt „Buchungen zählen nicht“ ab, ohne eigenen Hinweis.
  */
-export function PosTestModeBanner({ realSalesFrom }: { realSalesFrom?: string | null } = {}) {
+export function PosTestModeBanner({
+  realSalesFrom,
+  demo = false,
+}: { realSalesFrom?: string | null; demo?: boolean } = {}) {
   const t = useTranslations('pos');
   const locale = useIntlLocale();
+  // Demo-Veranstaltung: immer Testmodus, wird nie aktiviert — also kein
+  // „werden beim Aktivieren gelöscht“.
+  if (demo) {
+    return <PosBand tone="warn" icon="alert" long={t('demoMode')} short={t('demoModeShort')} />;
+  }
   // Zustand „Geplant“ (bezahlt, vor dem Verkaufsfenster): Testbetrieb bis
   // zum Beginn der echten Verkäufe — die Testbestellungen werden dann gelöscht.
   const moment = realSalesFrom ? phaseMoment(realSalesFrom, locale) : null;

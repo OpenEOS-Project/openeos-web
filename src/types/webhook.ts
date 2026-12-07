@@ -25,7 +25,8 @@ export type WebhookEventType =
 /** `ping` gibt es nur über „Test senden“; abonnieren lässt er sich nicht. */
 export type WebhookDeliveryEventType = WebhookEventType | 'ping';
 
-export type WebhookEventGroup = 'orders' | 'payments' | 'shop' | 'pfand' | 'events' | 'fiscal' | 'catalog';
+export type WebhookEventGroup =
+  'orders' | 'payments' | 'shop' | 'pfand' | 'events' | 'fiscal' | 'catalog';
 
 /** Reihenfolge der Gruppen im Dialog. */
 export const WEBHOOK_EVENT_GROUPS: readonly WebhookEventGroup[] = [
@@ -193,7 +194,8 @@ export interface WebhookDeliveriesQuery {
 }
 
 /** `params.reason` bei `WEBHOOK_URL_INVALID`. */
-export type WebhookUrlInvalidReason = 'invalid' | 'not_https' | 'credentials' | 'private_address' | 'unresolvable';
+export type WebhookUrlInvalidReason =
+  'invalid' | 'not_https' | 'credentials' | 'private_address' | 'unresolvable';
 
 /** Zustand eines Endpunkts in der Liste. */
 export type WebhookEndpointStatus = 'active' | 'paused' | 'auto_disabled' | 'failing';

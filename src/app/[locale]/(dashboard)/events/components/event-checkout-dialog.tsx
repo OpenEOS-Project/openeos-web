@@ -1,28 +1,35 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+
 import { useTranslations } from 'next-intl';
-import { useIntlLocale } from '@/hooks/use-locale-format';
+
+import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
+import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
+import { missingForCheckout, parseMissingParam } from '@/utils/purchase-master-data';
+
+import { DialogCloseButton } from '@/components/shared/dialog-close-button';
+import { toast } from '@/components/shared/toast';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useActivateEvent, useCreateEventCheckout, useOrderInvoice } from '@/hooks/use-events';
 import { usePurchaseTermsAcceptance } from '@/hooks/use-legal';
+import { useIntlLocale } from '@/hooks/use-locale-format';
+
 import { billingApi } from '@/lib/api-client';
 import { formatPlatformMoney } from '@/lib/money/platform';
 import { DEFAULT_BUSINESS_DAY_START_HOUR } from '@/lib/event-schedule';
-import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
-import { DialogCloseButton } from '@/components/shared/dialog-close-button';
-import { toast } from '@/components/shared/toast';
+
 import { ApiException } from '@/types/api';
-import type { Event } from '@/types/event';
 import type {
   CompanySearchResultItem,
   EventBilling,
+  EventVenue,
   PurchaseMasterDataField,
   PurchaseMasterDataStatus,
 } from '@/types/billing';
-import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
-import { missingForCheckout, parseMissingParam } from '@/utils/purchase-master-data';
+import type { Event } from '@/types/event';
+
 import { CheckoutTseSection } from './checkout-tse-section';
 import { PurchaseMasterDataStep } from './purchase-master-data-step';
 import { PurchaseSummary } from './purchase-summary';
@@ -38,7 +45,12 @@ interface EventCheckoutDialogProps {
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export function EventCheckoutDialog({ event, billing, organizationId, onClose }: EventCheckoutDialogProps) {
+export function EventCheckoutDialog({
+  event,
+  billing,
+  organizationId,
+  onClose,
+}: EventCheckoutDialogProps) {
   const t = useTranslations('events.checkout');
   const tCommon = useTranslations('common');
   const tErrors = useTranslations('errors');
@@ -62,9 +74,13 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
   // Cloud-TSE nur mit ausdrücklichem „Ja“ – vorausgewählt ist „Nein“.
   const [withTse, setWithTse] = useState<boolean | null>(false);
   // Pflichtangaben vor dem Bezahlen: Stand der API, nach dem Speichern aktualisiert.
-  const [masterData, setMasterData] = useState<PurchaseMasterDataStatus | undefined>(billing?.masterData);
+  const [masterData, setMasterData] = useState<PurchaseMasterDataStatus | undefined>(
+    billing?.masterData
+  );
   const [step, setStep] = useState<'pay' | 'masterData'>('pay');
   const [masterDataPending, setMasterDataPending] = useState(false);
+  // Festort der Veranstaltung (Betriebsstätte); null = Vereinsanschrift.
+  const [venue, setVenue] = useState<EventVenue | null>(billing?.venue ?? null);
 
   const [companyResults, setCompanyResults] = useState<CompanySearchResultItem[]>([]);
   const [companySearchEnabled, setCompanySearchEnabled] = useState(true);
@@ -82,6 +98,7 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
     setError(null);
     setWithTse(false);
     setMasterData(billing?.masterData);
+    setVenue(billing?.venue ?? null);
     setStep('pay');
     setCompanyResults([]);
     setShowSuggestions(false);
@@ -130,6 +147,9 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
   // Erst die Pflichtangaben, dann die Zahlung (die Registrierung fragt sie nicht ab).
   const missing = missingForCheckout(masterData, tse, withTse);
   const needsMasterData = missing.length > 0;
+  // Neue API (Mitteilung ans Finanzamt): Festort im Kaufdialog anzeigen.
+  const germanNotification =
+    !!masterData?.mandate && (masterData.country ?? 'DE').toUpperCase() === 'DE';
   const tseAnswer = tse?.offer === 'optional' ? (withTse ?? undefined) : undefined;
   const tseSurcharge = checkoutTseSurcharge(tse, withTse);
   const total = Math.round((billing.finalPrice + tseSurcharge) * 100) / 100;
@@ -153,7 +173,8 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
 
   /** Die API meldet fehlende Angaben (z. B. veralteter Stand): zum Formular. */
   const handleMissingFromApi = (err: unknown): boolean => {
-    if (!(err instanceof ApiException) || err.code !== 'PURCHASE_MASTER_DATA_REQUIRED') return false;
+    if (!(err instanceof ApiException) || err.code !== 'PURCHASE_MASTER_DATA_REQUIRED')
+      return false;
     const fields = parseMissingParam(err.params?.missing);
     setMasterData((prev) => {
       const base: PurchaseMasterDataStatus = prev ?? {
@@ -168,10 +189,16 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
     return true;
   };
 
-  const handleMasterDataSaved = (status: PurchaseMasterDataStatus) => {
+  const handleMasterDataSaved = (
+    status: PurchaseMasterDataStatus,
+    savedVenue?: EventVenue | null
+  ) => {
     setMasterData(status);
+    if (savedVenue !== undefined) setVenue(savedVenue);
     // Rechnungsformular mit den gespeicherten Angaben vorbelegen.
-    setName((prev) => (!prev.trim() || prev === billing.organizationName ? status.values.legalName : prev));
+    setName((prev) =>
+      !prev.trim() || prev === billing.organizationName ? status.values.legalName : prev
+    );
     setStreet(status.values.street);
     setZip(status.values.zip);
     setCity(status.values.city);
@@ -188,7 +215,11 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
     setError(null);
     try {
       await purchaseTerms.accept();
-      const { checkoutUrl } = await createCheckout.mutateAsync({ organizationId, id: event.id, withTse: tseAnswer });
+      const { checkoutUrl } = await createCheckout.mutateAsync({
+        organizationId,
+        id: event.id,
+        withTse: tseAnswer,
+      });
       // Vollständiger Seitenwechsel statt Router-Navigation — das Ziel liegt
       // bei Stripe, nicht in dieser Anwendung.
       window.location.href = checkoutUrl;
@@ -221,7 +252,7 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
       setError(
         err instanceof ApiException && err.code === 'EVENT_NOT_PAID'
           ? t('errors.notPaid')
-          : apiErrorMessage(err, tErrors('generic')),
+          : apiErrorMessage(err, tErrors('generic'))
       );
     }
   };
@@ -258,7 +289,11 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
           <div>
             <div style={{ fontWeight: 600, fontSize: 14, color: 'var(--ink)' }}>{event.name}</div>
             {eventDate && (
-              <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>{eventDate}</div>
+              <div
+                style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}
+              >
+                {eventDate}
+              </div>
             )}
           </div>
 
@@ -283,6 +318,8 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
               missing={missing}
               withTse={includesTse}
               formId={MASTER_DATA_FORM_ID}
+              eventId={event.id}
+              venue={venue}
               onSaved={handleMasterDataSaved}
               onPendingChange={setMasterDataPending}
             />
@@ -325,21 +362,34 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                 {/* Bei einer eintägigen Veranstaltung sagt "1 × 25 €" nichts, was der
                     Betrag darüber nicht schon zeigt. */}
                 {billing.days > 1 && (
-                  <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
+                  <div
+                    style={{
+                      fontSize: 12,
+                      color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
+                    }}
+                  >
                     {t('breakdown', {
                       days: billing.days,
                       pricePerDay: formatPlatformMoney(billing.pricePerDay, locale),
                     })}
                   </div>
                 )}
-                <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
+                <div
+                  style={{
+                    fontSize: 12,
+                    color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
+                  }}
+                >
                   {t('dayRule', {
                     hour: billing.businessDayStartHour ?? DEFAULT_BUSINESS_DAY_START_HOUR,
                   })}
                 </div>
                 {/* Nur mit eingestelltem Zuschlag — derzeit ist die TSE inklusive. */}
                 {tseSurcharge > 0 && (
-                  <div style={{ fontSize: 12, color: 'var(--ink)' }} data-testid="checkout-tse-total">
+                  <div
+                    style={{ fontSize: 12, color: 'var(--ink)' }}
+                    data-testid="checkout-tse-total"
+                  >
                     {t('tse.total', {
                       surcharge: formatPlatformMoney(tseSurcharge, locale),
                       total: formatPlatformMoney(total, locale),
@@ -359,17 +409,56 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
               )}
 
               <p
-                style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)', margin: 0 }}
+                style={{
+                  fontSize: 12,
+                  color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
+                  margin: 0,
+                }}
                 data-testid="checkout-cancellation-hint"
               >
                 {cancellationHint?.kind === 'until'
                   ? t('cancellationUntil', {
-                      deadline: formatUnlockDeadline(cancellationHint.deadline, locale, billing.cancellation.timezone),
+                      deadline: formatUnlockDeadline(
+                        cancellationHint.deadline,
+                        locale,
+                        billing.cancellation.timezone
+                      ),
                     })
                   : cancellationHint?.kind === 'too_late'
                     ? t('cancellationTooLate')
                     : t('cancellationRule')}
               </p>
+
+              {!needsMasterData && includesTse && germanNotification && (
+                <div
+                  style={{
+                    display: 'flex',
+                    gap: 8,
+                    alignItems: 'baseline',
+                    flexWrap: 'wrap',
+                    fontSize: 13,
+                  }}
+                  data-testid="checkout-venue"
+                >
+                  <span style={{ color: 'color-mix(in oklab, var(--ink) 65%, transparent)' }}>
+                    {t('venue.label')}
+                  </span>
+                  <span style={{ color: 'var(--ink)' }}>
+                    {venue
+                      ? `${venue.name}, ${venue.street}, ${venue.zip} ${venue.city}`
+                      : t('venue.home')}
+                  </span>
+                  <button
+                    type="button"
+                    className="btn btn--ghost btn--sm"
+                    onClick={() => setStep('masterData')}
+                    disabled={isSubmitting}
+                    data-testid="checkout-venue-change"
+                  >
+                    {t('venue.change')}
+                  </button>
+                </div>
+              )}
 
               {needsMasterData ? (
                 <MissingMasterDataNotice missing={missing} withTse={includesTse} />
@@ -388,7 +477,13 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                 </div>
               ) : (
                 <>
-                  <p style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)', margin: 0 }}>
+                  <p
+                    style={{
+                      fontSize: 12,
+                      color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
+                      margin: 0,
+                    }}
+                  >
                     {/* Mit Stripe kommt die Rechnung sofort und nennt ein
                         Zahlungsziel; ohne Stripe stellt sie der Betreiber von Hand. */}
                     {billing.invoiceViaStripe
@@ -495,12 +590,25 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
                     </label>
                   </div>
 
-                  <label style={{ display: 'flex', alignItems: 'flex-start', gap: 10, cursor: 'pointer' }}>
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'flex-start',
+                      gap: 10,
+                      cursor: 'pointer',
+                    }}
+                  >
                     <input
                       type="checkbox"
                       checked={confirmed}
                       onChange={(e) => setConfirmed(e.target.checked)}
-                      style={{ marginTop: 3, width: 16, height: 16, accentColor: 'var(--green-ink)', flexShrink: 0 }}
+                      style={{
+                        marginTop: 3,
+                        width: 16,
+                        height: 16,
+                        accentColor: 'var(--green-ink)',
+                        flexShrink: 0,
+                      }}
                     />
                     <span style={{ fontSize: 13, color: 'var(--ink)' }}>{t('form.confirm')}</span>
                   </label>
@@ -544,7 +652,12 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
             </button>
           ) : step === 'masterData' ? (
             <>
-              <button type="button" className="btn btn--ghost" onClick={() => setStep('pay')} disabled={isSubmitting}>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={() => setStep('pay')}
+                disabled={isSubmitting}
+              >
                 {tCommon('back')}
               </button>
               <button
@@ -559,7 +672,12 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
             </>
           ) : needsMasterData ? (
             <>
-              <button type="button" className="btn btn--ghost" onClick={onClose} disabled={isSubmitting}>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
                 {tCommon('cancel')}
               </button>
               <button
@@ -577,7 +695,12 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
             </>
           ) : (
             <>
-              <button type="button" className="btn btn--ghost" onClick={onClose} disabled={isSubmitting}>
+              <button
+                type="button"
+                className="btn btn--ghost"
+                onClick={onClose}
+                disabled={isSubmitting}
+              >
                 {tCommon('cancel')}
               </button>
               {payByInvoice && (
@@ -609,13 +732,23 @@ export function EventCheckoutDialog({ event, billing, organizationId, onClose }:
 }
 
 /** Was vor dem Bezahlen noch fehlt (Hinweis vor dem Formularschritt). */
-function MissingMasterDataNotice({ missing, withTse }: { missing: PurchaseMasterDataField[]; withTse: boolean }) {
+function MissingMasterDataNotice({
+  missing,
+  withTse,
+}: {
+  missing: PurchaseMasterDataField[];
+  withTse: boolean;
+}) {
   const t = useTranslations('events.checkout.masterData');
   const items: string[] = [];
   if (missing.includes('legalName')) items.push(t('missing.legalName'));
-  if (missing.some((f) => f === 'street' || f === 'zip' || f === 'city')) items.push(t('missing.address'));
+  if (missing.some((f) => f === 'street' || f === 'zip' || f === 'city'))
+    items.push(t('missing.address'));
+  const notification = missing.includes('transmissionMandate') || missing.includes('taxState');
   const taxMissing = missing.includes('taxNumber') || missing.includes('vatId');
-  if (taxMissing) items.push(t('missing.tax'));
+  if (taxMissing) items.push(notification ? t('missing.taxNumber') : t('missing.tax'));
+  if (missing.includes('taxState')) items.push(t('missing.taxState'));
+  if (missing.includes('transmissionMandate')) items.push(t('missing.mandate'));
   return (
     <div
       role="status"
@@ -634,8 +767,10 @@ function MissingMasterDataNotice({ missing, withTse }: { missing: PurchaseMaster
     >
       <b>{t('noticeTitle')}</b>
       <span>{t('noticeText', { items: items.join(' · ') })}</span>
-      {withTse && taxMissing && (
-        <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 60%, transparent)' }}>{t('noticeTse')}</span>
+      {withTse && (taxMissing || notification) && (
+        <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 60%, transparent)' }}>
+          {notification ? t('noticeNotification') : t('noticeTse')}
+        </span>
       )}
     </div>
   );

@@ -1,5 +1,6 @@
 'use client';
 
+import { PosDemoProvider } from './hooks/use-pos-demo';
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
@@ -623,6 +624,7 @@ function PosApp() {
   }
 
   return (
+    <PosDemoProvider value={activeEvent?.isDemo === true}>
     <PosLiveProvider value={isConnected}>
       <div className={hasBand ? 'pos-shell has-band' : 'pos-shell'}>
         <BroadcastToast messages={broadcasts} onDismiss={dismissBroadcast} />
@@ -665,7 +667,10 @@ function PosApp() {
         />
         {notice === 'ended' && <PosEndedBanner />}
         {(notice === 'planned' || notice === 'test') && (
-          <PosTestModeBanner realSalesFrom={notice === 'planned' ? activeEvent?.realSalesFrom : null} />
+          <PosTestModeBanner
+            realSalesFrom={notice === 'planned' ? activeEvent?.realSalesFrom : null}
+            demo={activeEvent?.isDemo === true}
+          />
         )}
         {notice === 'offline' && (
           <Banner tone="danger" icon={<Icon name="wifi-off" />} className="pos-offline">
@@ -854,5 +859,6 @@ function PosApp() {
         <LogoutSheet open={sheet === 'logout'} onClose={() => setSheet(null)} onConfirm={handleLogout} />
       </div>
     </PosLiveProvider>
+    </PosDemoProvider>
   );
 }

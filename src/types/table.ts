@@ -237,7 +237,17 @@ export interface DeviceTableArea {
 
 export type DeviceDiningTable = Pick<
   DiningTable,
-  'id' | 'areaId' | 'label' | 'seats' | 'shape' | 'x' | 'y' | 'width' | 'height' | 'rotation' | 'sortOrder'
+  | 'id'
+  | 'areaId'
+  | 'label'
+  | 'seats'
+  | 'shape'
+  | 'x'
+  | 'y'
+  | 'width'
+  | 'height'
+  | 'rotation'
+  | 'sortOrder'
 >;
 
 /** GET /device-api/tables — gefiltert auf `event.settings.tables.areaIds`. */

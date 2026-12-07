@@ -527,8 +527,10 @@
       "period": {
         "today": "heute",
         "week": "letzte 7 Tage",
-        "event": "Veranstaltung"
-      }
+        "event": "Veranstaltung",
+        "month": "dieser Monat"
+      },
+      "month": "Monat"
     },
     "tile": {
       "move": "{label} verschieben",
@@ -599,7 +601,20 @@
     "legalElster": "ELSTER-Angaben",
     "legalShop": "Shop-Rechtstexte",
     "waiters": "Bedienungen",
-    "adminLegal": "Rechtstexte"
+    "adminLegal": "Rechtstexte",
+    "shiftPlan": "Schichtpläne",
+    "help": "Hilfe & Support",
+    "docs": "Dokumentation",
+    "personalSettings": "Persönliche Einstellungen",
+    "catalogTabs": "Produkte und Kategorien",
+    "groups": {
+      "event": "Veranstaltung",
+      "till": "Kasse & Geräte",
+      "payments": "Bezahlen",
+      "organization": "Organisation"
+    },
+    "legalKassenmeldung": "Kassenmeldung",
+    "adminKassenmeldung": "Kassenmeldungen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -778,17 +793,19 @@
         "label": "Keine Umsatzsteuer",
         "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
         "labelCh": "Keine Mehrwertsteuer",
-        "hintCh": "Für Organisationen, die von der Mehrwertsteuer befreit sind. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
+        "hintCh": "Für Organisationen, die von der Mehrwertsteuer befreit sind. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
+        "hintNeutral": "Für Organisationen, die keine Umsatzsteuer ausweisen (z. B. Kleinunternehmerregelung). Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
       },
       "vatStatus": {
         "toLiable": {
           "title": "Ab sofort umsatzsteuerpflichtig?",
           "effect": "Alle Buchungen bis jetzt bleiben steuerfrei (Kleinunternehmer, Schlüssel 6). Ab jetzt bucht OpenEOS mit 7 % bzw. 19 % – prüfe danach die Steuersätze deiner Produkte.",
+          "effectNeutral": "Alle Buchungen bis jetzt bleiben steuerfrei (Kleinunternehmer, Schlüssel 6). Ab jetzt bucht OpenEOS mit den Steuersätzen deiner Produkte – prüfe sie danach.",
           "confirm": "Abschluss erstellen und umstellen"
         },
         "toExempt": {
           "title": "Wieder Kleinunternehmer?",
-          "effect": "Alle Buchungen bis jetzt bleiben mit 7 % bzw. 19 % gebucht. Ab jetzt bucht OpenEOS steuerfrei als Kleinunternehmer (Schlüssel 6), ohne Umsatzsteuer auf dem Bon.",
+          "effect": "Alle Buchungen bis jetzt bleiben mit ihren bisherigen Steuersätzen gebucht. Ab jetzt bucht OpenEOS steuerfrei als Kleinunternehmer (Schlüssel 6), ohne Umsatzsteuer auf dem Bon.",
           "confirm": "Abschluss erstellen und umstellen"
         },
         "closingFirst": "Deine Kasse hat eine Cloud-TSE. OpenEOS erstellt deshalb zuerst einen Kassenabschluss, damit alle bisherigen Vorgänge mit dem alten Steuerstatus abgeschlossen sind.",
@@ -918,7 +935,7 @@
       "testMode": {
         "title": "Testmodus",
         "activeTitle": "Testmodus aktiv – keine SumUp-Kartenzahlungen",
-        "text": "Solange eine Veranstaltung im Testmodus ist, löst die Kasse keine echten SumUp-Kartenzahlungen aus: Die Zahlart ist an der Kasse ausgegraut, Zahlungen am Lesegerät lehnt der Server ab. Bar und die manuelle Kartenbuchung bleiben möglich; Erstattungen von Testbestellungen werden nur gebucht."
+        "text": "Solange eine Veranstaltung im Testmodus ist, löst die Kasse keine echten SumUp-Kartenzahlungen aus, und Zahlungen am Lesegerät lehnt der Server ab. Testbestellungen kassierst du an der Kasse mit „Bar (Test)“ oder „Karte (Test)“ – dabei fließt kein echtes Geld. Erstattungen von Testbestellungen werden nur gebucht."
       }
     },
     "organizationNotifications": {
@@ -1432,12 +1449,12 @@
       "tab": "Steuerangaben",
       "title": "Steuerangaben",
       "description": "Für Kassenabschlüsse und den DSFinV-K-Export deiner Kasse.",
-      "tseHint": "Für die Cloud-TSE (DSFinV-K-Export) brauchst du Steuernummer oder USt-IdNr. und die Anschrift (Reiter „Kontakt“).",
+      "tseHint": "Für die Cloud-TSE (DSFinV-K-Export) brauchst du die Steuernummer – die USt-IdNr. ersetzt sie dort nicht – und die Anschrift (Reiter „Kontakt“).",
       "legalName": "Offizieller Name",
       "legalNameHint": "So, wie er beim Finanzamt bzw. im Vereinsregister steht. Leer lassen, wenn er dem Namen der Organisation entspricht.",
       "taxNumber": "Steuernummer",
       "taxNumberPlaceholder": "z. B. 12/345/67890",
-      "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein (10–13 Ziffern, z. B. 12/345/67890).",
+      "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein: 10 oder 11 Ziffern wie auf dem Bescheid (z. B. 12/345/67890) oder 13 Ziffern im ELSTER-Format.",
       "vatId": "USt-IdNr.",
       "vatIdPlaceholder": "z. B. DE123456789",
       "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein: zwei Buchstaben und Ziffern, z. B. DE123456789.",
@@ -1448,7 +1465,40 @@
       "save": "Änderungen speichern",
       "saving": "Speichern …",
       "saved": "Steuerangaben gespeichert.",
-      "saveFailed": "Die Steuerangaben konnten nicht gespeichert werden."
+      "saveFailed": "Die Steuerangaben konnten nicht gespeichert werden.",
+      "taxNumberHint": "Für die Cloud-TSE und die Mitteilung ans Finanzamt brauchst du die Steuernummer – die USt-IdNr. ersetzt sie dort nicht.",
+      "taxState": "Bundesland des Finanzamts",
+      "taxStatePlaceholder": "Bitte wählen",
+      "taxStateRequired": "Wähle das Bundesland – die Steuernummer ist in jedem Land anders aufgebaut.",
+      "taxStateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
+      "taxElster": "13-stellig für ELSTER: {number} · Finanzamtsnummer {office}",
+      "wIdNr": "W-IdNr. (optional)",
+      "wIdNrPlaceholder": "z. B. DE123456789-00001",
+      "wIdNrHint": "Wirtschafts-Identifikationsnummer, sobald dein Verein eine hat.",
+      "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
+      "mandate": {
+        "title": "Mitteilung ans Finanzamt",
+        "status": {
+          "none": "kein Auftrag",
+          "granted": "Auftrag erteilt",
+          "revoked": "widerrufen"
+        },
+        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). OpenEOS kann das in deinem Auftrag übernehmen.",
+        "grantedText": "OpenEOS übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
+        "revokedText": "Du hast den Auftrag widerrufen. Bis du ihn wieder erteilst, übermittelt OpenEOS nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
+        "grantedBy": "Erteilt von {email} am {date}",
+        "revokedBy": "Widerrufen von {email} am {date}",
+        "grant": "Auftrag erteilen",
+        "confirmGrant": "Bestätigen und erteilen",
+        "revoke": "Auftrag widerrufen",
+        "revokeConfirmText": "Bis du den Auftrag wieder erteilst, übermittelt OpenEOS die Mitteilung nicht – du meldest selbst. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab. Wirklich widerrufen?",
+        "confirmRevoke": "Widerrufen",
+        "cancel": "Abbrechen",
+        "granted": "Auftrag erteilt.",
+        "revoked": "Auftrag widerrufen.",
+        "failed": "Das hat nicht geklappt.",
+        "docs": "Mehr zur Mitteilung ans Finanzamt"
+      }
     },
     "organizationReadOnly": "Nur Admins deiner Organisation können diese Angaben ändern. Du siehst sie hier zum Nachlesen.",
     "organizationId": {
@@ -1515,7 +1565,21 @@
         "openingHoursHint": "Eine Endzeit vor der Startzeit bedeutet, dass der Shop über Mitternacht hinaus geöffnet bleibt. Tage ohne Häkchen bleiben geschlossen. Im Testmodus ist der Shop unabhängig von den Öffnungszeiten erreichbar. Vor dem Verkaufsstart nimmt der Shop nur mit Vorverkauf Bestellungen an, nach dem Ende der Veranstaltung gar nicht mehr.",
         "serviceFee": "Servicegebühr",
         "serviceFeeUnit": "{currency} pro Bestellung",
-        "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr."
+        "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr.",
+        "weekly": {
+          "title": "Öffnungszeiten je Wochentag",
+          "hint": "Gilt jede Woche und rollt automatisch weiter. Ist kein Tag angehakt, ist der Shop rund um die Uhr offen, solange die Veranstaltung läuft.",
+          "dayOpen": "{day} geöffnet",
+          "days": {
+            "mon": "Mo",
+            "tue": "Di",
+            "wed": "Mi",
+            "thu": "Do",
+            "fri": "Fr",
+            "sat": "Sa",
+            "sun": "So"
+          }
+        }
       },
       "tables": {
         "allAreas": "Alle Bereiche",
@@ -1545,6 +1609,29 @@
         "presaleHint": "Der Shop nimmt schon vor der Veranstaltung echte Bestellungen an – bis zum Verkaufsstart. Ohne Vorverkauf öffnet der Shop erst mit der Veranstaltung.",
         "datesLocked": "Der Verkauf hat begonnen: Der Beginn steht fest, das Ende kannst du nur noch vorziehen. Musst du verschieben, wende dich an den Support.",
         "datesEnded": "Die Veranstaltung ist beendet, der Zeitraum steht fest. Offene Bestellungen kannst du weiter kassieren und erstatten."
+      },
+      "venue": {
+        "question": "Findet das Fest an der Vereinsanschrift statt?",
+        "home": "Ja",
+        "elsewhere": "Nein, an einem anderen Ort",
+        "name": "Name des Festorts",
+        "street": "Straße und Hausnummer",
+        "zip": "PLZ",
+        "city": "Ort",
+        "incomplete": "Bitte gib Name, Straße, PLZ und Ort des Festorts an.",
+        "hint": "Für die Mitteilung ans Finanzamt (Betriebsstätte der Kasse). Ohne Angabe gilt die Anschrift deiner Organisation."
+      },
+      "schedule": {
+        "label": "Art",
+        "period": "Zeitraum",
+        "permanent": "Dauerbetrieb",
+        "periodHint": "Fest, Turnier, Markt: Beginn und Ende stehen fest.",
+        "permanentHint": "Vereinsheim, Kiosk, Kantine: läuft ohne Ende, jeden Tag wird verkauft. Ein neuer Geschäftstag beginnt täglich um {time} Uhr – Tagesabschluss, Kassenbuch und Berichte laufen je Geschäftstag.",
+        "since": "Läuft seit",
+        "endedOn": "Dauerbetrieb beendet – letzter Geschäftstag {date}.",
+        "reopen": "Wieder öffnen",
+        "reopenPending": "Wird beim Speichern wieder geöffnet (ohne Ende).",
+        "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       }
     },
     "status": {
@@ -1560,12 +1647,15 @@
       "deactivate": "Deaktivieren",
       "testMode": "Testmodus",
       "openShop": "Shop öffnen",
-      "unlock": "Freischaltung"
+      "unlock": "Freischaltung",
+      "duplicate": "Veranstaltung duplizieren",
+      "useAsTemplate": "Als Vorlage nutzen"
     },
     "deleteConfirm": {
       "title": "Veranstaltung löschen",
       "message": "Bist du sicher, dass du diese Veranstaltung löschen möchtest? Diese Aktion kann nicht rückgängig gemacht werden.",
-      "confirm": "Löschen"
+      "confirm": "Löschen",
+      "demoMessage": "Die Demo-Veranstaltung wird mit allen Testbestellungen, Bedienungen, Tischen und dem Helferplan endgültig gelöscht."
     },
     "notifications": {
       "created": "Veranstaltung erfolgreich erstellt",
@@ -1646,14 +1736,40 @@
         "missing": {
           "legalName": "offizieller Name",
           "address": "Rechnungsanschrift",
-          "tax": "Steuernummer oder USt-IdNr."
+          "tax": "Steuernummer oder USt-IdNr.",
+          "taxNumber": "Steuernummer",
+          "taxState": "Bundesland der Steuernummer",
+          "mandate": "Auftrag zur Übermittlung ans Finanzamt"
         },
         "errors": {
           "required": "Bitte ausfüllen.",
           "taxRequired": "Bitte gib die Steuernummer oder die USt-IdNr. an.",
-          "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein (10–13 Ziffern).",
-          "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein, z. B. DE123456789."
-        }
+          "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein: 10 oder 11 Ziffern wie auf dem Bescheid oder 13 Ziffern im ELSTER-Format.",
+          "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein, z. B. DE123456789.",
+          "taxNumberRequired": "Bitte gib die Steuernummer deines Vereins an.",
+          "stateRequired": "Bitte wähle das Bundesland deines Finanzamts.",
+          "stateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
+          "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
+          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung."
+        },
+        "textWithNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE und die Mitteilung ans Finanzamt die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
+        "taxTitleNotification": "Steuerangaben",
+        "taxHintNotification": "Die Steuernummer deines Vereins (vom Finanzamt, z. B. auf dem Freistellungsbescheid) ist der Schlüssel der Mitteilung ans Finanzamt – die USt-IdNr. ersetzt sie nicht. Die Cloud-TSE schreibt sie außerdem in jeden Kassenabschluss.",
+        "taxState": "Bundesland des Finanzamts",
+        "taxStatePlaceholder": "Bitte wählen",
+        "taxStateHint": "Brauchen wir, weil die Steuernummer in jedem Bundesland anders aufgebaut ist. Bei der 13-stelligen Nummer ergibt es sich von selbst.",
+        "taxElster": "{state} · 13-stellig für ELSTER: {number}",
+        "wIdNr": "W-IdNr. (optional)",
+        "wIdNrPlaceholder": "z. B. DE123456789-00001",
+        "venueQuestion": "Findet das Fest an der Vereinsanschrift statt?",
+        "venueElsewhere": "Nein, an einem anderen Ort",
+        "venueName": "Name des Festorts",
+        "venueNamePlaceholder": "z. B. Festplatz am See",
+        "venueHint": "Die Mitteilung ans Finanzamt nennt den Ort, an dem die Kasse eingesetzt wird. Du kannst ihn später in den Einstellungen der Veranstaltung ändern.",
+        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt OpenEOS die Mitteilung ans Finanzamt für dich.",
+        "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
+        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
+        "venueHomePlain": "Ja"
       },
       "summary": {
         "title": "Deine Buchung",
@@ -1672,6 +1788,11 @@
         "total": "Gesamt",
         "noVat": "Preise ohne Umsatzsteuer nach § 19 UStG",
         "terms": "Es gelten unsere <agb>AGB</agb>."
+      },
+      "venue": {
+        "label": "Festort:",
+        "home": "an der Vereinsanschrift",
+        "change": "Ändern"
       }
     },
     "count": "{count, plural, =0 {Keine Veranstaltungen} =1 {1 Veranstaltung} other {# Veranstaltungen}}",
@@ -1709,6 +1830,7 @@
         "consequencesTitle": "Was danach passiert",
         "consequenceTestMode": "Die Veranstaltung ist nicht mehr freigeschaltet und läuft im Testmodus weiter. Deine Einrichtung bleibt.",
         "consequenceReactivate": "Du kannst sie später erneut freischalten; der Preis wird dann neu berechnet.",
+        "consequenceTse": "Die Cloud-TSE wird abgemeldet, weil keine andere bezahlte Veranstaltung sie braucht. OpenEOS holt vorher den Abschlussexport ab; für deine nächste Veranstaltung wird automatisch eine neue TSE angelegt.",
         "consequenceEmail": "Eine Bestätigung geht an {email}.",
         "back": "Zurück",
         "submit": "Jetzt stornieren",
@@ -1750,6 +1872,46 @@
         "plannedPresale": "Startet am {date} um {time} Uhr · Vorverkauf im Shop läuft",
         "active": "Verkauf bis {date}, {time} Uhr",
         "ended": "Beendet am {date} um {time} Uhr – offene Bestellungen kannst du weiter kassieren"
+      }
+    },
+    "copyFrom": {
+      "line": "Karte, Kategorien und Standorte werden aus „{name}“ übernommen.",
+      "lineNone": "Die Veranstaltung beginnt ohne Karte, Kategorien und Standorte.",
+      "label": "Übernehmen aus",
+      "none": "Nichts übernehmen",
+      "created": "Aus „{name}“ übernommen: {products} Produkte, {categories} Kategorien, {stations} Standorte."
+    },
+    "duplicate": {
+      "title": "Veranstaltung duplizieren",
+      "suffix": "Kopie",
+      "intro": "Aus „{name}“ kommt mit:",
+      "itemCatalog": "Kategorien, Produkte und Standorte",
+      "itemSettings": "Einstellungen: Kassiermodus, Tische, Vorlauf, Shop samt Öffnungstagen",
+      "itemShifts": "Schichtpläne als Entwurf, ohne Anmeldungen – Daten passend verschoben",
+      "itemStaff": "Bedienungen und Wertmarken, die nur für diese Veranstaltung gelten – Bedienungen bekommen neue PINs",
+      "never": "Freischaltung, TSE, Bestellungen und Abrechnungen bleiben bei der alten Veranstaltung.",
+      "copyStock": "Bestand der Produkte übernehmen",
+      "submit": "Duplizieren",
+      "success": "„{name}“ angelegt: {products} Produkte, {plans, plural, one {ein Schichtplan} other {# Schichtpläne}}.",
+      "skippedShiftPlans": "Schichtpläne nicht übernommen – dir fehlt das Recht „Schichtpläne“.",
+      "skippedWaiters": "Bedienungen nicht übernommen – dir fehlt das Recht „Bedienungen“."
+    },
+    "permanent": {
+      "badge": "Dauerbetrieb",
+      "since": "seit {date}",
+      "ended": "{start} – {end}",
+      "hint": "Tageswechsel {time} Uhr",
+      "end": {
+        "action": "Dauerbetrieb beenden",
+        "title": "Dauerbetrieb beenden",
+        "description": "„{name}“ bekommt ein Ende. Nach dem letzten Geschäftstag nimmt die Kasse noch {grace} Stunden Bestellungen an, danach keine neuen mehr – offene Tische kannst du weiter abrechnen. Du kannst den Dauerbetrieb später wieder öffnen.",
+        "lastDay": "Letzter Geschäftstag",
+        "confirm": "Beenden",
+        "success": "Dauerbetrieb beendet – letzter Geschäftstag {date}."
+      },
+      "reopen": {
+        "action": "Dauerbetrieb wieder öffnen",
+        "success": "Dauerbetrieb läuft wieder."
       }
     }
   },
@@ -1906,9 +2068,9 @@
       },
       "taxRate": {
         "label": "Mehrwertsteuer",
-        "standard": "{rate} % (Regelsatz)",
-        "reduced": "{rate} % (ermäßigt)",
-        "zero": "0 % (steuerfrei, § 19 UStG)",
+        "standard": "{rate, number} % (Regelsatz)",
+        "reduced": "{rate, number} % (ermäßigt)",
+        "zero": "0 % (steuerfrei, Kleinunternehmer)",
         "exemptHint": "Die Organisation weist keine Umsatzsteuer aus. Umstellbar in den Organisationseinstellungen.",
         "zeroNotTaxable": "0 % (nicht steuerbar)",
         "special": "{rate} % (Sondersatz)",
@@ -1977,7 +2139,7 @@
       },
       "columnHint": {
         "title": "Spalten-Erklärung",
-        "body": "category, name, description, price, pfand, icon – Pflichtfelder: category, name, price. ingredients: Zutaten mit | getrennt (z.B. Salat | Tomate). choices: Gruppe mit Optionen (z.B. Sauce: Ketchup | Mayonnaise). extras: Zusatz mit Aufpreis (z.B. Extra Käse +0.50)."
+        "body": "category, name, description, price, pfand, icon – Pflichtfelder: category, name, price. ingredients: Zutaten mit | getrennt (z.B. Salat | Tomate). choices: Gruppe mit Optionen (z.B. Sauce: Ketchup | Mayonnaise). extras: Zusatz mit Aufpreis (z.B. Extra Käse +0.50). taxRate: Steuersatz in Prozent. Ein ? nach dem Gruppennamen macht eine Auswahl optional, * markiert die Vorauswahl, Aufpreise gehen auch bei choices. Mehrere Extra-Gruppen mit || trennen (z.B. Saucen: Mayo | Senf || Beilage!: Pommes), ! = Pflicht. Ein CSV-Export lässt sich unverändert wieder importieren."
       },
       "fatalError": "Kritischer Fehler:",
       "summary": {
@@ -2148,6 +2310,25 @@
       "clear": "Alle Produkte zeigen",
       "emptyTitle": "Keine Produkte in dieser Kategorie",
       "emptyText": "Die Kategorie ist leer – du kannst sie jetzt löschen."
+    },
+    "copyFrom": {
+      "trigger": "Aus Veranstaltung übernehmen",
+      "title": "Aus Veranstaltung übernehmen",
+      "source": "Veranstaltung",
+      "noSources": "Es gibt noch keine andere Veranstaltung.",
+      "emptySource": "In dieser Veranstaltung gibt es keine Kategorien und Produkte.",
+      "selectAll": "Alles auswählen",
+      "emptyCategory": "ohne Produkte",
+      "includeDuplicates": "Doppelte trotzdem übernehmen",
+      "hint": "Gleichnamige Kategorien werden zusammengeführt, schon vorhandene Produkte übersprungen. Standorte der Produkte kommen mit, der Bestand nicht.",
+      "submit": "{count, plural, one {Ein Produkt übernehmen} other {# Produkte übernehmen}}",
+      "result": "{copied} übernommen",
+      "resultSkipped": "{copied} übernommen, {skipped} übersprungen (schon vorhanden)",
+      "resultDetails": "Kategorien: {categories} neu, {categoriesMerged} zusammengeführt. Standorte: {stations} neu, {stationsMerged} zusammengeführt."
+    },
+    "export": {
+      "trigger": "Als CSV exportieren",
+      "filename": "produkte.csv"
     }
   },
   "productionStations": {
@@ -2356,11 +2537,12 @@
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Pfand-Typen sind an der Kasse nutzbar.",
       "vatRate": "Mehrwertsteuer",
-      "vatRateHint": "Steuersatz der Getränke/Waren, für die dieses Pfand gilt – meist 19 %.",
+      "vatRateHint": "Steuersatz der Getränke/Waren, für die dieses Pfand gilt – meist der Regelsatz.",
       "vatRateExemptHint": "Deine Organisation weist keine Umsatzsteuer aus – auf Bons steht keine MwSt. Umstellbar in den Organisationseinstellungen.",
+      "vatRateCountryDefault": "Regelsatz des Landes",
       "vatRateOptions": {
-        "standard": "{rate} % (Regelsatz)",
-        "reduced": "{rate} % (ermäßigt)",
+        "standard": "{rate, number} % (Regelsatz)",
+        "reduced": "{rate, number} % (ermäßigt)",
         "zero": "0 % (nicht steuerbar)"
       }
     },
@@ -2585,7 +2767,68 @@
     },
     "emergency": {
       "title": "Notfall-Support am Veranstaltungstag:",
-      "text": "Nur für kritische Störungen während deiner gebuchten Veranstaltung, z. B. Kasse fällt aus. Sonst bitte Support-Chat oder E-Mail."
+      "text": "Nur für kritische Störungen während deiner gebuchten Veranstaltung, z. B. Kasse fällt aus. Sonst bitte eine Anfrage hier im Support oder per E-Mail."
+    },
+    "tickets": {
+      "newRequest": "Neue Anfrage",
+      "scopeOrganization": "Du siehst alle Anfragen deiner Organisation.",
+      "scopeOwn": "Du siehst deine eigenen Anfragen. Alle Anfragen der Organisation sehen die Admins.",
+      "sections": {
+        "open": "Offen ({count})",
+        "done": "Erledigt ({count})",
+        "earlier": "Früher"
+      },
+      "empty": {
+        "title": "Noch keine Anfragen",
+        "description": "Stell deine erste Frage – wir antworten hier und per E-Mail."
+      },
+      "status": {
+        "new": "Eingegangen",
+        "open": "In Bearbeitung",
+        "pending": "Wartet auf Rückmeldung",
+        "closed": "Erledigt"
+      },
+      "delivery": {
+        "pending": "Wird zugestellt",
+        "mailed": "Per E-Mail weitergeleitet"
+      },
+      "updated": "Aktualisiert {time}",
+      "createdBy": "von {name}",
+      "back": "Übersicht",
+      "select": {
+        "title": "Wähle eine Anfrage aus",
+        "description": "Oder stell uns eine neue Frage."
+      },
+      "legacyChat": {
+        "title": "Früherer Support-Chat",
+        "meta": "{count, plural, one {# Nachricht} other {# Nachrichten}} · nur lesen",
+        "hint": "Verlauf aus dem früheren Support-Chat. Neue Fragen stellst du bitte als neue Anfrage."
+      },
+      "form": {
+        "title": "Neue Anfrage",
+        "subject": "Betreff (optional)",
+        "subjectPlaceholder": "Worum geht es?",
+        "message": "Deine Nachricht",
+        "messagePlaceholder": "Was wolltest du tun, und was ist stattdessen passiert?",
+        "hint": "Hilfreich: was du tun wolltest, was stattdessen passiert ist, auf welchem Gerät und ungefähr wann. Wir antworten hier und per E-Mail an {email}.",
+        "submit": "Anfrage senden",
+        "cancel": "Abbrechen",
+        "sent": "Anfrage gesendet",
+        "queued": "Anfrage gespeichert – sie wird zugestellt, sobald unser Ticketsystem erreichbar ist."
+      },
+      "conversation": {
+        "you": "Du",
+        "support": "OpenEOS Support",
+        "viaEmail": "per E-Mail",
+        "pendingMessage": "wird zugestellt",
+        "mailedMessage": "per E-Mail weitergeleitet",
+        "historyUnavailable": "Der Verlauf ist gerade nicht erreichbar. Deine Nachrichten gehen trotzdem nicht verloren.",
+        "replyPlaceholder": "Antwort schreiben…",
+        "send": "Senden",
+        "reopenHint": "Diese Anfrage ist erledigt. Mit deiner Antwort öffnest du sie wieder.",
+        "attachmentFailed": "Der Anhang konnte nicht geladen werden.",
+        "organization": "Deine Organisation"
+      }
     }
   },
   "members": {
@@ -2911,14 +3154,40 @@
       "input": {
         "placeholder": "Antwort schreiben…",
         "send": "Senden"
+      },
+      "tickets": {
+        "title": "Tickets (Zammad)",
+        "description": "Anfragen aus der App und von der Website landen als Tickets in Zammad – dort wird geantwortet. Hier siehst du, welches Ticket zu welcher Organisation gehört.",
+        "outboxPending": "{count, plural, one {# Nachricht wartet} other {# Nachrichten warten}} auf Zustellung an Zammad.",
+        "outboxUndelivered": "{count, plural, one {# Nachricht ging} other {# Nachrichten gingen}} per E-Mail statt an Zammad (oder gar nicht – siehe Protokoll).",
+        "empty": "Noch keine Tickets.",
+        "website": "Website",
+        "openInZammad": "In Zammad öffnen",
+        "columns": {
+          "ticket": "Ticket",
+          "organization": "Organisation",
+          "status": "Status",
+          "updated": "Aktualisiert"
+        },
+        "legacyTitle": "Frühere Support-Chats",
+        "legacyHint": "Nur noch zum Nachlesen. Neue Antworten schreibst du in Zammad."
       }
     },
     "reports": {
       "title": "Inhaltsmeldungen",
       "description": "Meldungen über „Inhalt melden“ aus Shops und von Helferseiten (Digital Services Act): prüfen, entscheiden, begründen.",
       "filterLabel": "Status",
-      "filter": { "open": "Offen", "in_review": "In Prüfung", "closed": "Abgeschlossen", "all": "Alle" },
-      "status": { "open": "Offen", "in_review": "In Prüfung", "closed": "Abgeschlossen" },
+      "filter": {
+        "open": "Offen",
+        "in_review": "In Prüfung",
+        "closed": "Abgeschlossen",
+        "all": "Alle"
+      },
+      "status": {
+        "open": "Offen",
+        "in_review": "In Prüfung",
+        "closed": "Abgeschlossen"
+      },
       "target": {
         "shop": "Shop „{event}“ von {organization}",
         "helper_page": "Helferseite „{plan}“ von {organization}",
@@ -2992,7 +3261,11 @@
       "notNotified": "nicht zugestellt",
       "notNotifiedHint": "Es ging keine Benachrichtigung raus — prüfe die Empfängeradresse in den Einstellungen.",
       "forbidden": "Für diesen Bereich fehlt deinem Konto die Berechtigung. Zuschriften sieht nur die Plattform-Verwaltung.",
-      "error": "Die Zuschriften konnten nicht geladen werden. Bitte später erneut versuchen."
+      "error": "Die Zuschriften konnten nicht geladen werden. Bitte später erneut versuchen.",
+      "ticket": "Ticket #{number}",
+      "ticketPending": "Ticket wird zugestellt",
+      "ticketMailed": "per E-Mail weitergeleitet",
+      "openInZammad": "In Zammad öffnen"
     },
     "events": {
       "title": "Events & Abrechnung",
@@ -3086,6 +3359,7 @@
         },
         "ordersWarning": "In dieser Veranstaltung gibt es {count, plural, one {# echte Bestellung} other {# echte Bestellungen}}. Sie bleiben unverändert erhalten, ebenso die Freischaltung und der Status — die Erstattung ist Kulanz.",
         "deadlinePassed": "Die Frist für eine kostenlose Stornierung ({deadline}) ist abgelaufen; für dich gilt sie nicht.",
+        "tseWillBeDeactivated": "Die Cloud-TSE der Organisation wird danach abgemeldet (Abschlussexport zuerst), weil keine andere bezahlte Veranstaltung sie braucht.",
         "amountLabel": "Betrag",
         "modeFull": "Alles Erstattbare ({amount})",
         "modePartial": "Teilbetrag",
@@ -3277,6 +3551,8 @@
       "postponedBefore": "{count, plural, one {einmal verschoben} other {# mal verschoben}}",
       "keptBooked": "bleibt im {month} aktiv – {events} gebucht, keine neue Aktivierung",
       "keptRunning": "bleibt im {month} aktiv – {events} läuft über das Monatsende",
+      "keptWindow": "bleibt bis {events} im {month} aktiv (in {monthsAhead, plural, one {# Monat} other {# Monaten}}) – {idle} ohne Veranstaltung, günstiger als eine neue TSE",
+      "keptWindowCost": "{count, plural, one {Leerlaufmonat} other {Leerlaufmonate}} – Kosten trägt OpenEOS",
       "keptDecided": "entschieden",
       "keptForecast": "Prognose",
       "expected": "voraussichtlich {date}",
@@ -3962,10 +4238,12 @@
       "testHint": "Testmodus · kein Geld",
       "testTitle": "Testzahlung – kein echtes Geld",
       "testCashText": "Simuliert: Der Rückgeldrechner hilft beim Üben, die Kassenlade bleibt zu. Nichts davon steht im Kassenbuch oder in der Abrechnung – beim Aktivieren der Veranstaltung wird alles gelöscht.",
+      "testDemoText": "Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet. Der Rückgeldrechner hilft beim Üben, die Kassenlade bleibt zu.",
       "testComplete": "Testzahlung abschließen",
       "testCardBook": "Testzahlung buchen · {amount}",
       "testCardTitle": "Karte (Test)",
-      "testCardText": "Simuliert {amount} per Karte – ohne Lesegerät, ohne echte Abbuchung. Die Testzahlung wird beim Aktivieren der Veranstaltung gelöscht."
+      "testCardText": "Simuliert {amount} per Karte – ohne Lesegerät, ohne echte Abbuchung. Die Testzahlung wird beim Aktivieren der Veranstaltung gelöscht.",
+      "testCardDemoText": "Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet. Simuliert {amount} per Karte, ohne Lesegerät und ohne echte Abbuchung."
     },
     "done": {
       "change": "Rückgeld {amount}",
@@ -4211,7 +4489,9 @@
       "receiptNote": "Wertmarken (Mehrzweck-Gutschein, nicht steuerbar) sind kein Wechselgeld.",
       "noPrinter": "Kein Bondrucker für diese Kasse",
       "done": "Fertig"
-    }
+    },
+    "demoMode": "Demo-Veranstaltung im Testmodus – Beispieldaten, Buchungen zählen nicht",
+    "demoModeShort": "Demo – Buchungen zählen nicht"
   },
   "orders": {
     "title": "Bestellungen",
@@ -4598,7 +4878,10 @@
       "done": "Erledigt",
       "markReadyError": "Position nicht als fertig gemeldet",
       "markReadyErrorHint": "Bitte versuche es noch einmal.",
-      "dismiss": "Hinweis schließen"
+      "dismiss": "Hinweis schließen",
+      "optionWithout": "ohne {option}",
+      "optionExtra": "+ {option}",
+      "optionsLabel": "Optionen"
     }
   },
   "devices": {
@@ -5218,7 +5501,7 @@
     "STRIPE_WEBHOOK_SECRET_MISSING": "Online-Zahlung ist derzeit nicht verfügbar.",
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "Die Abo-Konfiguration wurde nicht gefunden.",
     "SUMUP_API_ERROR": "SumUp hat die Anfrage abgelehnt. Bitte versuche es später erneut oder prüfe die Zugangsdaten.",
-    "SUMUP_DISABLED_IN_TEST_MODE": "Im Testmodus löst die Kasse keine echten SumUp-Kartenzahlungen aus. Kassiere bar oder buche die Karte manuell.",
+    "SUMUP_DISABLED_IN_TEST_MODE": "Im Testmodus löst die Kasse keine echten SumUp-Kartenzahlungen aus. Kassiere Testbestellungen mit „Bar (Test)“ oder „Karte (Test)“.",
     "SUMUP_CURRENCY_MISMATCH": "Das SumUp-Konto rechnet in {merchantCurrency}, die Organisation in {currency}. Bitte ein SumUp-Konto in {currency} verbinden.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp-Zugangsdaten ungültig – bitte prüfen",
     "SUMUP_NOT_CONFIGURED": "SumUp ist noch nicht eingerichtet. Bitte hinterlege zuerst API-Key und Merchant Code.",
@@ -5272,8 +5555,8 @@
     "COUNTRY_INVALID": "Bitte wähle ein Land aus der Liste.",
     "COUNTRY_UNCHANGED": "Die Organisation hat dieses Land schon.",
     "ORDER_CLOSED_WITHOUT_PAYMENT": "Diese Bestellung wurde schon ohne Zahlung abgeschlossen (außerhalb von OpenEOS bezahlt). Lade die offenen Bestellungen neu.",
-    "TSE_REQUIRED_FOR_CASH": "Bargeld geht in Deutschland nur mit einer aktiven Cloud-TSE. Kassiere per Karte oder online.",
-    "TSE_REQUIRED_FOR_TOKENS": "Wertmarken gehen in Deutschland nur mit einer aktiven Cloud-TSE: Wer Marken an Geldes statt annimmt, hat eine Kassenfunktion wie bei Bargeld.",
+    "TSE_REQUIRED_FOR_CASH": "Bargeld geht in Deutschland nur mit einer aktiven zertifizierten TSE. Kassiere per Karte oder online.",
+    "TSE_REQUIRED_FOR_TOKENS": "Wertmarken gehen in Deutschland nur mit einer aktiven zertifizierten TSE: Wer Marken an Geldes statt annimmt, hat eine Kassenfunktion wie bei Bargeld.",
     "TOKEN_TYPE_NOT_FOUND": "Diesen Markentyp gibt es nicht (mehr). Lade die Seite neu.",
     "TOKEN_TYPE_INACTIVE": "{tokenType} ist deaktiviert und wird gerade weder verkauft noch angenommen.",
     "TOKEN_TYPE_IN_USE": "Diese Marke wurde schon verkauft oder angenommen. Deaktiviere sie, statt sie zu löschen – Verkauf und Einlösung bleiben so nachvollziehbar.",
@@ -5290,7 +5573,7 @@
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "Von {tokenType} sind laut OpenEOS nur {max} Stück im Umlauf – mehr kannst du nicht zurücktauschen.",
     "TOKEN_TRANSACTION_NOT_FOUND": "Diesen Vorgang gibt es nicht (mehr).",
     "TOKEN_LINES_INVALID": "Die Auswahl der Marken passt nicht. Prüfe Marken, Kategorien und Artikel.",
-    "OPERATING_MODE_FULL_REQUIRES_TSE": "„Alle Funktionen“ gibt es in Deutschland nur mit einer aktiven Cloud-TSE.",
+    "OPERATING_MODE_FULL_REQUIRES_TSE": "„Alle Funktionen“ gibt es in Deutschland nur mit einer aktiven zertifizierten TSE.",
     "COUNTRY_REQUIRED": "Lege zuerst das Land deiner Organisation fest.",
     "CERTIFICATE_NOT_AVAILABLE": "Die Bescheinigung gibt es nur in Deutschland, solange OpenEOS kein Bargeld erfassen kann: in „Nur Bons“, „Bargeldlos“ und „Alle Funktionen“ ohne aktive Cloud-TSE.",
     "TSE_NOT_AVAILABLE": "Auf diesem Server ist keine Cloud-TSE eingerichtet.",
@@ -5305,7 +5588,7 @@
     "TSE_PROVIDER_ERROR": "Der TSE-Dienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.",
     "TSE_EXPORT_NOT_FOUND": "Diesen Export gibt es nicht (mehr).",
     "TSE_EXPORT_NOT_READY": "Der Export ist noch nicht fertig. Bitte versuche es gleich noch einmal.",
-    "TSE_MASTER_DATA_REQUIRED": "Für die Cloud-TSE brauchen wir Steuernummer oder USt-IdNr. und die Anschrift deiner Organisation. Trag sie unter Einstellungen, Organisation ein.",
+    "TSE_MASTER_DATA_REQUIRED": "Für die Cloud-TSE brauchen wir die Steuernummer und die Anschrift deiner Organisation. Trag sie unter Einstellungen, Organisation ein.",
     "DSFINVK_PENDING_TRANSACTIONS": "Es laufen gerade noch TSE-Vorgänge. Bitte versuch es in einer Minute noch einmal.",
     "DSFINVK_NOTHING_TO_CLOSE": "Seit dem letzten Kassenabschluss gab es keine Vorgänge.",
     "DSFINVK_CLOSING_NOT_FOUND": "Diesen Kassenabschluss gibt es nicht.",
@@ -5382,7 +5665,17 @@
     "TIP_PAYOUT_NOT_EMPLOYEE": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein.",
     "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0.",
     "CURRENT_PASSWORD_REQUIRED": "Gib dein aktuelles Passwort ein.",
-    "EMAIL_CHANGE_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen."
+    "EMAIL_CHANGE_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen.",
+    "EVENT_COPY_IN_PROGRESS": "Diese Veranstaltung wurde gerade schon angelegt. Lade die Liste neu.",
+    "DEMO_EVENT_NOT_BILLABLE": "Die Demo-Veranstaltung bleibt im Testmodus und lässt sich nicht freischalten oder aktivieren. Leg eine eigene Veranstaltung an und übernimm die Karte als Vorlage.",
+    "DEMO_EVENT_REAL_SALES_RUNNING": "„{eventName}“ verkauft gerade. Die Demo kannst du starten, wenn die Veranstaltung vorbei ist.",
+    "DEMO_EVENT_HAS_REAL_ORDERS": "Die Demo-Veranstaltung enthält echte Bestellungen und wird nicht gelöscht.",
+    "DEMO_EVENT_REQUIRED": "Nur Demo-Veranstaltungen lassen sich so löschen.",
+    "SUPPORT_TICKET_NOT_FOUND": "Diese Anfrage gibt es nicht oder du darfst sie nicht sehen.",
+    "PERMANENT_EVENT_SELF_HOSTED_ONLY": "Dauerbetrieb gibt es nur auf einer eigenen Installation.",
+    "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Im Dauerbetrieb gibt es kein Enddatum – beende den Dauerbetrieb später.",
+    "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
+    "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -5812,7 +6105,11 @@
     "count": "{count, plural, =0 {Keine Schichtpläne} =1 {1 Schichtplan} other {# Schichtpläne}}"
   },
   "setup": {
-    "token": {"sectionTitle": "Einrichtungscode", "label": "Einrichtungscode", "hint": "Steht beim ersten Start im Protokoll der API (z. B. docker compose logs api) oder in SETUP_TOKEN."},
+    "token": {
+      "sectionTitle": "Einrichtungscode",
+      "label": "Einrichtungscode",
+      "hint": "Steht beim ersten Start im Protokoll der API (z. B. docker compose logs api) oder in SETUP_TOKEN."
+    },
     "title": "Willkommen bei OpenEOS",
     "submit": "Einrichtung abschließen",
     "modeSelect": {
@@ -6235,7 +6532,10 @@
       "yesterday": "Gestern",
       "all": "Gesamt",
       "from": "Von",
-      "to": "Bis"
+      "to": "Bis",
+      "week": "Diese Woche",
+      "month": "Dieser Monat",
+      "businessDays": "Geschäftstage ab {time} Uhr"
     },
     "kpi": {
       "revenue": "Gesamtumsatz",
@@ -6396,7 +6696,7 @@
       "singlePurposeTokens": "Einzweck-Marken: Die Umsatzsteuer entsteht schon beim Verkauf der Marke. Eingelöste Marken mindern die Spalte wieder, die Ware steht dafür unter „Ware“ – so wird nichts doppelt versteuert.",
       "multiPurposeTokens": "Mehrzweck-Wertmarken (nicht steuerbar): verkauft {sold}, zurückgetauscht {boughtBack}. Die Umsatzsteuer entsteht beim Einlösen und steht mit der Ware unter „Ware“.",
       "total": "Summe",
-      "rate": "{rate} %",
+      "rate": "{rate, number} %",
       "columns": {
         "rate": "Steuersatz",
         "goods": "Ware",
@@ -6658,7 +6958,7 @@
       "name": "Cloud-TSE",
       "vendor": "Kassensicherung",
       "description": "Signiert jeden Kassenvorgang nach KassenSichV – Voraussetzung für Bargeld in Deutschland.",
-      "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür die Swissbit Cloud-TSE 2 an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
+      "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür eine nach BSI zertifizierte Cloud-TSE an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
       "screenshots": {
         "status": "Cloud-TSE mit Seriennummer, Signaturen und letztem Export",
         "posReceipt": "Beleg an der Kasse mit TSE-Angaben und QR-Code",
@@ -6711,7 +7011,7 @@
           "action": "Cloud-TSE einschalten"
         },
         "masterData": {
-          "short": "Ergänze Steuernummer oder USt-IdNr. und Anschrift",
+          "short": "Ergänze Steuernummer und Anschrift",
           "title": "Ergänze Steuerangaben und Anschrift",
           "text": "Die Cloud-TSE schreibt diese Angaben in jeden Kassenabschluss (DSFinV-K). Ohne sie legen wir die TSE nicht an.",
           "action": "Angaben ergänzen"
@@ -6720,6 +7020,11 @@
           "short": "Ab {date} möglich (Monat von „{name}“)",
           "title": "Ab {date} möglich (Monat der Veranstaltung)",
           "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Vorher richten wir die TSE nicht ein – so zahlst du keinen Monat ohne Veranstaltung."
+        },
+        "tooEarlyCancellation": {
+          "short": "Ab {date} möglich (nach der kostenlosen Stornofrist von „{name}“)",
+          "title": "Ab {date} möglich (nach der kostenlosen Stornofrist)",
+          "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Bis {date} kannst du die Freischaltung noch kostenlos stornieren – deshalb legen wir die TSE erst danach an. So kostet sie nichts, falls du stornierst."
         },
         "failed": {
           "short": "Einrichtung fehlgeschlagen – versuch es erneut",
@@ -6771,22 +7076,26 @@
           "country": "Organisation in Deutschland",
           "countryMissing": "Land der Organisation festgelegt",
           "countryOther": "Organisation in Deutschland (deine: {country})",
-          "masterData": "Steuernummer oder USt-IdNr. und Anschrift",
+          "masterData": "Steuernummer und Anschrift",
           "paidEvent": "Bezahlte Veranstaltung",
           "paidEventNamed": "Bezahlte Veranstaltung: „{name}“ ab {date}",
           "integration": "Integration eingeschaltet",
           "setup": "TSE eingerichtet",
           "setupFrom": "TSE eingerichtet – ab {date} möglich (Monat der Veranstaltung)",
+          "setupFromCancellation": "TSE eingerichtet – ab {date} möglich (nach der kostenlosen Stornofrist)",
           "setupReady": "TSE eingerichtet – jetzt möglich, sonst automatisch am ersten Veranstaltungstag",
           "setupCreating": "TSE wird eingerichtet …",
           "done": "erfüllt",
           "open": "offen"
         },
-        "autoNote": "Wir richten die TSE am ersten Veranstaltungstag automatisch ein – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten.",
+        "autoNote": "Wir richten die TSE am ersten Veranstaltungstag automatisch ein – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten, frühestens 7 Tage vor Beginn (solange du noch kostenlos stornieren kannst, geht es noch nicht).",
         "createNow": "Jetzt einrichten",
         "retry": "Erneut versuchen",
         "starting": "Wird gestartet …",
         "createDisabled": "Geht, sobald alle Voraussetzungen erfüllt sind.",
+        "createFrom": "Geht ab {date} (Monat der Veranstaltung).",
+        "createFromCancellation": "Geht ab {date} – bis dahin kannst du die Veranstaltung noch kostenlos stornieren.",
+        "tooEarlyCancellation": "Die Cloud-TSE kannst du ab dem {date} anlegen. Bis dahin kannst du die Veranstaltung „{name}“ noch kostenlos stornieren.",
         "costNote": "Ab dem Einrichten fällt die TSE-Gebühr für jeden angefangenen Monat an.",
         "started": "Die TSE wird eingerichtet.",
         "failedToStart": "Die Einrichtung konnte nicht gestartet werden.",
@@ -6820,6 +7129,7 @@
         "plannedDeactivationPostponed": "Verschoben, weil {event} über das Monatsende läuft.",
         "keptBooked": "Bleibt im {month} aktiv, weil {events} schon {count, plural, one {gebucht ist} other {gebucht sind}}.",
         "keptRunning": "Bleibt im {month} aktiv, weil {events} über das Monatsende {count, plural, one {läuft} other {laufen}}.",
+        "keptWindow": "Bleibt bis {count, plural, one {zum Fest} other {zu den Festen}} {events} im {month} aktiv – günstiger als eine neue TSE.",
         "trigger": {
           "manual": "von Hand eingerichtet",
           "auto": "automatisch eingerichtet",
@@ -6909,7 +7219,7 @@
           "manual": "Von Hand",
           "final": "Vor der Abmeldung",
           "deactivation": "Abschluss",
-          "swissbit": "Automatisch (Swissbit)"
+          "swissbit": "Automatisch (Cloud-TSE)"
         },
         "archivedAt": "archiviert {date}",
         "download": "Herunterladen",
@@ -6949,12 +7259,12 @@
         "taxNumberPlaceholder": "z. B. 12/345/67890",
         "vatId": "USt-IdNr.",
         "vatIdPlaceholder": "z. B. DE123456789",
-        "eitherHint": "Eine der beiden Nummern genügt.",
+        "vatIdHint": "Die USt-IdNr. ist freiwillig. Für die Cloud-TSE brauchen wir die Steuernummer – die USt-IdNr. ersetzt sie nicht.",
         "street": "Straße und Hausnummer",
         "zip": "PLZ",
         "city": "Ort",
         "required": "Bitte ausfüllen.",
-        "taxRequired": "Bitte gib die Steuernummer oder die USt-IdNr. an.",
+        "taxRequired": "Bitte gib die Steuernummer deines Vereins an.",
         "taxNumberInvalid": "Bitte gib eine gültige Steuernummer ein (10–13 Ziffern).",
         "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein, z. B. DE123456789.",
         "save": "Speichern",
@@ -7074,7 +7384,9 @@
       "activated": "freigeschaltet",
       "activateNow": "Freischalten",
       "testRunningFree": "Test · {used} Bestellungen",
-      "activateFree": "Verkauf freigeben"
+      "activateFree": "Verkauf freigeben",
+      "ownEvent": "Eigene Veranstaltung anlegen",
+      "demoHint": "Oder erst mit Beispieldaten schauen – ohne Einrichtung."
     },
     "tour": {
       "title": "Rundgang",
@@ -7114,7 +7426,7 @@
         },
         "help": {
           "title": "Wenn etwas klemmt",
-          "text": "Über den Support erreichst du uns direkt. Den Rundgang kannst du in den Einstellungen jederzeit erneut starten."
+          "text": "Über den Support erreichst du uns direkt. Den Rundgang kannst du in den persönlichen Einstellungen jederzeit erneut starten."
         }
       }
     }
@@ -7145,14 +7457,17 @@
       "test": "Testmodus",
       "activateHint": "Zum Aktivieren klicken",
       "plannedFrom": "Geplant · ab {date} {time}",
-      "ended": "Beendet"
+      "ended": "Beendet",
+      "permanent": "Dauerbetrieb läuft"
     },
     "pendingInvitations": "{count, plural, one {# Einladung ausstehend} other {# Einladungen ausstehend}}",
     "language": "Sprache",
     "appearance": "Erscheinungsbild",
     "breadcrumb": "Seitenpfad",
     "organizationLimitReached": "Du bist in {limit} Organisationen – mehr geht nicht. Für weitere wende dich an den Support.",
-    "organizationCreateDeletionScheduled": "Dein Konto wird gelöscht – neue Organisationen kannst du nicht mehr anlegen."
+    "organizationCreateDeletionScheduled": "Dein Konto wird gelöscht – neue Organisationen kannst du nicht mehr anlegen.",
+    "navigation": "Hauptnavigation",
+    "groupHasActivePage": "{group} – enthält die aktuelle Seite und bleibt offen"
   },
   "createOrganization": {
     "steps": {
@@ -7514,7 +7829,7 @@
       "current": "Aktiv",
       "legacy": "Aktiv (Bestand)",
       "available": "Verfügbar",
-          "country_required": "Lege zuerst das Land fest",
+      "country_required": "Lege zuerst das Land fest",
       "unavailable": "Nicht wählbar"
     },
     "section": {
@@ -7534,7 +7849,9 @@
       "countryLocked": "Ändern nur über den Support",
       "cashBlocked": {
         "title": "Bargeld kommt mit der Cloud-TSE",
-        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
+        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
+        "titleSelfHosted": "Bargeld nur mit TSE",
+        "textSelfHosted": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
       },
       "noSumup": {
         "title": "SumUp ist nicht eingeschaltet",
@@ -7599,7 +7916,9 @@
         "title": "Bargeld braucht in Deutschland eine TSE – bitte wähle deine Betriebsart",
         "text": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Wähle deshalb „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE unter Integrationen), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
         "textComingSoon": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Die Cloud-TSE von OpenEOS kommt in Kürze. Wähle „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
-        "noCountry": "Lege dafür zuerst das Land deiner Organisation fest."
+        "noCountry": "Lege dafür zuerst das Land deiner Organisation fest.",
+        "textSelfHosted": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO) – verantwortlich dafür ist dein Verein. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot. Wähle deshalb „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen) – oder lass auf deinem Server eine eigene TSE einrichten und wähle dann „Alle Funktionen“. Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
+        "operatorSelfHosted": "Nach deiner Wahl geht Bargeld ohne TSE nur noch, wenn der Betreiber des Servers es mit ALLOW_CASH_WITHOUT_TSE=true bewusst freigibt – das verstößt in Deutschland gegen § 146a AO."
       },
       "confirm": {
         "title": "Bitte bestätige deine Betriebsart",
@@ -7607,7 +7926,8 @@
       },
       "adminOnly": "Wählen kann ein Admin deiner Organisation.",
       "noTaxAdvice": "Das ist keine Steuerberatung.",
-      "faqLink": "Mehr dazu in den FAQ"
+      "faqLink": "Mehr dazu in den FAQ",
+      "docsLink": "Mehr dazu in der Doku"
     },
     "setCountry": {
       "title": "Land deiner Organisation",
@@ -7627,7 +7947,8 @@
       "de": {
         "title": "Kassenregeln in Deutschland",
         "text": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE (Integrationen → Cloud-TSE); ohne TSE kassierst du dort mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann („Nur Bons“, „Bargeldlos“ oder „Alle Funktionen“ ohne TSE), bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
-        "textComingSoon": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE – die kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann, bekommst du eine Herstellerbescheinigung für deine Unterlagen."
+        "textComingSoon": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE – die kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann, bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
+        "textSelfHosted": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO, KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver TSE; ohne TSE kassierst du dort mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot – auf einer eigenen Installation richtet der Betreiber eine TSE selbst ein, sonst nutzt du „Bargeldlos“ oder „Nur Bons“. Verantwortlich ist dein Verein."
       },
       "at": {
         "title": "Registrierkassenpflicht in Österreich",
@@ -7658,6 +7979,13 @@
       "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, sobald du eine Veranstaltung freischaltest. Ab dann geht Bargeld.",
       "toEvents": "Zu den Veranstaltungen",
       "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
+    },
+    "fullDeHintSelfHosted": "In Deutschland gibt es Bargeld nur mit aktiver TSE (auf einer eigenen Installation richtet sie der Betreiber ein). Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
+    "cashWithoutTse": {
+      "title": "Bargeld ohne TSE – vom Betreiber freigegeben",
+      "text": "Auf dieser Installation ist Bargeld ohne zertifizierte TSE freigegeben (ALLOW_CASH_WITHOUT_TSE). In Deutschland verstößt eine Kasse, die Bargeld ohne zertifizierte TSE erfasst, gegen § 146a AO – die Verantwortung liegt beim Betreiber und bei deinem Verein. Richte eine TSE ein oder wähle „Bargeldlos“ oder „Nur Bons“.",
+      "noTaxAdvice": "Das ist keine Steuerberatung.",
+      "docsLink": "Mehr dazu in der Doku"
     }
   },
   "tse": {
@@ -7863,7 +8191,12 @@
       "later": "Später erinnern",
       "titleAnlage1": "Neue Leistungsbeschreibung und Preisliste",
       "titleMany": "Neue Fassungen unserer Vertragsbedingungen",
-      "names": {"agb": "die AGB", "avv": "den Auftragsverarbeitungsvertrag", "anlage1": "die Anlage 1 zu den AGB (Leistungsbeschreibung und Preisliste)", "anlage1WithAgb": "die Anlage 1 (Leistungsbeschreibung und Preisliste)"},
+      "names": {
+        "agb": "die AGB",
+        "avv": "den Auftragsverarbeitungsvertrag",
+        "anlage1": "die Anlage 1 zu den AGB (Leistungsbeschreibung und Preisliste)",
+        "anlage1WithAgb": "die Anlage 1 (Leistungsbeschreibung und Preisliste)"
+      },
       "objectionNoteAvvAnnex": "Am Auftragsverarbeitungsvertrag haben sich nur Anhang B (Unterauftragsverarbeiter) bzw. Anhang C (technische und organisatorische Maßnahmen) geändert (AVV Ziffer 6.3). Die Änderung gilt als genehmigt, wenn du nicht innerhalb von vier Wochen nach unserer Mitteilung in Textform widersprichst, z. B. per E-Mail an {email}. Widersprichst du und findet sich keine Lösung, kann jede Seite den Nutzungsvertrag mit einer Frist von einem Monat zum Monatsende kündigen (AVV Ziffer 6.4)."
     },
     "overview": {
@@ -7886,13 +8219,15 @@
       "legacyAccount": "Bestandskonto: Dein Vertrag wurde vor Einführung der Protokollierung geschlossen.",
       "subprocessors": "Unterauftragsverarbeiter (AVV Anhang B)",
       "tseConditionsTitle": "Einsatzbedingungen der Cloud-TSE (Umgebungsschutzkonzept)",
-      "tseConditionsPending": "Der Hersteller der Cloud-TSE (Swissbit) legt fest, unter welchen Bedingungen die TSE eingesetzt werden darf. Die Einsatzbedingungen stellen wir hier bereit, sobald sie vorliegen; halte sie beim Kassieren mit Cloud-TSE ein.",
+      "tseConditionsPending": "Der Hersteller der Cloud-TSE legt fest, unter welchen Bedingungen die TSE eingesetzt werden darf. Die Einsatzbedingungen stellen wir hier bereit, sobald sie vorliegen; halte sie beim Kassieren mit Cloud-TSE ein.",
       "tseConditionsOpen": "Einsatzbedingungen öffnen",
       "dataAct": "Data Act: Standorte, Datenexport und Anbieterwechsel",
       "elsterTitle": "Angaben für die Finanzamt-Meldung (ELSTER)",
       "elsterText": "Software, Seriennummer der Kasse und TSE – die Werte, die du in ELSTER einträgst.",
       "shopTitle": "Rechtstexte für deinen Shop",
-      "shopText": "Vorlage für den Datenschutzhinweis im Shop und auf den Helferseiten, mit deinen Angaben vorbelegt."
+      "shopText": "Vorlage für den Datenschutzhinweis im Shop und auf den Helferseiten, mit deinen Angaben vorbelegt.",
+      "kassenmeldungTitle": "Kassenmeldung",
+      "kassenmeldungText": "Mitteilung deiner Kasse ans Finanzamt: Stand, Transferticket und Übertragungsprotokoll."
     },
     "elster": {
       "title": "Angaben für die Finanzamt-Meldung (ELSTER)",
@@ -7933,7 +8268,38 @@
         "deactivated": "Außer Betrieb"
       },
       "copy": "Kopieren",
-      "copied": "Kopiert"
+      "copied": "Kopiert",
+      "missingTitle": "Für die Mitteilung fehlt noch",
+      "missingItem": {
+        "legalName": "offizieller Name",
+        "street": "Straße der Betriebsstätte",
+        "zip": "PLZ der Betriebsstätte",
+        "city": "Ort der Betriebsstätte",
+        "taxNumber": "Steuernummer",
+        "taxState": "Bundesland der Steuernummer",
+        "transmissionMandate": "Auftrag zur Übermittlung (oder du meldest selbst)"
+      },
+      "fix": "eintragen",
+      "taxState": "Bundesland",
+      "taxElster": "Steuernummer (13-stellig, ELSTER)",
+      "taxOffice": "Finanzamtsnummer",
+      "wIdNr": "W-IdNr.",
+      "mandateTitle": "Übermittlung",
+      "mandate": {
+        "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
+        "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – bis du ihn wieder erteilst, machst du die Mitteilung selbst, mit den Werten auf dieser Seite. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
+        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen."
+      },
+      "mandateSettings": "Zu den Steuerangaben",
+      "establishmentsTitle": "Betriebsstätten",
+      "establishmentsText": "Je Betriebsstätte gibt es eine Mitteilung. Standard ist die Anschrift deiner Organisation; Veranstaltungen mit eigenem Festort stehen getrennt. Ob ein Festort eine eigene Betriebsstätte ist, klärst du im Zweifel mit deiner Steuerberatung.",
+      "establishmentHome": "Anschrift der Organisation",
+      "establishmentVenue": "Festort",
+      "establishmentEvents": "Veranstaltungen",
+      "establishmentTse": "TSE",
+      "noEvents": "Noch keine bezahlten Veranstaltungen.",
+      "kassenmeldungHint": "Stand der Übermittlung, Transferticket und Übertragungsprotokoll:",
+      "kassenmeldungLink": "Kassenmeldung"
     },
     "shop": {
       "title": "Rechtstexte für deinen Shop",
@@ -7989,6 +8355,171 @@
         "imprint": "Impressum"
       },
       "objectionNoteAvvAnnex": "Am Auftragsverarbeitungsvertrag ändern sich nur Anhang B/C: Die Änderung gilt als genehmigt, wenn du nicht innerhalb von vier Wochen nach unserer E-Mail in Textform widersprichst (hello@openeos.de)."
+    },
+    "kassenmeldung": {
+      "title": "Kassenmeldung",
+      "subtitle": "Mitteilung über elektronische Aufzeichnungssysteme an das Finanzamt (§ 146a Abs. 4 AO)",
+      "back": "Zurück zu Rechtliches",
+      "loadFailed": "Die Kassenmeldung konnte nicht geladen werden.",
+      "intro": "Jede elektronische Kasse mit TSE muss dem Finanzamt gemeldet werden – je Betriebsstätte, innerhalb eines Monats nach Inbetriebnahme und auch bei der Außerbetriebnahme.",
+      "save": "Speichern",
+      "saveFailed": "Speichern hat nicht geklappt.",
+      "fix": "eintragen",
+      "automatic": {
+        "badge": "Automatisch",
+        "unavailableBadge": "Gerade nicht erreichbar",
+        "testBadge": "Testbetrieb",
+        "text": "OpenEOS übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
+        "unavailableText": "Die Übermittlung ist im Moment nicht erreichbar. Geplante Mitteilungen werden automatisch nachgeholt.",
+        "testText": "Testbetrieb: Mitteilungen gehen als Testfall an die Steuerverwaltung und werden dort verworfen. Sie zählen nicht als Meldung.",
+        "tseChangeNo": "Ein reiner Wechsel der TSE (z. B. eine neue TSE für das nächste Fest) ist derzeit nicht meldepflichtig und löst keine Mitteilung aus. Die aktuelle TSE steht in jeder Mitteilung.",
+        "tseChangeYes": "Auch ein Wechsel der TSE wird gemeldet."
+      },
+      "manual": {
+        "text": "Auf diesem Server gibt es keine automatische Übermittlung. Du meldest deine Kasse selbst in Mein ELSTER – das dauert ein paar Minuten.",
+        "step1": "Die Werte für das Formular findest du unter",
+        "valuesLink": "Angaben für die Finanzamt-Meldung (ELSTER)",
+        "step2": "In Mein ELSTER das Formular „Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)“ öffnen:",
+        "formLink": "Zum Formular",
+        "step3": "Je Betriebsstätte eine Mitteilung ausfüllen – die Vorschau unten zeigt, was hineingehört.",
+        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen."
+      },
+      "requirements": {
+        "title": "Bevor OpenEOS meldet",
+        "text": "Diese vier Punkte müssen erledigt sein. Fehlt etwas, wartet die Mitteilung – du siehst sie unten im Verlauf.",
+        "mandate": "Auftrag zur Übermittlung",
+        "legalForm": "Rechtsform",
+        "legalFormText": "Das Finanzamt fragt nach der Rechtsform deiner Organisation.",
+        "legalFormChoose": "Bitte wählen …",
+        "legalFormSaved": "Rechtsform gespeichert",
+        "masterData": "Steuernummer und Anschrift",
+        "masterDataOk": "Vollständig.",
+        "notices": "Datenschutz-Hinweise der Steuerverwaltung"
+      },
+      "notices": {
+        "text": "Die Steuerverwaltung verlangt, dass du diese Hinweise vor der ersten Übermittlung liest. Die Datenschutz-Informationen bestätigst du einmal für deine Organisation.",
+        "required": "Bestätigung nötig",
+        "acknowledged": "Bestätigt",
+        "acknowledgedBy": "Bestätigt von {email} am {date}",
+        "confirmLabel": "Ich habe die Hinweise der Steuerverwaltung gelesen und zur Kenntnis genommen.",
+        "confirm": "Kenntnisnahme bestätigen",
+        "saved": "Kenntnisnahme gespeichert",
+        "unavailable": "Die Hinweise können gerade nicht geladen werden. Versuch es später noch einmal."
+      },
+      "planned": {
+        "title": "Was gemeldet wird",
+        "text": "So sieht die Mitteilung je Betriebsstätte aus. Die Werte kommen aus deinen Einstellungen, deinen Veranstaltungen und der Cloud-TSE.",
+        "empty": "Noch nichts zu melden. Die erste Mitteilung entsteht, sobald deine Kasse mit Cloud-TSE bei einer bezahlten Veranstaltung in Betrieb geht.",
+        "upToDate": "Übermittelt",
+        "toNotify": "Noch zu melden",
+        "toDeregister": "Abmeldung",
+        "check": "Angaben prüfen",
+        "checking": "Prüfe …",
+        "checkFailed": "Die Prüfung hat nicht geklappt.",
+        "valid": "Die Angaben sind vollständig.",
+        "invalid": "Die Angaben sind noch nicht vollständig.",
+        "taxOffice": "Finanzamt: {name}",
+        "preview": "Vorschau (PDF)",
+        "previewFailed": "Die Vorschau konnte nicht erstellt werden."
+      },
+      "fields": {
+        "establishment": "Betriebsstätte",
+        "home": "Anschrift der Organisation",
+        "venue": "Festort",
+        "taxpayer": "Steuerpflichtiger",
+        "taxNumber": "Steuernummer",
+        "system": "Kasse",
+        "serial": "Seriennummer der Kasse",
+        "acquired": "Anschaffung",
+        "commissioned": "Inbetriebnahme",
+        "decommissioned": "Außerbetriebnahme",
+        "tse": "TSE",
+        "tseSince": "seit {date}"
+      },
+      "systemKinds": {
+        "pc": "PC-Kassensystem",
+        "tablet": "Tablet-/App-Kassensystem",
+        "register": "Registrierkasse"
+      },
+      "issues": {
+        "error": "Fehler",
+        "hint": "Hinweis"
+      },
+      "history": {
+        "title": "Verlauf",
+        "empty": "Noch keine Mitteilung.",
+        "testCase": "Testfall",
+        "submittedAt": "Übermittelt am",
+        "transferTicket": "Transferticket",
+        "taxOffice": "Finanzamt",
+        "due": "Frist",
+        "waitingFor": "Wartet auf",
+        "nextAttempt": "Nächster Versuch",
+        "reason": "Anlass",
+        "error": "Letzter Fehler: {message}",
+        "receipt": "Übertragungsprotokoll",
+        "downloadFailed": "Das Übertragungsprotokoll konnte nicht geladen werden.",
+        "retry": "Erneut senden",
+        "retried": "Mitteilung übermittelt",
+        "retryQueued": "Mitteilung ist eingeplant",
+        "retryFailed": "Erneut senden hat nicht geklappt."
+      },
+      "kinds": {
+        "registration": "Anmeldung",
+        "change": "Änderung",
+        "deregistration": "Abmeldung"
+      },
+      "status": {
+        "pending": "Geplant",
+        "blocked": "Wartet auf dich",
+        "submitting": "Wird übermittelt",
+        "submitted": "Übermittelt",
+        "failed": "Fehler",
+        "superseded": "Ersetzt"
+      },
+      "blocked": {
+        "mandate_missing": "deinen Auftrag zur Übermittlung",
+        "notices_unacknowledged": "die Bestätigung der Datenschutz-Hinweise",
+        "data_incomplete": "fehlende Angaben (Rechtsform, Steuernummer oder Anschrift)"
+      },
+      "reasons": {
+        "system_commissioned": "Kasse in Betrieb genommen",
+        "system_decommissioned": "Kasse außer Betrieb genommen",
+        "taxpayer_changed": "Angaben zur Organisation geändert",
+        "establishment_changed": "Betriebsstätte geändert",
+        "tse_changed": "TSE gewechselt",
+        "system_changed": "Angaben zur Kasse geändert",
+        "data_changed": "Angaben geändert"
+      },
+      "legalForms": {
+        "registered_association": "Eingetragener Verein (e. V.)",
+        "unregistered_association": "Nicht eingetragener Verein",
+        "foundation": "Stiftung",
+        "gmbh": "GmbH",
+        "ggmbh": "gGmbH",
+        "ug": "UG (haftungsbeschränkt)",
+        "ag": "AG",
+        "cooperative": "Eingetragene Genossenschaft (eG)",
+        "gbr": "GbR",
+        "ohg": "OHG",
+        "kg": "KG",
+        "gmbh_co_kg": "GmbH & Co. KG",
+        "public_body": "Körperschaft des öffentlichen Rechts",
+        "religious_body": "Öffentlich-rechtliche Religionsgemeinschaft",
+        "municipality": "Gebietskörperschaft (Gemeinde, Kreis)",
+        "other_private_legal_person": "Sonstige juristische Person des privaten Rechts"
+      },
+      "admin": {
+        "title": "Kassenmeldungen",
+        "subtitle": "Offene, wartende und fehlgeschlagene Mitteilungen aller Organisationen",
+        "plugin": "Plugin",
+        "notConfigured": "Kein Plugin eingerichtet (KASSENMELDUNG_PLUGIN_URL).",
+        "ready": "bereit",
+        "notReady": "nicht bereit",
+        "empty": "Keine offenen Mitteilungen.",
+        "overdue": "Überfällig",
+        "organization": "Organisation"
+      }
     }
   },
   "privacy": {
@@ -8492,5 +9023,87 @@
       "failed": "{count, plural, one {# Bon ist} other {# Bons sind}} in den letzten {minutes} Minuten fehlgeschlagen – du kannst sie an der Kasse im Verlauf nachdrucken."
     },
     "link": "Zu den Druckern"
+  },
+  "demoEvent": {
+    "badge": "Demo",
+    "tryWithSampleData": "Mit Beispieldaten ausprobieren",
+    "createButton": "Demo-Veranstaltung anlegen",
+    "openDemo": "Demo öffnen",
+    "creating": "Wird angelegt …",
+    "createError": "Die Demo konnte nicht angelegt werden. Versuch es gleich noch einmal.",
+    "emptyHint": "Lieber erst schauen? Mit Beispieldaten probierst du Kasse, Tische, Küche und Statistik in einer Minute aus – kostenlos und ohne echtes Geld.",
+    "created": {
+      "title": "Deine Demo ist bereit",
+      "existingTitle": "Deine Demo-Veranstaltung",
+      "intro": "„{name}“ steht mit {products} Produkten, {tables} Tischen, Helferplan und {orders} Testbestellungen für dich bereit.",
+      "started": "Die Demo läuft im Testmodus – deine Kassen zeigen sie sofort.",
+      "notStarted": "Gerade läuft eine andere Veranstaltung. Die Demo bleibt pausiert, bis du sie in der Anleitung startest.",
+      "pinsTitle": "PINs der Bedienungen",
+      "pinsHint": "Damit meldest du dich an der Kasse an. Merk sie dir – nach dem Neuladen zeigt sie nur noch dieser Browser bis zum Schließen.",
+      "safe": "Alles läuft im Testmodus: kein echtes Geld, keine TSE, nichts zählt in Umsatz oder Abrechnung. Nach 30 Tagen wird die Demo automatisch gelöscht.",
+      "toGuide": "Zur Anleitung",
+      "close": "Schließen"
+    },
+    "guide": {
+      "title": "So probierst du es aus",
+      "subtitle": "„{name}“ ist eine Demo im Testmodus: kein echtes Geld, keine TSE, nichts zählt in Umsatz oder Abrechnung.",
+      "autoDelete": "Sie wird in {days, plural, =0 {Kürze} one {# Tag} other {# Tagen}} automatisch gelöscht.",
+      "paused": "Die Demo ist pausiert.",
+      "pausedOther": "Die Demo ist pausiert, weil „{name}“ an den Kassen läuft.",
+      "start": "Demo starten",
+      "startedToast": "Die Demo läuft jetzt im Testmodus.",
+      "startConfirm": {
+        "title": "Demo starten?",
+        "message": "Deine Kassen wechseln dann zur Demo, „{name}“ wird pausiert. Du kannst „{name}“ danach unter Veranstaltungen wieder starten.",
+        "confirm": "Demo starten",
+        "cancel": "Abbrechen"
+      },
+      "steps": {
+        "pos": {
+          "title": "1. Kasse öffnen",
+          "text": "Öffne die Kasse auf diesem oder einem anderen Gerät und kopple es. Den angezeigten Code bestätigst du unter Geräte.",
+          "action": "Kasse öffnen",
+          "devices": "Geräte"
+        },
+        "waiters": {
+          "title": "2. Als Bedienung anmelden",
+          "text": "Melde dich an der Kasse mit einer PIN an, buche ein paar Getränke und Speisen und kassiere mit „Bar (Test)“ oder „Karte (Test)“.",
+          "noPins": "Die PINs wurden beim Anlegen angezeigt. Unter Bedienungen kannst du neue vergeben.",
+          "action": "Bedienungen"
+        },
+        "kitchen": {
+          "title": "3. Küchenanzeige",
+          "text": "Kopple ein zweites Gerät als Anzeige und wähle die Station „Küche“ – bestellte Speisen erscheinen dort.",
+          "action": "Anzeige koppeln"
+        },
+        "phone": {
+          "title": "4. Bestellen per Handy",
+          "text": "Scanne den Code mit dem Handy und sieh dir die Karte so an, wie deine Gäste sie sehen.",
+          "action": "Link öffnen",
+          "qrLabel": "QR-Code zur Bestellseite der Demo"
+        },
+        "tables": {
+          "title": "5. Tische und Helferplan",
+          "text": "Im Festzelt stehen zehn Tische, der Helferplan hat Schichten für Aufbau, Theke, Grill und Kasse.",
+          "tables": "Tische",
+          "shifts": "Helferplan"
+        },
+        "stats": {
+          "title": "6. Statistik",
+          "text": "Dashboard und Berichte zeigen die Testbestellungen der letzten Stunden – wähl dort die Demo aus.",
+          "dashboard": "Dashboard",
+          "reports": "Berichte"
+        }
+      },
+      "foot": "Gefällt dir die Karte? Leg deine eigene Veranstaltung an und übernimm sie als Vorlage. Die Demo kannst du jederzeit löschen.",
+      "template": "Als Vorlage nutzen",
+      "delete": "Demo löschen",
+      "deleteConfirm": {
+        "title": "Demo-Veranstaltung löschen?",
+        "message": "„{name}“ wird mit allen Testbestellungen, Bedienungen, Tischen und dem Helferplan endgültig gelöscht.",
+        "confirm": "Endgültig löschen"
+      },
+      "deleted": "Die Demo-Veranstaltung ist gelöscht."
+    }
   }
 }

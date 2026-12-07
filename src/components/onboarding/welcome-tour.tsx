@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 
+import { useSidebarStore } from '@/stores/sidebar-store';
+
 import { TOUR_STEPS, TOUR_VERSION, type TourStep } from './tour-steps';
 
 interface Rect {
@@ -57,6 +59,19 @@ export function WelcomeTour({ onFinish }: Props) {
      Schritt weg, der sie erklaert. Gemessen lief die Tour deshalb mit
      sieben statt acht Schritten. */
   const [tick, setTick] = useState(0);
+
+  /* Zugeklappte Gruppen der Seitenleiste verstecken ihre Einträge — die
+     Tour klappt für ihre Dauer alle auf, sonst fielen Schritte weg. */
+  const setTourActive = useSidebarStore((s) => s.setTourActive);
+  useEffect(() => {
+    setTourActive(true);
+    const timer = window.setTimeout(() => setTick((t) => t + 1), 0);
+    return () => {
+      window.clearTimeout(timer);
+      setTourActive(false);
+    };
+  }, [setTourActive]);
+
   useEffect(() => {
     /* Kurz nach dem Start noch einmal nachsehen: bis dahin sind die
        Abfragen des Dashboards durch. */

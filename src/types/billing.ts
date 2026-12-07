@@ -34,7 +34,15 @@ export interface EventTseTerms {
 }
 
 /** Pflichtangaben beim Kauf (offizieller Name, Rechnungsanschrift, bei Cloud-TSE Steuernummer/USt-IdNr.). */
-export type PurchaseMasterDataField = 'legalName' | 'street' | 'zip' | 'city' | 'taxNumber' | 'vatId';
+export type PurchaseMasterDataField =
+  | 'legalName'
+  | 'street'
+  | 'zip'
+  | 'city'
+  | 'taxNumber'
+  | 'taxState'
+  | 'vatId'
+  | 'transmissionMandate';
 
 export interface PurchaseMasterDataValues {
   legalName: string;
@@ -42,7 +50,24 @@ export interface PurchaseMasterDataValues {
   zip: string;
   city: string;
   taxNumber: string;
+  /** Bundesland der Steuernummer (`BY`, `NW`, …) oder leer (API ab 2026-11-30). */
+  taxState?: string;
+  /** 13-stelliges ELSTER-Format, wenn bestimmbar. */
+  taxNumberElster?: string | null;
   vatId: string;
+  /** Wirtschafts-Identifikationsnummer (optional). */
+  wIdNr?: string;
+}
+
+/** Stand des Auftrags zur Übermittlung der Mitteilung (§ 146a Abs. 4 AO). */
+export type TaxNotificationMandateStatus = 'none' | 'granted' | 'revoked';
+
+/** Festort einer Veranstaltung (Betriebsstätte); `null` = Anschrift der Organisation. */
+export interface EventVenue {
+  name: string;
+  street: string;
+  zip: string;
+  city: string;
 }
 
 /**
@@ -54,6 +79,12 @@ export interface PurchaseMasterDataStatus {
   missing: PurchaseMasterDataField[];
   missingWithTse: PurchaseMasterDataField[];
   country: string | null;
+  /** Auftrag zur Übermittlung (fehlt bei älteren API-Ständen). */
+  mandate?: {
+    status: TaxNotificationMandateStatus | null;
+    version: string;
+    text: string;
+  };
 }
 
 /** `PUT /organizations/:id/purchase-master-data` */
@@ -63,7 +94,15 @@ export interface PurchaseMasterDataInput {
   zip: string;
   city: string;
   taxNumber?: string;
+  taxState?: string | null;
   vatId?: string;
+  wIdNr?: string;
+  /** Auftrag zur Übermittlung erteilen (mit Fassung). */
+  transmissionMandate?: boolean;
+  transmissionMandateVersion?: string;
+  /** Veranstaltung des Dialogs: mit `venue` wird ihr Festort gespeichert. */
+  eventId?: string;
+  venue?: EventVenue | null;
 }
 
 export interface EventBilling {
@@ -71,6 +110,8 @@ export interface EventBilling {
   tse?: EventTseTerms;
   /** Pflichtangaben vor dem Bezahlen (fehlt bei älteren API-Ständen = vollständig). */
   masterData?: PurchaseMasterDataStatus;
+  /** Festort der Veranstaltung; `null` = Anschrift der Organisation (fehlt bei älteren API-Ständen). */
+  venue?: EventVenue | null;
   /** Preis je Veranstaltungstag, vor Nachlass. */
   pricePerDay: number;
   /** Abgerechnete Veranstaltungstage (6 bis 6 Uhr, siehe businessDayStartHour). */
@@ -131,10 +172,7 @@ export interface EventInvoiceSummary {
 
 /** Warum die Freischaltung gerade nicht storniert werden kann. */
 export type EventUnlockCancellationBlock =
-  | 'not_paid'
-  | 'deadline_passed'
-  | 'has_orders'
-  | 'online_refund_unavailable';
+  'not_paid' | 'deadline_passed' | 'has_orders' | 'online_refund_unavailable';
 
 export interface EventUnlockCancellationInfo {
   allowed: boolean;
@@ -146,6 +184,11 @@ export interface EventUnlockCancellationInfo {
   /** Zeitzone der Organisation — die Frist wird darin angezeigt. */
   timezone: string;
   blockedReason: EventUnlockCancellationBlock | null;
+  /**
+   * Ein Storno jetzt meldet die Cloud-TSE ab (sie läuft, und keine andere
+   * bezahlte Veranstaltung braucht sie). Nur bei `allowed`; ältere API: fehlt.
+   */
+  tseWillBeDeactivated?: boolean;
 }
 
 export type EventRefundStatus = 'pending' | 'succeeded' | 'failed' | 'canceled' | 'requires_action';
@@ -217,6 +260,8 @@ export interface PlatformCancellationPreview {
   invoice?: EventInvoiceSummary | null;
   /** Bisherige Stornos und Kulanzen, neueste zuerst — mit Gutschriften. */
   history?: EventUnlockCancellation[];
+  /** Ein Storno (nicht Kulanz) meldet die Cloud-TSE ab; ältere API: fehlt. */
+  tseWillBeDeactivated?: boolean;
 }
 
 export interface EventUnlockCancellationResult {

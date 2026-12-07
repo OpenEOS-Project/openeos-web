@@ -25,6 +25,15 @@ export interface EventPhaseDetails {
   presaleActive: boolean;
   /** Verkaufsfenster hat begonnen: Beginn fest, Ende nur vorziehen. */
   datesLocked: boolean;
+  /** Dauerbetrieb (auch nach dem Beenden); fehlt bei älteren API-Ständen. */
+  permanent?: boolean;
+  /** Dauerbetrieb ohne Ende: läuft offen weiter. */
+  openEnded?: boolean;
+  /** Tageswechsel der Geschäftstage in Stunden (Standard 6). */
+  dayStartHour?: number;
+  timeZone?: string;
+  /** Geschäftstag zum Zeitpunkt der Abfrage (Ende exklusiv). */
+  currentBusinessDay?: { date: string; from: string; to: string };
 }
 
 export type ShopWeekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
@@ -95,6 +104,8 @@ export interface Event {
   endDate: string | null;
   status: EventStatus;
   settings: EventSettings;
+  /** Abweichender Festort (Betriebsstätte); `null`/fehlt = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
   /** Abrechnungsstand der Freischaltung (nur im gehosteten Betrieb von Belang). */
   billingStatus?: import('./billing').EventBillingStatus;
   /** Phase (fehlt bei älteren API-Versionen — dann gilt der Status). */
@@ -105,9 +116,33 @@ export interface Event {
   realSalesUntil?: string | null;
   presaleEnabled?: boolean;
   phaseDetails?: EventPhaseDetails;
+  /**
+   * Demo-Veranstaltung mit Beispieldaten: immer im Testmodus, kostenlos,
+   * nicht freischaltbar, wird nach 30 Tagen gelöscht.
+   */
+  isDemo?: boolean;
+  /**
+   * Dauerbetrieb (nur eigene Installation): ohne `endDate` läuft die
+   * Veranstaltung offen weiter; mit `endDate` ist sie beendet.
+   */
+  isPermanent?: boolean;
   createdAt: string;
   updatedAt: string;
 }
+
+/** Antwort von `POST /organizations/:id/demo-event`. */
+export interface DemoEventCreateResult {
+  event: Event;
+  /** false: es gab schon eine Demo (dann ohne PINs). */
+  created: boolean;
+  /** Im Testmodus gestartet; sonst läuft gerade eine andere Veranstaltung. */
+  started: boolean;
+  waiters: Array<{ id: string; name: string; shortName: string | null; role: string; pin: string }>;
+  counts: { categories: number; products: number; tables: number; orders: number; shifts: number };
+}
+
+/** Antwort beim Anlegen mit Vorlage. */
+export type CreatedEvent = Event & { copySummary?: CatalogCopyResult };
 
 export interface CreateEventData {
   name: string;
@@ -115,13 +150,69 @@ export interface CreateEventData {
   /** Pflicht — Preis und Öffnungszeiten hängen daran. */
   startDate: string;
   endDate?: string;
+  /** Dauerbetrieb: ohne `endDate`, nur eigene Installation. */
+  isPermanent?: boolean;
   settings?: Partial<EventSettings>;
+  /** Vorlage: Kategorien, Produkte und Standorte übernehmen; ohne = leer. */
+  copyFromEventId?: string;
+}
+
+/** Ergebnis einer Übernahme (neu, zusammengeführt, übersprungen). */
+export interface CatalogCopyResult {
+  categoriesCopied: number;
+  categoriesMerged: number;
+  productsCopied: number;
+  productsSkipped: number;
+  skippedProducts: Array<{ name: string; category: string }>;
+  stationsCopied: number;
+  stationsMerged: number;
+}
+
+export interface CopyCatalogData {
+  categoryIds?: string[];
+  productIds?: string[];
+  includeDuplicates?: boolean;
+}
+
+export interface DuplicateEventData {
+  name: string;
+  startDate: string;
+  endDate?: string;
+  /** Kopie im Dauerbetrieb (ohne `endDate`). */
+  isPermanent?: boolean;
+  copyStock?: boolean;
+}
+
+export interface DuplicateEventResult {
+  event: Event;
+  copied: CatalogCopyResult & {
+    tokenTypes: number;
+    shiftPlans: number;
+    shifts: number;
+    waiters: number;
+  };
+  /** Bedienungen mit neuen PINs — nur in dieser Antwort. */
+  waiters: Array<{
+    id: string;
+    name: string;
+    shortName: string | null;
+    color: string | null;
+    eventId: string | null;
+    pin: string;
+  }>;
+  /** Ohne Recht nicht übernommen. */
+  skipped: { shiftPlans: boolean; waiters: boolean };
 }
 
 export interface UpdateEventData {
   name?: string;
   description?: string;
   startDate?: string;
-  endDate?: string;
+  /** Im Dauerbetrieb: Datum beendet ihn, `null` öffnet ihn wieder. */
+  endDate?: string | null;
+  /** Dauerbetrieb ein (Ende wird geleert) oder aus (mit `endDate`). */
+  isPermanent?: boolean;
   settings?: Partial<EventSettings>;
+  /** Festort (Betriebsstätte); `null` = Anschrift der Organisation. */
+  venue?: import('./billing').EventVenue | null;
 }

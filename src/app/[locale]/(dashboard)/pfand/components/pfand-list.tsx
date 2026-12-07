@@ -21,7 +21,7 @@ interface PfandListProps {
 
 export function PfandList({ organizationId, onCreateClick, onSettingsClick, onEditClick, onDeleteClick }: PfandListProps) {
   const t = useTranslations('pfand');
-  const { formatCurrency } = useLocaleFormat();
+  const { formatCurrency, formatNumber } = useLocaleFormat();
 
   const { data: types, isLoading, error } = usePfandTypes(organizationId);
   // Ohne Umsatzsteuer (Kleinunternehmer) wirkt der Satz nicht: „–“.
@@ -77,7 +77,7 @@ export function PfandList({ organizationId, onCreateClick, onSettingsClick, onEd
       num: true,
       // Ohne Umsatzsteuer steht dort nur „–“: auf dem Telefon weglassen.
       mobile: vatExempt ? 'hidden' : 'meta',
-      cell: (type) => (vatExempt ? <CellNone /> : `${Number(type.vatRate ?? 19)} %`),
+      cell: (type) => (vatExempt ? <CellNone /> : `${formatNumber(Number(type.vatRate ?? 19))} %`),
     },
     {
       id: 'status',

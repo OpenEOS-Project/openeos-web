@@ -5,6 +5,8 @@ export interface ReportQuery {
   eventId?: string;
   startDate?: string;
   endDate?: string;
+  /** Reine Daten als Geschäftstage lesen (Dauerbetrieb, Tageswechsel des Servers). */
+  businessDays?: boolean;
 }
 
 export interface SalesReport {

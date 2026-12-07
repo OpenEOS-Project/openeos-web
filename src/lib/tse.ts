@@ -3,15 +3,16 @@
  * Bestellansicht (Vertrag: tse-swissbit-plan.md §8).
  */
 import type {
+  TseAvailability,
   TseEligibility,
+  TseLateSignature,
   TseLifecycleOutlook,
   TseMasterDataField,
-  TseReceiptView,
-  TseLateSignature,
   TsePostponement,
+  TseReceiptView,
   TseStatus,
+  TseTooEarlyReason,
   TseUnit,
-  TseAvailability,
   TseUnitState,
 } from '@/types/tse';
 
@@ -20,7 +21,9 @@ import type {
  * die API es ausdrücklich meldet (`availability: 'coming_soon'`) — eine
  * eigene Installation ohne TSE bleibt „nicht eingerichtet“.
  */
-export function isTseComingSoon(value: { availability?: TseAvailability } | null | undefined): boolean {
+export function isTseComingSoon(
+  value: { availability?: TseAvailability } | null | undefined
+): boolean {
   return value?.availability === 'coming_soon';
 }
 
@@ -67,6 +70,13 @@ export type TseSetupStep =
 export interface TseEventCheck {
   event: { id: string; name: string; startDate: string } | null;
   availableFrom: string | null;
+  /** Genauer Zeitpunkt (ISO), ab dem es geht — nur aus der API. */
+  availableAt?: string | null;
+  /**
+   * `cancellation_window`: erst nach der kostenlosen Stornofrist der
+   * Veranstaltung (7 Tage vor Beginn); sonst der Monat der Veranstaltung.
+   */
+  tooEarlyReason?: TseTooEarlyReason | null;
 }
 
 /** Was der Schritt braucht — aus GET …/tse, ergänzt um die Veranstaltungsliste. */
@@ -87,10 +97,22 @@ export interface TseSetupInput {
  * Veranstaltung und Monat aus der Antwort von GET …/tse — die API prüft sie
  * aber nur bei eingeschalteter Integration in Deutschland. Sonst `undefined`.
  */
-export function tseEventCheckFromEligibility(eligibility: TseEligibility | null | undefined): TseEventCheck | undefined {
+export function tseEventCheckFromEligibility(
+  eligibility: TseEligibility | null | undefined
+): TseEventCheck | undefined {
   if (!eligibility) return undefined;
   if (eligibility.ok || eligibility.reason === 'TSE_TOO_EARLY') {
-    return { event: eligibility.event, availableFrom: eligibility.reason === 'TSE_TOO_EARLY' ? eligibility.availableFrom : null };
+    const tooEarly = eligibility.reason === 'TSE_TOO_EARLY';
+    return {
+      event: eligibility.event,
+      availableFrom: tooEarly ? eligibility.availableFrom : null,
+      ...(tooEarly
+        ? {
+            availableAt: eligibility.availableAt ?? null,
+            tooEarlyReason: eligibility.tooEarlyReason ?? 'month',
+          }
+        : {}),
+    };
   }
   if (eligibility.reason === 'TSE_REQUIRES_PAID_EVENT') return { event: null, availableFrom: null };
   return undefined;
@@ -104,11 +126,13 @@ const ALL_MASTER_DATA: TseMasterDataField[] = ['taxNumber', 'street', 'zip', 'ci
  * (Veranstaltung/Monat/ok), sonst `undefined` (nicht geprüft).
  */
 export function tseMasterDataMissingFromEligibility(
-  eligibility: TseEligibility | null | undefined,
+  eligibility: TseEligibility | null | undefined
 ): TseMasterDataField[] | undefined {
   if (!eligibility) return undefined;
   if (eligibility.reason === 'TSE_MASTER_DATA_REQUIRED') {
-    return eligibility.missing && eligibility.missing.length > 0 ? eligibility.missing : ALL_MASTER_DATA;
+    return eligibility.missing && eligibility.missing.length > 0
+      ? eligibility.missing
+      : ALL_MASTER_DATA;
   }
   return tseEventCheckFromEligibility(eligibility) ? [] : undefined;
 }
@@ -133,13 +157,18 @@ interface TseEventLike {
   startDate: string | null;
   endDate: string | null;
   billingStatus?: string | null;
+  /** Dauerbetrieb: ohne Ende laeuft die Veranstaltung offen weiter. */
+  isPermanent?: boolean;
 }
 
 function upcoming(events: ReadonlyArray<TseEventLike>, now: Date) {
   return events
     .filter((e): e is TseEventLike & { startDate: string } => !!e.startDate)
     .filter((e) => {
-      const end = e.endDate ? new Date(e.endDate).getTime() : new Date(e.startDate).getTime() + DAY_MS;
+      if (e.isPermanent && !e.endDate) return true;
+      const end = e.endDate
+        ? new Date(e.endDate).getTime()
+        : new Date(e.startDate).getTime() + DAY_MS;
       return end > now.getTime();
     })
     .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
@@ -153,11 +182,11 @@ function upcoming(events: ReadonlyArray<TseEventLike>, now: Date) {
  */
 export function tseEventCheckFromEvents(
   events: ReadonlyArray<TseEventLike>,
-  options: { selfHosted: boolean; now?: Date },
+  options: { selfHosted: boolean; now?: Date }
 ): TseEventCheck {
   const now = options.now ?? new Date();
   const first = upcoming(events, now).find(
-    (e) => options.selfHosted || UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none'),
+    (e) => options.selfHosted || UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none')
   );
   if (!first) return { event: null, availableFrom: null };
   const monthStart = `${berlinDate(new Date(first.startDate)).slice(0, 7)}-01`;
@@ -170,10 +199,12 @@ export function tseEventCheckFromEvents(
 /** Nächste Veranstaltung, die sich noch freischalten lässt — Ziel des Knopfs „freischalten“. */
 export function tseUnlockCandidate<T extends TseEventLike>(
   events: ReadonlyArray<T>,
-  now = new Date(),
+  now = new Date()
 ): T | null {
   return (
-    (upcoming(events, now) as T[]).find((e) => !UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none')) ?? null
+    (upcoming(events, now) as T[]).find(
+      (e) => !UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none')
+    ) ?? null
   );
 }
 
@@ -214,7 +245,8 @@ export function tseSetupStep(status: TseStatus | null | undefined): TseSetupStep
 }
 
 /** Was der Hinweis zum Schritt anbietet. */
-export type TseHintAction = 'set_country' | 'enable' | 'master_data' | 'unlock_event' | 'setup' | 'retry' | null;
+export type TseHintAction =
+  'set_country' | 'enable' | 'master_data' | 'unlock_event' | 'setup' | 'retry' | null;
 
 export interface TseHint {
   /** Schlüssel unter `integrations.tse.hint` (mit `.title`, `.text`, ggf. `.short`/`.action`). */
@@ -223,8 +255,12 @@ export interface TseHint {
   action: TseHintAction;
 }
 
-/** Grund → Hinweis mit direkter Aktion (Katalogkarte, Infofenster, Seite, Betriebsart). */
-export function tseHint(step: TseSetupStep): TseHint {
+/**
+ * Grund → Hinweis mit direkter Aktion (Katalogkarte, Infofenster, Seite,
+ * Betriebsart). Bei „zu früh“ entscheidet `tooEarlyReason`, ob der Monat
+ * der Veranstaltung oder die kostenlose Stornofrist wartet.
+ */
+export function tseHint(step: TseSetupStep, tooEarlyReason?: TseTooEarlyReason | null): TseHint {
   switch (step) {
     case 'unavailable':
       return { key: 'unavailable', tone: 'info', action: null };
@@ -241,7 +277,11 @@ export function tseHint(step: TseSetupStep): TseHint {
     case 'master_data':
       return { key: 'masterData', tone: 'warn', action: 'master_data' };
     case 'too_early':
-      return { key: 'tooEarly', tone: 'info', action: null };
+      return {
+        key: tooEarlyReason === 'cancellation_window' ? 'tooEarlyCancellation' : 'tooEarly',
+        tone: 'info',
+        action: null,
+      };
     case 'failed':
       return { key: 'failed', tone: 'danger', action: 'retry' };
     case 'ready':
@@ -253,7 +293,8 @@ export function tseHint(step: TseSetupStep): TseHint {
   }
 }
 
-export type TseRequirementId = 'server' | 'country' | 'masterData' | 'paidEvent' | 'integration' | 'setup';
+export type TseRequirementId =
+  'server' | 'country' | 'masterData' | 'paidEvent' | 'integration' | 'setup';
 
 /**
  * Checkliste der Voraussetzungen (✓ erfüllt, • offen); `current` ist die,
@@ -320,7 +361,10 @@ export function formatBytes(bytes: number | null | undefined, locale: string): s
 }
 
 /** Anteil 0–100 (gerundet), `null` ohne Werte. */
-export function percentOf(used: number | null | undefined, max: number | null | undefined): number | null {
+export function percentOf(
+  used: number | null | undefined,
+  max: number | null | undefined
+): number | null {
   if (!used && used !== 0) return null;
   if (!max) return null;
   return Math.min(100, Math.max(0, Math.round((used / max) * 100)));
@@ -340,7 +384,9 @@ export function isReceiptTse(view: TseReceiptView): boolean {
 }
 
 /** Belege aus den TSE-Vorgängen einer Antwort, ohne Doppelte. */
-export function receiptTseViews(views: ReadonlyArray<TseReceiptView | null | undefined>): TseReceiptView[] {
+export function receiptTseViews(
+  views: ReadonlyArray<TseReceiptView | null | undefined>
+): TseReceiptView[] {
   const seen = new Set<string>();
   const out: TseReceiptView[] = [];
   for (const view of views) {
@@ -352,7 +398,9 @@ export function receiptTseViews(views: ReadonlyArray<TseReceiptView | null | und
 }
 
 /** Vermerk auf dem Beleg: Ausfall, Training oder keiner. */
-export function tseNoticeKind(view: Pick<TseReceiptView, 'status' | 'training'>): 'failed' | 'training' | null {
+export function tseNoticeKind(
+  view: Pick<TseReceiptView, 'status' | 'training'>
+): 'failed' | 'training' | null {
   if (view.status === 'failed' || view.status === 'pending') return 'failed';
   if (view.training || view.status === 'training') return 'training';
   return null;
@@ -364,7 +412,7 @@ export function tseNoticeKind(view: Pick<TseReceiptView, 'status' | 'training'>)
  * regulär, dort wäre der Hinweis irreführend.
  */
 export function lateSignatureOf(
-  view: Pick<TseReceiptView, 'status' | 'training' | 'lateSignature'>,
+  view: Pick<TseReceiptView, 'status' | 'training' | 'lateSignature'>
 ): TseLateSignature | null {
   if (tseNoticeKind(view) !== 'failed') return null;
   return view.lateSignature ?? null;
@@ -376,7 +424,7 @@ export function lateSignatureOf(
  */
 export function outageFromViews(
   previous: boolean,
-  views: ReadonlyArray<TseReceiptView | null | undefined>,
+  views: ReadonlyArray<TseReceiptView | null | undefined>
 ): boolean {
   const relevant = views.filter((v): v is TseReceiptView => !!v);
   if (relevant.length === 0) return previous;
@@ -398,7 +446,10 @@ export function isV0QrPayload(payload: string | null | undefined): payload is st
  * auch `AVTraining^…`): Summe der Zahlungen. `null` für Bestellvorgänge
  * und Abbrüche ohne Zahlungen.
  */
-export function processDataTotal(processType: string, processData: string | null | undefined): number | null {
+export function processDataTotal(
+  processType: string,
+  processData: string | null | undefined
+): number | null {
   if (processType !== 'Kassenbeleg-V1' || !processData) return null;
   const parts = processData.split('^');
   if (parts.length < 3 || !parts[2]) return null;
@@ -446,7 +497,9 @@ export function tseMonthLabel(month: string, locale: string, now = new Date()): 
   const [year, m] = month.split('-').map(Number);
   // Mitte des Monats: kein Zeitzonen-Randproblem.
   const date = new Date(Date.UTC(year, m - 1, 15, 12));
-  const currentYear = Number(new Intl.DateTimeFormat('en-CA', { timeZone: BERLIN, year: 'numeric' }).format(now));
+  const currentYear = Number(
+    new Intl.DateTimeFormat('en-CA', { timeZone: BERLIN, year: 'numeric' }).format(now)
+  );
   return new Intl.DateTimeFormat(locale, {
     timeZone: BERLIN,
     month: 'long',
@@ -458,8 +511,18 @@ export function tseMonthLabel(month: string, locale: string, now = new Date()): 
 export function tseDeactivationParts(iso: string, locale: string): { date: string; time: string } {
   const at = new Date(iso);
   return {
-    date: new Intl.DateTimeFormat(locale, { timeZone: BERLIN, day: 'numeric', month: 'long', year: 'numeric' }).format(at),
-    time: new Intl.DateTimeFormat(locale, { timeZone: BERLIN, hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(at),
+    date: new Intl.DateTimeFormat(locale, {
+      timeZone: BERLIN,
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+    }).format(at),
+    time: new Intl.DateTimeFormat(locale, {
+      timeZone: BERLIN,
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    }).format(at),
   };
 }
 
@@ -474,18 +537,54 @@ export interface TseKeepLine {
   reason: TseLifecycleOutlook['months'][number]['reason'];
   decided: boolean;
   events: string[];
+  /**
+   * Nur `paid_event_within_window` (2026-11-30): Monat der Veranstaltung,
+   * bis zu dem die TSE bleibt, und die Leerlaufmonate davor.
+   */
+  untilMonth?: string;
+  idleMonths?: string[];
+  monthsAhead?: number;
 }
 
 /**
  * Sätze „Bleibt im Dezember aktiv, weil …“ aus der Prognose, je Monat einer
  * (Namen ohne Doppelte). Leer ohne Prognose.
+ *
+ * Fenster (2026-11-30): aufeinanderfolgende Monate, die auf dieselbe
+ * Veranstaltung warten (`paid_event_within_window` bis zum
+ * `paid_event_next_month` des Veranstaltungsmonats), werden zu einer Zeile
+ * „Bleibt bis zum Fest „X“ im Februar aktiv“ zusammengefasst.
  */
 export function tseKeepLines(outlook: TseLifecycleOutlook | null | undefined): TseKeepLine[] {
   if (!outlook) return [];
-  return outlook.months.map((m) => ({
-    month: m.month,
-    reason: m.reason,
-    decided: m.decided,
-    events: [...new Set(m.events.map((e) => e.name))],
-  }));
+  const lines: TseKeepLine[] = [];
+  for (const m of outlook.months) {
+    const events = [...new Set(m.events.map((e) => e.name))];
+    const last = lines.at(-1);
+    const waiting = m.reason === 'paid_event_within_window' || m.reason === 'paid_event_next_month';
+    if (
+      waiting &&
+      last?.reason === 'paid_event_within_window' &&
+      last.untilMonth &&
+      m.eventMonth === last.untilMonth
+    ) {
+      last.events = events;
+      if (m.month !== m.eventMonth) last.idleMonths = [...(last.idleMonths ?? []), m.month];
+      continue;
+    }
+    if (m.reason === 'paid_event_within_window' && m.eventMonth) {
+      lines.push({
+        month: m.month,
+        reason: m.reason,
+        decided: m.decided,
+        events,
+        untilMonth: m.eventMonth,
+        idleMonths: [m.month],
+        monthsAhead: m.monthsAhead ?? undefined,
+      });
+      continue;
+    }
+    lines.push({ month: m.month, reason: m.reason, decided: m.decided, events });
+  }
+  return lines;
 }

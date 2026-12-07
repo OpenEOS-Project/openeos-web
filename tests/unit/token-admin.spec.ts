@@ -73,6 +73,16 @@ test.describe('kind rules', () => {
     expect(singlePurposeRates(ch)).toEqual([8.1, 2.6, 3.8]);
     expect(singlePurposeAvailable(de)).toBe(true);
     expect(singlePurposeAvailable(exempt)).toBe(false);
+    // Andere Länder (API-Liste, z. B. AT 20 / 10 / 0): Einzweck möglich.
+    const at = [
+      { rate: 20, labelKey: 'standard' as const },
+      { rate: 10, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    expect(singlePurposeRates(at)).toEqual([20, 10]);
+    expect(singlePurposeAvailable(at)).toBe(true);
+    // Land ohne hinterlegte Sätze: die API liefert nur 0 % — kein Einzweck.
+    expect(singlePurposeAvailable([{ rate: 0, labelKey: 'zero' as const }])).toBe(false);
   });
 
   test('kind badge', () => {

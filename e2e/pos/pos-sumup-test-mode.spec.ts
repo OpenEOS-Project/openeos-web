@@ -144,4 +144,31 @@ test.describe('POS - SumUp in test mode', () => {
     expect(cardOrder.ok()).toBeTruthy();
     expect((await cardOrder.json()).data.paymentStatus).toBe('paid');
   });
+  test('a demo event says it is only for trying out, not that it gets deleted on activation', async ({ page }) => {
+    // Demo-Kennzeichen vortäuschen: Demos legt die API selbst an (eigene Tests).
+    await page.route(/\/device-api\/events(\?.*)?$/, async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      const response = await route.fetch();
+      const json = await response.json();
+      json.data = (json.data ?? []).map((event: Record<string, unknown>) =>
+        event.id === eventId ? { ...event, isDemo: true } : event,
+      );
+      await route.fulfill({ response, json });
+    });
+
+    const pos = new POSPage(page);
+    await pos.goto();
+    const band = page.locator('.pos-testband');
+    await expect(band.locator('.pos-testband__long:visible, .pos-testband__short:visible')).toContainText('Demo');
+    await pos.addProduct(PRODUCT);
+    await pos.checkout();
+
+    await pos.paySheet.getByRole('radio', { name: /Bar \(Test\)/ }).click();
+    await expect(
+      pos.paySheet.getByText('Demo-Veranstaltung – alles nur zum Ausprobieren, nichts wird abgerechnet.', { exact: false }),
+    ).toBeVisible();
+    await pos.paySheet.getByRole('radio', { name: /Karte \(Test\)/ }).click();
+    await expect(pos.paySheet.getByText(/Demo-Veranstaltung – alles nur zum Ausprobieren/)).toBeVisible();
+    await expect(pos.paySheet.getByText(/beim Aktivieren/)).toHaveCount(0);
+  });
 });

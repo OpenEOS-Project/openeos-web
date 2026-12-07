@@ -16,6 +16,10 @@ export interface OrganizationSettings {
   legalName?: string;
   /** Steuernummer (Finanzamt). Für die Cloud-TSE: diese oder `vatId`. */
   taxNumber?: string;
+  /** Bundesland der Steuernummer (`BY`, `NW`, …); beim 13-stelligen Format automatisch. */
+  taxState?: string | null;
+  /** Wirtschafts-Identifikationsnummer (§ 139c AO), optional. */
+  wIdNr?: string;
   /** Umsatzsteuer-Identifikationsnummer (z. B. DE123456789). */
   vatId?: string;
   description?: string;
@@ -190,6 +194,11 @@ export interface Organization {
   /** Bargeld an den Kassen erlaubt (vom Server abgeleitet). */
   cashAllowed?: boolean;
   /**
+   * Bargeld nur, weil der Betreiber der eigenen Installation es mit
+   * `ALLOW_CASH_WITHOUT_TSE` ohne TSE freigegeben hat (Deutschland).
+   */
+  cashWithoutTseByOperator?: boolean;
+  /**
    * Wertmarken erlaubt (vom Server abgeleitet): nur „Alle Funktionen“, in
    * Deutschland nur mit aktiver Cloud-TSE.
    */
@@ -253,6 +262,8 @@ export interface OperatingModeState {
   operatingModeSince: string | null;
   tseActive: boolean;
   cashAllowed: boolean;
+  /** Fehlt bei älteren Servern. */
+  cashWithoutTseByOperator?: boolean;
   pricesVisible: boolean;
   options: import('@/lib/operating-mode').OperatingModeOption[];
   certificateAvailable: boolean;

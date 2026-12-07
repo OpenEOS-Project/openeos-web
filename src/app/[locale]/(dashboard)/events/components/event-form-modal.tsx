@@ -5,9 +5,13 @@ import { useTranslations } from 'next-intl';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
+import type { EventVenue } from '@/types/billing';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
-import { useCreateEvent, useUpdateEvent } from '@/hooks/use-events';
+import { useAllEvents, useCreateEvent, useUpdateEvent } from '@/hooks/use-events';
+import { EventSourceSelect } from '@/components/shared/event-source-select';
+import { toast } from '@/components/shared/toast';
+import { eventsByStart } from '@/lib/event-copy';
 import { useEventPricePreview } from '@/hooks/use-event-price-preview';
 import { useDeployment } from '@/components/providers/setup-provider';
 import { useIntlLocale } from '@/hooks/use-locale-format';
@@ -31,6 +35,8 @@ import { useAuthStore } from '@/stores/auth-store';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import type { Event } from '@/types';
+import type { ShopOpeningHours, ShopWeekday } from '@/types/event';
+import { formatDayStartHour, normalizeDayStartHour, presaleFor } from '@/lib/business-day';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { useTableAreas } from '@/hooks/use-tables';
 import { useOrganization } from '@/hooks/use-organizations';
@@ -41,6 +47,8 @@ import type { TableMode } from '@/types/table';
 import { Banner, Checkbox, Icon } from '@openeos/ui';
 import { currentEventPhase, phaseMoment } from '@/lib/event-phase';
 import '@/styles/event-tables.css';
+import '@/styles/event-copy.css';
+import { defaultCopySourceId } from '@/lib/demo-event';
 
 // Als Factory, damit die Meldungen ueber next-intl uebersetzt werden —
 // ausserhalb der Komponente gibt es noch kein t().
@@ -76,6 +84,40 @@ interface EventFormModalProps {
   isOpen: boolean;
   event?: Event | null;
   onClose: () => void;
+  /** Vorgewählte Vorlage (z. B. „Demo als Vorlage nutzen“). */
+  initialCopySourceId?: string | null;
+}
+
+const EMPTY_VENUE: EventVenue = { name: '', street: '', zip: '', city: '' };
+
+/** Zeitraum (Beginn und Ende) oder Dauerbetrieb (ohne Ende, nur eigene Installation). */
+type ScheduleMode = 'period' | 'permanent';
+
+const WEEKDAYS: ShopWeekday[] = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+
+interface WeeklyRow {
+  day: ShopWeekday;
+  open: boolean;
+  start: string;
+  end: string;
+}
+
+/** Wochentags-Tabelle des Shops (Dauerbetrieb) als Zeilen; ohne Eintrag geschlossen. */
+function toWeeklyRows(hours: ShopOpeningHours | null | undefined): WeeklyRow[] {
+  return WEEKDAYS.map((day) => {
+    const window = hours?.[day];
+    return window
+      ? { day, open: true, start: window.start, end: window.end }
+      : { day, open: false, start: '11:00', end: '22:00' };
+  });
+}
+
+function fromWeeklyRows(rows: WeeklyRow[]): ShopOpeningHours {
+  const hours: ShopOpeningHours = {};
+  for (const row of rows) {
+    if (row.open && row.start && row.end) hours[row.day] = { start: row.start, end: row.end };
+  }
+  return hours;
 }
 
 const EMPTY_FORM: EventFormData = {
@@ -95,7 +137,7 @@ const EMPTY_FORM: EventFormData = {
   tablesAreaIds: [],
 };
 
-export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) {
+export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = null }: EventFormModalProps) {
   const t = useTranslations('events');
   const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
@@ -113,17 +155,46 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
   const [error, setError] = useState<string | null>(null);
+  // Festort (Betriebsstätte für die Mitteilung ans Finanzamt), nur beim Bearbeiten.
+  const [venueElsewhere, setVenueElsewhere] = useState(false);
+  const [venue, setVenue] = useState<EventVenue>(EMPTY_VENUE);
+  const [venueError, setVenueError] = useState(false);
+  const showVenue = isEditing && (currentOrganization?.organization?.country ?? 'DE').toUpperCase() === 'DE';
 
   const { data: tableAreas = [] } = useTableAreas(isOpen ? organizationId : '');
   const { data: organization } = useOrganization(isOpen ? organizationId : '');
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
 
+  /* Vorlage beim Anlegen: ohne eigene Wahl die Veranstaltung mit dem
+     juengsten Beginn. '' heisst „Nichts übernehmen“. */
+  const { data: allEvents, isLoading: loadingSources } = useAllEvents(isOpen && !isEditing ? organizationId : '');
+  const sourceEvents = useMemo(() => eventsByStart(allEvents ?? []), [allEvents]);
+  const [chosenSource, setChosenSource] = useState<string | null>(null);
+  // Ohne eigene Wahl nie die Demo — die gibt es nur ausdrücklich.
+  const copySourceId = chosenSource ?? initialCopySourceId ?? defaultCopySourceId(sourceEvents);
+  const copySource = sourceEvents.find((candidate) => candidate.id === copySourceId);
+
   /* Die Oeffnungstage stehen neben dem Formular, nicht darin: sie haengen am
      Zeitraum und werden bei jeder Datumsaenderung angeglichen. Ein
      Formularfeld je Tag wuerde bedeuten, Felder zur Laufzeit an- und
      abzumelden. */
   const [shopDays, setShopDays] = useState<ShopDayRow[]>([]);
+
+  /* Dauerbetrieb: nur auf einer eigenen Installation (der Server lehnt ihn
+     gehostet ab). Ohne Ende gibt es keine Tagesliste fuer den Shop, dafuer
+     eine Wochentags-Tabelle, die von selbst weiterrollt. */
+  const deployment = useDeployment();
+  const [scheduleMode, setScheduleMode] = useState<ScheduleMode>('period');
+  const [reopen, setReopen] = useState(false);
+  const [weeklyRows, setWeeklyRows] = useState<WeeklyRow[]>(() => toWeeklyRows(null));
+  const permanentAllowed = deployment.permanentEvents === true;
+  const showSchedule = permanentAllowed || event?.isPermanent === true;
+  const permanent = scheduleMode === 'permanent';
+  const permanentEnded = permanent && event?.isPermanent === true && !!event.endDate && !reopen;
+  const dayStartHour = normalizeDayStartHour(
+    event?.phaseDetails?.dayStartHour ?? deployment.businessDayStartHour,
+  );
 
   const {
     control,
@@ -176,9 +247,18 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
         tablesAreaIds: event.settings?.tables?.areaIds ?? [],
       });
       setShopDays(start ? fromStoredDays(start, end, event.settings?.shop?.days) : []);
+      setScheduleMode(event.isPermanent ? 'permanent' : 'period');
+      setReopen(false);
+      setWeeklyRows(toWeeklyRows(event.settings?.shop?.openingHours));
+      setVenueElsewhere(!!event.venue);
+      setVenue(event.venue ?? EMPTY_VENUE);
+      setVenueError(false);
     } else {
       reset(EMPTY_FORM);
       setShopDays([]);
+      setScheduleMode('period');
+      setReopen(false);
+      setWeeklyRows(toWeeklyRows(null));
     }
   }, [event, reset]);
 
@@ -192,12 +272,11 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
     setShopDays((previous) => syncShopDays(startDate, endDate || startDate, previous));
   }, [startDate, endDate]);
 
-  const days = startDate ? countEventDays(startDate, endDate || startDate) : 0;
+  const days = startDate && !permanent ? countEventDays(startDate, endDate || startDate) : 0;
   /* Der Preis gehoert neben den Zeitraum, nicht in den Bezahldialog: dort
      steht er erst, wenn die Einrichtung schon hinter einem liegt. */
   /* Ohne Abrechnung gibt es keinen Preis — und der Endpunkt dahinter
      antwortet mit 404. Die Vorschau wird deshalb gar nicht erst geholt. */
-  const deployment = useDeployment();
   const preis = useEventPricePreview(
     deployment.billingEnabled ? organizationId : '',
     startDate || undefined,
@@ -216,12 +295,21 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
     try {
       const parsedFee = parseFloat(String(data.shopServiceFee ?? '').replace(',', '.'));
       const serviceFee = Number.isFinite(parsedFee) && parsedFee > 0 ? Math.round(parsedFee * 100) / 100 : undefined;
-      const shopSettings = {
-        enabled: !!data.shopEnabled,
-        hoursMode: 'event' as const,
-        days: toStoredDays(shopDays),
-        serviceFee,
-      };
+      /* Dauerbetrieb: Wochentags-Tabelle (rollt weiter) statt Tagesliste. */
+      const shopSettings = permanent
+        ? {
+            ...(event?.settings?.shop ?? {}),
+            enabled: !!data.shopEnabled,
+            hoursMode: 'weekly' as const,
+            openingHours: fromWeeklyRows(weeklyRows),
+            serviceFee,
+          }
+        : {
+            enabled: !!data.shopEnabled,
+            hoursMode: 'event' as const,
+            days: toStoredDays(shopDays),
+            serviceFee,
+          };
 
       /* Bereiche nur bei vordefinierten Tischen; null heißt alle. Auch
          gelöschte Bereiche fallen beim Speichern heraus. */
@@ -243,7 +331,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
          Vorverkauf im Shop. */
       const parsedLead = parseFloat(String(data.earlyStartHours ?? '').replace(',', '.'));
       const sales = {
-        presale: !!data.presale,
+        presale: presaleFor(permanent, data.presale),
         earlyStartHours: Number.isFinite(parsedLead) ? parsedLead : null,
       };
 
@@ -254,18 +342,47 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
       const originalStart = event?.startDate ? toDayKey(event.startDate) : '';
       const originalEnd = event?.endDate ? toDayKey(event.endDate) : originalStart;
       const nextEnd = data.endDate || data.startDate;
-      const datesChanged =
-        !isEditing || data.startDate !== originalStart || nextEnd !== originalEnd;
+      const wasPermanent = event?.isPermanent === true;
+      const startChanged = !isEditing || data.startDate !== originalStart;
+      const datesChanged = startChanged || nextEnd !== originalEnd;
+      /* Dauerbetrieb: ohne Ende. Einschalten leert das Ende auf dem Server,
+         Ausschalten schickt den Zeitraum mit, „Wieder öffnen“ das leere Ende. */
+      let schedule: { startDate?: string; endDate?: string | null; isPermanent?: boolean };
+      if (permanent) {
+        schedule = {
+          ...(startChanged ? { startDate: toIsoAtMidnight(data.startDate) } : {}),
+          ...(!wasPermanent ? { isPermanent: true } : {}),
+          ...(wasPermanent && reopen ? { endDate: null } : {}),
+        };
+      } else if (wasPermanent) {
+        schedule = {
+          isPermanent: false,
+          startDate: toIsoAtMidnight(data.startDate),
+          endDate: toIsoAtMidnight(nextEnd),
+        };
+      } else {
+        schedule = datesChanged
+          ? { startDate: toIsoAtMidnight(data.startDate), endDate: toIsoAtMidnight(nextEnd) }
+          : {};
+      }
       const payload = {
         name: data.name,
         description: data.description || undefined,
-        ...(datesChanged
-          ? {
-              startDate: toIsoAtMidnight(data.startDate),
-              endDate: toIsoAtMidnight(nextEnd),
-            }
-          : {}),
+        ...schedule,
       };
+
+      const trimmedVenue = {
+        name: venue.name.trim(),
+        street: venue.street.trim(),
+        zip: venue.zip.trim(),
+        city: venue.city.trim(),
+      };
+      const nextVenue = venueElsewhere ? trimmedVenue : null;
+      const venueChanged = JSON.stringify(nextVenue) !== JSON.stringify(event?.venue ?? null);
+      if (showVenue && venueElsewhere && Object.values(trimmedVenue).some((v) => !v)) {
+        setVenueError(true);
+        return;
+      }
 
       if (isEditing && event) {
         await updateEvent.mutateAsync({
@@ -274,17 +391,33 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
           data: {
             ...payload,
             settings: { ...event.settings, ...orderingMode, shop: shopSettings, tables, sales },
+            // Nur bei Änderung mitschicken — ältere API-Stände kennen `venue` nicht.
+            ...(showVenue && venueChanged ? { venue: nextVenue } : {}),
           },
         });
       } else {
-        await createEvent.mutateAsync({
+        const created = await createEvent.mutateAsync({
           organizationId,
           data: {
             ...payload,
             startDate: toIsoAtMidnight(data.startDate),
+            endDate: permanent ? undefined : toIsoAtMidnight(nextEnd),
+            ...(permanent ? { isPermanent: true } : {}),
             settings: { ...orderingMode, shop: shopSettings, tables, sales },
+            ...(copySource ? { copyFromEventId: copySource.id } : {}),
           },
         });
+        if (copySource && created.copySummary) {
+          toast.success(
+            t('copyFrom.created', {
+              name: copySource.name,
+              products: created.copySummary.productsCopied,
+              categories: created.copySummary.categoriesCopied,
+              stations: created.copySummary.stationsCopied,
+            }),
+          );
+        }
+        setChosenSource(null);
       }
       onClose();
     } catch (err) {
@@ -295,6 +428,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
   const handleClose = () => {
     reset();
     setError(null);
+    setChosenSource(null);
     onClose();
   };
 
@@ -335,6 +469,46 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
               )}
             />
 
+            {showSchedule && (
+              <fieldset
+                className="event-schedule"
+                style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}
+                data-testid="event-schedule"
+              >
+                <legend className="auth-field__label" style={{ marginBottom: 6 }}>
+                  {t('form.schedule.label')}
+                </legend>
+                <div
+                  className="oe-segment"
+                  role="radiogroup"
+                  aria-label={t('form.schedule.label')}
+                  style={{ alignSelf: 'flex-start' }}
+                >
+                  {(['period', 'permanent'] as ScheduleMode[]).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      role="radio"
+                      aria-checked={scheduleMode === mode}
+                      className={scheduleMode === mode ? 'is-active' : undefined}
+                      /* Einschalten nur, wo der Server es erlaubt; zurück zum
+                         Zeitraum geht immer. */
+                      disabled={mode === 'permanent' && !permanentAllowed && scheduleMode !== 'permanent'}
+                      onClick={() => setScheduleMode(mode)}
+                      data-testid={`event-schedule-${mode}`}
+                    >
+                      {t(`form.schedule.${mode}`)}
+                    </button>
+                  ))}
+                </div>
+                <span className="auth-field__hint">
+                  {permanent
+                    ? t('form.schedule.permanentHint', { time: formatDayStartHour(dayStartHour) })
+                    : t('form.schedule.periodHint')}
+                </span>
+              </fieldset>
+            )}
+
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <div className="field-row">
                 <Controller
@@ -346,12 +520,14 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                       style={errors.startDate ? ({ '--field-border': 'var(--danger)' } as React.CSSProperties) : {}}
                     >
                       <span>
-                        {t('form.startDate')} <span className="auth-field__req">*</span>
+                        {permanent ? t('form.schedule.since') : t('form.startDate')}{' '}
+                        <span className="auth-field__req">*</span>
                       </span>
                       <input type="date" disabled={datesLocked} {...field} />
                     </label>
                   )}
                 />
+                {!permanent && (
                 <Controller
                   name="endDate"
                   control={control}
@@ -371,16 +547,41 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                     </label>
                   )}
                 />
+                )}
               </div>
+              {permanentEnded && event?.endDate && (
+                <Banner tone="info" icon={<Icon name="calendar" />}>
+                  <span style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                    {t('form.schedule.endedOn', {
+                      date: parseDayKey(toDayKey(event.endDate)).toLocaleDateString(locale),
+                    })}
+                    {permanentAllowed && (
+                      <button
+                        type="button"
+                        className="btn btn--ghost btn--sm"
+                        onClick={() => setReopen(true)}
+                        data-testid="event-schedule-reopen"
+                      >
+                        {t('form.schedule.reopen')}
+                      </button>
+                    )}
+                  </span>
+                </Banner>
+              )}
+              {permanent && reopen && (
+                <span className="auth-field__hint">{t('form.schedule.reopenPending')}</span>
+              )}
               {errors.startDate && (
                 <span role="alert" className="auth-field__error">{t('form.startRequired')}</span>
               )}
               {errors.endDate && (
                 <span role="alert" className="auth-field__error">{t('form.endBeforeStart')}</span>
               )}
-              <span className="auth-field__hint">
-                {days > 0 ? t('form.dayCount', { days }) : t('form.endHint')}
-              </span>
+              {!permanent && (
+                <span className="auth-field__hint">
+                  {days > 0 ? t('form.dayCount', { days }) : t('form.endHint')}
+                </span>
+              )}
               {/* Nach Beginn des Verkaufs: Beginn fest, Ende nur vorziehen
                   (verschieben erst wieder ueber den Support). */}
               {datesLocked && (
@@ -429,6 +630,23 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                 </div>
               )}
             </div>
+
+            {!isEditing && sourceEvents.length > 0 && (
+              <div className="event-copy-source" data-testid="event-copy-source">
+                <Icon name="copy" size={16} />
+                <span className="event-copy-source__text">
+                  {copySource ? t('copyFrom.line', { name: copySource.name }) : t('copyFrom.lineNone')}
+                </span>
+                <EventSourceSelect
+                  events={sourceEvents}
+                  value={copySourceId}
+                  onChange={setChosenSource}
+                  label={t('copyFrom.label')}
+                  noneLabel={t('copyFrom.none')}
+                  className="event-copy-source__select"
+                />
+              </div>
+            )}
 
             <Controller
               name="orderingMode"
@@ -623,22 +841,26 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
 
                     {/* Vorverkauf: echte Bestellungen schon vor dem
                         Verkaufsfenster der Veranstaltung. Ohne ihn startet
-                        der Shop mit der Veranstaltung. */}
-                    <Controller
-                      name="presale"
-                      control={control}
-                      render={({ field: presaleField }) => (
-                        <Checkbox
-                          checked={!!presaleField.value}
-                          onChange={(e) => presaleField.onChange(e.target.checked)}
-                        >
-                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                            <span>{t('form.sales.presale')}</span>
-                            <span className="auth-field__hint">{t('form.sales.presaleHint')}</span>
-                          </span>
-                        </Checkbox>
-                      )}
-                    />
+                        der Shop mit der Veranstaltung. Im Dauerbetrieb gibt
+                        es kein „vor der Veranstaltung“ – dort ausgeblendet. */}
+                    {!permanent && (
+                      <Controller
+                        name="presale"
+                        control={control}
+                        render={({ field: presaleField }) => (
+                          <Checkbox
+                            checked={!!presaleField.value}
+                            onChange={(e) => presaleField.onChange(e.target.checked)}
+                            data-testid="event-shop-presale"
+                          >
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                              <span>{t('form.sales.presale')}</span>
+                              <span className="auth-field__hint">{t('form.sales.presaleHint')}</span>
+                            </span>
+                          </Checkbox>
+                        )}
+                      />
+                    )}
 
                     <div>
                       {/* Kein .auth-field-Huelle: deren Eingaberegel wuerde auch
@@ -647,7 +869,57 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                         <span className="auth-field__label">{t('form.shop.openingHours')}</span>
                       </div>
 
-                        {shopDays.length === 0 ? (
+                        {permanent ? (
+                          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }} data-testid="event-shop-weekly">
+                            {weeklyRows.map((row) => {
+                              const dayLabel = t(`form.shop.weekly.days.${row.day}`);
+                              const updateWeekly = (patch: Partial<WeeklyRow>) =>
+                                setWeeklyRows((previous) =>
+                                  previous.map((r) => (r.day === row.day ? { ...r, ...patch } : r)),
+                                );
+                              return (
+                                <div
+                                  key={row.day}
+                                  style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: '92px 18px 1fr 1fr 34px',
+                                    alignItems: 'center',
+                                    gap: 8,
+                                  }}
+                                >
+                                  <span style={{ fontSize: 13, color: 'var(--ink)' }}>{dayLabel}</span>
+                                  <input
+                                    type="checkbox"
+                                    checked={row.open}
+                                    onChange={(e) => updateWeekly({ open: e.target.checked })}
+                                    aria-label={t('form.shop.weekly.dayOpen', { day: dayLabel })}
+                                    style={{ width: 16, height: 16, accentColor: 'var(--green-ink)', cursor: 'pointer' }}
+                                  />
+                                  <input
+                                    type="time"
+                                    value={row.start}
+                                    disabled={!row.open}
+                                    onChange={(e) => updateWeekly({ start: e.target.value })}
+                                    className="input"
+                                    style={{ opacity: row.open ? 1 : 0.5 }}
+                                  />
+                                  <input
+                                    type="time"
+                                    value={row.end}
+                                    disabled={!row.open}
+                                    onChange={(e) => updateWeekly({ end: e.target.value })}
+                                    className="input"
+                                    style={{ opacity: row.open ? 1 : 0.5 }}
+                                  />
+                                  <span />
+                                </div>
+                              );
+                            })}
+                            <p className="auth-field__hint" style={{ margin: '8px 0 0' }}>
+                              {t('form.shop.weekly.hint')}
+                            </p>
+                          </div>
+                        ) : shopDays.length === 0 ? (
                           <p style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)', margin: 0 }}>
                             {t('form.shop.periodFirst')}
                           </p>
@@ -702,9 +974,11 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
                           </div>
                         )}
 
-                        <p className="auth-field__hint" style={{ margin: '8px 0 0' }}>
-                          {t('form.shop.openingHoursHint')}
-                        </p>
+                        {!permanent && (
+                          <p className="auth-field__hint" style={{ margin: '8px 0 0' }}>
+                            {t('form.shop.openingHoursHint')}
+                          </p>
+                        )}
                     </div>
 
                     <div className="auth-field">
@@ -738,6 +1012,81 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
               }}
             />
 
+            {showVenue && (
+              <fieldset
+                style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}
+                data-testid="event-venue"
+              >
+                <legend style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink)', marginBottom: 6 }}>
+                  {t('form.venue.question')}
+                </legend>
+                <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13 }}>
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="radio"
+                      name="event-venue"
+                      checked={!venueElsewhere}
+                      onChange={() => setVenueElsewhere(false)}
+                      data-testid="event-venue-home"
+                    />
+                    {t('form.venue.home')}
+                  </label>
+                  <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+                    <input
+                      type="radio"
+                      name="event-venue"
+                      checked={venueElsewhere}
+                      onChange={() => setVenueElsewhere(true)}
+                      data-testid="event-venue-elsewhere"
+                    />
+                    {t('form.venue.elsewhere')}
+                  </label>
+                </div>
+                {venueElsewhere && (
+                  <>
+                    {(['name', 'street'] as const).map((key) => (
+                      <label key={key} className="auth-field">
+                        <span>
+                          {t(`form.venue.${key}`)} <span className="auth-field__req">*</span>
+                        </span>
+                        <input
+                          type="text"
+                          className="input"
+                          value={venue[key]}
+                          maxLength={200}
+                          onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                          data-testid={`event-venue-${key}`}
+                        />
+                      </label>
+                    ))}
+                    <div className="field-row field-row--narrow-start">
+                      {(['zip', 'city'] as const).map((key) => (
+                        <label key={key} className="auth-field">
+                          <span>
+                            {t(`form.venue.${key}`)} <span className="auth-field__req">*</span>
+                          </span>
+                          <input
+                            type="text"
+                            className="input"
+                            value={venue[key]}
+                            maxLength={key === 'zip' ? 10 : 100}
+                            onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                            data-testid={`event-venue-${key}`}
+                          />
+                        </label>
+                      ))}
+                    </div>
+                    {venueError && (
+                      <span role="alert" className="auth-field__error">
+                        {t('form.venue.incomplete')}
+                      </span>
+                    )}
+                  </>
+                )}
+                <span className="auth-field__hint">{t('form.venue.hint')}</span>
+              </fieldset>
+            )}
+
             {error && (
               <div role="alert" style={{ padding: '10px 14px', borderRadius: 8, background: 'color-mix(in oklab, var(--danger) 10%, var(--paper))', color: 'var(--danger)', fontSize: 13 }}>
                 {error}
@@ -749,7 +1098,7 @@ export function EventFormModal({ isOpen, event, onClose }: EventFormModalProps) 
             <button type="button" className="btn btn--ghost" onClick={handleClose} disabled={isSubmitting}>
               {tCommon('cancel')}
             </button>
-            <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+            <button type="submit" className="btn btn--primary" disabled={isSubmitting || loadingSources}>
               {isSubmitting ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
             </button>
           </div>

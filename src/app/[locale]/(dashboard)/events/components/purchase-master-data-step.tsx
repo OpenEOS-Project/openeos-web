@@ -2,20 +2,35 @@
 
 import { type FormEvent, useState } from 'react';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 
-import { validatePurchaseMasterData } from '@/utils/purchase-master-data';
+import {
+  needsMandate,
+  validatePurchaseMasterData,
+  validateVenue,
+} from '@/utils/purchase-master-data';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 
 import { billingApi } from '@/lib/api-client';
 import { normalizeVatId } from '@/lib/dsfinvk';
+import {
+  GERMAN_STATES,
+  GERMAN_STATE_CODES,
+  normalizeWIdNr,
+  parseGermanTaxNumber,
+  taxNumberDigits,
+} from '@/lib/german-tax-number';
+import { taxNotificationDocsUrl } from '@/lib/tax-notification';
 
 import type {
+  EventVenue,
   PurchaseMasterDataField,
   PurchaseMasterDataStatus,
   PurchaseMasterDataValues,
 } from '@/types/billing';
+
+const EMPTY_VENUE: EventVenue = { name: '', street: '', zip: '', city: '' };
 
 interface PurchaseMasterDataStepProps {
   organizationId: string;
@@ -26,7 +41,11 @@ interface PurchaseMasterDataStepProps {
   withTse: boolean;
   /** Formular-ID, damit der Knopf im Dialogfuß absenden kann. */
   formId: string;
-  onSaved: (status: PurchaseMasterDataStatus) => void;
+  /** Veranstaltung des Dialogs (Festort wird mit ihr gespeichert). */
+  eventId?: string;
+  /** Gespeicherter Festort; `null`/fehlt = an der Anschrift der Organisation. */
+  venue?: EventVenue | null;
+  onSaved: (status: PurchaseMasterDataStatus, venue?: EventVenue | null) => void;
   onPendingChange?: (pending: boolean) => void;
 }
 
@@ -44,29 +63,51 @@ export function PurchaseMasterDataStep({
   missing,
   withTse,
   formId,
+  eventId,
+  venue: initialVenue,
   onSaved,
   onPendingChange,
 }: PurchaseMasterDataStepProps) {
   const t = useTranslations('events.checkout.masterData');
+  const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
-  const [values, setValues] = useState<PurchaseMasterDataValues>({ ...status.values });
+  const [values, setValues] = useState<PurchaseMasterDataValues>({
+    ...status.values,
+    taxState: status.values.taxState ?? '',
+    wIdNr: status.values.wIdNr ?? '',
+  });
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const german = (status.country ?? 'DE').toUpperCase() === 'DE';
+  const taxNotification = withTse && german && !!status.mandate;
+  const askMandate = needsMandate(status, withTse);
+  const [mandate, setMandate] = useState(false);
+  const [elsewhere, setElsewhere] = useState(!!initialVenue);
+  const [venue, setVenue] = useState<EventVenue>(initialVenue ?? EMPTY_VENUE);
 
   const errors = validatePurchaseMasterData(values, { withTse, country: status.country });
+  const venueErrors = taxNotification && eventId ? validateVenue(venue, elsewhere) : {};
+  const mandateError = askMandate && !mandate;
   const show = (key: keyof PurchaseMasterDataValues) => {
     const err = submitted ? errors[key] : undefined;
     return err ? t(`errors.${err}`) : undefined;
   };
-  const set = (key: keyof PurchaseMasterDataValues) => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setValues((prev) => ({ ...prev, [key]: e.target.value }));
+  const set =
+    (key: keyof PurchaseMasterDataValues) =>
+    (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
+      setValues((prev) => ({ ...prev, [key]: e.target.value }));
+  const parsedTax = parseGermanTaxNumber(values.taxNumber, values.taxState || null);
+  const digits = taxNumberDigits(values.taxNumber)?.length ?? 0;
+  const federal = digits === 13 && parsedTax.valid;
+  const showStateSelect = german && withTse && !federal;
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setSubmitted(true);
     setError(null);
-    if (Object.keys(errors).length > 0) return;
+    if (Object.keys(errors).length > 0 || Object.keys(venueErrors).length > 0 || mandateError)
+      return;
     setPending(true);
     onPendingChange?.(true);
     try {
@@ -81,8 +122,30 @@ export function PurchaseMasterDataStep({
         ...(withTse || values.vatId.trim() || status.values.vatId
           ? { vatId: normalizeVatId(values.vatId, status.country) }
           : {}),
+        ...(taxNotification
+          ? {
+              taxState: federal ? (parsedTax.state ?? null) : values.taxState || null,
+              wIdNr: normalizeWIdNr(values.wIdNr ?? ''),
+            }
+          : {}),
+        ...(taxNotification && eventId
+          ? {
+              eventId,
+              venue: elsewhere
+                ? {
+                    name: venue.name.trim(),
+                    street: venue.street.trim(),
+                    zip: venue.zip.trim(),
+                    city: venue.city.trim(),
+                  }
+                : null,
+            }
+          : {}),
+        ...(askMandate && mandate && status.mandate
+          ? { transmissionMandate: true, transmissionMandateVersion: status.mandate.version }
+          : {}),
       });
-      onSaved(response.data);
+      onSaved(response.data, taxNotification && eventId ? (elsewhere ? venue : null) : undefined);
     } catch (err) {
       setError(apiErrorMessage(err, t('saveFailed')));
     } finally {
@@ -105,7 +168,7 @@ export function PurchaseMasterDataStep({
       <input
         id={`purchase-md-${key}`}
         className={`input${show(key) ? 'input--error' : ''}`}
-        value={values[key]}
+        value={values[key] ?? ''}
         onChange={set(key)}
         aria-invalid={!!show(key)}
         disabled={pending}
@@ -119,6 +182,36 @@ export function PurchaseMasterDataStep({
       )}
     </label>
   );
+
+  const venueField = (
+    key: keyof EventVenue,
+    label: string,
+    props: React.InputHTMLAttributes<HTMLInputElement> = {}
+  ) => {
+    const err = submitted ? venueErrors[key] : undefined;
+    return (
+      <label className="auth-field" htmlFor={`purchase-md-venue-${key}`}>
+        <span>
+          {label} <span className="auth-field__req">*</span>
+        </span>
+        <input
+          id={`purchase-md-venue-${key}`}
+          className={`input${err ? 'input--error' : ''}`}
+          value={venue[key]}
+          onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+          aria-invalid={!!err}
+          disabled={pending}
+          data-testid={`purchase-md-venue-${key}`}
+          {...props}
+        />
+        {err && (
+          <span className="auth-field__error" role="alert">
+            {t('errors.required')}
+          </span>
+        )}
+      </label>
+    );
+  };
 
   return (
     <form
@@ -137,7 +230,7 @@ export function PurchaseMasterDataStep({
             margin: '4px 0 0',
           }}
         >
-          {withTse ? t('textWithTse') : t('text')}
+          {taxNotification ? t('textWithNotification') : withTse ? t('textWithTse') : t('text')}
         </p>
       </div>
 
@@ -170,7 +263,7 @@ export function PurchaseMasterDataStep({
           data-testid="purchase-md-tax"
         >
           <div style={{ fontSize: 13, color: 'var(--ink)' }}>
-            <b>{t('taxTitle')}</b>
+            <b>{taxNotification ? t('taxTitleNotification') : t('taxTitle')}</b>
             <span
               style={{
                 display: 'block',
@@ -178,7 +271,7 @@ export function PurchaseMasterDataStep({
                 color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
               }}
             >
-              {t('taxHint')}
+              {taxNotification ? t('taxHintNotification') : t('taxHint')}
             </span>
           </div>
           {field(
@@ -191,7 +284,55 @@ export function PurchaseMasterDataStep({
               maxLength: 30,
               autoFocus: !flagged('legalName') && flagged('taxNumber'),
             },
-            false
+            taxNotification
+          )}
+          {showStateSelect && (
+            <label className="auth-field" htmlFor="purchase-md-taxState">
+              <span>
+                {t('taxState')} <span className="auth-field__req">*</span>
+              </span>
+              <select
+                id="purchase-md-taxState"
+                className={`input${show('taxState') ? 'input--error' : ''}`}
+                value={values.taxState ?? ''}
+                onChange={set('taxState')}
+                aria-invalid={!!show('taxState')}
+                disabled={pending}
+                data-testid="purchase-md-taxState"
+              >
+                <option value="">{t('taxStatePlaceholder')}</option>
+                {GERMAN_STATE_CODES.map((code) => (
+                  <option key={code} value={code}>
+                    {GERMAN_STATES[code]}
+                  </option>
+                ))}
+              </select>
+              <span
+                style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}
+              >
+                {t('taxStateHint')}
+              </span>
+              {show('taxState') && (
+                <span className="auth-field__error" role="alert">
+                  {show('taxState')}
+                </span>
+              )}
+            </label>
+          )}
+          {taxNotification && parsedTax.valid && parsedTax.federal && (
+            <p
+              style={{
+                fontSize: 12,
+                margin: 0,
+                color: 'color-mix(in oklab, var(--ink) 65%, transparent)',
+              }}
+              data-testid="purchase-md-elster"
+            >
+              {t('taxElster', {
+                state: parsedTax.state ? GERMAN_STATES[parsedTax.state] : '–',
+                number: parsedTax.federal,
+              })}
+            </p>
           )}
           {field(
             'vatId',
@@ -199,6 +340,118 @@ export function PurchaseMasterDataStep({
             { placeholder: t('vatIdPlaceholder'), autoComplete: 'off', maxLength: 20 },
             false
           )}
+          {taxNotification &&
+            field(
+              'wIdNr',
+              t('wIdNr'),
+              { placeholder: t('wIdNrPlaceholder'), autoComplete: 'off', maxLength: 20 },
+              false
+            )}
+        </div>
+      )}
+
+      {taxNotification && eventId && (
+        <fieldset
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            padding: '12px 14px',
+            borderRadius: 10,
+            border: '1px solid color-mix(in oklab, var(--ink) 8%, transparent)',
+            margin: 0,
+          }}
+          data-testid="purchase-md-venue"
+        >
+          <legend style={{ fontSize: 13, fontWeight: 700, color: 'var(--ink)', padding: '0 4px' }}>
+            {t('venueQuestion')}
+          </legend>
+          <div style={{ display: 'flex', gap: 16, flexWrap: 'wrap', fontSize: 13 }}>
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <input
+                type="radio"
+                name="purchase-md-venue"
+                checked={!elsewhere}
+                onChange={() => setElsewhere(false)}
+                disabled={pending}
+                data-testid="purchase-md-venue-home"
+              />
+              {t('venueHomePlain')}
+            </label>
+            <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
+              <input
+                type="radio"
+                name="purchase-md-venue"
+                checked={elsewhere}
+                onChange={() => setElsewhere(true)}
+                disabled={pending}
+                data-testid="purchase-md-venue-elsewhere"
+              />
+              {t('venueElsewhere')}
+            </label>
+          </div>
+          {elsewhere && (
+            <>
+              {venueField('name', t('venueName'), {
+                placeholder: t('venueNamePlaceholder'),
+                maxLength: 200,
+              })}
+              {venueField('street', t('street'), { maxLength: 200 })}
+              <div className="field-row field-row--narrow-start">
+                {venueField('zip', t('zip'), { inputMode: 'numeric', maxLength: 10 })}
+                {venueField('city', t('city'), { maxLength: 100 })}
+              </div>
+            </>
+          )}
+          <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
+            {t('venueHint')}
+          </span>
+        </fieldset>
+      )}
+
+      {taxNotification && askMandate && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 8,
+            padding: '12px 14px',
+            borderRadius: 10,
+            border: '1px solid color-mix(in oklab, var(--ink) 8%, transparent)',
+            fontSize: 13,
+          }}
+          data-testid="purchase-md-mandate"
+        >
+          {status.mandate?.status === 'revoked' && (
+            <span data-testid="purchase-md-mandate-revoked">{t('mandateRevoked')}</span>
+          )}
+          <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
+            <input
+              type="checkbox"
+              checked={mandate}
+              onChange={(e) => setMandate(e.target.checked)}
+              disabled={pending}
+              aria-invalid={submitted && mandateError}
+              data-testid="purchase-md-mandate-checkbox"
+              style={{ marginTop: 3 }}
+            />
+            <span>
+              {status.mandate?.text} <span className="auth-field__req">*</span>
+            </span>
+          </label>
+          {submitted && mandateError && (
+            <span className="auth-field__error" role="alert">
+              {t('errors.mandateRequired')}
+            </span>
+          )}
+          <a
+            href={taxNotificationDocsUrl(locale)}
+            target="_blank"
+            rel="noreferrer"
+            style={{ fontSize: 12 }}
+          >
+            {t('mandateDocs')}
+          </a>
         </div>
       )}
 

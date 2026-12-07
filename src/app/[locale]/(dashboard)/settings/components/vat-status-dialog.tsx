@@ -27,6 +27,8 @@ export function VatStatusDialog({ organizationId, vatExempt, country, onClose }:
   const t = useTranslations('settings.organizationGeneral.vatStatus');
   const apiErrorMessage = useApiErrorMessage();
   const refresh = useRefreshCurrentOrganization();
+  /* Texte je Land (src/lib/vat-status.ts): deutsche Sätze und Grenzen nur
+     für Deutschland, eigene Texte für die Schweiz, sonst neutral. */
   const keys = vatDialogTextKeys(vatExempt ? 'toExempt' : 'toLiable', country);
 
   const change = useMutation({
@@ -53,7 +55,7 @@ export function VatStatusDialog({ organizationId, vatExempt, country, onClose }:
     >
       <p>{t('closingFirst')}</p>
       <p>{t(keys.effect)}</p>
-      <p>{t(keys.limits)}</p>
+      {keys.limits && <p>{t(keys.limits)}</p>}
       <p className="mode-dialog__muted">{t('logged')}</p>
     </ConfirmDialog>
   );

@@ -1,14 +1,18 @@
 'use client';
 
 import { useCallback, useMemo } from 'react';
+
 import { useLocale } from 'next-intl';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { authApi } from '@/lib/api-client';
 import { localizePlatformUrl } from '@/lib/legal';
 import { legalApi } from '@/lib/legal-api';
 import { fallbackLegalVersions, withLegalFallback } from '@/lib/legal-platform';
+
 import { useAuthStore } from '@/stores/auth-store';
+
 import type {
   LegalAcceptData,
   LegalDocumentKey,
@@ -46,7 +50,10 @@ export function useLegalVersions(): UseLegalVersionsResult {
     retry: 1,
   });
 
-  const versions = useMemo(() => (data ? withLegalFallback(data) : fallbackLegalVersions()), [data]);
+  const versions = useMemo(
+    () => (data ? withLegalFallback(data) : fallbackLegalVersions()),
+    [data]
+  );
   const localize = useCallback((url: string) => localizePlatformUrl(url, locale), [locale]);
 
   return {
@@ -136,7 +143,7 @@ export function useDismissLegalAnnouncement() {
     onMutate: (id: string) => {
       const previous = queryClient.getQueryData<UpcomingLegalChange[]>(LEGAL_ANNOUNCEMENTS_KEY);
       queryClient.setQueryData<UpcomingLegalChange[]>(LEGAL_ANNOUNCEMENTS_KEY, (list) =>
-        (list ?? []).filter((c) => c.id !== id),
+        (list ?? []).filter((c) => c.id !== id)
       );
       return { previous };
     },
@@ -152,5 +159,28 @@ export function useElsterInfo(organizationId: string | undefined) {
     queryKey: ['legal', 'elster', organizationId],
     queryFn: async () => (await legalApi.elster(organizationId!)).data,
     enabled: !!organizationId,
+  });
+}
+
+export function useTaxNotificationMandate(organizationId: string | undefined) {
+  return useQuery({
+    queryKey: ['legal', 'tax-notification-mandate', organizationId],
+    queryFn: async () => (await legalApi.taxNotificationMandate(organizationId!)).data,
+    enabled: !!organizationId,
+  });
+}
+
+export function useSetTaxNotificationMandate(organizationId: string | undefined) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (data: { grant: boolean; version?: string }) =>
+      (await legalApi.setTaxNotificationMandate(organizationId!, data)).data,
+    onSuccess: (data) => {
+      queryClient.setQueryData(['legal', 'tax-notification-mandate', organizationId], data);
+      void queryClient.invalidateQueries({ queryKey: ['legal', 'elster', organizationId] });
+      void queryClient.invalidateQueries({
+        queryKey: ['tax-office-notifications', organizationId],
+      });
+    },
   });
 }

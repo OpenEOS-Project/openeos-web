@@ -22,4 +22,6 @@ export interface OnboardingStatus {
   testOrderLimit: number;
   /** Verbrauchte Bestellungen — nur im Testmodus, sonst null. */
   testOrdersUsed: number | null;
+  /** Demo-Veranstaltung mit Beispieldaten, falls angelegt (ältere API: fehlt). */
+  demoEventId?: string | null;
 }

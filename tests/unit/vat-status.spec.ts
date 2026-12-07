@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 
 import {
   isVatStatusClosingError,
+  smallBusinessLimitsApply,
   smallBusinessNotice,
   vatDialogTextKeys,
   vatStatusNeedsClosing,
@@ -91,7 +92,7 @@ test.describe('Steuerstatus-Dialog: Texte je Land', () => {
     key.split('.').reduce<unknown>((node, part) => (node as Record<string, unknown> | undefined)?.[part], tree);
 
   test('Germany keeps the existing texts', () => {
-    for (const country of ['DE', 'de', null, undefined, 'AT']) {
+    for (const country of ['DE', 'de', null, undefined, '']) {
       expect(vatDialogTextKeys('toLiable', country)).toEqual({
         title: 'toLiable.title',
         effect: 'toLiable.effect',
@@ -104,6 +105,22 @@ test.describe('Steuerstatus-Dialog: Texte je Land', () => {
     expect(String(lookup(dialog, 'limits'))).toContain('25.000');
   });
 
+  test('other countries get neutral texts without German rates or limits', () => {
+    for (const country of ['AT', 'nl', 'ZZ']) {
+      expect(vatDialogTextKeys('toLiable', country)).toEqual({
+        title: 'toLiable.title',
+        effect: 'toLiable.effectNeutral',
+        confirm: 'toLiable.confirm',
+        limits: null,
+      });
+      expect(vatDialogTextKeys('toExempt', country)).toMatchObject({ effect: 'toExempt.effect', limits: null });
+    }
+    for (const tree of [dialog, dialogEn]) {
+      expect(String(lookup(tree, 'toLiable.effectNeutral'))).not.toMatch(/\d+ ?%/);
+      expect(String(lookup(tree, 'toExempt.effect'))).not.toMatch(/\d+ ?%/);
+    }
+  });
+
   test('Switzerland has its own texts without the German limits', () => {
     const liable = vatDialogTextKeys('toLiable', 'CH');
     const exempt = vatDialogTextKeys('toExempt', 'CH');
@@ -111,12 +128,24 @@ test.describe('Steuerstatus-Dialog: Texte je Land', () => {
     expect(liable.limits).toBe('limitsCh');
     expect(exempt.effect).toBe('toExemptCh.effect');
     for (const tree of [dialog, dialogEn]) {
-      const text = [liable.effect, liable.limits, exempt.effect].map((key) => String(lookup(tree, key))).join(' ');
+      const text = [liable.effect, String(liable.limits), exempt.effect].map((key) => String(lookup(tree, key))).join(' ');
       expect(text).toContain('8.1 %');
       expect(text).toContain('2.6 %');
       expect(text).not.toContain('19 %');
       expect(text).not.toContain('§ 19');
       expect(text).not.toContain('25.000');
     }
+  });
+});
+
+test.describe('Steuerstatus: Länder', () => {
+  test('small-business limits (§ 19 UStG) apply to German organizations only', () => {
+    expect(smallBusinessLimitsApply('DE')).toBe(true);
+    expect(smallBusinessLimitsApply('de')).toBe(true);
+    // Bestand ohne Land stammt aus Deutschland.
+    expect(smallBusinessLimitsApply(undefined)).toBe(true);
+    expect(smallBusinessLimitsApply('')).toBe(true);
+    expect(smallBusinessLimitsApply('AT')).toBe(false);
+    expect(smallBusinessLimitsApply('CH')).toBe(false);
   });
 });

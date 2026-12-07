@@ -45,11 +45,17 @@ interface TseStepHintProps {
  */
 export function TseStepHint({ step, eventCheck, unlockEvent, variant, actions = {}, extra, onNavigate }: TseStepHintProps) {
   const t = useTranslations('integrations.tse.hint');
-  const { formatDate } = useLocaleFormat();
-  const hint = tseHint(step);
+  const { formatDate, formatDateTime } = useLocaleFormat();
+  const hint = tseHint(step, eventCheck?.tooEarlyReason);
 
   const values = {
-    date: eventCheck?.availableFrom ? formatDate(eventCheck.availableFrom) : '–',
+    // Stornofrist: mit Uhrzeit (sie endet zur Uhrzeit des Beginns).
+    date:
+      eventCheck?.tooEarlyReason === 'cancellation_window' && eventCheck.availableAt
+        ? formatDateTime(eventCheck.availableAt)
+        : eventCheck?.availableFrom
+          ? formatDate(eventCheck.availableFrom)
+          : '–',
     name: eventCheck?.event?.name ?? '',
     start: eventCheck?.event?.startDate ? formatDate(eventCheck.event.startDate) : '–',
   };
