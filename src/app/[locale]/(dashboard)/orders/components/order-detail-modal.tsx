@@ -15,6 +15,7 @@ import { getOrderChannel, type Order, type OrderChannel, type OrderItemStatus } 
 import type { OrderDetail, OrderDisplayStatus } from '@/types/order-history';
 import { cancellableQuantity, paymentIcon, paymentKey } from '@/utils/order-history';
 import type { RefundPreset } from '@/utils/refund-form';
+import { buildTotalRows, reviewMismatchOf } from '@/utils/order-totals-view';
 
 import { TseReceiptBlock } from '@/components/tse/tse-receipt-block';
 import { useOrderTse } from '@/hooks/use-tse';
@@ -78,6 +79,9 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
   const mayRefund = hasPermission('orders');
   const [cancelOpen, setCancelOpen] = useState(false);
   const [refund, setRefund] = useState<RefundPreset | null>(null);
+  // Prüfhinweis: Notiz und „schon erledigt“ (die Zeile in der Liste ist ein Schnappschuss).
+  const [reviewNote, setReviewNote] = useState('');
+  const [reviewDoneId, setReviewDoneId] = useState<string | null>(null);
 
   /** Nach Storno/Erstattung: Detail, Liste und Kennzahlen neu laden. */
   const refresh = () => {
@@ -93,6 +97,17 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
     onError: (error) => toast.error(apiErrorMessage(error)),
   });
 
+  const resolveReview = useMutation({
+    mutationFn: () => ordersApi.resolveReview(organizationId!, order!.id, reviewNote.trim() || undefined),
+    onSuccess: () => {
+      setReviewDoneId(order!.id);
+      setReviewNote('');
+      toast.success(t('orders.detail.review.resolved'));
+      refresh();
+    },
+    onError: (error) => toast.error(apiErrorMessage(error)),
+  });
+
   if (!order) return null;
 
   const channel = getOrderChannel(order);
@@ -103,6 +118,30 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
   const discount = Number(detail?.discountAmount ?? order.discountAmount ?? 0);
   const pfand = Number(detail?.pfandTotal ?? order.pfandTotal ?? 0);
   const tip = Number(detail?.tipAmount ?? order.tipAmount ?? 0);
+  const rounding = Number(detail?.roundingAmount ?? order.roundingAmount ?? 0);
+  const totalRows = buildTotalRows(
+    {
+      subtotal,
+      discountAmount: discount,
+      discountReason: order.discountReason,
+      pfandTotal: pfand,
+      tipAmount: tip,
+      roundingAmount: rounding,
+      total,
+    },
+    {
+      subtotal: t('orders.detail.subtotal'),
+      discount: t('orders.detail.discount'),
+      pfand: t('orders.detail.pfand'),
+      tip: t('orders.detail.tip'),
+      rounding: t('orders.detail.rounding'),
+      total: t('orders.detail.total'),
+    },
+    (value) => formatCurrency(value),
+  );
+  // Zahlung mit abweichendem Betrag gebucht: Prüfhinweis bis „Geprüft“.
+  const needsReview = order.metadata?.reviewRequired === true && reviewDoneId !== order.id;
+  const mismatch = reviewMismatchOf(order.metadata);
 
   // Wie an der Kasse: unbezahlte Positionen stornieren, bezahlte nur mit
   // Erstattung; erstatten, solange etwas erstattbar ist.
@@ -141,6 +180,69 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
               )}
             </div>
 
+            {needsReview && !orderOnly && (
+              <div
+                data-testid="order-review-banner"
+                role="alert"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 8,
+                  padding: '10px 12px',
+                  borderRadius: 8,
+                  border: '1px solid var(--warning, #d9a400)',
+                  background: 'color-mix(in oklab, var(--warning, #d9a400) 10%, transparent)',
+                }}
+              >
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', fontWeight: 600 }}>
+                  <Icon name="alert" size={16} />
+                  {t('orders.detail.review.title')}
+                </div>
+                <div style={{ fontSize: 13 }}>{t('orders.detail.review.text')}</div>
+                {mismatch && (
+                  <div className="mono" style={{ fontSize: 13, display: 'flex', flexWrap: 'wrap', gap: '4px 16px' }}>
+                    {mismatch.charged !== null && (
+                      <span>
+                        {t('orders.detail.review.charged')}: {formatCurrency(mismatch.charged)}
+                      </span>
+                    )}
+                    {mismatch.expected !== null && (
+                      <span>
+                        {t('orders.detail.review.expected')}: {formatCurrency(mismatch.expected)}
+                      </span>
+                    )}
+                    {mismatch.due !== null && (
+                      <span>
+                        {t('orders.detail.review.due')}: {formatCurrency(mismatch.due)}
+                      </span>
+                    )}
+                  </div>
+                )}
+                {mayRefund && (
+                  <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                    <input
+                      className="input"
+                      style={{ flex: 1 }}
+                      value={reviewNote}
+                      maxLength={500}
+                      onChange={(e) => setReviewNote(e.target.value)}
+                      placeholder={t('orders.detail.review.note')}
+                      aria-label={t('orders.detail.review.note')}
+                    />
+                    <button
+                      type="button"
+                      className="btn btn--secondary"
+                      disabled={resolveReview.isPending}
+                      onClick={() => resolveReview.mutate()}
+                    >
+                      <Icon name="check" size={16} />
+                      {t('orders.detail.review.resolve')}
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+
             {/* Meta grid */}
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 12 }}>
               <MetaRow label={t('orders.detail.createdAt')} value={formatDateTime(order.createdAt)} />
@@ -167,16 +269,14 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
             {/* Totals — nicht in „Nur Bons“ (OpenEOS erfasst dort kein Geld). */}
             {!orderOnly && (
               <div style={{ borderTop: '1px solid color-mix(in oklab, var(--ink) 10%, transparent)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <TotalRow label={t('orders.detail.subtotal')} value={formatCurrency(subtotal)} />
-                {discount > 0 && (
+                {totalRows.map((row) => (
                   <TotalRow
-                    label={order.discountReason ? `${t('orders.detail.discount')} (${order.discountReason})` : t('orders.detail.discount')}
-                    value={`−${formatCurrency(discount)}`}
+                    key={row.key}
+                    label={row.label}
+                    value={row.negative ? row.value.replace('-', '−') : row.value}
+                    strong={row.strong}
                   />
-                )}
-                {pfand > 0 && <TotalRow label={t('orders.detail.pfand')} value={formatCurrency(pfand)} />}
-                {tip > 0 && <TotalRow label={t('orders.detail.tip')} value={formatCurrency(tip)} />}
-                <TotalRow label={t('orders.detail.total')} value={formatCurrency(total)} strong />
+                ))}
                 {paidAmount > 0 && (
                   <TotalRow label={t('orders.paid')} value={formatCurrency(paidAmount)} />
                 )}

@@ -3562,6 +3562,7 @@
       "discount": "Rabatt",
       "pfand": "Pfand",
       "tip": "Trinkgeld",
+      "rounding": "Rundung",
       "total": "Gesamt",
       "paid": "Bezahlt",
       "refunded": "Erstattet",
@@ -3939,6 +3940,7 @@
       "printFailed": "Bon konnte nicht gedruckt werden.",
       "printed": "Bon wird gedruckt",
       "reprint": "Bon erneut drucken",
+      "rounding": "Rundung",
       "sum": "Summe",
       "testReceipt": "Testbon",
       "tip": "Trinkgeld",
@@ -4196,6 +4198,7 @@
       "refunded": "Erstattet"
     },
     "filters": {
+      "reviewRequired": "Zu prüfen",
       "allStatuses": "Alle Status",
       "allPayments": "Alle Zahlungen",
       "allChannels": "Alle Kanäle",
@@ -4225,7 +4228,8 @@
       "orders": "Bestellungen",
       "revenue": "Umsatz",
       "average": "Ø Bon",
-      "pfand": "Pfand"
+      "pfand": "Pfand",
+      "reviewRequired": "Zu prüfen"
     },
     "detail": {
       "title": "Bestellung #{number}",
@@ -4238,6 +4242,18 @@
       "discount": "Rabatt",
       "pfand": "Pfand",
       "tip": "Trinkgeld",
+      "rounding": "Rundung",
+      "review": {
+        "title": "Zahlung prüfen",
+        "text": "Die Karte wurde mit einem anderen Betrag belastet als erwartet. Bitte Beleg und Abrechnung prüfen.",
+        "charged": "Belastet",
+        "expected": "Erwartet",
+        "due": "Fällig",
+        "note": "Notiz (optional)",
+        "resolve": "Geprüft",
+        "resolved": "Als geprüft markiert.",
+        "hint": "Zu prüfen: Karte mit abweichendem Betrag belastet"
+      },
       "total": "Gesamt",
       "tse": {
         "title": "Cloud-TSE",

@@ -55,6 +55,18 @@ export interface OrderItem {
   category?: Category;
 }
 
+/** Metadaten der Bestellung (Prüfhinweis bei abweichend belasteter Karte). */
+export interface OrderMetadata {
+  /** Zahlung gebucht, aber Betrag weicht ab: wartet auf Prüfung. */
+  reviewRequired?: boolean;
+  /** Abweichung: erwartet, fällig, belastet (+ Sammelzahlung). */
+  totalMismatch?: { expected?: number; due?: number; charged?: number; batchId?: string };
+  reviewResolvedAt?: string;
+  reviewResolvedBy?: string;
+  reviewNote?: string;
+  [key: string]: unknown;
+}
+
 // Order
 export interface Order {
   id: string;
@@ -90,6 +102,7 @@ export interface Order {
   discountAmount: number;
   discountReason: string | null;
   pfandTotal: number;
+  metadata?: OrderMetadata | null;
   /** Im Testmodus der Veranstaltung entstanden (kein echter Umsatz). */
   isTest?: boolean;
   notes: string | null;
@@ -208,6 +221,8 @@ export interface QueryOrdersParams {
   paymentMethod?: string;
   /** Nur Testbestellungen (`true`) oder nur echte (`false`). */
   isTest?: boolean;
+  /** Nur Bestellungen mit offenem Prüfhinweis (`true`) bzw. ohne (`false`). */
+  reviewRequired?: boolean;
   includeItems?: boolean;
   page?: number;
   limit?: number;
@@ -228,4 +243,6 @@ export interface OrderStats {
   revenue: number;
   avgReceipt: number;
   pfand: number;
+  /** Bestellungen mit offenem Prüfhinweis (zu den Filtern). */
+  reviewRequired?: number;
 }

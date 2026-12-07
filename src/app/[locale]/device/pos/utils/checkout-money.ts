@@ -184,7 +184,21 @@ export function settledFromOrder(order: { total: number | string; tipAmount?: nu
   return { amount: fromCents(toCents(Number(order.total)) - tipCents), tip: fromCents(tipCents) };
 }
 
-export type PayErrorAction = 'refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
+/**
+ * Rundung fürs Abschluss-Blatt (vorzeichenbehaftet): neue Bestellung = der
+ * gebuchte Wert der Antwort (`booked`), sonst die lokale Schätzung
+ * (`checkoutDue(...).rounding`); dazu die Rundung der mitbezahlten Bestellungen.
+ */
+export function doneRounding(input: {
+  fresh: number;
+  booked?: number | string | null;
+  open: Array<number | string | null | undefined>;
+}): number {
+  const fresh = input.booked === undefined || input.booked === null ? input.fresh : Number(input.booked);
+  return fromCents(input.open.reduce<number>((acc, v) => acc + toCents(Number(v ?? 0)), toCents(fresh)));
+}
+
+export type PayErrorAction ='refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
 
 /** Was die kassierende Stelle nach einem API-Fehler tut. */
 export function payErrorAction(reason: string | null): PayErrorAction {

@@ -29,6 +29,8 @@ import {
   chargeTargetIds,
   checkoutDue,
   createAndPayFields,
+  doneRounding,
+  discountSplit,
   dueFromMismatch,
   payErrorAction,
   settledFromBatch,
@@ -312,6 +314,24 @@ export function usePosCheckout({
           };
         }),
     );
+    // Rundung der neuen Positionen (lokale Schätzung wie die API; die Antwort
+    // ersetzt sie) und der mitbezahlten offenen Bestellungen.
+    const freshRounding =
+      cart.items.length > 0
+        ? checkoutDue(
+            {
+              goods: totals.goods,
+              pfand: totals.pfand,
+              discount: hasOpen
+                ? discountSplit(totals.discount, totals.goods, totals.hasNewItems).forNew
+                : totals.discount,
+            },
+            currency,
+          ).rounding
+        : 0;
+    const openRounding = sentOrders
+      .filter((order) => totals.openOrderIds.includes(order.id))
+      .map((order) => order.roundingAmount);
     const snapshot: DoneInfo = {
       orderIds: [],
       orderNumber: null,
@@ -331,6 +351,7 @@ export function usePosCheckout({
       ],
       pfand: totals.pfand,
       discount: totals.discount,
+      rounding: doneRounding({ fresh: freshRounding, open: openRounding }),
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
 
@@ -450,6 +471,12 @@ export function usePosCheckout({
     return {
       ...snapshot,
       ...settled,
+      // Gebuchte Rundung aus der Antwort (Anlage mit Zahlung bzw. Wiederholung der Sammelzahlung).
+      rounding: doneRounding({
+        fresh: freshRounding,
+        booked: created?.roundingAmount,
+        open: bookedOrders.length > 0 ? bookedOrders.filter((o) => o.id !== created?.id).map((o) => o.roundingAmount) : openRounding,
+      }),
       tse: reportTse(tseViews),
       orderIds,
       orderNumber: single

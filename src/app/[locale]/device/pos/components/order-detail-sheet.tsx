@@ -25,6 +25,7 @@ import { canCompleteOrder } from '@/lib/operating-mode';
 
 import type { OrderDetail, OrderDetailItem } from '@/types/order-history';
 import { testCheckout, type PosCardMode } from '@/utils/pos-card-mode';
+import { buildTotalRows } from '@/utils/order-totals-view';
 
 import { useInvalidateOrders, useOrderDetail, useOrderTse, useRefundGate } from '../hooks/use-order-history';
 import type { DoneInfo } from './done-sheet';
@@ -429,35 +430,23 @@ function OrderDetailBody({
         </ul>
         {!orderOnly && (
         <dl className="pos-sums">
-          <div>
-            <dt>{t('subtotal')}</dt>
-            <dd>{formatPrice(order.subtotal)}</dd>
-          </div>
-          {order.discountAmount > 0 && (
-            <div>
-              <dt>
-                {t('discount')}
-                {order.discountReason ? ` (${order.discountReason})` : ''}
-              </dt>
-              <dd className="pos-oh-neg">{formatPrice(-order.discountAmount)}</dd>
+          {buildTotalRows(
+            order,
+            {
+              subtotal: t('subtotal'),
+              discount: t('discount'),
+              pfand: t('pfand'),
+              tip: t('tip'),
+              rounding: t('rounding'),
+              total: t('total'),
+            },
+            formatPrice,
+          ).map((row) => (
+            <div key={row.key} className={row.strong ? 'pos-oh-total' : undefined}>
+              <dt>{row.label}</dt>
+              <dd className={row.negative ? 'pos-oh-neg' : undefined}>{row.value}</dd>
             </div>
-          )}
-          {order.pfandTotal > 0 && (
-            <div>
-              <dt>{t('pfand')}</dt>
-              <dd>{formatPrice(order.pfandTotal)}</dd>
-            </div>
-          )}
-          {order.tipAmount > 0 && (
-            <div>
-              <dt>{t('tip')}</dt>
-              <dd>{formatPrice(order.tipAmount)}</dd>
-            </div>
-          )}
-          <div className="pos-oh-total">
-            <dt>{t('total')}</dt>
-            <dd>{formatPrice(order.total)}</dd>
-          </div>
+          ))}
           <div>
             <dt>{t('paid')}</dt>
             <dd>{formatPrice(order.paidAmount)}</dd>

@@ -1238,6 +1238,13 @@ export const ordersApi = {
   delete: (organizationId: string, orderId: string) =>
     apiClient.delete(`/organizations/${organizationId}/orders/${orderId}`),
 
+  /** Prüfhinweis erledigen („Geprüft“); Recht „Bestellungen“ oder Admin. */
+  resolveReview: (organizationId: string, orderId: string, note?: string) =>
+    apiClient.post<ApiResponse<import('@/types/order').Order>>(
+      `/organizations/${organizationId}/orders/${orderId}/review/resolve`,
+      note ? { note } : {}
+    ),
+
   // Order Items
   addItem: (organizationId: string, orderId: string, data: import('@/types/order').AddOrderItemData) =>
     apiClient.post<ApiResponse<import('@/types/order').Order>>(`/organizations/${organizationId}/orders/${orderId}/items`, data),

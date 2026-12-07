@@ -3574,6 +3574,7 @@
       "discount": "Discount",
       "pfand": "Deposit",
       "tip": "Tip",
+      "rounding": "Rounding",
       "total": "Total",
       "paid": "Paid",
       "refunded": "Refunded",
@@ -3951,6 +3952,7 @@
       "printFailed": "The receipt could not be printed.",
       "printed": "Printing receipt",
       "reprint": "Print receipt again",
+      "rounding": "Rounding",
       "sum": "Total",
       "testReceipt": "Test receipt",
       "tip": "Tip",
@@ -4208,6 +4210,7 @@
       "refunded": "Refunded"
     },
     "filters": {
+      "reviewRequired": "Needs review",
       "allStatuses": "All statuses",
       "allPayments": "All payments",
       "allChannels": "All channels",
@@ -4237,7 +4240,8 @@
       "orders": "Orders",
       "revenue": "Revenue",
       "average": "Avg. order",
-      "pfand": "Deposit"
+      "pfand": "Deposit",
+      "reviewRequired": "Needs review"
     },
     "detail": {
       "title": "Order #{number}",
@@ -4250,6 +4254,18 @@
       "discount": "Discount",
       "pfand": "Deposit",
       "tip": "Tip",
+      "rounding": "Rounding",
+      "review": {
+        "title": "Review payment",
+        "text": "The card was charged a different amount than expected. Please check the receipt and the settlement.",
+        "charged": "Charged",
+        "expected": "Expected",
+        "due": "Due",
+        "note": "Note (optional)",
+        "resolve": "Reviewed",
+        "resolved": "Marked as reviewed.",
+        "hint": "Needs review: card charged with a different amount"
+      },
       "total": "Total",
       "tse": {
         "title": "Cloud TSE",
