@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { doneRounding } from '@/app/[locale]/device/pos/utils/checkout-money';
+import { doneRounding, openRoundingOf } from '@/app/[locale]/device/pos/utils/checkout-money';
 import { buildTotalRows, reviewMismatchOf } from '@/utils/order-totals-view';
 
 const labels = {
@@ -55,6 +55,18 @@ test.describe('order totals view', () => {
     expect(doneRounding({ fresh: 0.02, booked: 0, open: [] })).toBe(0);
     expect(doneRounding({ fresh: 0, open: [0.02, -0.01, undefined, '0.01'] })).toBe(0.02);
     expect(doneRounding({ fresh: 0, open: [] })).toBe(0);
+  });
+
+  test('openRoundingOf: response orders (re-rounded by the API) win over pre-payment orders', () => {
+    const local = [{ id: 'a', roundingAmount: 0.02 }];
+    const response = [
+      { id: 'a', roundingAmount: -0.01 },
+      { id: 'b', roundingAmount: 0.03 },
+      { id: 'new', roundingAmount: 0.04 },
+    ];
+    expect(openRoundingOf({ response, local, localIds: ['a'], excludeId: 'new' })).toEqual([-0.01, 0.03]);
+    // no response: fall back to the pre-payment open orders only
+    expect(openRoundingOf({ response: [], local: [...local, { id: 'x', roundingAmount: 1 }], localIds: ['a'] })).toEqual([0.02]);
   });
 
   test('reviewMismatchOf reads the API totalMismatch shape', () => {

@@ -198,6 +198,27 @@ export function doneRounding(input: {
   return fromCents(input.open.reduce<number>((acc, v) => acc + toCents(Number(v ?? 0)), toCents(fresh)));
 }
 
+type RoundedOrder = { id: string; roundingAmount?: number | string | null };
+
+/**
+ * Rundung der mitbezahlten offenen Bestellungen: die Antwort der Zahlung
+ * (die API rundet beim Verteilen eines Rabatts jede Bestellung neu) hat
+ * Vorrang vor den Bestellungen vor der Zahlung. `excludeId` = die neue
+ * Bestellung (deren Wert kommt gesondert). Ohne Antwort-Bestellungen
+ * (Anlage mit Zahlung): Stand vor der Zahlung — dann bleibt es eine Schätzung.
+ */
+export function openRoundingOf(input: {
+  response: RoundedOrder[];
+  local: RoundedOrder[];
+  localIds: string[];
+  excludeId?: string;
+}): Array<number | string | null | undefined> {
+  if (input.response.length > 0) {
+    return input.response.filter((o) => o.id !== input.excludeId).map((o) => o.roundingAmount);
+  }
+  return input.local.filter((o) => input.localIds.includes(o.id)).map((o) => o.roundingAmount);
+}
+
 export type PayErrorAction ='refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
 
 /** Was die kassierende Stelle nach einem API-Fehler tut. */

@@ -31,6 +31,7 @@ import {
   createAndPayFields,
   doneRounding,
   discountSplit,
+  openRoundingOf,
   dueFromMismatch,
   payErrorAction,
   settledFromBatch,
@@ -329,9 +330,10 @@ export function usePosCheckout({
             currency,
           ).rounding
         : 0;
-    const openRounding = sentOrders
-      .filter((order) => totals.openOrderIds.includes(order.id))
-      .map((order) => order.roundingAmount);
+    // Stand vor der Zahlung; mit der Antwort einer Sammelzahlung ersetzt
+    // (die API rundet beim Verteilen eines Rabatts jede Bestellung neu).
+    const openRoundingBefore = openRoundingOf({ response: [], local: sentOrders, localIds: totals.openOrderIds });
+    let responseOrders: Order[] = [];
     const snapshot: DoneInfo = {
       orderIds: [],
       orderNumber: null,
@@ -351,7 +353,7 @@ export function usePosCheckout({
       ],
       pfand: totals.pfand,
       discount: totals.discount,
-      rounding: doneRounding({ fresh: freshRounding, open: openRounding }),
+      rounding: doneRounding({ fresh: freshRounding, open: openRoundingBefore }),
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
 
@@ -441,6 +443,7 @@ export function usePosCheckout({
             orderIds: Array.from(new Set([...totals.openOrderIds, created.id])),
           });
           tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
+          responseOrders = batch.data?.orders ?? [];
           if (batch.data?.replayed) fromReplay(batch.data);
         }
       } catch (error) {
@@ -454,6 +457,7 @@ export function usePosCheckout({
       try {
         const batch = await deviceTablesApi.payBatch({ ...payment, orderIds: totals.openOrderIds });
         tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
+        responseOrders = batch.data?.orders ?? [];
         if (batch.data?.replayed) fromReplay(batch.data);
       } catch (error) {
         failed(error);
@@ -475,7 +479,14 @@ export function usePosCheckout({
       rounding: doneRounding({
         fresh: freshRounding,
         booked: created?.roundingAmount,
-        open: bookedOrders.length > 0 ? bookedOrders.filter((o) => o.id !== created?.id).map((o) => o.roundingAmount) : openRounding,
+        // Mit Antwort einer Sammelzahlung deren Werte; bei „Anlegen mit Zahlung
+        // plus offene Bestellungen“ bleibt es der Stand vor der Zahlung (Schätzung).
+        open: openRoundingOf({
+          response: responseOrders,
+          local: sentOrders,
+          localIds: totals.openOrderIds,
+          excludeId: created?.id,
+        }),
       }),
       tse: reportTse(tseViews),
       orderIds,
