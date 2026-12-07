@@ -587,6 +587,7 @@
     "support": "Support",
     "adminEvents": "Events & Abrechnung",
     "adminTse": "Cloud-TSE",
+    "adminTaxRates": "Steuersätze",
     "adminRetention": "Löschprotokoll",
     "adminSupport": "Support-Anfragen",
     "adminReports": "Inhaltsmeldungen",
@@ -3187,6 +3188,49 @@
         "testPrintFailed": "Testdruck fehlgeschlagen: {message}"
       }
     },
+    "taxRates": {
+      "metaTitle": "Steuersätze",
+      "title": "Steuersätze",
+      "description": "Umsatzsteuersätze je Land. Sätze werden nie bearbeitet oder gelöscht, weil Belege auf sie verweisen: lege einen Nachfolger an oder beende einen Satz.",
+      "createSuccessor": "Nachfolger anlegen",
+      "newRate": "Neuer Satz",
+      "close": "Schließen",
+      "closeTitle": "Steuersatz schließen",
+      "closeText": "Der Satz {country} · {label} ({rate} %) endet am gewählten Tag (dieser Tag gilt nicht mehr).",
+      "closeConfirm": "Satz schließen",
+      "successorHint": "Der offene Satz desselben Landes und derselben Art endet am Beginn des neuen Satzes.",
+      "empty": { "title": "Keine Steuersätze", "description": "Es sind noch keine Steuersätze angelegt." },
+      "fields": {
+        "country": "Land",
+        "countryPlaceholder": "Land wählen",
+        "rate": "Satz in %",
+        "labelKey": "Art",
+        "validFrom": "Gültig ab",
+        "validTo": "Gültig bis (ausschließlich)"
+      },
+      "columns": { "label": "Art", "rate": "Satz", "validFrom": "Gültig ab", "validTo": "Gültig bis", "status": "Status", "actions": "Aktionen" },
+      "labels": {
+        "standard": "Regelsatz",
+        "reduced": "Ermäßigt",
+        "special": "Sondersatz",
+        "zero": "Steuerfrei (0 %)",
+        "zeroNotTaxable": "Nicht steuerbar (0 %)",
+        "exempt": "Von der Steuer ausgenommen"
+      },
+      "status": { "upcoming": "Geplant", "open": "Gültig", "closed": "Beendet" },
+      "openEnded": "unbefristet",
+      "errors": {
+        "country": "Bitte ein Land wählen.",
+        "rate": "Der Satz muss zwischen 0 und 100 liegen, mit höchstens 2 Nachkommastellen.",
+        "labelKey": "Bitte eine Art wählen.",
+        "validFrom": "Bitte ein Startdatum angeben.",
+        "validFromPast": "Das Startdatum darf nicht in der Vergangenheit liegen.",
+        "validTo": "Bitte ein Enddatum angeben.",
+        "validToBeforeFrom": "Das Enddatum muss nach dem Beginn des Satzes liegen.",
+        "validToPast": "Das Enddatum darf nicht in der Vergangenheit liegen.",
+        "alreadyClosed": "Der Satz ist schon beendet."
+      }
+    },
     "tse": {
       "metaTitle": "Cloud-TSE",
       "title": "Cloud-TSE",
@@ -5190,6 +5234,8 @@
     "TABLE_OUT_OF_AREA": "Die Position liegt außerhalb des Bereichs.",
     "TABLE_REQUIRED": "Wähl zuerst einen Tisch.",
     "TAX_RATE_NOT_ALLOWED": "Der Steuersatz {rate} % ist für diese Organisation nicht zulässig.",
+    "TAX_RATE_INVALID": "Der Steuersatz oder das Datum ist ungültig. Bitte die Angaben prüfen.",
+    "TAX_RATE_NOT_FOUND": "Der Steuersatz wurde nicht gefunden.",
     "TEST_LIMIT_REACHED": "Test-Limit erreicht ({maxOrders} Bestellungen). Schalte die Veranstaltung frei, um weiter zu kassieren.",
     "TOKEN_EXPIRED": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "TOKEN_INVALID": "Der Link oder Schlüssel ist ungültig.",

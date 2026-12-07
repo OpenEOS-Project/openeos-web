@@ -587,6 +587,7 @@
     "support": "Support",
     "adminEvents": "Events & billing",
     "adminTse": "Cloud-TSE",
+    "adminTaxRates": "Tax rates",
     "adminRetention": "Deletion log",
     "adminSupport": "Support requests",
     "adminReports": "Content reports",
@@ -1829,6 +1830,49 @@
         "testPrintSent": "Test print was sent to the printer.",
         "testPrintNotPossible": "Test print not possible.",
         "testPrintFailed": "Test print failed: {message}"
+      }
+    },
+    "taxRates": {
+      "metaTitle": "Tax rates",
+      "title": "Tax rates",
+      "description": "VAT rates per country. Rates are never edited or deleted because receipts refer to them: create a successor or close a rate.",
+      "createSuccessor": "Create successor",
+      "newRate": "New rate",
+      "close": "Close",
+      "closeTitle": "Close tax rate",
+      "closeText": "The rate {country} · {label} ({rate} %) ends on the chosen day (that day is no longer covered).",
+      "closeConfirm": "Close rate",
+      "successorHint": "The open rate of the same country and type ends when the new rate starts.",
+      "empty": { "title": "No tax rates", "description": "No tax rates have been created yet." },
+      "fields": {
+        "country": "Country",
+        "countryPlaceholder": "Choose a country",
+        "rate": "Rate in %",
+        "labelKey": "Type",
+        "validFrom": "Valid from",
+        "validTo": "Valid until (exclusive)"
+      },
+      "columns": { "label": "Type", "rate": "Rate", "validFrom": "Valid from", "validTo": "Valid until", "status": "Status", "actions": "Actions" },
+      "labels": {
+        "standard": "Standard rate",
+        "reduced": "Reduced",
+        "special": "Special rate",
+        "zero": "Exempt (0 %)",
+        "zeroNotTaxable": "Not taxable (0 %)",
+        "exempt": "Exempt from tax"
+      },
+      "status": { "upcoming": "Upcoming", "open": "Valid", "closed": "Closed" },
+      "openEnded": "open-ended",
+      "errors": {
+        "country": "Please choose a country.",
+        "rate": "The rate must be between 0 and 100 with at most 2 decimals.",
+        "labelKey": "Please choose a type.",
+        "validFrom": "Please enter a start date.",
+        "validFromPast": "The start date must not be in the past.",
+        "validTo": "Please enter an end date.",
+        "validToBeforeFrom": "The end date must be after the rate starts.",
+        "validToPast": "The end date must not be in the past.",
+        "alreadyClosed": "The rate is already closed."
       }
     },
     "tse": {
@@ -5202,6 +5246,8 @@
     "TABLE_OUT_OF_AREA": "The position is outside the area.",
     "TABLE_REQUIRED": "Select a table first.",
     "TAX_RATE_NOT_ALLOWED": "The tax rate {rate} % is not allowed for this organization.",
+    "TAX_RATE_INVALID": "The tax rate or date is invalid. Please check your input.",
+    "TAX_RATE_NOT_FOUND": "The tax rate was not found.",
     "TEST_LIMIT_REACHED": "Test limit reached ({maxOrders} orders). Unlock the event to keep taking orders.",
     "TOKEN_EXPIRED": "Your session has expired. Please sign in again.",
     "TOKEN_INVALID": "The link or key is invalid.",

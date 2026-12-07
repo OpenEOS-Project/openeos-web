@@ -1480,6 +1480,17 @@ export const adminApi = {
   /** Überfällige Abmeldungen und Ergebnisse der Gesundheitsprüfung (roter Hinweis). */
   tseAlerts: () => apiClient.get<ApiResponse<import('@/types/tse').AdminTseAlerts>>('/admin/tse/alerts'),
 
+  /** Alle Steuersätze (Super-Admin). Sätze werden nie bearbeitet oder gelöscht. */
+  listTaxRates: () => apiClient.get<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate[]>>('/admin/tax-rates'),
+
+  /** Nachfolger anlegen; der offene Satz desselben Landes und derselben Art endet zum validFrom. */
+  createTaxRate: (data: import('@/lib/admin-tax-rates').CreateTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>('/admin/tax-rates', data),
+
+  /** Beendet einen offenen Satz zum Kalendertag validTo (ausschließlich). */
+  closeTaxRate: (id: string, data: import('@/lib/admin-tax-rates').CloseTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>(`/admin/tax-rates/${id}/close`, data),
+
   listPrinters: (params?: { organizationId?: string }) =>
     apiClient.get<ApiResponse<import('@/types/printer').AdminPrinterOverviewEntry[]>>(
       `/admin/printers${params?.organizationId ? `?organizationId=${encodeURIComponent(params.organizationId)}` : ''}`,

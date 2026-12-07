@@ -12,6 +12,7 @@ import {
   MapPin,
   MessagesSquare,
   PackageSearch,
+  Percent,
   Printer,
   Puzzle,
   ReceiptEuro,
@@ -66,6 +67,12 @@ export const superAdminNavItems: NavItemType[] = [
     labelKey: 'adminTse',
     href: '/admin/tse',
     icon: ShieldCheck,
+  },
+  {
+    // Umsatzsteuersätze je Land: Nachfolger anlegen, Sätze beenden.
+    labelKey: 'adminTaxRates',
+    href: '/admin/tax-rates',
+    icon: Percent,
   },
   {
     // Protokoll der Löschläufe und Löschungen (auch durch Vereine selbst).
