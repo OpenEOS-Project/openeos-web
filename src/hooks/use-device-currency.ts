@@ -3,6 +3,8 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { deviceApi } from '@/lib/api-client';
+import { deviceQueryEnabled } from '@/lib/device-query-gate';
+import { useDeviceHydration, useDeviceStore } from '@/stores/device-store';
 import { currencyFromOrg } from '@/lib/money/currencies';
 import type { CurrencyDefinition } from '@/lib/money/types';
 
@@ -12,9 +14,12 @@ import type { CurrencyDefinition } from '@/lib/money/types';
  * die Antwort fehlt oder keinen Deskriptor traegt (aeltere API), gilt EUR.
  */
 export function useDeviceCurrency(): CurrencyDefinition {
+  const hasHydrated = useDeviceHydration();
+  const status = useDeviceStore((state) => state.status);
   const { data } = useQuery({
     queryKey: ['device-organization'],
     queryFn: () => deviceApi.getOrganization(),
+    enabled: deviceQueryEnabled(hasHydrated, status),
   });
   return currencyFromOrg(data?.data);
 }

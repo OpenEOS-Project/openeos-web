@@ -76,14 +76,14 @@ export function renderPreview(
   const lines: PreviewLine[] = [];
 
   for (const element of design.elements) {
-    const elementLines = renderElement(element, cols, markers, fmt);
+    const elementLines = renderElement(element, cols, markers, fmt, currency);
     lines.push(...elementLines);
   }
 
   return lines;
 }
 
-function renderElement(el: TemplateElement, cols: number, markers: PreviewMarkers, fmt: AmountFormatter): PreviewLine[] {
+function renderElement(el: TemplateElement, cols: number, markers: PreviewMarkers, fmt: AmountFormatter, currency: CurrencyDefinition): PreviewLine[] {
   switch (el.type) {
     case 'separator':
       return [{ text: (el.char === '-' ? '-' : '=').repeat(cols), elementId: el.id }];
@@ -103,14 +103,14 @@ function renderElement(el: TemplateElement, cols: number, markers: PreviewMarker
       return [{ text: markers.cut, elementId: el.id, isSpecial: true }];
 
     case 'field':
-      return renderField(el, cols, fmt);
+      return renderField(el, cols, fmt, currency);
 
     default:
       return [];
   }
 }
 
-function renderField(el: TemplateElement, cols: number, fmt: AmountFormatter): PreviewLine[] {
+function renderField(el: TemplateElement, cols: number, fmt: AmountFormatter, currency: CurrencyDefinition): PreviewLine[] {
   const field = el.field;
   if (!field) return [];
 
@@ -127,6 +127,8 @@ function renderField(el: TemplateElement, cols: number, fmt: AmountFormatter): P
       return [{ text: `${label || 'Tel: '}${SAMPLE_DATA.organization.phone}`, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'vat_number':
+      // Der echte Bon druckt die Nummer nur bei Schweizer Organisationen (Währung CHF).
+      if (currency.code !== 'CHF') return [];
       return [{ text: SAMPLE_DATA.organization.vat_number, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'event_name':

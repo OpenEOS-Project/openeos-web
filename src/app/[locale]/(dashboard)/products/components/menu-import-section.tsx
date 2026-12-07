@@ -98,7 +98,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId ?? '';
 
-  const { data: apiTaxRates } = useTaxRates(organizationId || undefined);
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(organizationId || undefined);
   const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
   const { data: pfandTypes } = usePfandTypes(organizationId || undefined);
   const { data: categories, isLoading: categoriesLoading } = useCategories(eventId);
@@ -783,6 +783,11 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
             <span>{t('preview.caution')}</span>
           </p>
         )}
+        {taxRatesError && (
+          <Banner tone="danger" icon={<Icon name="alert" />}>
+            {tCommon('taxRatesError')}
+          </Banner>
+        )}
         {warnings.length > 0 && (
           /* Kein Banner: der packt seinen Inhalt in ein <p>, und eine Liste
              darf dort nicht hinein. */
@@ -905,6 +910,7 @@ export function MenuImportSection({ eventId, onClose, onWideChange }: MenuImport
             onClick={apply}
             disabled={
               !build ||
+              !apiTaxRates ||
               build.data.products.length === 0 ||
               problemCount > 0 ||
               applyImport.isPending

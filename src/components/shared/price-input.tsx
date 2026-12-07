@@ -43,12 +43,15 @@ export function PriceInput({
   const t = useTranslations('apiErrors');
   const [text, setText] = useState(() => formatPriceInput(value, currency));
   const [offStep, setOffStep] = useState(false);
+  const [unreadable, setUnreadable] = useState(false);
   const [editing, setEditing] = useState(false);
 
   /* Von außen gesetzte Werte übernehmen — etwa beim Öffnen des Dialogs mit
      einem bestehenden Produkt. Während des Tippens nicht, sonst würde die
      Eingabe unter dem Cursor umgeschrieben. */
   useEffect(() => {
+    // NaN = unlesbare Eingabe (siehe onChange): den Text stehen lassen, damit sie korrigierbar bleibt.
+    if (typeof value === 'number' && Number.isNaN(value)) return;
     if (!editing) setText(formatPriceInput(value, currency));
   }, [value, editing, currency]);
 
@@ -64,7 +67,7 @@ export function PriceInput({
           type="text"
           inputMode="decimal"
           autoComplete="off"
-          className={`input${invalid || offStep ? ' input--error' : ''}`}
+          className={`input${invalid || offStep || unreadable ? ' input--error' : ''}`}
           placeholder={placeholder ?? formatPriceInput(0, currency)}
           value={text}
           data-step={currency.roundingStep}
@@ -73,18 +76,25 @@ export function PriceInput({
             setText(event.target.value);
             const result = read(event.target.value);
             setOffStep(!result.ok && result.error === 'notOnStep');
-            onChange(result.ok || result.error === 'notOnStep' ? result.value : 0);
+            setUnreadable(!result.ok && result.error === 'invalid');
+            // Unlesbares meldet NaN, damit das Formular nicht mit 0 speichert.
+            onChange(result.ok || result.error === 'notOnStep' ? result.value : Number.NaN);
           }}
           onBlur={() => {
             setEditing(false);
             const result = read(text);
-            // Unlesbares zeigt den gespeicherten Wert (0), statt einen Preis vorzutäuschen.
-            setText(formatPriceInput(result.ok || result.error === 'notOnStep' ? result.value : 0, currency));
+            // Unlesbares bleibt stehen und wird gemeldet, statt einen Preis vorzutäuschen.
+            if (result.ok || result.error === 'notOnStep') setText(formatPriceInput(result.value, currency));
             onBlur?.();
           }}
         />
-        <span className="oe-input-group__addon">{currency.symbol}</span>
+        <span className="oe-input-group__addon">{currency.code}</span>
       </div>
+      {unreadable && (
+        <span role="alert" className="auth-field__error">
+          {t('AMOUNT_INVALID')}
+        </span>
+      )}
       {offStep && (
         <span role="alert" className="auth-field__error">
           {t('AMOUNT_NOT_ON_STEP', { step: formatMoney(currency.roundingStep, currency) })}

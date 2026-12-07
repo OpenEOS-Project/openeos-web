@@ -219,7 +219,7 @@ export function openRoundingOf(input: {
   return input.local.filter((o) => input.localIds.includes(o.id)).map((o) => o.roundingAmount);
 }
 
-export type PayErrorAction ='refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
+export type PayErrorAction = 'refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
 
 /** Was die kassierende Stelle nach einem API-Fehler tut. */
 export function payErrorAction(reason: string | null): PayErrorAction {

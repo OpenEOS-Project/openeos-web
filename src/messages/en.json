@@ -1,5 +1,6 @@
 {
   "common": {
+    "taxRatesError": "The tax rates could not be loaded. Saving is disabled until they are available.",
     "loading": "Loading...",
     "error": "An error occurred",
     "retry": "Try again",
@@ -4979,6 +4980,7 @@
     "AI_PROVIDER_ERROR": "The assistant is currently unavailable – please try again later.",
     "AI_QUOTA_EXCEEDED": "The daily quota ({used} of {limit}) is used up – it resets tomorrow.",
     "ALREADY_MEMBER": "You are already a member of this organization.",
+    "AMOUNT_INVALID": "The amount could not be read.",
     "AMOUNT_NOT_ON_STEP": "The amount must be a multiple of {step}.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "This endpoint is not available for API tokens.",
     "API_TOKEN_EXPIRES_IN_PAST": "The expiry date must be in the future.",

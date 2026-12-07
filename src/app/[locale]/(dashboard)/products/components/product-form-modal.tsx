@@ -8,7 +8,7 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { Button, Icon } from '@openeos/ui';
+import { Banner, Button, Icon } from '@openeos/ui';
 
 import { ProductImage } from '@/components/shared/product-image';
 import { PosIconImage } from '@/components/shared/pos-icon-image';
@@ -89,7 +89,9 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
 
   /* Welche Steuersätze zur Auswahl stehen, hängt an der Organisation:
      ein steuerbefreiter Verein bekommt nur 0 %. */
-  const { data: apiTaxRates, isLoading: taxRatesLoading } = useTaxRates(organizationId || undefined);
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(organizationId || undefined);
+  // Ohne Sätze würde ein neues Produkt mit 0 % gespeichert: Speichern sperren (Laden und Fehler).
+  const taxRatesUnavailable = !apiTaxRates;
   const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
   const defaultTaxRate = defaultProductTaxRate(currentOrganization?.organization?.country, taxRates);
   const taxExempt = taxRates.length === 1 && taxRates[0].rate === 0;
@@ -346,6 +348,11 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="modal__body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {taxRatesError && (
+                <Banner tone="danger" icon={<Icon name="alert" />}>
+                  {tCommon('taxRatesError')}
+                </Banner>
+              )}
 
               {/* Produkt-Icon und Foto: das Icon gewinnt, ohne beides zeigt
                   die Kasse das Icon der Kategorie (utils/product-icon.ts). */}
@@ -787,7 +794,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
               <button type="button" className="btn btn--ghost" onClick={handleClose} disabled={isSubmitting}>
                 {tCommon('cancel')}
               </button>
-              <button type="submit" className="btn btn--primary" disabled={isSubmitting || taxRatesLoading}>
+              <button type="submit" className="btn btn--primary" disabled={isSubmitting || taxRatesUnavailable}>
                 {isSubmitting ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
               </button>
             </div>

@@ -1,5 +1,6 @@
 {
   "common": {
+    "taxRatesError": "Die Steuersätze konnten nicht geladen werden. Speichern ist gesperrt, bis sie vorliegen.",
     "loading": "Laden...",
     "error": "Ein Fehler ist aufgetreten",
     "retry": "Erneut versuchen",
@@ -4967,6 +4968,7 @@
     "AI_PROVIDER_ERROR": "Der Assistent ist gerade nicht erreichbar – bitte versuch es später noch einmal.",
     "AI_QUOTA_EXCEEDED": "Das Tageskontingent ({used} von {limit}) ist aufgebraucht – morgen geht es weiter.",
     "ALREADY_MEMBER": "Du bist bereits Mitglied dieser Organisation.",
+    "AMOUNT_INVALID": "Der Betrag ist nicht lesbar.",
     "AMOUNT_NOT_ON_STEP": "Der Betrag muss ein Vielfaches von {step} sein.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "Dieser Endpunkt ist für API-Tokens nicht freigegeben.",
     "API_TOKEN_EXPIRES_IN_PAST": "Das Ablaufdatum muss in der Zukunft liegen.",

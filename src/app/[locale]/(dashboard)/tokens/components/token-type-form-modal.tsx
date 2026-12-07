@@ -94,7 +94,8 @@ function TokenTypeForm({
   const { data: organization } = useOrganization(organizationId);
   const vatExempt = organization?.settings?.vatExempt;
   const country = organization?.country;
-  const { data: apiTaxRates, isLoading: taxRatesLoading } = useTaxRates(organizationId);
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(organizationId);
+  const taxRatesUnavailable = !apiTaxRates;
   const rates = useMemo(() => singlePurposeRates(apiTaxRates ?? []), [apiTaxRates]);
   const kindKeys = tokenKindTextKeys(country);
   // Einzweck nur, wo es Sätze gibt (nicht als Kleinunternehmer) — ein
@@ -215,6 +216,11 @@ function TokenTypeForm({
 
         <form onSubmit={(e) => void onSubmit(e)} noValidate>
           <div className="modal__body token-form">
+            {taxRatesError && (
+              <Banner tone="danger" icon={<Icon name="alert" />}>
+                {tCommon('taxRatesError')}
+              </Banner>
+            )}
             {apiError && (
               <Banner tone="danger" icon={<Icon name="alert" />}>
                 <span data-testid="token-type-form-error">{apiError}</span>
@@ -469,7 +475,7 @@ function TokenTypeForm({
             <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>
               {tCommon('cancel')}
             </button>
-            <button type="submit" className="btn btn--primary" disabled={pending || taxRatesLoading} data-testid="token-type-submit">
+            <button type="submit" className="btn btn--primary" disabled={pending || taxRatesUnavailable} data-testid="token-type-submit">
               {pending ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
             </button>
           </div>

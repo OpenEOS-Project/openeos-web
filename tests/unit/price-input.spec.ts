@@ -69,3 +69,22 @@ test.describe('parsePriceInput', () => {
     expect(parsePriceInput('4,33', EUR_FALLBACK)).toBe(4.33);
   });
 });
+
+test.describe('lenient price notation', () => {
+  test('EUR: trailing dash and currency words', () => {
+    expect(parsePriceInput('5,-', EUR_FALLBACK)).toBe(5);
+    expect(parsePriceInput('5.-', EUR_FALLBACK)).toBe(5);
+    expect(parsePriceInput('5.\u2013', EUR_FALLBACK)).toBe(5);
+    expect(parsePriceInput('4,50 Euro', EUR_FALLBACK)).toBe(4.5);
+  });
+
+  test('CHF: Fr. and dash notation', () => {
+    expect(parsePriceInput('5.-', CHF)).toBe(5);
+    expect(parsePriceInput('Fr. 5.-', CHF)).toBe(5);
+  });
+
+  test('garbage stays invalid', () => {
+    expect(checkPriceInput('abc', EUR_FALLBACK)).toEqual({ ok: false, error: 'invalid' });
+    expect(checkPriceInput('-', EUR_FALLBACK)).toEqual({ ok: false, error: 'invalid' });
+  });
+});

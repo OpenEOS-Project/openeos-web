@@ -18,7 +18,7 @@ export function formatPriceInput(value: number | string, currency: CurrencyDefin
 const DISPLAY_SPACES = /['’\s  ]/g;
 
 /**
- * Liest die Eingabe: `,` oder `.` als Dezimaltrenner (stehen beide da, gilt der
+ * Liest die Eingabe (auch „5.-“, „5,–“ und „4,50 Euro“): `,` oder `.` als Dezimaltrenner (stehen beide da, gilt der
  * letzte), alles andere (`'`, `’`, Leerzeichen, der jeweils andere Trenner)
  * ist ein Tausendertrenner. Zu viele Nachkommastellen werden auf die kleinste
  * Einheit gerundet; liegt das Ergebnis dann nicht auf dem Schritt der Waehrung
@@ -29,7 +29,9 @@ export function checkPriceInput(text: string, currency: CurrencyDefinition): Pri
   // Längste Beschriftung zuerst, damit „CHF“ nicht vor „CHF“-Teilen anderer Formen greift.
   const labels = [...new Set([currency.symbol, currency.short, currency.ascii, '€'])].sort((a, b) => b.length - a.length);
   for (const label of labels) cleaned = cleaned.split(label).join('');
-  const raw = cleaned.replace(DISPLAY_SPACES, '');
+  // Schweizer/deutsche Schreibweisen: „5.-“, „5,–“, „4,50 Euro“, „Fr. 5“. Reine Wörter fallen weg.
+  cleaned = cleaned.replace(/[A-Za-zÄÖÜäöüß]+\.?/g, '');
+  const raw = cleaned.replace(DISPLAY_SPACES, '').replace(/(?<=\d)[.,]?[-–—]+$/, '');
   if (!/^-?[\d.,]*\d[\d.,]*$|^-?\d+[.,]$/.test(raw)) return { ok: false, error: 'invalid' };
 
   const negative = raw.startsWith('-');
