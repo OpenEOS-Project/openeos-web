@@ -1,19 +1,20 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 
 import { ConfirmDialog, useRefreshCurrentOrganization } from '@/components/shared/operating-mode-notices';
 import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { organizationsApi } from '@/lib/api-client';
-import { smallBusinessLimitsApply, vatRatesText } from '@/lib/vat-status';
-import { useAuthStore } from '@/stores/auth-store';
+import { vatDialogTextKeys } from '@/lib/vat-status';
 
 interface VatStatusDialogProps {
   organizationId: string;
   /** Neuer Status: true = Kleinunternehmer, false = umsatzsteuerpflichtig. */
   vatExempt: boolean;
+  /** Land der Organisation: bestimmt Steuersätze und Hinweise im Text. */
+  country?: string | null;
   onClose: () => void;
 }
 
@@ -22,22 +23,13 @@ interface VatStatusDialogProps {
  * Kassenabschluss, damit alle bisherigen Vorgänge mit dem alten Status
  * abgeschlossen sind (DSFinV-K), dann gilt ab sofort der neue.
  */
-export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatusDialogProps) {
+export function VatStatusDialog({ organizationId, vatExempt, country, onClose }: VatStatusDialogProps) {
   const t = useTranslations('settings.organizationGeneral.vatStatus');
   const apiErrorMessage = useApiErrorMessage();
   const refresh = useRefreshCurrentOrganization();
-  const direction = vatExempt ? 'toExempt' : 'toLiable';
-  const locale = useLocale();
-  const country = useAuthStore((state) => state.currentOrganization?.organization?.country);
-  /* Sätze des Landes der Organisation (src/lib/tax-rates.ts), nicht fest
-     7/19 %; ohne geprüfte Sätze neutral. Die Umsatzgrenzen sind deutsch. */
-  const rates = vatRatesText(country, locale);
-  const effect =
-    direction === 'toLiable'
-      ? rates
-        ? t('toLiable.effect', { rates })
-        : t('toLiable.effectNeutral')
-      : t('toExempt.effect');
+  /* Texte je Land (src/lib/vat-status.ts): deutsche Sätze und Grenzen nur
+     für Deutschland, eigene Texte für die Schweiz, sonst neutral. */
+  const keys = vatDialogTextKeys(vatExempt ? 'toExempt' : 'toLiable', country);
 
   const change = useMutation({
     mutationFn: async () => (await organizationsApi.changeVatStatus(organizationId, vatExempt)).data,
@@ -55,15 +47,15 @@ export function VatStatusDialog({ organizationId, vatExempt, onClose }: VatStatu
   return (
     <ConfirmDialog
       id="vat-status-dialog"
-      title={t(`${direction}.title`)}
-      confirmLabel={t(`${direction}.confirm`)}
+      title={t(keys.title)}
+      confirmLabel={t(keys.confirm)}
       pending={change.isPending}
       onConfirm={() => change.mutate()}
       onCancel={onClose}
     >
       <p>{t('closingFirst')}</p>
-      <p>{effect}</p>
-      {smallBusinessLimitsApply(country) && <p>{t('limits')}</p>}
+      <p>{t(keys.effect)}</p>
+      {keys.limits && <p>{t(keys.limits)}</p>}
       <p className="mode-dialog__muted">{t('logged')}</p>
     </ConfirmDialog>
   );

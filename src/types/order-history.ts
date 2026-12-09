@@ -258,6 +258,8 @@ export interface OrderDetail {
   /** Früher „Ohne Zahlung abgeschlossen“ (nur noch Historie, entsteht nicht mehr). */
   closedWithoutPaymentAt?: string | null;
   tipAmount: number;
+  /** Rundung auf den Währungsschritt (CHF 0.05); fehlt = 0. */
+  roundingAmount?: number;
   discountAmount: number;
   discountReason: string | null;
   pfandTotal: number;

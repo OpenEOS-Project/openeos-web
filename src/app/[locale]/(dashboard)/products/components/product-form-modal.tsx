@@ -3,11 +3,12 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
-import { Button, Icon } from '@openeos/ui';
+import { Banner, Button, Icon } from '@openeos/ui';
 
 import { ProductImage } from '@/components/shared/product-image';
 import { PosIconImage } from '@/components/shared/pos-icon-image';
@@ -30,8 +31,8 @@ import { SettingToggle } from '@/components/shared/setting-toggle';
 import { AiSuggestionLabel } from '@/components/shared/ai-suggestion-label';
 import { hasModelSuggestion } from '@/lib/assistant';
 import { PriceInput } from '@/components/shared/price-input';
-import { useOrganization } from '@/hooks/use-organizations';
-import { taxRatesFor } from '@/lib/tax-rates';
+import { useTaxRates } from '@/hooks/use-tax-rates';
+import { defaultProductTaxRate, productRateOptions } from '@/lib/tax-rate-options';
 import { parsePosIcon } from '@/utils/product-icon';
 import '@/styles/assistant.css';
 
@@ -67,6 +68,7 @@ interface ProductFormModalProps {
 
 export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductFormModalProps) {
   const t = useTranslations('products');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const tIcon = useTranslations('posIconPicker');
@@ -87,11 +89,11 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
 
   /* Welche Steuersätze zur Auswahl stehen, hängt an der Organisation:
      ein steuerbefreiter Verein bekommt nur 0 %. */
-  const { data: organization } = useOrganization(organizationId);
-  const taxRates = taxRatesFor(
-    organization?.country ?? organization?.settings?.address?.country ?? undefined,
-    organization?.settings?.vatExempt,
-  );
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(organizationId || undefined);
+  // Ohne Sätze würde ein neues Produkt mit 0 % gespeichert: Speichern sperren (Laden und Fehler).
+  const taxRatesUnavailable = !apiTaxRates;
+  const taxRates = useMemo(() => productRateOptions(apiTaxRates ?? []), [apiTaxRates]);
+  const defaultTaxRate = defaultProductTaxRate(currentOrganization?.organization?.country, taxRates);
   const taxExempt = taxRates.length === 1 && taxRates[0].rate === 0;
   const { data: pfandTypes } = usePfandTypes(organizationId || undefined);
 
@@ -117,6 +119,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
     reset,
     watch,
     setValue,
+    getValues,
     formState: { errors, isSubmitting },
   } = useForm<ProductFormData>({
     resolver: zodResolver(validationSchema),
@@ -204,6 +207,14 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
       setIcon(null);
     }
   }, [product, reset, defaultStockUnit]);
+
+  // Neues Produkt: Vorgabe-Satz (CH: Normalsatz), sobald die Sätze da sind —
+  // aber nur, solange der Nutzer noch nichts gewählt hat (Feld auf 0).
+  useEffect(() => {
+    if (isOpen && !product && defaultTaxRate !== 0 && getValues('taxRate') === 0) {
+      setValue('taxRate', defaultTaxRate);
+    }
+  }, [isOpen, product, defaultTaxRate, getValues, setValue]);
 
   const handleAddGroup = () => {
     setOptionGroups([...optionGroups, { name: '', type: 'multiple', required: false, options: [] }]);
@@ -337,6 +348,11 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
 
           <form onSubmit={handleSubmit(onSubmit)}>
             <div className="modal__body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+              {taxRatesError && (
+                <Banner tone="danger" icon={<Icon name="alert" />}>
+                  {tCommon('taxRatesError')}
+                </Banner>
+              )}
 
               {/* Produkt-Icon und Foto: das Icon gewinnt, ohne beides zeigt
                   die Kasse das Icon der Kategorie (utils/product-icon.ts). */}
@@ -506,7 +522,8 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                         onBlur={field.onBlur}
                         invalid={!!errors.price}
                       />
-                      {errors.price && <span role="alert" className="auth-field__error">{errors.price.message}</span>}
+                      {/* invalid_type = unlesbare Eingabe (NaN); das meldet PriceInput selbst. */}
+                      {errors.price && errors.price.type !== 'invalid_type' && <span role="alert" className="auth-field__error">{errors.price.message}</span>}
                     </label>
                   )}
                 />
@@ -644,7 +661,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                       <div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 100px 84px var(--oe-control-h-md, 34px)', gap: 6, marginBottom: 4 }}>
                           <span className="auth-field__label">{t('form.optionName')}</span>
-                          <span className="auth-field__label">{t('form.optionPrice')}</span>
+                          <span className="auth-field__label">{t('form.optionPrice', { currency: currency.symbol })}</span>
                           <span className="auth-field__label">
                             {group.type === 'ingredients' ? t('form.includedOption') : t('form.defaultOption')}
                           </span>
@@ -782,7 +799,7 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
               <button type="button" className="btn btn--ghost" onClick={handleClose} disabled={isSubmitting}>
                 {tCommon('cancel')}
               </button>
-              <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+              <button type="submit" className="btn btn--primary" disabled={isSubmitting || taxRatesUnavailable}>
                 {isSubmitting ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
               </button>
             </div>

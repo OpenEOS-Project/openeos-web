@@ -5,6 +5,8 @@ import type { Socket } from 'socket.io-client';
 import { create } from 'zustand';
 import { useCartStore } from '@/stores/cart-store';
 import { stripCartPrices } from '@/lib/operating-mode';
+import type { CurrencyDefinition } from '@/lib/money/types';
+import { roundedPayable } from '@/app/[locale]/device/pos/utils/checkout-money';
 
 // Mirrors CartUpdatePayload in openeos-api gateway-events.dto.ts
 export interface CustomerCartItem {
@@ -61,7 +63,7 @@ export function notifyCustomerDisplayOrderCompleted(
   useOrderCompletedSignal.getState().notify(kind, orderNumber);
 }
 
-function buildSnapshot(chargePfand: boolean, hidePrices: boolean): CustomerCartPayload {
+function buildSnapshot(chargePfand: boolean, hidePrices: boolean, currency: CurrencyDefinition): CustomerCartPayload {
   const state = useCartStore.getState();
 
   const items: CustomerCartItem[] = state.items.map((item) => ({
@@ -84,7 +86,8 @@ function buildSnapshot(chargePfand: boolean, hidePrices: boolean): CustomerCartP
   const discount = state.getDiscount();
   // Net deposit after offsetting any returned ("verrechnet") deposit.
   const pfand = chargePfand ? state.getNetPfandTotal() : 0;
-  const payable = chargePfand ? state.getPayableTotal() : state.getNetTotal();
+  // Wie die Kasse kassiert: auf den Rundungsschritt der Währung gerundet (CHF 0.05).
+  const payable = roundedPayable(chargePfand ? state.getPayableTotal() : state.getNetTotal(), currency);
 
   const snapshot: CustomerCartPayload = {
     status: 'active',
@@ -108,7 +111,8 @@ export function useCustomerDisplayBroadcast(
   socket: Socket | null,
   isConnected: boolean,
   chargePfand: boolean,
-  hidePrices = false,
+  hidePrices: boolean,
+  currency: CurrencyDefinition,
 ) {
   const lastSnapshotRef = useRef<CustomerCartPayload | null>(null);
 
@@ -125,7 +129,7 @@ export function useCustomerDisplayBroadcast(
 
     const emitCartThrottled = () => {
       const send = () => {
-        const snapshot = buildSnapshot(chargePfand, hidePrices);
+        const snapshot = buildSnapshot(chargePfand, hidePrices, currency);
         lastSnapshotRef.current = snapshot;
         emit(snapshot);
       };
@@ -145,7 +149,7 @@ export function useCustomerDisplayBroadcast(
     // doesn't stay blank until the next cart mutation.
     const handleSnapshotRequest = () => {
       if (timer) clearTimeout(timer);
-      const snapshot = buildSnapshot(chargePfand, hidePrices);
+      const snapshot = buildSnapshot(chargePfand, hidePrices, currency);
       lastSnapshotRef.current = snapshot;
       emit(snapshot);
     };
@@ -157,7 +161,7 @@ export function useCustomerDisplayBroadcast(
       if (state.seq === prev.seq) return;
       // Send the final cart (signal fires before clearCart) as a completed order
       if (timer) clearTimeout(timer);
-      const fresh = buildSnapshot(chargePfand, hidePrices);
+      const fresh = buildSnapshot(chargePfand, hidePrices, currency);
       const base = fresh.items.length > 0 ? fresh : (lastSnapshotRef.current ?? fresh);
       emit({
         ...base,
@@ -174,5 +178,5 @@ export function useCustomerDisplayBroadcast(
       unsubCart();
       unsubCompleted();
     };
-  }, [socket, isConnected, chargePfand, hidePrices]);
+  }, [socket, isConnected, chargePfand, hidePrices, currency]);
 }

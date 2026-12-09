@@ -56,13 +56,33 @@ test.describe('operating mode', () => {
 
 test.describe('kind rules', () => {
   test('single-purpose only with VAT rates > 0, never as small business', () => {
-    expect(singlePurposeRates('DE', false)).toEqual([19, 7]);
-    expect(singlePurposeRates('DE', true)).toEqual([]);
-    expect(singlePurposeRates('DE', undefined)).toEqual([]);
-    expect(singlePurposeAvailable('de', false)).toBe(true);
-    expect(singlePurposeAvailable('AT', false)).toBe(true);
-    expect(singlePurposeRates('CH', false)).toEqual([8.1, 2.6]);
-    expect(singlePurposeAvailable('US', false)).toBe(false);
+    const de = [
+      { rate: 19, labelKey: 'standard' as const },
+      { rate: 7, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    const exempt = [{ rate: 0, labelKey: 'zero' as const }];
+    const ch = [
+      { rate: 8.1, labelKey: 'standard' as const },
+      { rate: 2.6, labelKey: 'reduced' as const },
+      { rate: 3.8, labelKey: 'special' as const },
+      { rate: 0, labelKey: 'exempt' as const },
+    ];
+    expect(singlePurposeRates(de)).toEqual([19, 7]);
+    expect(singlePurposeRates(exempt)).toEqual([]);
+    expect(singlePurposeRates(ch)).toEqual([8.1, 2.6, 3.8]);
+    expect(singlePurposeAvailable(de)).toBe(true);
+    expect(singlePurposeAvailable(exempt)).toBe(false);
+    // Andere Länder (API-Liste, z. B. AT 20 / 10 / 0): Einzweck möglich.
+    const at = [
+      { rate: 20, labelKey: 'standard' as const },
+      { rate: 10, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    expect(singlePurposeRates(at)).toEqual([20, 10]);
+    expect(singlePurposeAvailable(at)).toBe(true);
+    // Land ohne hinterlegte Sätze: die API liefert nur 0 % — kein Einzweck.
+    expect(singlePurposeAvailable([{ rate: 0, labelKey: 'zero' as const }])).toBe(false);
   });
 
   test('kind badge', () => {

@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner, Icon, Spinner } from '@openeos/ui';
 import { isIntegrationEnabled } from '@/config/integrations';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useCustomerDisplayBroadcast } from '@/hooks/use-customer-display-broadcast';
 import { useDeviceSocket, type BroadcastMessage } from '@/hooks/use-device-socket';
 import { useDeviceTables } from '@/hooks/use-device-tables';
@@ -47,6 +48,7 @@ import { PosToastProvider, usePosToast } from './components/pos-toast';
 import { SplitPaymentModal } from './components/split-payment-modal';
 import { TableSwitchSheet } from './components/table-switch-sheet';
 import { useOpenOrders, type OpenOrdersScope } from './hooks/use-open-orders';
+import { usePayableDue } from './hooks/use-payable-due';
 import { checkoutTotals, usePosCheckout } from './hooks/use-pos-checkout';
 import { usePosData } from './hooks/use-pos-data';
 import { usePosTheme } from './hooks/use-pos-theme';
@@ -135,7 +137,8 @@ function PosApp() {
   const router = useRouter();
   const toast = usePosToast();
   const queryClient = useQueryClient();
-  const apiErrorMessage = useApiErrorMessage();
+  const currency = useDeviceCurrency();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const {
     deviceName,
     settings,
@@ -247,7 +250,7 @@ function PosApp() {
   // „Nur Bons“: kein Pfand (keine Beträge, keine Auszahlung).
   const chargePfand =
     !orderOnly && resolveChargePfand(orgSettings?.pfand, context?.kind === 'table' ? 'table' : 'counter');
-  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly);
+  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly, currency);
 
   const orderingMode = effectiveOrderingMode(
     activeEvent?.settings?.orderingMode || orgSettings?.pos?.orderingMode,
@@ -269,10 +272,10 @@ function PosApp() {
   const tableStatus = useTableStatus(eventId, { enabled: tablesEnabled, live: isConnected });
   const openTables = useMemo(() => {
     if (!tablesEnabled) return [];
-    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand);
+    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand, currency);
     // „Nur Bons“: keine offenen Beträge — der Tisch ist nur „offen“.
     return orderOnly ? entries.map((entry) => ({ ...entry, amount: 0 })) : entries;
-  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly]);
+  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly, currency]);
   // Bedienungen (Kurzname, Farbe) für Tischbesitz und Hinweise.
   const waiterTiles = useQuery({
     queryKey: ['device-waiters'],
@@ -333,6 +336,10 @@ function PosApp() {
         ? t('tables.togo')
         : t('cartV2.contextCounter');
 
+  const totals = checkoutTotals(cart, chargePfand, sentOrders, currency);
+  // Zahlbetrag: offene Bestellungen kommen von der API (Abfrage), sonst lokal.
+  const payable = usePayableDue({ open: sheet === 'pay', totals, currency });
+
   const checkout = usePosCheckout({
     eventId,
     orderingMode,
@@ -341,6 +348,7 @@ function PosApp() {
     sentOrders,
     contextLabel,
     orderOnly,
+    onTotalMismatch: payable.applyMismatch,
     onTableInvalid: () => {
       if (!tablesEnabled) return;
       setCarryDefault(true);
@@ -485,7 +493,6 @@ function PosApp() {
     );
   }
 
-  const totals = checkoutTotals(cart, chargePfand, sentOrders);
   // Offener Tisch mit gesendeten Bestellungen: übergeben (eigene jede
   // Bedienung, fremde nur Schichtleitung — der Server prüft das).
   const currentEntry =
@@ -713,7 +720,7 @@ function PosApp() {
           onClose={() => setSheet(null)}
           title={t('pay.title', { context: contextLabel })}
           subtitle={t('order.itemCount', { count: cart.getItemCount() })}
-          amount={totals.due}
+          amount={payable.due}
           pfandIncluded={totals.pfand}
           card={card}
           discount={
@@ -724,11 +731,14 @@ function PosApp() {
           }
           onSplit={canSplit ? () => void openSplit() : undefined}
           onPay={async (result) => {
-            const info = await checkout.pay(result);
+            const info = await checkout.pay(result, payable.due);
             setSheet(null);
             setDone(info);
           }}
-          disabled={offline}
+          disabled={offline || payable.blocked}
+          quoteError={payable.error ? apiErrorMessage(payable.errorObject, t('pay.quoteFailed')) : null}
+          onRetryQuote={payable.refetch}
+          chargeOrderIds={totals.openOrderIds}
           persistKey={UNSAVED_KEY}
           tokenTypes={tokenTypes}
           testMode={isTest}

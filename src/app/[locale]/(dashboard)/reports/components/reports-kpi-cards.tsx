@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import type { SalesReport } from '@/types/report';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { formatCurrency, formatPercent } from '@/utils/format';
 
 interface ReportsKpiCardsProps {
@@ -15,8 +16,9 @@ interface ReportsKpiCardsProps {
 export function ReportsKpiCards({ data, isLoading, orderOnly = false }: ReportsKpiCardsProps) {
   const t = useTranslations('reports');
   const locale = useLocale();
+  const { currency, intlLocale } = useOrgCurrency();
 
-  const val = (v: number | undefined) => (isLoading || v === undefined ? '—' : formatCurrency(v, locale));
+  const val = (v: number | undefined) => (isLoading || v === undefined ? '—' : formatCurrency(v, intlLocale, currency.code));
   const numVal = (v: number | undefined) => (isLoading || v === undefined ? '—' : String(v));
 
   const cancellationCard = (
@@ -72,8 +74,8 @@ export function ReportsKpiCards({ data, isLoading, orderOnly = false }: ReportsK
           {isLoading || !data
             ? '—'
             : t('kpi.pfandDetail', {
-                collected: formatCurrency(data.pfandCollected, locale),
-                returned: formatCurrency(data.pfandReturned, locale),
+                collected: formatCurrency(data.pfandCollected, intlLocale, currency.code),
+                returned: formatCurrency(data.pfandReturned, intlLocale, currency.code),
               })}
         </div>
       </div>

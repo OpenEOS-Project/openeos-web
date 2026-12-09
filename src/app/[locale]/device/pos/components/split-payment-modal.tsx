@@ -4,9 +4,11 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, EmptyState, Icon, Segment, Spinner, Stepper } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
+import { orderSplitPart } from '@/lib/money/cumulative-split';
 import { amountReceivedFor } from '@/utils/cash-tender';
 import type { OrderItem } from '@/types/order';
 import type { PaymentMethod } from '@/types/payment';
@@ -64,7 +66,8 @@ export function SplitPaymentModal({
   const formatPrice = useFormatPrice();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
+  const currency = useDeviceCurrency();
 
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [groupBy, setGroupBy] = useState<GroupBy>('order');
@@ -104,10 +107,21 @@ export function SplitPaymentModal({
     return [...map.values()];
   }, [unpaidItems, orders, groupBy, t]);
 
-  const selectedTotal = unpaidItems.reduce(
-    (sum, entry) => sum + entry.unitPrice * (selection[entry.item.id] || 0),
-    0,
-  );
+  // Zu zahlender Teil je Bestellung (kumulativ auf den Rundungsschritt, wie die API
+  // bucht); EUR: Summe der gewählten Positionen.
+  const partsByOrder = useMemo(() => {
+    const parts = new Map<string, number>();
+    for (const order of orders) {
+      const items = order.items ?? [];
+      if (!items.some((item) => (selection[item.id] || 0) > 0)) continue;
+      parts.set(order.id, orderSplitPart(order, selection, currency.roundingStep));
+    }
+    return parts;
+  }, [orders, selection, currency.roundingStep]);
+  const selectedTotal = Math.round([...partsByOrder.values()].reduce((sum, part) => sum + part, 0) * 100) / 100;
+  // CHF: eine Auswahl, die keine Rundungsstufe erreicht, ergibt Teil 0 — die API lehnt sie ab.
+  const hasZeroPart = [...partsByOrder.values()].some((part) => part < 0.01);
+  const hasSelection = Object.keys(selection).length > 0;
   const remaining = orders.reduce((sum, o) => sum + Number(o.total) - Number(o.paidAmount || 0), 0);
 
   const change = (entry: UnpaidItem, delta: number) =>
@@ -138,7 +152,7 @@ export function SplitPaymentModal({
       if (qty <= 0) continue;
       const bucket = byOrder.get(entry.orderId) ?? { items: [], amount: 0 };
       bucket.items.push({ orderItemId: entry.item.id, quantity: qty });
-      bucket.amount += entry.unitPrice * qty;
+      bucket.amount = partsByOrder.get(entry.orderId) ?? 0;
       byOrder.set(entry.orderId, bucket);
     }
     const payments = [...byOrder.entries()];
@@ -208,7 +222,7 @@ export function SplitPaymentModal({
                 ]}
               />
               <span className="pos-grow" />
-              <Button variant="ghost" size="sm" disabled={selectedTotal <= 0} onClick={() => setSelection({})}>
+              <Button variant="ghost" size="sm" disabled={!hasSelection} onClick={() => setSelection({})}>
                 {t('clearSelection')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => selectAll(unpaidItems)}>
@@ -224,11 +238,16 @@ export function SplitPaymentModal({
                 <small>{t('selectedAmount')}</small>
                 <b>{formatPrice(selectedTotal)}</b>
               </span>
+              {hasZeroPart && (
+                <span className="pos-hint" role="alert">
+                  {t('zeroPart')}
+                </span>
+              )}
               <Button
                 variant="primary"
                 size="lg"
                 className="oe-grow"
-                disabled={selectedTotal <= 0 || disabled}
+                disabled={selectedTotal <= 0 || hasZeroPart || disabled}
                 onClick={() => setPaying(true)}
               >
                 <Icon name="receipt" />
@@ -287,6 +306,7 @@ export function SplitPaymentModal({
         amount={selectedTotal}
         card={card}
         onPay={pay}
+        allowTip={false}
         disabled={disabled}
         testMode={testCheckout(orders, testMode)}
       />

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Checkbox, EmptyState, Icon, Spinner } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceTablesApi } from '@/lib/device-tables-api';
 import { canCompleteOrder, itemsInProduction } from '@/lib/operating-mode';
@@ -60,7 +60,7 @@ export function OpenOrdersSheet({
   const locale = useLocale();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const { orders, isLoading } = useOpenOrders(eventId, { kind: 'counter' }, isOpen);
 
   const [excluded, setExcluded] = useState<Set<string>>(new Set());

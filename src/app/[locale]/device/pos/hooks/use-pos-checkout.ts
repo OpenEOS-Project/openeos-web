@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { notifyCustomerDisplayOrderCompleted } from '@/hooks/use-customer-display-broadcast';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { deviceTablesApi } from '@/lib/device-tables-api';
@@ -17,13 +18,26 @@ import {
 } from '@/stores/cart-store';
 import { ApiException } from '@/types/api';
 import type { CreateOrderData, Order } from '@/types/order';
-import type { PaymentsBatchData, PosTableContext } from '@/types/table';
+import type { PaymentsBatchData, PaymentsBatchResponse, PosTableContext } from '@/types/table';
 import { uuidV4 } from '@/utils/uuid';
 import type { DoneInfo } from '../components/done-sheet';
 import type { PayResult } from '../components/pay-sheet';
 import { usePosToast } from '../components/pos-toast';
 import { billOf, contextId } from '../utils/tables';
 import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import {
+  chargeTargetIds,
+  checkoutDue,
+  createAndPayFields,
+  doneRounding,
+  discountSplit,
+  openRoundingOf,
+  dueFromMismatch,
+  payErrorAction,
+  settledFromBatch,
+  settledFromOrder,
+} from '../utils/checkout-money';
+import type { CurrencyDefinition } from '@/lib/money/types';
 import { reportTse } from './use-pos-tse';
 import type { TseReceiptView } from '@/types/tse';
 
@@ -51,10 +65,21 @@ interface CheckoutContext {
   onTableInvalid: () => void;
   /** „Nur Bons“: Senden meldet die Bestellnummer (Abholung). */
   orderOnly?: boolean;
+  /**
+   * Bar: die API meldet einen anderen Zahlbetrag (PAYABLE_TOTAL_MISMATCH,
+   * nichts gebucht). Bekommt den neuen Betrag (vor Marken und Trinkgeld),
+   * damit das Kassieren-Blatt ihn zeigt.
+   */
+  onTotalMismatch?: (due: number) => void;
 }
 
 export interface CheckoutTotals {
-  /** Zu zahlen: offene Bestellungen + Warenkorb − Rabatt. */
+  /**
+   * Zu zahlen: offene Bestellungen + Warenkorb − Rabatt. Ohne offene
+   * Bestellungen der Betrag, den die API bucht (auf den Rundungsschritt der
+   * Währung gerundet). Mit offenen Bestellungen nur eine Schätzung aus den
+   * lokalen Daten: den Betrag nennt die Abfrage der API (`payableDue`).
+   */
   due: number;
   /** Netto-Pfand der ungesendeten Positionen. */
   pfand: number;
@@ -62,14 +87,24 @@ export interface CheckoutTotals {
   discount: number;
   sentOpen: number;
   openOrderIds: string[];
+  /** Warenwert der ungesendeten Positionen (ohne Pfand). */
+  goods: number;
+  hasNewItems: boolean;
 }
 
 /**
  * Summen fürs Kassieren (Spezifikation §5.2.3). Ohne gesendete Bestellungen
- * identisch mit `getPayableTotal()` des Warenkorbs; mit ihnen darf ein
- * Rabatt auch deren Positionen (ohne Pfand) mindern.
+ * `getPayableTotal()` des Warenkorbs (selbst ungerundet) auf den Rundungsschritt
+ * der Währung gerundet (CHF 0.05) — der Betrag, den die API bucht. Mit ihnen
+ * darf ein Rabatt auch deren Positionen (ohne Pfand) mindern; dann ist `due`
+ * nur eine Schätzung (siehe `due`).
  */
-export function checkoutTotals(cart: CartContents, chargePfand: boolean, sentOrders: Order[]): CheckoutTotals {
+export function checkoutTotals(
+  cart: CartContents,
+  chargePfand: boolean,
+  sentOrders: Order[],
+  currency: CurrencyDefinition,
+): CheckoutTotals {
   const bill = billOf(sentOrders);
   const itemsTotal = cartItemsTotal(cart.items);
   const pfand = chargePfand
@@ -77,8 +112,19 @@ export function checkoutTotals(cart: CartContents, chargePfand: boolean, sentOrd
     : 0;
   const requested = cart.appliedVouchers.reduce((sum, v) => sum + v.amount, 0);
   const discount = Math.min(requested, itemsTotal + bill.sentDiscountable);
-  const due = Math.max(0, Math.round((bill.sentOpen + itemsTotal + pfand - discount) * 100) / 100);
-  return { due, pfand, discount, sentOpen: bill.sentOpen, openOrderIds: bill.openOrderIds };
+  const hasOpen = bill.openOrderIds.length > 0;
+  const due = hasOpen
+    ? Math.max(0, Math.round((bill.sentOpen + itemsTotal + pfand - discount) * 100) / 100)
+    : checkoutDue({ goods: itemsTotal, pfand, discount }, currency).due;
+  return {
+    due,
+    pfand,
+    discount,
+    sentOpen: bill.sentOpen,
+    openOrderIds: bill.openOrderIds,
+    goods: itemsTotal,
+    hasNewItems: cart.items.length > 0,
+  };
 }
 
 export function errorReason(error: unknown): string | null {
@@ -132,13 +178,15 @@ export function usePosCheckout({
   contextLabel,
   onTableInvalid,
   orderOnly = false,
+  onTotalMismatch,
 }: CheckoutContext) {
   const t = useTranslations('pos');
   const locale = useLocale();
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [isSending, setIsSending] = useState(false);
 
   /** Positionen für die API; mit Pfand verrechnete Einheiten gehen als Nachfüllen. */
@@ -236,10 +284,24 @@ export function usePosCheckout({
     }
   };
 
-  /** Kassieren des Kontexts; liefert die Daten für das Abschluss-Blatt. */
-  const pay = async (result: PayResult): Promise<DoneInfo> => {
+  /**
+   * Kassieren des Kontexts; liefert die Daten für das Abschluss-Blatt.
+   * `payableDue` ist der Betrag, den das Blatt zeigte und kassierte (ohne
+   * Trinkgeld): die Abfrage der API für offene Bestellungen, sonst lokal
+   * (`checkoutDue`). Er steckt in `result.expectedTotal`.
+   */
+  const pay = async (result: PayResult, payableDue: number): Promise<DoneInfo> => {
     const cart = useCartStore.getState();
-    const totals = checkoutTotals(cart, chargePfand, sentOrders);
+    const local = checkoutTotals(cart, chargePfand, sentOrders, currency);
+    // Eine Wiederholung („Erneut speichern“, auch nach Neuladen) bucht die beim
+    // Start gespeicherten Bestellungen und den gespeicherten Betrag — lokal
+    // sehen sie nach einem gebuchten, aber unbeantworteten Versuch bezahlt aus
+    // und die API würde nie gefragt (`replayed` käme nie zurück).
+    const totals = {
+      ...local,
+      due: result.payableDue ?? payableDue,
+      openOrderIds: chargeTargetIds(result, local.openOrderIds),
+    };
     const hasOpen = totals.openOrderIds.length > 0;
     const sentLines = sentOrders.flatMap((order) =>
       (order.items ?? [])
@@ -253,6 +315,25 @@ export function usePosCheckout({
           };
         }),
     );
+    // Rundung der neuen Positionen (lokale Schätzung wie die API; die Antwort
+    // ersetzt sie) und der mitbezahlten offenen Bestellungen.
+    const freshRounding =
+      cart.items.length > 0
+        ? checkoutDue(
+            {
+              goods: totals.goods,
+              pfand: totals.pfand,
+              discount: hasOpen
+                ? discountSplit(totals.discount, totals.goods, totals.hasNewItems).forNew
+                : totals.discount,
+            },
+            currency,
+          ).rounding
+        : 0;
+    // Stand vor der Zahlung; mit der Antwort einer Sammelzahlung ersetzt
+    // (die API rundet beim Verteilen eines Rabatts jede Bestellung neu).
+    const openRoundingBefore = openRoundingOf({ response: [], local: sentOrders, localIds: totals.openOrderIds });
+    let responseOrders: Order[] = [];
     const snapshot: DoneInfo = {
       orderIds: [],
       orderNumber: null,
@@ -272,11 +353,13 @@ export function usePosCheckout({
       ],
       pfand: totals.pfand,
       discount: totals.discount,
+      rounding: doneRounding({ fresh: freshRounding, open: openRoundingBefore }),
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
 
     const charged = totals.due > 0 && result.method !== 'free';
     const reason = cart.appliedVouchers.map((v) => v.name).join(', ');
+    // Sammelzahlung: mit `requestId` und `expectedTotal`.
     const payment: Omit<PaymentsBatchData, 'orderIds'> = {
       ...batchPaymentFields(result),
       // Mit offenen Bestellungen läuft der Rabatt über die Zahlung (über alle verteilt).
@@ -284,19 +367,50 @@ export function usePosCheckout({
         ? { discountAmount: Math.round(totals.discount * 100) / 100, discountReason: reason }
         : {}),
     };
+    // Anlegen mit Zahlung: `expectedTotal` ja, `requestId` nein (die API lehnt
+    // das Feld ab); Idempotenz ist dort die `clientRequestId` der Bestellung.
+    const createPayment = createAndPayFields(payment);
 
     const failed = (error: unknown) => {
       invalidate();
-      // Karte: Das Geld ist gebucht — Warenkorb bleibt, „Erneut speichern“
-      // wiederholt mit derselben Anfrage-ID.
-      if (result.method === 'sumup') toast(t('pay.unsavedTitle'), 'danger');
-      else
+      const action = payErrorAction(errorReason(error));
+      if (action === 'refresh-total' && error instanceof ApiException) {
+        // Bar, nichts gebucht: der Betrag der API gilt — das Blatt zeigt ihn.
+        const apiDue = Number(error.params?.due);
+        if (Number.isFinite(apiDue)) {
+          onTotalMismatch?.(dueFromMismatch(apiDue, { tokenValue: result.tokenValue ?? 0, tip: result.tip }));
+        }
+        toast(apiErrorMessage(error, t('pay.orderFailed')), 'danger');
+      } else if (action === 'abandon-retry') {
+        // Die Karte ist schon für andere Bestellungen gebucht: Hinweis, kein
+        // „Erneut speichern“ (das Blatt verwirft den Versuch).
+        toast(apiErrorMessage(error, t('pay.orderFailed')), 'danger');
+      } else if (result.method === 'sumup') {
+        // Karte: Das Geld ist gebucht — Warenkorb bleibt, „Erneut speichern“
+        // wiederholt mit derselben Anfrage-ID.
+        toast(t('pay.unsavedTitle'), 'danger');
+      } else {
         toast(
-          errorReason(error) === 'ORDER_ALREADY_PAID'
-            ? t('tables.alreadyPaid')
-            : apiErrorMessage(error, t('pay.orderFailed')),
+          action === 'already-paid' ? t('tables.alreadyPaid') : apiErrorMessage(error, t('pay.orderFailed')),
           'danger',
         );
+      }
+    };
+
+    /** Wiederholung (`replayed`): gebuchte Beträge aus der Antwort, nicht aus lokalen Summen. */
+    let settled: Partial<Pick<DoneInfo, 'amount' | 'tip' | 'change' | 'tokenValue' | 'lines'>> = {};
+    let bookedOrders: Order[] = [];
+    const fromReplay = (data: PaymentsBatchResponse) => {
+      bookedOrders = data.orders ?? [];
+      settled = {
+        ...settledFromBatch(data),
+        // Lokal gibt es die (inzwischen bezahlten) Bestellungen nicht mehr: Positionen aus der Antwort.
+        lines: bookedOrders.flatMap((order) =>
+          (order.items ?? [])
+            .filter((item) => item.status !== 'cancelled')
+            .map((item) => ({ qty: `${item.quantity}x`, name: item.productName, total: formatPrice(item.totalPrice) })),
+        ),
+      };
     };
 
     // 1. Ungesendete Positionen: Bestellung und Zahlung in einem Schritt —
@@ -310,17 +424,27 @@ export function usePosCheckout({
       try {
         created = await createOrder(
           hasOpen ? 0 : totals.discount,
-          withPayment ? { ...payment, ...(hasOpen ? { orderIds: totals.openOrderIds } : {}) } : undefined,
+          withPayment ? { ...createPayment, ...(hasOpen ? { orderIds: totals.openOrderIds } : {}) } : undefined,
         );
-        // Ältere API ohne Zahlung bei der Anlage: die Bestellung kam
-        // unbezahlt an — dann wie früher hinterher kassieren.
         tseViews.push(...(created.tseTransactions ?? []));
-        if (withPayment && created.paymentStatus !== 'paid') {
+        if (withPayment && created.paymentReplayed === true && !hasOpen) {
+          // Schon gebucht (Wiederholung): die Bestellung trägt die gebuchten Beträge.
+          const booked = settledFromOrder(created);
+          settled = { ...booked, change: cashChangeOf(result, booked.amount), tokenValue: result.tokenValue };
+        }
+        // Ältere API ohne Zahlung bei der Anlage (kein `paymentReplayed` in
+        // der Antwort): die Bestellung kam unbezahlt an — dann wie früher
+        // hinterher kassieren, mit `requestId`. Nur dann: eine neue API
+        // liefert immer `paymentReplayed`; ein nicht „bezahlter“ Stand ist dort
+        // eine gebuchte Unterdeckung (Karte) und darf nicht noch einmal gebucht werden.
+        if (withPayment && created.paymentReplayed === undefined && created.paymentStatus !== 'paid') {
           const batch = await deviceTablesApi.payBatch({
             ...payment,
             orderIds: Array.from(new Set([...totals.openOrderIds, created.id])),
           });
           tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
+          responseOrders = batch.data?.orders ?? [];
+          if (batch.data?.replayed) fromReplay(batch.data);
         }
       } catch (error) {
         handleTableError(error);
@@ -333,6 +457,8 @@ export function usePosCheckout({
       try {
         const batch = await deviceTablesApi.payBatch({ ...payment, orderIds: totals.openOrderIds });
         tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
+        responseOrders = batch.data?.orders ?? [];
+        if (batch.data?.replayed) fromReplay(batch.data);
       } catch (error) {
         failed(error);
         throw error;
@@ -348,9 +474,28 @@ export function usePosCheckout({
     const single = orderIds.length === 1;
     return {
       ...snapshot,
+      ...settled,
+      // Gebuchte Rundung aus der Antwort (Anlage mit Zahlung bzw. Wiederholung der Sammelzahlung).
+      rounding: doneRounding({
+        fresh: freshRounding,
+        booked: created?.roundingAmount,
+        // Mit Antwort einer Sammelzahlung deren Werte; bei „Anlegen mit Zahlung
+        // plus offene Bestellungen“ bleibt es der Stand vor der Zahlung (Schätzung).
+        open: openRoundingOf({
+          response: responseOrders,
+          local: sentOrders,
+          localIds: totals.openOrderIds,
+          excludeId: created?.id,
+        }),
+      }),
       tse: reportTse(tseViews),
       orderIds,
-      orderNumber: single ? (number ?? sentOrders.find((o) => o.id === orderIds[0])?.orderNumber ?? null) : null,
+      orderNumber: single
+        ? (number ??
+          sentOrders.find((o) => o.id === orderIds[0])?.orderNumber ??
+          bookedOrders.find((o) => o.id === orderIds[0])?.orderNumber ??
+          null)
+        : null,
       heading: single ? null : t('tables.doneHeading', { context: contextLabel, count: orderIds.length }),
     };
   };

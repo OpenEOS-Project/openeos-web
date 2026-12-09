@@ -12,6 +12,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { adminOrganizationKeys } from '@/hooks/use-organizations';
 import { adminApi } from '@/lib/api-client';
+import { CURRENCIES, REGISTRY_CURRENCY_CODES, countryChangeCurrencyField, currencyLabel } from '@/config/org-options';
 import { countryName } from '@/lib/countries';
 import {
   OPERATING_MODE_REASON_MAX,
@@ -60,6 +61,9 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
   const [modeReason, setModeReason] = useState('');
   const [country, setCountry] = useState('');
   const [countryReason, setCountryReason] = useState('');
+  const [countryCurrency, setCountryCurrency] = useState('');
+  const [currencyOverride, setCurrencyOverride] = useState('');
+  const [currencyReason, setCurrencyReason] = useState('');
   const [touched, setTouched] = useState(false);
 
   useEffect(() => {
@@ -72,6 +76,29 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
     setCountry(state?.country ?? organization?.country ?? '');
     setCountryReason('');
   }, [organizationId, state?.country, organization?.country]);
+
+  // `organization` ist ein Schnappschuss der Liste: nach dem Speichern gilt die zuletzt gespeicherte Währung.
+  const [savedCurrency, setSavedCurrency] = useState<string | null>(null);
+  useEffect(() => setSavedCurrency(null), [organizationId]);
+  const currentCurrency = savedCurrency ?? organization?.settings?.currency ?? 'EUR';
+
+  // Neues Land mit anderer Standardwährung: Währungsfeld mit Vorbelegung zeigen.
+  const countryField = countryChangeCurrencyField(
+    country,
+    country !== (state?.country ?? organization?.country),
+    currentCurrency,
+  );
+  const showCountryCurrency = countryField.show;
+  const newCountryCurrency = countryField.preset;
+
+  useEffect(() => {
+    setCountryCurrency(newCountryCurrency);
+  }, [newCountryCurrency]);
+
+  useEffect(() => {
+    setCurrencyOverride(currentCurrency);
+    setCurrencyReason('');
+  }, [organizationId, currentCurrency]);
 
   useEffect(() => {
     if (!organization) return;
@@ -99,9 +126,34 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
 
   const saveCountry = useMutation({
     mutationFn: async () =>
-      (await adminApi.setOrganizationCountry(organizationId, { country, reason: countryReason.trim() })).data,
+      (
+        await adminApi.setOrganizationCountry(organizationId, {
+          country,
+          ...(showCountryCurrency ? { currency: countryCurrency } : {}),
+          reason: countryReason.trim(),
+        })
+      ).data,
     onSuccess: () => {
+      if (showCountryCurrency) setSavedCurrency(countryCurrency);
+      setCountryReason('');
       toast.success(t('countrySaved', { country: countryName(country, locale) }));
+      refresh();
+    },
+    onError: (error) => toast.error(apiErrorMessage(error, tCommon('error'))),
+  });
+
+  const saveCurrency = useMutation({
+    mutationFn: async () =>
+      (
+        await adminApi.setOrganizationCurrency(organizationId, {
+          currency: currencyOverride,
+          reason: currencyReason.trim(),
+        })
+      ).data,
+    onSuccess: () => {
+      setSavedCurrency(currencyOverride);
+      setCurrencyReason('');
+      toast.success(t('currencySaved', { currency: currencyOverride }));
       refresh();
     },
     onError: (error) => toast.error(apiErrorMessage(error, tCommon('error'))),
@@ -111,6 +163,8 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
 
   const modeError = mode ? operatingModeSwitchError(org, mode, modeReason, state?.options) : 'unchanged';
   const countryError = !country || country === (state?.country ?? organization.country) ? 'unchanged' : reasonError(countryReason);
+  const currencyError =
+    !currencyOverride || currencyOverride === currentCurrency ? 'unchanged' : reasonError(currencyReason);
   const history = query.data?.history ?? [];
   const countryHistory = query.data?.countryHistory ?? [];
   const since = state?.operatingModeSince ?? organization.operatingModeSince;
@@ -218,6 +272,23 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
               <span>{t('newCountry')}</span>
               <CountrySelect value={country} onChange={setCountry} />
             </label>
+            {showCountryCurrency && (
+              <label className="auth-field" style={{ margin: 0 }}>
+                <span>{t('countryCurrency')}</span>
+                <select
+                  className="select"
+                  value={countryCurrency}
+                  disabled={countryField.options.length <= 1}
+                  onChange={(e) => setCountryCurrency(e.target.value)}>
+                  {CURRENCIES.filter((o) => countryField.options.includes(o.value)).map((o) => (
+                    <option key={o.value} value={o.value}>{currencyLabel(o, locale)}</option>
+                  ))}
+                </select>
+                <span style={{ fontSize: 12, color: 'var(--mute)' }}>
+                  {t('countryCurrencyHint', { currency: newCountryCurrency })}
+                </span>
+              </label>
+            )}
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600 }}>
               {t('reason')}
               <textarea
@@ -238,6 +309,44 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
                 onClick={() => saveCountry.mutate()}
               >
                 {saveCountry.isPending ? tCommon('saving') : t('saveCountry')}
+              </button>
+            </div>
+          </section>
+
+          {/* ── Währung (Übersteuerung) ── */}
+          <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <h3 style={{ margin: 0, fontSize: 13, fontWeight: 700 }}>{t('currencyTitle')}</h3>
+            <p style={{ margin: 0, fontSize: 12, color: 'var(--ink-faint)' }}>
+              {t('currencyExplain', { currency: currentCurrency })}
+            </p>
+            <label className="auth-field" style={{ margin: 0 }}>
+              <span>{t('newCurrency')}</span>
+              <select className="select" value={currencyOverride} onChange={(e) => setCurrencyOverride(e.target.value)}>
+                {CURRENCIES.filter((o) => REGISTRY_CURRENCY_CODES.includes(o.value)).map((o) => (
+                  <option key={o.value} value={o.value}>{currencyLabel(o, locale)}</option>
+                ))}
+              </select>
+            </label>
+            <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600 }}>
+              {t('reason')}
+              <textarea
+                className="input"
+                rows={2}
+                maxLength={OPERATING_MODE_REASON_MAX}
+                value={currencyReason}
+                placeholder={t('reasonPlaceholder')}
+                onChange={(e) => setCurrencyReason(e.target.value)}
+                style={{ fontWeight: 400, resize: 'vertical' }}
+              />
+            </label>
+            <div>
+              <button
+                type="button"
+                className="btn btn--secondary"
+                disabled={!!currencyError || saveCurrency.isPending}
+                onClick={() => saveCurrency.mutate()}
+              >
+                {saveCurrency.isPending ? tCommon('saving') : t('saveCurrency')}
               </button>
             </div>
           </section>

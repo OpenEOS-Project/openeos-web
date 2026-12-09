@@ -84,6 +84,8 @@ export interface OrganizationSettings {
     merchantCode: string;
     affiliateKey?: string;
     appId?: string;
+    /** Währung des SumUp-Kontos, von der API beim Verbindungstest abgelegt. */
+    merchantCurrency?: string;
   };
   orderFlow?: {
     receiptPrinting?: {
@@ -177,6 +179,8 @@ export interface Organization {
    * ist nur eine Kopie. Bei Bestandsorganisationen evtl. noch leer.
    */
   country?: string | null;
+  /** Aufgelöster Währungsdeskriptor; fehlt bei älterer API (dann EUR). */
+  currency?: import('@/lib/money/types').CurrencyDefinition;
   /** Betriebsart (siehe src/lib/operating-mode.ts). */
   operatingMode?: import('@/lib/operating-mode').OperatingMode;
   /** Bestand: läuft als „Alle Funktionen“ ohne TSE, bis eine Betriebsart gewählt ist. */

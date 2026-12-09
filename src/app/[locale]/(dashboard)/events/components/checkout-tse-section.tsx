@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { Icon } from '@openeos/ui';
 
 import type { EventTseTerms } from '@/types/billing';
@@ -65,7 +65,7 @@ export function CheckoutTseSection({
   }
   if (!tse.offer) return null;
 
-  const surcharge = tse.surcharge > 0 ? formatCurrency(tse.surcharge, locale) : null;
+  const surcharge = tse.surcharge > 0 ? formatPlatformMoney(tse.surcharge, locale) : null;
   const muted = {
     fontSize: 12,
     color: 'color-mix(in oklab, var(--ink) 55%, transparent)',

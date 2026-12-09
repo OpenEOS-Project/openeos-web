@@ -3,7 +3,6 @@
  * Wechsel mit Cloud-TSE und Hinweis auf die Umsatzgrenzen
  * (Steuerberater 2026-11-10, Fragen 9/10).
  */
-import { countryTaxRates } from '@/lib/tax-rates';
 import { ApiException } from '@/types/api';
 import type { Organization } from '@/types/organization';
 import type { SmallBusinessStatus } from '@/types/report';
@@ -40,24 +39,6 @@ export function smallBusinessLimitsApply(country: string | null | undefined): bo
   return (country || 'DE').toUpperCase() === 'DE';
 }
 
-/**
- * Die Sätze, mit denen eine umsatzsteuerpflichtige Organisation dieses
- * Landes bucht (ohne 0 %), aufsteigend und als Liste formatiert, z. B.
- * „7 % oder 19 %“. `null` für ein Land ohne geprüfte Sätze — dann bleibt
- * der Text neutral.
- */
-export function vatRatesText(country: string | null | undefined, locale: string): string | null {
-  const rates = (countryTaxRates(country || 'DE') ?? [])
-    .map((option) => option.rate)
-    .filter((rate) => rate > 0)
-    .sort((a, b) => a - b);
-  if (rates.length === 0) return null;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  return new Intl.ListFormat(locale, { style: 'long', type: 'disjunction' }).format(
-    rates.map((rate) => `${number.format(rate)} %`),
-  );
-}
-
 export interface SmallBusinessNotice {
   kind: 'approaching' | 'exceeded';
   /** Welche Grenze: 100.000 € im laufenden oder 25.000 € im Vorjahr. */
@@ -88,5 +69,43 @@ export function smallBusinessNotice(status: SmallBusinessStatus | null | undefin
     revenue,
     limit,
     percent: limit > 0 ? Math.floor((revenue / limit) * 100) : 0,
+  };
+}
+
+export interface VatDialogTextKeys {
+  title: string;
+  effect: string;
+  confirm: string;
+  /** `null`: kein Hinweis auf Grenzen (Länder ohne geprüften Text). */
+  limits: string | null;
+}
+
+/**
+ * Textschlüssel (unter `settings.organizationGeneral.vatStatus`) des
+ * Steuerstatus-Dialogs je Land:
+ * - Deutschland und Bestand ohne Land: 7 % bzw. 19 %, Grenzen nach § 19 UStG.
+ * - Schweiz: 8.1 % bzw. 2.6 % MWST, ohne die deutschen Grenzen.
+ * - Andere Länder: neutral, ohne Sätze und ohne Grenzen. Die Sätze des
+ *   Landes liefert die API nur für umsatzsteuerpflichtige Organisationen
+ *   (`GET …/tax-rates`), der Wechsel dorthin startet aber als Kleinunternehmer.
+ */
+export function vatDialogTextKeys(
+  direction: 'toLiable' | 'toExempt',
+  country: string | null | undefined,
+): VatDialogTextKeys {
+  if ((country ?? '').trim().toUpperCase() === 'CH') {
+    return {
+      title: `${direction}Ch.title`,
+      effect: `${direction}Ch.effect`,
+      confirm: `${direction}.confirm`,
+      limits: 'limitsCh',
+    };
+  }
+  const germany = smallBusinessLimitsApply((country ?? '').trim());
+  return {
+    title: `${direction}.title`,
+    effect: direction === 'toLiable' && !germany ? 'toLiable.effectNeutral' : `${direction}.effect`,
+    confirm: `${direction}.confirm`,
+    limits: germany ? 'limits' : null,
   };
 }

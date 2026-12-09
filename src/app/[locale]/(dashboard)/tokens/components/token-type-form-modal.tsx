@@ -13,18 +13,24 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useCategories } from '@/hooks/use-categories';
 import { useEvents } from '@/hooks/use-events';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useTaxRates } from '@/hooks/use-tax-rates';
 import { useProducts } from '@/hooks/use-products';
 import { useCreateTokenType, useUpdateTokenType } from '@/hooks/use-token-types';
 import {
   DEFAULT_TOKEN_COLOR,
   TOKEN_NAME_MAX,
+  TOKEN_VALUE_MAX,
+  TOKEN_VALUE_MIN,
   formatRate,
   hasRestriction,
   lockedTokenFields,
   normalizeTokenApiError,
   restrictedProducts,
   singlePurposeRates,
+  tokenFormErrorKey,
+  tokenKindTextKeys,
   tokenTypeFormDefaults,
   tokenTypePayload,
   validateTokenTypeForm,
@@ -69,6 +75,7 @@ function TokenTypeForm({
 }) {
   const t = useTranslations('tokens');
   const tForm = useTranslations('tokens.form');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
@@ -87,7 +94,10 @@ function TokenTypeForm({
   const { data: organization } = useOrganization(organizationId);
   const vatExempt = organization?.settings?.vatExempt;
   const country = organization?.country;
-  const rates = useMemo(() => singlePurposeRates(country, vatExempt), [country, vatExempt]);
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(organizationId);
+  const taxRatesUnavailable = !apiTaxRates;
+  const rates = useMemo(() => singlePurposeRates(apiTaxRates ?? []), [apiTaxRates]);
+  const kindKeys = tokenKindTextKeys(country);
   // Einzweck nur, wo es Sätze gibt (nicht als Kleinunternehmer) — ein
   // bestehender Einzweck-Typ bleibt sichtbar, damit nichts verschwindet.
   const showSinglePurpose = rates.length > 0 || values.kind === 'single_purpose';
@@ -117,11 +127,15 @@ function TokenTypeForm({
 
   const issueText = (issue: TokenFormIssue) =>
     issue.error === 'mixedRates'
-      ? tForm('errors.mixedRates', {
+      ? tForm(tokenFormErrorKey(country, 'mixedRates'), {
           rate: formatRate(issue.rate ?? 0, locale),
           rates: (issue.rates ?? []).map((r) => formatRate(r, locale)).join(', '),
         })
-      : tForm(`errors.${issue.error}`, { max: TOKEN_NAME_MAX });
+      : tForm(tokenFormErrorKey(country, issue.error), {
+          max: TOKEN_NAME_MAX,
+          minValue: formatCurrency(TOKEN_VALUE_MIN),
+          maxValue: formatCurrency(TOKEN_VALUE_MAX),
+        });
 
   const fieldError = (field: TokenFormField) => {
     // Gemischte Sätze zeigt die Auswahl sofort, alles andere nach dem ersten Speichern.
@@ -202,6 +216,11 @@ function TokenTypeForm({
 
         <form onSubmit={(e) => void onSubmit(e)} noValidate>
           <div className="modal__body token-form">
+            {taxRatesError && (
+              <Banner tone="danger" icon={<Icon name="alert" />}>
+                {tCommon('taxRatesError')}
+              </Banner>
+            )}
             {apiError && (
               <Banner tone="danger" icon={<Icon name="alert" />}>
                 <span data-testid="token-type-form-error">{apiError}</span>
@@ -232,7 +251,7 @@ function TokenTypeForm({
 
               <label className="auth-field">
                 <span>
-                  {tForm('value')} <span className="auth-field__req">*</span>
+                  {tForm('value', { currency: currency.symbol })} <span className="auth-field__req">*</span>
                 </span>
                 {locked.value ? (
                   <input type="text" value={formatCurrency(values.value)} disabled readOnly />
@@ -268,10 +287,10 @@ function TokenTypeForm({
                 />
                 <span className="mode-card__body">
                   <span className="mode-card__head">
-                    <b className="mode-card__name">{tForm('kindMulti.name')}</b>
+                    <b className="mode-card__name">{tForm(kindKeys.multi.name)}</b>
                     <span className="mode-card__badge is-current">{tForm('kindMulti.badge')}</span>
                   </span>
-                  <span className="mode-card__text">{tForm('kindMulti.text')}</span>
+                  <span className="mode-card__text">{tForm(kindKeys.multi.text)}</span>
                 </span>
               </label>
               {showSinglePurpose && (
@@ -287,14 +306,14 @@ function TokenTypeForm({
                   />
                   <span className="mode-card__body">
                     <span className="mode-card__head">
-                      <b className="mode-card__name">{tForm('kindSingle.name')}</b>
+                      <b className="mode-card__name">{tForm(kindKeys.single.name)}</b>
                     </span>
-                    <span className="mode-card__text">{tForm('kindSingle.text')}</span>
+                    <span className="mode-card__text">{tForm(kindKeys.single.text)}</span>
                   </span>
                 </label>
               )}
             </fieldset>
-            {!showSinglePurpose && <p className="token-form__hint">{tForm('smallBusinessHint')}</p>}
+            {!showSinglePurpose && <p className="token-form__hint">{tForm(kindKeys.smallBusinessHint)}</p>}
             {fieldError('kind')}
 
             {values.kind === 'single_purpose' && (
@@ -456,7 +475,7 @@ function TokenTypeForm({
             <button type="button" className="btn btn--ghost" onClick={onClose} disabled={pending}>
               {tCommon('cancel')}
             </button>
-            <button type="submit" className="btn btn--primary" disabled={pending} data-testid="token-type-submit">
+            <button type="submit" className="btn btn--primary" disabled={pending || taxRatesUnavailable} data-testid="token-type-submit">
               {pending ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
             </button>
           </div>

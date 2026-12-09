@@ -35,7 +35,8 @@ export interface ApiErrorDetail {
   message: string;
 }
 
-export type ApiErrorParams = Record<string, string | number | boolean>;
+/** Listen (z. B. `allowed` bei CURRENCY_NOT_ALLOWED) und `null` (Land fehlt) kommen vor. */
+export type ApiErrorParams = Record<string, string | number | boolean | string[] | null>;
 
 // Error codes from API documentation
 export type ApiErrorCode =

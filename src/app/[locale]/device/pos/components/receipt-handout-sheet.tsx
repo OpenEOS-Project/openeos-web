@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { deviceApi } from '@/lib/api-client';
 
 import { PosSheet } from './pos-sheet';
@@ -28,7 +28,7 @@ interface ReceiptHandoutSheetProps {
 export function ReceiptHandoutSheet({ orderId, orderNumber, canPrint, onClose, extra }: ReceiptHandoutSheetProps) {
   const t = useTranslations('pos.receiptHandout');
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [printing, setPrinting] = useState(false);
   const [view, setView] = useState<HandoutView>('qr');
 

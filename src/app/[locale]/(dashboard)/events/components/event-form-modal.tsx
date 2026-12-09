@@ -14,7 +14,8 @@ import { toast } from '@/components/shared/toast';
 import { eventsByStart } from '@/lib/event-copy';
 import { useEventPricePreview } from '@/hooks/use-event-price-preview';
 import { useDeployment } from '@/components/providers/setup-provider';
-import { useLocaleFormat, useIntlLocale } from '@/hooks/use-locale-format';
+import { useIntlLocale } from '@/hooks/use-locale-format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { shopUrlForEvent } from '@/lib/shop-url';
 import { LegalInfoWarning } from '@/components/shared/legal-info-warning';
 import { getShopUrl } from '@/lib/runtime-config';
@@ -39,6 +40,7 @@ import { formatDayStartHour, normalizeDayStartHour, presaleFor } from '@/lib/bus
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { useTableAreas } from '@/hooks/use-tables';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { resolveOrderingMode } from '@/utils/ordering-mode';
 import { Link } from '@/i18n/routing';
 import type { TableMode } from '@/types/table';
@@ -137,6 +139,7 @@ const EMPTY_FORM: EventFormData = {
 
 export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = null }: EventFormModalProps) {
   const t = useTranslations('events');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const tTables = useTranslations('events.form.tables');
@@ -144,7 +147,6 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const validationSchema = useMemo(() => createEventSchema(tValidation, tTables), [tValidation, tTables]);
   const tErrors = useTranslations('errors');
   const locale = useIntlLocale();
-  const { formatCurrency } = useLocaleFormat();
   const dayFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
     [locale],
@@ -591,19 +593,19 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
               {deployment.billingEnabled && preis && days > 0 && (
                 <div className="event-price-hint">
                   <strong className="event-price-hint__sum">
-                    {t('form.priceSum', { price: formatCurrency(preis.finalPrice) })}
+                    {t('form.priceSum', { price: formatPlatformMoney(preis.finalPrice, locale) })}
                   </strong>
                   <span className="event-price-hint__calc">
                     {preis.discountPercent > 0
                       ? t('form.priceCalcDiscounted', {
                           days: preis.days,
-                          perDay: formatCurrency(preis.pricePerDay),
-                          gross: formatCurrency(preis.price),
+                          perDay: formatPlatformMoney(preis.pricePerDay, locale),
+                          gross: formatPlatformMoney(preis.price, locale),
                           percent: preis.discountPercent,
                         })
                       : t('form.priceCalc', {
                           days: preis.days,
-                          perDay: formatCurrency(preis.pricePerDay),
+                          perDay: formatPlatformMoney(preis.pricePerDay, locale),
                         })}
                   </span>
                   {/* Nur hier, wo es um den Preis geht: die Tage oben zaehlen
@@ -618,7 +620,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                   {preis.tse?.offer && preis.tse.surcharge > 0 && (
                     <span className="event-price-hint__calc" data-testid="event-price-tse">
                       {t(preis.tse.offer === 'included' ? 'form.priceTse' : 'form.priceTseOptional', {
-                        amount: formatCurrency(preis.tse.surcharge),
+                        amount: formatPlatformMoney(preis.tse.surcharge, locale),
                       })}
                     </span>
                   )}
@@ -998,7 +1000,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                                 style={{ flex: 1, fontFamily: 'var(--oe-f-mono)' }}
                               />
                               <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
-                                {t('form.shop.serviceFeeUnit')}
+                                {t('form.shop.serviceFeeUnit', { currency: currency.code })}
                               </span>
                             </div>
                           )}

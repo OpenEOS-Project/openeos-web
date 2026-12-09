@@ -477,6 +477,12 @@ export const organizationsApi = {
   delete: (id: string) =>
     apiClient.delete(`/organizations/${id}`),
 
+  /** Umsatzsteuersätze, die die Organisation heute wählen darf. */
+  getTaxRates: (id: string) =>
+    apiClient.get<ApiResponse<import('@/lib/money/types').TaxRateOption[]>>(
+      `/organizations/${id}/tax-rates`,
+    ),
+
   /**
    * Steuerstatus wechseln (Admins): erst Kassenabschluss, dann
    * Kleinunternehmer ↔ umsatzsteuerpflichtig. Mit TSE-Vorgängen der einzige
@@ -1291,6 +1297,13 @@ export const ordersApi = {
   delete: (organizationId: string, orderId: string) =>
     apiClient.delete(`/organizations/${organizationId}/orders/${orderId}`),
 
+  /** Prüfhinweis erledigen („Geprüft“); Recht „Bestellungen“ oder Admin. */
+  resolveReview: (organizationId: string, orderId: string, note?: string) =>
+    apiClient.post<ApiResponse<import('@/types/order').Order>>(
+      `/organizations/${organizationId}/orders/${orderId}/review/resolve`,
+      note ? { note } : {}
+    ),
+
   // Order Items
   addItem: (organizationId: string, orderId: string, data: import('@/types/order').AddOrderItemData) =>
     apiClient.post<ApiResponse<import('@/types/order').Order>>(`/organizations/${organizationId}/orders/${orderId}/items`, data),
@@ -1485,9 +1498,16 @@ export const adminApi = {
     ),
 
   /** Land einer Organisation ändern (Support, Grund ist Pflicht). */
-  setOrganizationCountry: (id: string, data: { country: string; reason: string }) =>
+  setOrganizationCountry: (id: string, data: { country: string; currency?: string; reason: string }) =>
     apiClient.patch<ApiResponse<import('@/types/organization').OperatingModeState>>(
       `/admin/organizations/${id}/country`,
+      data,
+    ),
+
+  /** Währung einer Organisation übersteuern (Support, Grund ist Pflicht). */
+  setOrganizationCurrency: (id: string, data: { currency: string; reason: string }) =>
+    apiClient.patch<ApiResponse<import('@/types/organization').Organization>>(
+      `/admin/organizations/${id}/currency`,
       data,
     ),
 
@@ -1518,6 +1538,17 @@ export const adminApi = {
 
   /** Überfällige Abmeldungen und Ergebnisse der Gesundheitsprüfung (roter Hinweis). */
   tseAlerts: () => apiClient.get<ApiResponse<import('@/types/tse').AdminTseAlerts>>('/admin/tse/alerts'),
+
+  /** Alle Steuersätze (Super-Admin). Sätze werden nie bearbeitet oder gelöscht. */
+  listTaxRates: () => apiClient.get<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate[]>>('/admin/tax-rates'),
+
+  /** Nachfolger anlegen; der offene Satz desselben Landes und derselben Art endet zum validFrom. */
+  createTaxRate: (data: import('@/lib/admin-tax-rates').CreateTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>('/admin/tax-rates', data),
+
+  /** Beendet einen offenen Satz zum Kalendertag validTo (ausschließlich). */
+  closeTaxRate: (id: string, data: import('@/lib/admin-tax-rates').CloseTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>(`/admin/tax-rates/${id}/close`, data),
 
   listPrinters: (params?: { organizationId?: string }) =>
     apiClient.get<ApiResponse<import('@/types/printer').AdminPrinterOverviewEntry[]>>(
@@ -1864,6 +1895,8 @@ export const deviceApi = {
         name: string;
         settings: import('@/types/organization').OrganizationSettings;
         country?: string | null;
+        currency?: import('@/lib/money/types').CurrencyDefinition;
+        taxRates?: import('@/lib/money/types').TaxRateOption[];
         operatingMode?: import('@/lib/operating-mode').OperatingMode;
         operatingModeLegacy?: boolean;
         operatingModeSince?: string | null;
@@ -2025,11 +2058,19 @@ export const deviceApi = {
       { useDeviceAuth: true }
     ),
 
-  // SumUp card reader checkout
-  initiateCheckout: (amount: number, currency: string = 'EUR') =>
+  // Zahlbetrag offener Bestellungen abfragen (bucht nichts); die Kasse kassiert genau `due`
+  quoteOrders: (data: import('@/types/table').BatchQuoteData) =>
+    apiClient.post<ApiResponse<import('@/types/table').BatchQuoteResponse>>(
+      '/device-api/orders/quote',
+      data,
+      { useDeviceAuth: true }
+    ),
+
+  // SumUp card reader checkout (die Währung bestimmt die API serverseitig)
+  initiateCheckout: (amount: number) =>
     apiClient.post<ApiResponse<unknown>>(
       '/device-api/sumup/checkout',
-      { amount, currency },
+      { amount },
       { useDeviceAuth: true }
     ),
 

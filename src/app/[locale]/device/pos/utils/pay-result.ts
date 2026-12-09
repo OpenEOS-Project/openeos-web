@@ -1,5 +1,6 @@
 import type { PaymentMethod } from '@/types/payment';
 import type { PaymentsBatchData } from '@/types/table';
+import { uuidV4 } from '@/utils/uuid';
 import type { PayResult } from '../components/pay-sheet';
 
 /**
@@ -24,19 +25,39 @@ export function paymentMethodOf(result: Pick<PayResult, 'method'>): PaymentMetho
 }
 
 /**
+ * Kennung einer Belastung (`requestId` der Sammelzahlung): eine neue je
+ * Kassierung; nur die Wiederholung derselben Belastung sendet dieselbe.
+ * `uuidV4` statt `crypto.randomUUID`: Kassen im LAN laufen auch über http.
+ */
+export function newChargeRequestId(): string {
+  return uuidV4();
+}
+
+/**
  * Felder einer Sammelzahlung aus dem Ergebnis des Kassieren-Blatts:
- * Zahlart des Geldes, erhaltenes Bargeld, Trinkgeld, SumUp-Transaktion und
- * die Wertmarken. Nur mit Marken bezahlt → Zahlart `tokens`.
+ * Zahlart des Geldes, erhaltenes Bargeld, Trinkgeld, SumUp-Transaktion,
+ * die Wertmarken sowie `requestId` und `expectedTotal` (beide stehen am
+ * Ergebnis, damit „Erneut speichern“ sie unverändert wiederholt). Nur mit
+ * Marken bezahlt → Zahlart `tokens`.
  */
 export function batchPaymentFields(
   result: PayResult,
 ): Pick<
   PaymentsBatchData,
-  'paymentMethod' | 'amountReceived' | 'tipAmount' | 'providerTransactionId' | 'tokens' | 'tokenExcessAsTip'
+  | 'paymentMethod'
+  | 'amountReceived'
+  | 'tipAmount'
+  | 'providerTransactionId'
+  | 'tokens'
+  | 'tokenExcessAsTip'
+  | 'requestId'
+  | 'expectedTotal'
 > {
   const method = paymentMethodOf(result);
   return {
     paymentMethod: method,
+    ...(result.requestId ? { requestId: result.requestId } : {}),
+    ...(result.expectedTotal !== undefined ? { expectedTotal: result.expectedTotal } : {}),
     ...(method === 'cash' && result.amountReceived !== undefined ? { amountReceived: result.amountReceived } : {}),
     ...(result.tip > 0 ? { tipAmount: result.tip } : {}),
     ...(result.method === 'sumup' && result.transactionId ? { providerTransactionId: result.transactionId } : {}),

@@ -15,6 +15,9 @@ import { AdminTable, CellMain, ListAction, ListHead } from '@/components/shared/
 import { useIntegrationErrorMessage } from '@/hooks/use-integrations';
 import { useActiveEvent } from '@/hooks/use-events';
 import { useEventPhase } from '@/lib/event-phase';
+import { useRefreshCurrentOrganization } from '@/components/shared/operating-mode-notices';
+import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { nextActionAfterSave, testOutcomeOf, type SumUpTestOutcome } from '@/utils/sumup-setup';
 
 export function SumUpIntegration() {
   const t = useTranslations('settings.organizationSumup');
@@ -25,6 +28,11 @@ export function SumUpIntegration() {
   // INTEGRATION_DISABLED — das soll als verständlicher Hinweis ankommen und
   // nicht als allgemeines "fehlgeschlagen".
   const integrationError = useIntegrationErrorMessage();
+  const apiErrorMessage = useApiErrorMessage();
+  const refreshOrganization = useRefreshCurrentOrganization();
+  // Währungskonflikt aus dem Verbindungstest: steht als Hinweis bei den
+  // Zugangsdaten, die Zugangsdaten bleiben gespeichert.
+  const [currencyMismatch, setCurrencyMismatch] = useState<{ error: unknown; outcome: SumUpTestOutcome } | null>(null);
 
   const organizationId = currentOrganization?.organizationId;
   const { data: activeEvent } = useActiveEvent(organizationId ?? '');
@@ -88,6 +96,10 @@ export function SumUpIntegration() {
       toast.success(t('credentials.success'));
       queryClient.invalidateQueries({ queryKey: ['organizations'] });
       queryClient.invalidateQueries({ queryKey: ['sumup-readers', organizationId] });
+      // Gleich prüfen, ob das SumUp-Konto zur Organisation passt.
+      if (nextActionAfterSave(data.settings?.sumup) === 'test') {
+        testConnection.mutate({ auto: true });
+      }
     },
     onError: () => {
       toast.error(t('credentials.saveFailed'));
@@ -95,16 +107,27 @@ export function SumUpIntegration() {
   });
 
   // Test connection
-  const testConnection = useMutation({
+  const testConnection = useMutation<unknown, unknown, { auto?: boolean }>({
     mutationFn: async () => {
       if (!organizationId) throw new Error('No organization');
+      setCurrencyMismatch(null);
       return sumupApi.testConnection(organizationId);
     },
-    onSuccess: () => {
-      toast.success(t('credentials.success'));
+    onSuccess: (_result, options) => {
+      // Nach dem Speichern steht schon die Speichern-Meldung.
+      if (!options?.auto) toast.success(t('credentials.success'));
     },
     onError: (error) => {
-      toast.error(integrationError(error, t('credentials.testFailed')));
+      const outcome = testOutcomeOf(error);
+      if (outcome.kind === 'currency-mismatch') {
+        setCurrencyMismatch({ error, outcome });
+      } else {
+        toast.error(integrationError(error, t('credentials.testFailed')));
+      }
+    },
+    // Der Test legt die Kontowährung an der Organisation ab (Checkliste).
+    onSettled: () => {
+      void refreshOrganization().catch(() => undefined);
     },
   });
 
@@ -227,6 +250,14 @@ export function SumUpIntegration() {
           <p style={{ fontSize: 13, color: 'color-mix(in oklab, var(--ink) 50%, transparent)' }}>{t('credentials.description')}</p>
         </div>
 
+        {currencyMismatch && (
+          <div style={{ marginBottom: 16 }}>
+            <Banner tone="warn" icon={<Icon name="info" />} title={t('credentials.currencyMismatchTitle')}>
+              <span role="alert">{apiErrorMessage(currencyMismatch.error)}</span>
+            </Banner>
+          </div>
+        )}
+
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <div className="auth-field">
             <label className="auth-field__label" htmlFor="sumupApiKey">{t('credentials.apiKey')}</label>
@@ -284,7 +315,7 @@ export function SumUpIntegration() {
             <button
               type="button"
               className="btn btn--ghost"
-              onClick={() => testConnection.mutate()}
+              onClick={() => testConnection.mutate({})}
               disabled={!isConfigured || testConnection.isPending}
             >
               {testConnection.isPending ? (

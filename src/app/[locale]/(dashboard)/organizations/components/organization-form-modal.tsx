@@ -10,7 +10,7 @@ import { useAdminUpdateOrganization, useCreateOrganization } from '@/hooks/use-o
 import { useDeployment } from '@/components/providers/setup-provider';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import type { Organization } from '@/types';
-import { CURRENCIES, LOCALES, TIMEZONES, currencyLabel } from '@/config/org-options';
+import { CURRENCIES, LOCALES, TIMEZONES, allowedCurrencies, currencyLabel, defaultCurrency } from '@/config/org-options';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { CountrySelect } from '@/components/shared/country-select';
 
@@ -74,6 +74,7 @@ export function OrganizationFormModal({ isOpen, organization, onClose }: Organiz
     reset,
     control,
     watch,
+    setValue,
     formState: { errors, isSubmitting, dirtyFields },
   } = useForm<OrganizationFormData>({
     resolver: zodResolver(createOrganizationSchema(t)),
@@ -90,6 +91,22 @@ export function OrganizationFormModal({ isOpen, organization, onClose }: Organiz
     },
   });
   const billingMode = watch('billingMode');
+  const country = watch('country');
+  const currency = watch('settings.currency');
+
+  // Die Währung folgt dem Land: nur zulässige Werte zur Auswahl. Beim Bearbeiten
+  // bleibt die bisherige Währung sichtbar, falls sie nicht (mehr) zulässig ist,
+  // damit sie nicht unbemerkt umgestellt wird.
+  const allowed = allowedCurrencies(country);
+  const currencyOptions = CURRENCIES.filter(
+    (o) => allowed.includes(o.value) || (isEditing && o.value === organization?.settings?.currency),
+  );
+
+  useEffect(() => {
+    if (isEditing) return;
+    // Anlegen: Währung nur anzeigen, sie ist die des Landes.
+    setValue('settings.currency', defaultCurrency(country));
+  }, [country, isEditing, setValue]);
 
   useEffect(() => {
     if (organization) {
@@ -208,11 +225,22 @@ export function OrganizationFormModal({ isOpen, organization, onClose }: Organiz
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
               <label className="auth-field">
                 <span>{t('form.currency')}</span>
-                <select className="select" {...register('settings.currency')}>
-                  {CURRENCIES.map((o) => (
-                    <option key={o.value} value={o.value}>{currencyLabel(o, uiLocale)}</option>
-                  ))}
-                </select>
+                <Controller
+                  control={control}
+                  name="settings.currency"
+                  render={({ field }) => (
+                    <select
+                      className="select"
+                      value={field.value}
+                      onChange={field.onChange}
+                      disabled={!isEditing || currencyOptions.length <= 1}
+                    >
+                      {(isEditing ? currencyOptions : CURRENCIES.filter((o) => o.value === currency)).map((o) => (
+                        <option key={o.value} value={o.value}>{currencyLabel(o, uiLocale)}</option>
+                      ))}
+                    </select>
+                  )}
+                />
               </label>
 
               <label className="auth-field">

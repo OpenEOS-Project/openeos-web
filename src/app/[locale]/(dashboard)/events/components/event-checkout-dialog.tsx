@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 
 import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
 import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
-import { formatCurrency } from '@/utils/format';
 import { missingForCheckout, parseMissingParam } from '@/utils/purchase-master-data';
 
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
@@ -18,6 +17,7 @@ import { usePurchaseTermsAcceptance } from '@/hooks/use-legal';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 
 import { billingApi } from '@/lib/api-client';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { DEFAULT_BUSINESS_DAY_START_HOUR } from '@/lib/event-schedule';
 
 import { ApiException } from '@/types/api';
@@ -345,11 +345,11 @@ export function EventCheckoutDialog({
                         color: 'color-mix(in oklab, var(--ink) 45%, transparent)',
                       }}
                     >
-                      {formatCurrency(billing.price, locale)}
+                      {formatPlatformMoney(billing.price, locale)}
                     </span>
                   )}
                   <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>
-                    {formatCurrency(billing.finalPrice, locale)}
+                    {formatPlatformMoney(billing.finalPrice, locale)}
                   </span>
                   {billing.discountPercent > 0 && (
                     <span className="badge badge--success">
@@ -370,7 +370,7 @@ export function EventCheckoutDialog({
                   >
                     {t('breakdown', {
                       days: billing.days,
-                      pricePerDay: formatCurrency(billing.pricePerDay, locale),
+                      pricePerDay: formatPlatformMoney(billing.pricePerDay, locale),
                     })}
                   </div>
                 )}
@@ -391,8 +391,8 @@ export function EventCheckoutDialog({
                     data-testid="checkout-tse-total"
                   >
                     {t('tse.total', {
-                      surcharge: formatCurrency(tseSurcharge, locale),
-                      total: formatCurrency(total, locale),
+                      surcharge: formatPlatformMoney(tseSurcharge, locale),
+                      total: formatPlatformMoney(total, locale),
                     })}
                   </div>
                 )}

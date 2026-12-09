@@ -1,5 +1,6 @@
 {
   "common": {
+    "taxRatesError": "The tax rates could not be loaded. Saving is disabled until they are available.",
     "loading": "Loading...",
     "error": "An error occurred",
     "retry": "Try again",
@@ -589,6 +590,7 @@
     "support": "Support",
     "adminEvents": "Events & billing",
     "adminTse": "Cloud-TSE",
+    "adminTaxRates": "Tax rates",
     "adminRetention": "Deletion log",
     "adminSupport": "Support requests",
     "adminReports": "Content reports",
@@ -790,12 +792,14 @@
       "vatExempt": {
         "label": "No VAT",
         "hint": "For associations and small businesses. When on, products carry 0% and no rate can be chosen.",
+        "labelCh": "No VAT",
+        "hintCh": "For organizations exempt from VAT. When on, products carry 0 % and there is no choice.",
         "hintNeutral": "For organizations that don't charge VAT (e.g. small business exemption). When on, products carry 0% and no rate can be chosen."
       },
       "vatStatus": {
         "toLiable": {
           "title": "Liable for VAT from now on?",
-          "effect": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with {rates} – check the VAT rates of your products afterwards.",
+          "effect": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with 7 % or 19 % – check the VAT rates of your products afterwards.",
           "effectNeutral": "All bookings up to now stay tax-free (small business, key 6). From now on OpenEOS books with the VAT rates of your products – check them afterwards.",
           "confirm": "Create closing and switch"
         },
@@ -805,6 +809,15 @@
           "confirm": "Create closing and switch"
         },
         "closingFirst": "Your till has a Cloud TSE. OpenEOS therefore first creates a cash register closing so that all previous transactions are closed with the old tax status.",
+        "toLiableCh": {
+          "title": "Liable for VAT from now on?",
+          "effect": "All bookings up to now stay without VAT. From now on OpenEOS books with 8.1 % or 2.6 % VAT – check the VAT rates of your products afterwards."
+        },
+        "toExemptCh": {
+          "title": "Exempt from VAT again?",
+          "effect": "All bookings up to now stay booked with 8.1 % or 2.6 % VAT. From now on OpenEOS books without VAT and no longer shows it on the receipt."
+        },
+        "limitsCh": "Whether you are liable for VAT is something to clarify with your fiduciary or the Federal Tax Administration (FTA). The rates are 8.1 % (standard) and 2.6 % (reduced).",
         "limits": "Check the limits with your tax advisor: €25,000 revenue in the previous year and €100,000 in the current year. Already the revenue with which you exceed €100,000 is taxable.",
         "logged": "The change is logged with its time.",
         "changed": "Tax status changed.",
@@ -885,6 +898,7 @@
         "appIdPlaceholder": "SumUp App ID",
         "testConnection": "Test Connection",
         "testFailed": "Connection test failed. Please check your credentials.",
+        "currencyMismatchTitle": "SumUp currency does not match",
         "saveFailed": "Save failed",
         "success": "Connection successful"
       },
@@ -1456,6 +1470,9 @@
       "vatId": "VAT ID",
       "vatIdPlaceholder": "e.g. DE123456789",
       "vatIdInvalid": "Please enter a valid VAT ID: two letters followed by digits, e.g. DE123456789.",
+      "vatIdCh": "VAT number (MWST)",
+      "vatIdPlaceholderCh": "e.g. CHE-123.456.789 MWST",
+      "vatIdInvalidCh": "Please enter a valid Swiss VAT number, e.g. CHE-123.456.789 MWST (TVA or IVA also work, VAT does not).",
       "eitherHint": "One of the two numbers is enough. Most clubs only have a tax number.",
       "save": "Save changes",
       "saving": "Saving …",
@@ -1897,6 +1914,56 @@
         "testPrintFailed": "Test print failed: {message}"
       }
     },
+    "taxRates": {
+      "metaTitle": "Tax rates",
+      "title": "Tax rates",
+      "description": "VAT rates per country. Rates are never edited or deleted because receipts refer to them: create a successor or close a rate.",
+      "createSuccessor": "Create successor",
+      "newRate": "New rate",
+      "close": "Close",
+      "closeTitle": "Close tax rate",
+      "closeText": "The rate {country} · {label} ({rate} %) ends on the chosen day (that day is no longer covered).",
+      "closeConfirm": "Close rate",
+      "successorHint": "The open rate of the same country and type ends when the new rate starts.",
+      "empty": { "title": "No tax rates", "description": "No tax rates have been created yet." },
+      "fields": {
+        "replaces": "Replaces",
+        "country": "Country",
+        "countryPlaceholder": "Choose a country",
+        "rate": "Rate in %",
+        "labelKey": "Type",
+        "validFrom": "Valid from",
+        "validTo": "Valid until (exclusive)"
+      },
+      "columns": { "label": "Type", "rate": "Rate", "validFrom": "Valid from", "validTo": "Valid until", "status": "Status", "actions": "Actions" },
+      "labels": {
+        "standard": "Standard rate",
+        "reduced": "Reduced",
+        "special": "Special rate",
+        "zero": "Exempt (0 %)",
+        "zeroNotTaxable": "Not taxable (0 %)",
+        "exempt": "Exempt from tax"
+      },
+      "status": { "upcoming": "Upcoming", "open": "Valid", "closed": "Closed" },
+      "replaces": {
+        "choose": "Choose a rate",
+        "option": "{rate} % ({from} to {to})",
+        "none": "Additional rate (replaces nothing)"
+      },
+      "openEnded": "open-ended",
+      "errors": {
+        "country": "Please choose a country.",
+        "rate": "The rate must be between 0 and 100 with at most 2 decimals.",
+        "labelKey": "Please choose a type.",
+        "validFrom": "Please enter a start date.",
+        "replaces": "Please state which rate the new one replaces, or that it is additional.",
+        "validFromPast": "The start date must not be in the past.",
+        "validTo": "Please enter an end date.",
+        "validToBeforeFrom": "The end date must be after the rate starts.",
+        "validToPast": "The end date must not be in the past.",
+        "alreadyClosed": "The rate is already closed."
+      }
+    },
     "tse": {
       "metaTitle": "Cloud-TSE",
       "title": "Cloud-TSE",
@@ -2127,7 +2194,7 @@
         "endsNextDay": "Ends the next day",
         "openingHoursHint": "An end time before the start time means the shop stays open past midnight. Days without a checkmark stay closed. In test mode the shop is reachable regardless of the opening hours. Before sales start the shop only takes orders with pre-sale, after the event ends not at all.",
         "serviceFee": "Service fee",
-        "serviceFeeUnit": "EUR per order",
+        "serviceFeeUnit": "{currency} per order",
         "serviceFeeHint": "Added as a flat amount per order to the total in the online shop. Leave empty for no fee.",
         "weekly": {
           "title": "Opening hours per weekday",
@@ -2609,7 +2676,7 @@
       "typeIngredients": "Ingredients list",
       "required": "Required",
       "optionName": "Name",
-      "optionPrice": "Price (€)",
+      "optionPrice": "Price ({currency})",
       "defaultOption": "Default",
       "includedOption": "Included",
       "addOption": "Add option",
@@ -2635,7 +2702,9 @@
         "reduced": "{rate, number}% (reduced)",
         "zero": "0% (tax-exempt, small business)",
         "exemptHint": "This organization does not charge VAT. Change it in the organization settings.",
-        "zeroNotTaxable": "0% (not taxable)"
+        "zeroNotTaxable": "0% (not taxable)",
+        "special": "{rate, number}% (special rate)",
+        "exempt": "Exempt from tax"
       },
       "defaultStockUnit": "pcs",
       "iconSuggest": {
@@ -2764,7 +2833,7 @@
       },
       "text": {
         "label": "Menu as text",
-        "placeholder": "From the grill\nBratwurst in a roll 3.50\nSteak with bread 8.00\n\nDrinks\nLager 0.3 l 3.00 / 0.5 l 4.00 plus 2 € deposit",
+        "placeholder": "From the grill\nBratwurst in a roll 3.50\nSteak with bread 8.00\n\nDrinks\nLager 0.3 l 3.00 / 0.5 l 4.00 plus 2.00 deposit",
         "count": "{count} of {max} characters"
       },
       "fileProblems": {
@@ -2810,7 +2879,7 @@
         "selectRow": "Include {name}",
         "name": "Name",
         "category": "Category",
-        "price": "Price (€)",
+        "price": "Price ({currency})",
         "taxRate": "VAT",
         "pfand": "Deposit",
         "variants": "Variants",
@@ -2823,7 +2892,7 @@
       "variants": {
         "add": "Variant",
         "name": "Name",
-        "modifier": "Surcharge (€)",
+        "modifier": "Surcharge ({currency})",
         "remove": "Remove variant"
       },
       "icon": {
@@ -3047,13 +3116,13 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "e.g. Artist voucher €3",
+      "namePlaceholder": "e.g. Artist voucher",
       "description": "Description",
       "descriptionPlaceholder": "Optional description",
       "type": "Type",
       "typeFixedHint": "Fixed discount amount deducted at the till.",
       "typeManualHint": "The amount is entered when redeemed at the till.",
-      "amount": "Amount (€)",
+      "amount": "Amount ({currency})",
       "isActive": "Active",
       "isActiveHint": "Only active vouchers can be selected at the till.",
       "allowMultiple": "Multiple per order",
@@ -3094,12 +3163,13 @@
     "form": {
       "name": "Name",
       "namePlaceholder": "e.g. Cup",
-      "amount": "Deposit amount (€)",
+      "amount": "Deposit amount ({currency})",
       "isActive": "Active",
       "isActiveHint": "Only active deposit types can be used at the till.",
       "vatRate": "VAT rate",
       "vatRateHint": "VAT rate of the drinks/goods this deposit belongs to – usually the standard rate.",
       "vatRateExemptHint": "Your organization does not charge VAT – receipts show no VAT. You can change this in the organization settings.",
+      "vatRateCountryDefault": "Standard rate of the country",
       "vatRateOptions": {
         "standard": "{rate, number}% (standard rate)",
         "reduced": "{rate, number}% (reduced rate)",
@@ -3144,7 +3214,7 @@
     },
     "empty": {
       "title": "No tokens yet",
-      "description": "Create token types, e.g. a €2 token. Guests buy them at the till and pay with them like cash."
+      "description": "Create token types, e.g. a drink token. Guests buy them at the till and pay with them like cash."
     },
     "table": {
       "name": "Name",
@@ -3178,8 +3248,8 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "e.g. €2 token",
-      "value": "Face value (€)",
+      "namePlaceholder": "e.g. Drink token",
+      "value": "Face value ({currency})",
       "valueHint": "Selling price and redemption value at the same time.",
       "color": "Color",
       "colorHint": "Helps your team find the token at the till – ideally the color of the physical token.",
@@ -3193,6 +3263,15 @@
         "name": "Single-purpose voucher",
         "text": "Only for items with exactly one VAT rate, e.g. drinks at 19 % only. VAT is due when the token is sold; none is due on redemption."
       },
+      "kindMultiCh": {
+        "name": "Value voucher (Wertgutschein)",
+        "text": "Redeemable for everything, e.g. a drink token valid for alcoholic and non-alcoholic drinks (ESTV, example 4). Selling the token is not revenue – VAT only arises on redemption, at the rate of the goods."
+      },
+      "kindSingleCh": {
+        "name": "Service voucher (Leistungsgutschein)",
+        "text": "Only for services with exactly one VAT rate, e.g. only beer or only alcoholic drinks (always 8.1 %). VAT is due when the token is sold; none is due on redemption."
+      },
+      "smallBusinessHintCh": "Your organization is not VAT-registered. Without VAT liability you always book tokens as value vouchers (Wertgutschein).",
       "smallBusinessHint": "Your organization does not charge VAT (small business). You therefore always book tokens as multi-purpose vouchers.",
       "vatRate": "VAT rate",
       "vatRatePick": "Choose rate",
@@ -3217,12 +3296,17 @@
       "errors": {
         "nameRequired": "Give the token a name.",
         "nameTooLong": "The name can have at most {max} characters.",
-        "valueRange": "The face value must be between €0.01 and €1,000 (at most two decimal places).",
+        "valueRange": "The face value must be between {minValue} and {maxValue} (at most two decimal places).",
         "smallBusiness": "As a small business, you always book tokens as multi-purpose vouchers.",
         "rateRequired": "Choose the VAT rate the single-purpose voucher is valid for.",
         "restrictionRequiresEvent": "Categories and items belong to an event. Choose the event – or leave the selection empty.",
         "noProducts": "The selection contains no items. Choose the items the token is valid for.",
         "mixedRates": "A single-purpose voucher only works if all selected items have the same VAT rate ({rate}). Found: {rates}. Use a multi-purpose voucher or adjust the selection."
+      },
+      "errorsCh": {
+        "smallBusiness": "Without VAT liability you always book tokens as value vouchers (Wertgutschein).",
+        "rateRequired": "Choose the VAT rate the service voucher (Leistungsgutschein) is valid for.",
+        "mixedRates": "A service voucher (Leistungsgutschein) only works if all selected items have the same VAT rate ({rate}). Found: {rates}. Use a value voucher (Wertgutschein) or adjust the selection."
       }
     },
     "deleteConfirm": {
@@ -3602,6 +3686,13 @@
       "newCountry": "New country",
       "saveCountry": "Change country",
       "countrySaved": "Country changed: {country}",
+      "countryCurrency": "Currency of the organization",
+      "countryCurrencyHint": "The new country has the default currency {currency}. It is set together with the country change.",
+      "currencyTitle": "Currency",
+      "currencyExplain": "Current: {currency}. The currency follows the country; as support you can override it here.",
+      "newCurrency": "New currency",
+      "saveCurrency": "Change currency",
+      "currencySaved": "Currency changed: {currency}",
       "history": "Operating mode history",
       "countryHistory": "Country history",
       "historyEntry": "{from} → {to}",
@@ -3642,6 +3733,7 @@
       "pickedUpDone": "Order completed"
     },
     "splitPayment": {
+      "zeroPart": "For one order the selection does not yet amount to a payable sum (rounding). Select more items.",
       "title": "Split bill",
       "selectItems": "Select items",
       "selectedAmount": "Selected",
@@ -3811,6 +3903,7 @@
       "discount": "Discount",
       "pfand": "Deposit",
       "tip": "Tip",
+      "rounding": "Rounding",
       "total": "Total",
       "paid": "Paid",
       "refunded": "Refunded",
@@ -3856,7 +3949,10 @@
         "receipt_email_failed": "Receipt e-mail failed",
         "hospitality_receipt_issued": "Hospitality receipt {number} issued",
         "hospitality_receipt_output": "Hospitality receipt handed out",
-        "transferred": "Table handed over from {from} to {to}"
+        "transferred": "Table handed over from {from} to {to}",
+        "payment_total_mismatch": "Card payment booked with a different amount, flagged for review",
+        "review_resolved": "Marked as reviewed",
+        "payment_repeat_ignored": "Repeated payment detected, not booked twice"
       },
       "optionWithout": "without {option}",
       "itemRefunded": "{count} refunded",
@@ -4130,7 +4226,9 @@
       "splitPaidChange": "{amount} paid · change {change}",
       "tip": "Tip",
       "tipCustom": "Custom amount",
-      "tipCustomLabel": "Tip in euros",
+      "quoteFailed": "The amount could not be fetched. Without it nothing can be collected.",
+      "quoteRetry": "Fetch again",
+      "tipCustomLabel": "Tip in {currency}",
       "tipNone": "No tip",
       "tipRoundUp": "Round up to {amount}",
       "title": "Check out · {context}",
@@ -4188,6 +4286,7 @@
       "printFailed": "The receipt could not be printed.",
       "printed": "Printing receipt",
       "reprint": "Print receipt again",
+      "rounding": "Rounding",
       "sum": "Total",
       "testReceipt": "Test receipt",
       "tip": "Tip",
@@ -4447,6 +4546,7 @@
       "refunded": "Refunded"
     },
     "filters": {
+      "reviewRequired": "Needs review",
       "allStatuses": "All statuses",
       "allPayments": "All payments",
       "allChannels": "All channels",
@@ -4476,7 +4576,8 @@
       "orders": "Orders",
       "revenue": "Revenue",
       "average": "Avg. order",
-      "pfand": "Deposit"
+      "pfand": "Deposit",
+      "reviewRequired": "Needs review"
     },
     "detail": {
       "title": "Order #{number}",
@@ -4489,6 +4590,18 @@
       "discount": "Discount",
       "pfand": "Deposit",
       "tip": "Tip",
+      "rounding": "Rounding",
+      "review": {
+        "title": "Review payment",
+        "text": "The card was charged a different amount than expected. Please check the receipt and the settlement.",
+        "charged": "Charged",
+        "expected": "Expected",
+        "due": "Due",
+        "note": "Note (optional)",
+        "resolve": "Reviewed",
+        "resolved": "Marked as reviewed.",
+        "hint": "Needs review: card charged with a different amount"
+      },
       "total": "Total",
       "tse": {
         "title": "Cloud TSE",
@@ -4575,7 +4688,10 @@
         "receipt_email_failed": "Receipt e-mail failed",
         "hospitality_receipt_issued": "Hospitality receipt {number} issued",
         "hospitality_receipt_output": "Hospitality receipt handed out",
-        "transferred": "Table handed over from {from} to {to}"
+        "transferred": "Table handed over from {from} to {to}",
+        "payment_total_mismatch": "Card payment booked with a different amount, flagged for review",
+        "review_resolved": "Marked as reviewed",
+        "payment_repeat_ignored": "Repeated payment detected, not booked twice"
       },
       "payments": "Payments"
     },
@@ -5150,6 +5266,8 @@
   "apiErrors": {
     "ACCOUNT_INACTIVE": "The account is deactivated.",
     "ACCOUNT_LOCKED": "Password login is paused for {minutes} minutes. The login link by e-mail gets you in right away.",
+    "CURRENCY_NOT_ALLOWED": "The currency {currency} is not allowed for the country {country}. Allowed: {allowed}.",
+    "CURRENCY_LOCKED": "The currency is fixed to {currency} because payments or receipts already exist. It can no longer be changed.",
     "ACCOUNT_TEMPORARILY_LOCKED": "The account is temporarily locked.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Only admins can create accounts with an initial password.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Only admins can edit admins.",
@@ -5158,6 +5276,8 @@
     "AI_PROVIDER_ERROR": "The assistant is currently unavailable – please try again later.",
     "AI_QUOTA_EXCEEDED": "The daily quota ({used} of {limit}) is used up – it resets tomorrow.",
     "ALREADY_MEMBER": "You are already a member of this organization.",
+    "AMOUNT_INVALID": "The amount could not be read.",
+    "AMOUNT_NOT_ON_STEP": "The amount must be a multiple of {step}.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "This endpoint is not available for API tokens.",
     "API_TOKEN_EXPIRES_IN_PAST": "The expiry date must be in the future.",
     "API_TOKEN_INVALID": "The access token is invalid, expired or revoked.",
@@ -5315,6 +5435,8 @@
     "PENDING_DEVICE_LIMIT_REACHED": "Too many devices are waiting to be paired right now. Link the waiting devices first or try again later.",
     "PASSWORD_INCORRECT": "The password is incorrect.",
     "PASSWORD_LOGIN_UNAVAILABLE": "This account has no password. Please sign in with a sign-in link.",
+    "PAYABLE_TOTAL_MISMATCH": "The amount has changed: {due} is now due instead of {expected}. Collect the new amount.",
+    "PAYMENT_TRANSACTION_ALREADY_BOOKED": "This card payment is already booked and was not booked again. Reload the open orders and check what is still open.",
     "PAYMENT_ALREADY_REFUNDED": "The payment has already been refunded.",
     "PAYMENT_AMOUNT_MISMATCH": "The amount does not match. Expected: {expected}, received: {received}.",
     "PAYMENT_EXCEEDS_REMAINING": "The payment amount ({amount}) exceeds the outstanding amount ({remaining}).",
@@ -5355,8 +5477,8 @@
     "REFRESH_TOKEN_INVALID": "Your session is invalid. Please sign in again.",
     "REFRESH_TOKEN_REVOKED": "The sign-in was revoked. Please sign in again.",
     "REFUND_AMOUNT_INVALID": "Enter an amount greater than 0.",
-    "REFUND_EXCEEDS_PAYMENT": "At most {max} € can be refunded via this payment.",
-    "REFUND_EXCEEDS_REFUNDABLE": "At most {max} € can be refunded.",
+    "REFUND_EXCEEDS_PAYMENT": "At most {max} can be refunded via this payment.",
+    "REFUND_EXCEEDS_REFUNDABLE": "At most {max} can be refunded.",
     "REFUND_FAILED": "The refund failed. Nothing was cancelled – please try again later.",
     "REFUND_ITEMS_REQUIRED": "Select at least one item.",
     "REFUND_NOTHING_TO_REFUND": "There is nothing left to refund for this order.",
@@ -5405,6 +5527,7 @@
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "The subscription configuration was not found.",
     "SUMUP_API_ERROR": "SumUp rejected the request. Please try again later or check the credentials.",
     "SUMUP_DISABLED_IN_TEST_MODE": "In test mode the till does not start real SumUp card payments. Take test orders with “Cash (test)” or “Card (test)”.",
+    "SUMUP_CURRENCY_MISMATCH": "The SumUp account uses {merchantCurrency}, the organization uses {currency}. Please connect a SumUp account in {currency}.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp credentials invalid – please check",
     "SUMUP_NOT_CONFIGURED": "SumUp is not set up yet. Please enter the API key and merchant code first.",
     "SUMUP_NO_CHECKOUT_URL": "SumUp did not return a checkout page. Please try again.",
@@ -5421,6 +5544,8 @@
     "TABLE_OUT_OF_AREA": "The position is outside the area.",
     "TABLE_REQUIRED": "Select a table first.",
     "TAX_RATE_NOT_ALLOWED": "The tax rate {rate} % is not allowed for this organization.",
+    "TAX_RATE_INVALID": "The tax rate or date is invalid. Please check your input.",
+    "TAX_RATE_NOT_FOUND": "The tax rate was not found.",
     "TEST_LIMIT_REACHED": "Test limit reached ({maxOrders} orders). Unlock the event to keep taking orders.",
     "TOKEN_EXPIRED": "Your session has expired. Please sign in again.",
     "TOKEN_INVALID": "The link or key is invalid.",
@@ -5467,8 +5592,8 @@
     "TOKEN_SINGLE_PURPOSE_NO_PRODUCTS": "The selected categories or items contain no items. Choose the items the token is valid for.",
     "TOKEN_SINGLE_PURPOSE_MIXED_RATES": "A single-purpose voucher only works if all assigned items have the same VAT rate. Found: {rates}. Use a multi-purpose voucher or adjust the selection.",
     "TOKEN_NOT_ELIGIBLE": "At least one token is not valid here – it belongs to another event or does not cover these items. Take fewer tokens and collect the rest another way.",
-    "TOKEN_OVERPAYMENT": "The tokens are worth {excess, number, ::currency/EUR} more than the amount due. There is no change in tokens: take fewer tokens or book the rest as a tip.",
-    "TOKEN_AMOUNT_INSUFFICIENT": "The tokens are not enough: {missing, number, ::currency/EUR} is still due. Collect the rest in cash or by card.",
+    "TOKEN_OVERPAYMENT": "The tokens are worth {excess} more than the amount due. There is no change in tokens: take fewer tokens or book the rest as a tip.",
+    "TOKEN_AMOUNT_INSUFFICIENT": "The tokens are not enough: {missing} is still due. Collect the rest in cash or by card.",
     "TOKEN_BUYBACK_NOT_ALLOWED": "Buyback is not enabled for {tokenType}. Enable it in the dashboard under Tokens if you take tokens back.",
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "According to OpenEOS, only {max} of {tokenType} are in circulation – you cannot buy back more.",
     "TOKEN_TRANSACTION_NOT_FOUND": "This transaction does not exist (anymore).",
@@ -5563,7 +5688,7 @@
     "ORGANIZATION_SETTING_NOT_UPDATABLE": "This setting is changed in its own section. Reload the page and try again.",
     "ORGANIZATION_SETTINGS_INVALID": "This setting is invalid. Check your input and try again.",
     "TIP_PAYOUT_NOT_EMPLOYEE": "Card tips can only be paid out to servers marked “Employee (payroll account)”. For volunteers, tips belong to the club.",
-    "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than €0.",
+    "TIP_PAYOUT_AMOUNT_INVALID": "The amount does not fit: at most the open card tips and more than 0.",
     "CURRENT_PASSWORD_REQUIRED": "Enter your current password.",
     "EMAIL_CHANGE_LINK_INVALID": "The confirmation link is invalid or has expired.",
     "EVENT_COPY_IN_PROGRESS": "This event was just created. Reload the list.",
@@ -6323,6 +6448,7 @@
         "organization_name": "Organization Name",
         "organization_address": "Address",
         "organization_phone": "Phone",
+        "vat_number": "VAT number",
         "event_name": "Event",
         "order_number": "Order Number",
         "daily_number": "Daily Number",
@@ -7381,6 +7507,7 @@
     "nameTooShort": "The name must be at least 2 characters long",
     "settingsIntro": "Default settings for receipts, invoices and display.",
     "currency": "Currency",
+    "currencyHint": "The currency follows the country.",
     "language": "Language",
     "timezone": "Time zone",
     "confirmIntro": "Please review your details. After creating it, you will be switched to the new organization automatically.",

@@ -13,6 +13,7 @@ import {
 } from '@openeos/ui';
 import { BadgePercent, FileDown, MailCheck, Send } from 'lucide-react';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { adminEventRevenueCurrency, formatPlatformMoney } from '@/lib/money/platform';
 import {
   useAdminEvents,
   useMarkEventInvoiced,
@@ -124,7 +125,7 @@ function StripeInvoiceCell({ event }: { event: AdminEventListItem }) {
 /** Rechnung als außerhalb von Stripe bezahlt verbuchen — mit Rückfrage, weil es Stripe schreibt. */
 function MarkInvoicePaidModal({ event, onClose }: { event: AdminEventListItem; onClose: () => void }) {
   const t = useTranslations();
-  const { formatCurrency } = useLocaleFormat();
+  const { locale } = useLocaleFormat();
   const apiErrorMessage = useApiErrorMessage();
   const markPaid = useMarkEventInvoicePaid();
   const [error, setError] = useState<string | null>(null);
@@ -155,7 +156,7 @@ function MarkInvoicePaidModal({ event, onClose }: { event: AdminEventListItem; o
           <p style={{ fontSize: 13, fontWeight: 600, marginTop: 8 }}>
             {event.name} — {event.organizationName}
             {event.invoiceNumber ? ` · ${event.invoiceNumber}` : ''}
-            {typeof event.priceCharged === 'number' ? ` · ${formatCurrency(event.priceCharged)}` : ''}
+            {typeof event.priceCharged === 'number' ? ` · ${formatPlatformMoney(event.priceCharged, locale)}` : ''}
           </p>
           {error && (
             <p role="alert" style={{ fontSize: 13, color: 'var(--danger)', marginTop: 8 }}>{error}</p>
@@ -185,7 +186,7 @@ interface MarkInvoicedModalProps {
 
 function MarkInvoicedModal({ event, onClose }: MarkInvoicedModalProps) {
   const t = useTranslations();
-  const { formatCurrency } = useLocaleFormat();
+  const { locale } = useLocaleFormat();
   const [note, setNote] = useState('');
   const markInvoiced = useMarkEventInvoiced();
 
@@ -215,7 +216,7 @@ function MarkInvoicedModal({ event, onClose }: MarkInvoicedModalProps) {
             </div>
             <div>
               <div style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 45%, transparent)', marginBottom: 2 }}>{t('admin.events.markInvoiced.revenue')}</div>
-              <div style={{ fontWeight: 600 }}>{formatCurrency(event.revenueTotal)}</div>
+              <div style={{ fontWeight: 600 }}>{formatPlatformMoney(event.revenueTotal, locale, adminEventRevenueCurrency(event))}</div>
             </div>
           </div>
 
@@ -490,7 +491,7 @@ function WaiveEventModal({ event, onClose }: WaiveModalProps) {
 export function AdminEventsContainer() {
   const t = useTranslations('admin.events');
   const tRoot = useTranslations();
-  const { formatCurrency, formatDate } = useLocaleFormat();
+  const { locale, formatDate } = useLocaleFormat();
   const apiErrorMessage = useApiErrorMessage();
   const phone = useMediaQuery(PHONE_QUERY);
   const statusLabel = statusLabels(tRoot);
@@ -632,7 +633,7 @@ export function AdminEventsContainer() {
       num: true,
       mobile: 'trailing',
       className: 'admin-events__revenue',
-      cell: (event) => formatCurrency(event.revenueTotal),
+      cell: (event) => formatPlatformMoney(event.revenueTotal, locale, adminEventRevenueCurrency(event)),
     },
     {
       // Telefon: Zeile 2 zeigt nur Verein und Status, sonst würde alles

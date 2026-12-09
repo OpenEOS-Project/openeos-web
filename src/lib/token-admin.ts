@@ -14,7 +14,7 @@
  * dieselben Fehler nur schon vor dem Speichern.
  */
 import type { OperatingModeView } from '@/lib/operating-mode';
-import { taxRatesFor } from '@/lib/tax-rates';
+import type { TaxRateOption } from '@/lib/money/types';
 import { ApiException } from '@/types/api';
 import type { VatReport } from '@/types/report';
 import type {
@@ -77,18 +77,44 @@ export interface TokenProductLike {
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
- * Sätze, die ein Einzweckgutschein haben kann: die Sätze der Organisation
- * ohne 0 % (die API verlangt einen Satz > 0). Leer = kein Einzweck
- * (Kleinunternehmer oder ein Land ohne geprüfte Sätze).
+ * Sätze, die ein Einzweckgutschein haben kann: die Sätze, die die API der
+ * Organisation liefert, ohne 0 % (die API verlangt einen Satz > 0). Leer =
+ * kein Einzweck (steuerbefreit oder noch keine Sätze geladen).
  */
-export function singlePurposeRates(country: string | null | undefined, vatExempt: boolean | undefined): number[] {
-  return taxRatesFor(country ?? undefined, vatExempt)
-    .map((option) => option.rate)
-    .filter((rate) => rate > 0);
+export function singlePurposeRates(options: TaxRateOption[]): number[] {
+  return options.map((option) => option.rate).filter((rate) => rate > 0);
 }
 
-export function singlePurposeAvailable(country: string | null | undefined, vatExempt: boolean | undefined): boolean {
-  return singlePurposeRates(country, vatExempt).length > 0;
+export function singlePurposeAvailable(options: TaxRateOption[]): boolean {
+  return singlePurposeRates(options).length > 0;
+}
+
+/**
+ * Übersetzungsschlüssel (unter `tokens.form`) für Name und Hilfetext der
+ * Gutscheinarten. Schweiz: Wertgutschein (Mehrzweck) und Leistungsgutschein
+ * (Einzweck) nach ESTV; sonst die bisherigen Texte.
+ */
+export function tokenKindTextKeys(country: string | null | undefined): {
+  multi: { name: string; text: string };
+  single: { name: string; text: string };
+  smallBusinessHint: string;
+} {
+  const ch = (country ?? '').toUpperCase() === 'CH';
+  const multi = ch ? 'kindMultiCh' : 'kindMulti';
+  const single = ch ? 'kindSingleCh' : 'kindSingle';
+  return {
+    multi: { name: `${multi}.name`, text: `${multi}.text` },
+    single: { name: `${single}.name`, text: `${single}.text` },
+    smallBusinessHint: ch ? 'smallBusinessHintCh' : 'smallBusinessHint',
+  };
+}
+
+/** Fehlertext-Schlüssel (unter `tokens.form`); Schweiz mit Wert-/Leistungsgutschein-Wortlaut. */
+export function tokenFormErrorKey(country: string | null | undefined, error: TokenFormError): string {
+  const ch = (country ?? '').toUpperCase() === 'CH';
+  return ch && (error === 'smallBusiness' || error === 'rateRequired' || error === 'mixedRates')
+    ? `errorsCh.${error}`
+    : `errors.${error}`;
 }
 
 /** Werte des Formulars für einen bestehenden oder neuen Markentyp. */

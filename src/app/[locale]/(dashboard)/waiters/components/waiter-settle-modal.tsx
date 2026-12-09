@@ -124,7 +124,7 @@ export function WaiterSettleModal({ organizationId, waiter, waiters, onClose, on
         {data.empty ? (
           <p className="waiters-form__hint">{t('empty')}</p>
         ) : (
-          <SettlementFigures totals={data.totals} />
+          <SettlementFigures totals={data.totals} money={formatCurrency} />
         )}
 
         {openTables.length > 0 && (

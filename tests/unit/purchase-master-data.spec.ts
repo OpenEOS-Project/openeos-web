@@ -95,6 +95,11 @@ test.describe('Pflichtangaben beim Kauf', () => {
     ).toEqual({
       taxNumber: 'taxNumberRequired',
     });
+    // Schweiz: UID-Format mit MWST/TVA/IVA, die USt-IdNr. genügt (wie andere Länder).
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 MWST' }), { withTse: true, country: 'CH' })).toEqual({});
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 VAT' }), { withTse: true, country: 'CH' })).toEqual({
+      vatId: 'vatIdInvalid',
+    });
     expect(
       validatePurchaseMasterData(values({ taxNumber: '12/345/67890' }), {
         withTse: true,

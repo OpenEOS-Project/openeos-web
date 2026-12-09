@@ -16,8 +16,47 @@ export interface Option {
 export const CURRENCIES: readonly Option[] = [
   { value: 'EUR', label: '€ Euro' },
   { value: 'CHF', label: 'CHF Swiss Franc' },
-  { value: 'USD', label: '$ US Dollar' },
 ] as const;
+
+/** Codes der Währungs-Registry (es gibt keinen API-Endpunkt dafür). */
+export const REGISTRY_CURRENCY_CODES: readonly string[] = CURRENCIES.map((o) => o.value);
+
+const COUNTRY_CURRENCIES: Readonly<Record<string, readonly string[]>> = {
+  DE: ['EUR'],
+  AT: ['EUR'],
+  CH: ['CHF'],
+};
+
+/** Zulässige Währungen je Land – spiegelt `allowedCurrencies` der API (country-currency.ts). */
+export function allowedCurrencies(country: string | null | undefined): string[] {
+  const key = country ? country.toUpperCase() : '';
+  return [...(COUNTRY_CURRENCIES[key] ?? ['EUR'])];
+}
+
+/**
+ * Währungsfeld beim Landwechsel (Support): sichtbar, wenn das Land wechselt
+ * und die Standardwährung des neuen Landes von der aktuellen abweicht. Zur
+ * Wahl stehen nur die für das Land zulässigen Währungen (die API lehnt andere
+ * mit CURRENCY_NOT_ALLOWED ab), vorbelegt mit der Standardwährung; die freie
+ * Wahl gibt es nur über die separate Übersteuerung.
+ */
+export function countryChangeCurrencyField(
+  newCountry: string | null | undefined,
+  countryChanged: boolean,
+  currentCurrency: string,
+): { show: boolean; options: string[]; preset: string } {
+  const preset = defaultCurrency(newCountry);
+  return {
+    show: !!newCountry && countryChanged && preset !== currentCurrency,
+    options: allowedCurrencies(newCountry),
+    preset,
+  };
+}
+
+/** Die Währung, die ein Land vorgibt (erste zulässige). */
+export function defaultCurrency(country: string | null | undefined): string {
+  return allowedCurrencies(country)[0];
+}
 
 /**
  * Anzeigename einer Waehrung in der Sprache der Oberflaeche

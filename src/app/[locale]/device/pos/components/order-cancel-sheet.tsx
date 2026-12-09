@@ -8,7 +8,7 @@ import { ITEM_STATUS_TONE, cancellableQuantity } from '@/utils/order-history';
 import { toggleAllCancelItems } from '@/utils/refund-form';
 import { Badge, Banner, Button, Checkbox, Chip, Chips, Icon, Stepper, Textarea } from '@openeos/ui';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useCancelItemsForm } from '@/hooks/use-refund-form';
 
@@ -48,7 +48,7 @@ export function OrderCancelSheet({
   const t = useTranslations('pos.orderHistory');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const form = useCancelItemsForm(order, open);
   const { qty, reasonCode, reasonText, confirmStarted } = form.state;
   const { items, started, all, count, value, needsReason } = form.view;

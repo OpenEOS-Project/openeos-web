@@ -6,34 +6,37 @@ import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 
+import { Banner, Icon } from '@openeos/ui';
+
 import { useCreatePfandType, useUpdatePfandType } from '@/hooks/use-pfand-types';
 import { useOrganization } from '@/hooks/use-organizations';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
+import { useTaxRates } from '@/hooks/use-tax-rates';
+import { defaultPfandVatRate, pfandRateOptions, pfandSendsVatRate } from '@/lib/tax-rate-options';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import type { PfandType } from '@/types/pfand';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { PriceInput } from '@/components/shared/price-input';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
-import { defaultPfandVatRateFor, pfandVatRateOptions, type TaxRateOption } from '@/lib/tax-rates';
-
-/** Beschriftung im Pfandformular: 0 % heißt dort immer „nicht steuerbar“. */
-function pfandLabelKey(labelKey: TaxRateOption['labelKey']): 'standard' | 'reduced' | 'zero' {
-  return labelKey === 'zeroNotTaxable' ? 'zero' : labelKey;
-}
 
 /**
- * Steuersätze für Pfand: die Sätze des Landes der Organisation
- * (`pfandVatRateOptions`, wie die API sie prüft). Pfand gehört zum Entgelt
- * und trägt den Satz der Ware, für die es gilt. Ein Satz je Pfandart —
- * Pfand für Waren mit anderem Satz bekommt eine eigene Pfandart.
+ * Steuersätze für Pfand: die Sätze der Organisation von der API
+ * (`pfandRateOptions`). Pfand gehört zum Entgelt und trägt den Satz der
+ * Ware, für die es gilt. Ein Satz je Pfandart — Pfand für Waren mit anderem
+ * Satz bekommt eine eigene Pfandart.
  */
 
 // Als Factory, damit die Meldungen ueber next-intl uebersetzt werden —
-// ausserhalb der Komponente gibt es noch kein t().
-function createPfandSchema(t: (key: string) => string, allowedRates: number[]) {
+// ausserhalb der Komponente gibt es noch kein t(). `allowedRates: null` =
+// der Satz wird nicht gesendet und deshalb nicht geprüft.
+function createPfandSchema(t: (key: string) => string, allowedRates: number[] | null) {
   return z.object({
     name: z.string().min(1, t('nameRequired')).max(255),
     amount: z.coerce.number<number>().min(0, t('amountNotNegative')),
-    vatRate: z.coerce.number<number>().refine((rate) => allowedRates.includes(rate)),
+    vatRate: z
+      .number()
+      .optional()
+      .refine((rate) => allowedRates === null || (rate !== undefined && allowedRates.includes(rate))),
     isActive: z.boolean(),
     sortOrder: z.coerce.number<number>().min(0).optional(),
   });
@@ -50,29 +53,33 @@ interface PfandFormModalProps {
 
 export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: PfandFormModalProps) {
   const t = useTranslations('pfand');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const isEditing = !!pfandType;
   const { formatNumber } = useLocaleFormat();
 
-  // Ohne Umsatzsteuer (Kleinunternehmer, Standard) wirkt der Satz nicht:
-  // sichtbar, aber gesperrt — wie der Steuersatz im Produktformular.
   const { data: organization } = useOrganization(organizationId);
   const vatExempt = organization?.settings?.vatExempt !== false;
-  const country = organization?.country ?? organization?.settings?.address?.country ?? undefined;
-  const defaultVatRate = defaultPfandVatRateFor(country);
-  // Ein gespeicherter Satz, den das Land nicht (mehr) führt, bleibt wählbar,
-  // damit das Formular ihn nicht still ändert.
+  // Schweiz: Pfand trägt keine Umsatzsteuer — kein Feld, kein vatRate im Request.
+  const sendsVatRate = pfandSendsVatRate(organization?.country);
+  // Ohne Umsatzsteuer (Kleinunternehmer, Standard) wirkt der Satz nicht:
+  // sichtbar, aber gesperrt — wie der Steuersatz im Produktformular. Die
+  // API liefert Kleinunternehmern nur 0 %, nicht die Sätze des Landes; das
+  // Formular sendet den Satz dann nicht: beim Anlegen setzt die API den
+  // Regelsatz des Landes, beim Ändern bleibt der gespeicherte.
+  const rateEditable = sendsVatRate && !vatExempt;
+  const { data: apiTaxRates, isError: taxRatesError } = useTaxRates(rateEditable ? organizationId : undefined);
+  const taxRatesUnavailable = rateEditable && !apiTaxRates;
+  const defaultVatRate = rateEditable ? defaultPfandVatRate(apiTaxRates ?? []) : undefined;
   const storedRate = pfandType?.vatRate == null ? null : Number(pfandType.vatRate);
-  const vatRateOptions = useMemo(() => {
-    const options = pfandVatRateOptions(country);
-    return storedRate !== null && !options.some((o) => o.rate === storedRate)
-      ? [...options, { rate: storedRate, labelKey: null }]
-      : options;
-  }, [country, storedRate]);
+  const vatRateOptions = useMemo(
+    () => pfandRateOptions(rateEditable ? (apiTaxRates ?? []) : [], storedRate),
+    [rateEditable, apiTaxRates, storedRate],
+  );
   const validationSchema = useMemo(
-    () => createPfandSchema(tValidation, vatRateOptions.map((o) => o.rate)),
-    [tValidation, vatRateOptions],
+    () => createPfandSchema(tValidation, rateEditable ? vatRateOptions.map((o) => o.rate) : null),
+    [tValidation, rateEditable, vatRateOptions],
   );
 
   const createType = useCreatePfandType(organizationId);
@@ -93,16 +100,19 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
       reset({
         name: pfandType.name,
         amount: Number(pfandType.amount),
-        vatRate: Number(pfandType.vatRate ?? defaultVatRate),
+        vatRate: storedRate ?? defaultVatRate,
         isActive: pfandType.isActive,
         sortOrder: pfandType.sortOrder,
       });
     } else {
       reset({ name: '', amount: 0, vatRate: defaultVatRate, isActive: true, sortOrder: 0 });
     }
-  }, [pfandType, reset, defaultVatRate]);
+  }, [pfandType, reset, storedRate, defaultVatRate]);
 
-  const onSubmit = async (data: PfandFormData) => {
+  const onSubmit = async (formData: PfandFormData) => {
+    // Den Satz nur senden, wenn er wählbar ist (nicht CH, nicht Kleinunternehmer).
+    const { vatRate, ...withoutRate } = formData;
+    const data = rateEditable ? { ...withoutRate, vatRate } : withoutRate;
     try {
       if (isEditing && pfandType) {
         await updateType.mutateAsync({ id: pfandType.id, data });
@@ -132,6 +142,12 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <div className="modal__body" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {rateEditable && taxRatesError && (
+              <Banner tone="danger" icon={<Icon name="alert" />}>
+                {tCommon('taxRatesError')}
+              </Banner>
+            )}
+
             <Controller
               name="name"
               control={control}
@@ -149,18 +165,20 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
               control={control}
               render={({ field }) => (
                 <label className="auth-field">
-                  <span>{t('form.amount')} <span className="auth-field__req">*</span></span>
+                  <span>{t('form.amount', { currency: currency.symbol })} <span className="auth-field__req">*</span></span>
                   <PriceInput
                     value={field.value ?? 0}
                     onChange={field.onChange}
                     onBlur={field.onBlur}
                     invalid={!!errors.amount}
                   />
-                  {errors.amount && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
+                  {/* invalid_type = unlesbare Eingabe (NaN); das meldet PriceInput selbst. */}
+                  {errors.amount && errors.amount.type !== 'invalid_type' && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
                 </label>
               )}
             />
 
+            {sendsVatRate && (
             <Controller
               name="vatRate"
               control={control}
@@ -169,16 +187,18 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
                   <span>{t('form.vatRate')}</span>
                   <select
                     className="select"
-                    value={String(field.value ?? defaultVatRate)}
-                    disabled={vatExempt}
+                    value={field.value === undefined ? '' : String(field.value)}
+                    disabled={!rateEditable}
                     onChange={(e) => field.onChange(Number(e.target.value))}
                     onBlur={field.onBlur}
                   >
+                    {/* Kleinunternehmer beim Anlegen: den Satz setzt die API. */}
+                    {vatRateOptions.length === 0 && <option value="">{t('form.vatRateCountryDefault')}</option>}
                     {vatRateOptions.map((option) => (
                       <option key={option.rate} value={option.rate}>
                         {option.labelKey === null
                           ? `${formatNumber(option.rate)} %`
-                          : t(`form.vatRateOptions.${pfandLabelKey(option.labelKey)}`, { rate: option.rate })}
+                          : t(`form.vatRateOptions.${option.labelKey}`, { rate: option.rate })}
                       </option>
                     ))}
                   </select>
@@ -188,6 +208,7 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
                 </label>
               )}
             />
+            )}
 
             {/* Ohne Wrapper: SettingToggle bringt seinen Rahmen selbst mit,
                 der aeussere ergab einen Kasten im Kasten. */}
@@ -209,7 +230,7 @@ export function PfandFormModal({ isOpen, organizationId, pfandType, onClose }: P
             <button type="button" className="btn btn--ghost" onClick={handleClose} disabled={isSubmitting}>
               {tCommon('cancel')}
             </button>
-            <button type="submit" className="btn btn--primary" disabled={isSubmitting}>
+            <button type="submit" className="btn btn--primary" disabled={isSubmitting || taxRatesUnavailable}>
               {isSubmitting ? tCommon('saving') : isEditing ? tCommon('save') : tCommon('create')}
             </button>
           </div>

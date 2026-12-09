@@ -9,7 +9,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { organizationsApi } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
 import type { UserOrganization } from '@/types/auth';
-import { CURRENCIES, LOCALES, TIMEZONES, currencyLabel } from '@/config/org-options';
+import { CURRENCIES, LOCALES, TIMEZONES, currencyLabel, defaultCurrency } from '@/config/org-options';
 import { CountrySelect } from '@/components/shared/country-select';
 import { countryName } from '@/lib/countries';
 import { seatUsage } from '@/utils/limits';
@@ -31,9 +31,10 @@ export function CreateOrgModal({ open, onClose }: Props) {
   const [name, setName] = useState('');
   /* Pflicht: steuert die Bargeld-Regel; ändern kann es danach nur der Support. */
   const [country, setCountry] = useState('');
-  const [currency, setCurrency] = useState('EUR');
   const [locale, setLocale] = useState('de-DE');
   const [timezone, setTimezone] = useState('Europe/Berlin');
+  /* Die Währung folgt dem Land und wird nur angezeigt. */
+  const currency = defaultCurrency(country);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -51,7 +52,6 @@ export function CreateOrgModal({ open, onClose }: Props) {
     setStep(0);
     setName('');
     setCountry('');
-    setCurrency('EUR');
     setLocale('de-DE');
     setTimezone('Europe/Berlin');
     setError(null);
@@ -245,15 +245,12 @@ export function CreateOrgModal({ open, onClose }: Props) {
                 </p>
                 <label className="auth-field">
                   <span>{t('currency')}</span>
-                  <select
-                    className="select"
-                    value={currency}
-                    onChange={(e) => setCurrency(e.target.value)}
-                  >
-                    {CURRENCIES.map((o) => (
+                  <select className="select" value={currency} disabled onChange={() => undefined}>
+                    {CURRENCIES.filter((o) => o.value === currency).map((o) => (
                       <option key={o.value} value={o.value}>{currencyLabel(o, uiLocale)}</option>
                     ))}
                   </select>
+                  <span style={{ fontSize: 12, color: 'var(--mute)' }}>{t('currencyHint')}</span>
                 </label>
                 <label className="auth-field">
                   <span>{t('language')}</span>

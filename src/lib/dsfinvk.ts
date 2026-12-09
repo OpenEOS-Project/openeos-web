@@ -87,15 +87,40 @@ export function salesGrossCents(totals: Pick<CashPointClosingTotals, 'byBusiness
 
 // ── Steuerangaben ──────────────────────────────────────────────────────
 
-/** USt-IdNr. ohne Leerzeichen, in Großbuchstaben (so speichert sie die API). */
-export function normalizeVatId(value: string): string {
+/** Schweizer MWST-Nummer: UID mit Zusatz MWST/TVA/IVA, nicht VAT (wie die API; Trennzeichen werden toleriert). */
+const SWISS_VAT_NUMBER = /^CHE-?(\d{3})\.?(\d{3})\.?(\d{3})(MWST|TVA|IVA)$/;
+
+function swissVatNumber(value: string): string | null {
+  const match = SWISS_VAT_NUMBER.exec(value.replace(/\s+/g, '').toUpperCase());
+  return match ? `CHE-${match[1]}.${match[2]}.${match[3]} ${match[4]}` : null;
+}
+
+function isSwiss(country: string | null | undefined): boolean {
+  return (country ?? '').trim().toUpperCase() === 'CH';
+}
+
+/**
+ * USt-IdNr. ohne Leerzeichen, in Großbuchstaben (so speichert sie die API).
+ * Eine gültige Schweizer MWST-Nummer (Land CH) steht in der gedruckten Form
+ * `CHE-123.456.789 MWST`.
+ */
+export function normalizeVatId(value: string, country?: string | null): string {
+  if (isSwiss(country)) {
+    const swiss = swissVatNumber(value);
+    if (swiss) return swiss;
+  }
   return value.replace(/\s+/g, '').toUpperCase();
 }
 
-/** USt-IdNr.: zwei Buchstaben Ländercode, dann 2–13 Ziffern/Zeichen (DE: 9 Ziffern). */
-export function isValidVatId(value: string): boolean {
+/**
+ * USt-IdNr. nach dem Land der Organisation. Schweiz: `CHE-123.456.789 MWST`
+ * (auch TVA/IVA, nicht VAT). Sonst: zwei Buchstaben Ländercode, dann 2–13
+ * Ziffern/Zeichen (DE: 9 Ziffern).
+ */
+export function isValidVatId(value: string, country?: string | null): boolean {
   const vat = normalizeVatId(value);
   if (!vat) return true;
+  if (isSwiss(country)) return swissVatNumber(value) !== null;
   if (vat.startsWith('DE')) return /^DE\d{9}$/.test(vat);
   return /^[A-Z]{2}[0-9A-Z]{2,13}$/.test(vat);
 }

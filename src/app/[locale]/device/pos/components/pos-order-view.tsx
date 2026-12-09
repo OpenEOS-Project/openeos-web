@@ -3,7 +3,9 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { CartBar, EmptyState, Icon, Spinner } from '@openeos/ui';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
+import { displayPayable } from '../utils/checkout-money';
 import { useCartStore, type CartItem } from '@/stores/cart-store';
 import { useDeviceStore } from '@/stores/device-store';
 import type { Category } from '@/types/category';
@@ -60,6 +62,7 @@ export function PosOrderView({
   const t = useTranslations('pos.order');
   const tCart = useTranslations('pos.cartV2');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const compact = usePosCompact();
   const toast = usePosToast();
   const { items, addItem, updateItem, getPayableTotal, getNetTotal } = useCartStore();
@@ -120,7 +123,8 @@ export function PosOrderView({
       : (activeCategories.find((c) => c.id === selectedId)?.name ?? t('allItems'));
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
-  const payable = (chargePfand ? getPayableTotal() : getNetTotal()) + (sent?.openAmount ?? 0);
+  // Angezeigt wird, was kassiert wird: Warenkorb auf den Rundungsschritt gerundet (CHF 0.05).
+  const payable = displayPayable(chargePfand ? getPayableTotal() : getNetTotal(), sent?.openAmount ?? 0, currency);
 
   const selectCategory = (id: string) => {
     if (eventId) setLastCategory(eventId, id);

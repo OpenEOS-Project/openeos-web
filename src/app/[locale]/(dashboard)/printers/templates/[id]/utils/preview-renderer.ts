@@ -1,3 +1,5 @@
+import { formatMoney } from '@/lib/money/format-money';
+import type { CurrencyDefinition } from '@/lib/money/types';
 import type { TemplateElement, PrintTemplateDesign } from '@/types/print-template';
 
 interface PreviewLine {
@@ -12,8 +14,10 @@ interface PreviewLine {
   barcodeValue?: string;
 }
 
+type AmountFormatter = (value: number) => string;
+
 const SAMPLE_DATA = {
-  organization: { name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789' },
+  organization: { name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789', vat_number: 'CHE-123.456.789 MWST' },
   event_name: 'Sommerfest 2026',
   order_number: '2026-0042',
   daily_number: '42',
@@ -58,19 +62,28 @@ export interface PreviewMarkers {
   cut: string;
 }
 
-export function renderPreview(design: PrintTemplateDesign, markers: PreviewMarkers): PreviewLine[] {
+/**
+ * Vorschau wie der Bondruck: Beträge in der ASCII-Form der Währung („12,50 EUR“,
+ * „CHF 12.50“), weil Bondrucker kein „€“ zuverlässig drucken.
+ */
+export function renderPreview(
+  design: PrintTemplateDesign,
+  markers: PreviewMarkers,
+  currency: CurrencyDefinition,
+): PreviewLine[] {
+  const fmt: AmountFormatter = (value) => formatMoney(value, currency, 'ascii');
   const cols = design.paperWidth === 80 ? 42 : 32;
   const lines: PreviewLine[] = [];
 
   for (const element of design.elements) {
-    const elementLines = renderElement(element, cols, markers);
+    const elementLines = renderElement(element, cols, markers, fmt, currency);
     lines.push(...elementLines);
   }
 
   return lines;
 }
 
-function renderElement(el: TemplateElement, cols: number, markers: PreviewMarkers): PreviewLine[] {
+function renderElement(el: TemplateElement, cols: number, markers: PreviewMarkers, fmt: AmountFormatter, currency: CurrencyDefinition): PreviewLine[] {
   switch (el.type) {
     case 'separator':
       return [{ text: (el.char === '-' ? '-' : '=').repeat(cols), elementId: el.id }];
@@ -90,14 +103,14 @@ function renderElement(el: TemplateElement, cols: number, markers: PreviewMarker
       return [{ text: markers.cut, elementId: el.id, isSpecial: true }];
 
     case 'field':
-      return renderField(el, cols);
+      return renderField(el, cols, fmt, currency);
 
     default:
       return [];
   }
 }
 
-function renderField(el: TemplateElement, cols: number): PreviewLine[] {
+function renderField(el: TemplateElement, cols: number, fmt: AmountFormatter, currency: CurrencyDefinition): PreviewLine[] {
   const field = el.field;
   if (!field) return [];
 
@@ -112,6 +125,11 @@ function renderField(el: TemplateElement, cols: number): PreviewLine[] {
 
     case 'organization_phone':
       return [{ text: `${label || 'Tel: '}${SAMPLE_DATA.organization.phone}`, align: el.align as PreviewLine['align'], elementId: el.id }];
+
+    case 'vat_number':
+      // Der echte Bon druckt die Nummer nur bei Schweizer Organisationen (Währung CHF).
+      if (currency.code !== 'CHF') return [];
+      return [{ text: SAMPLE_DATA.organization.vat_number, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'event_name':
       return [{ text: SAMPLE_DATA.event_name, align: el.align as PreviewLine['align'], elementId: el.id }];
@@ -144,33 +162,33 @@ function renderField(el: TemplateElement, cols: number): PreviewLine[] {
       return [{ text: `${label || 'Datum: '}${SAMPLE_DATA.created_at}`, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'items_list':
-      return renderItemsList(el, cols);
+      return renderItemsList(el, cols, fmt);
 
     case 'subtotal':
-      return [renderAmountLine(label || 'Zwischensumme:', SAMPLE_DATA.subtotal, el, cols)];
+      return [renderAmountLine(label || 'Zwischensumme:', SAMPLE_DATA.subtotal, el, cols, fmt)];
 
     case 'tax':
       if (SAMPLE_DATA.tax_lines.length > 0) {
         return SAMPLE_DATA.tax_lines.map((taxLine) =>
-          renderAmountLine(`enth. MwSt ${taxLine.rate}%:`, taxLine.tax, el, cols),
+          renderAmountLine(`enth. MwSt ${taxLine.rate}%:`, taxLine.tax, el, cols, fmt),
         );
       }
-      return [renderAmountLine(label || `MwSt ${SAMPLE_DATA.tax_rate}%:`, SAMPLE_DATA.tax_amount, el, cols)];
+      return [renderAmountLine(label || `MwSt ${SAMPLE_DATA.tax_rate}%:`, SAMPLE_DATA.tax_amount, el, cols, fmt)];
 
     case 'pfand':
-      return [renderAmountLine(label || 'Pfand:', 4.0, el, cols)];
+      return [renderAmountLine(label || 'Pfand:', 4.0, el, cols, fmt)];
 
     case 'total':
-      return [{ ...renderAmountLine(label || 'GESAMT:', SAMPLE_DATA.total, el, cols), bold: el.bold !== false }];
+      return [{ ...renderAmountLine(label || 'GESAMT:', SAMPLE_DATA.total, el, cols, fmt), bold: el.bold !== false }];
 
     case 'payment_method':
       return [{ text: `${label || 'Zahlungsart: '}${SAMPLE_DATA.payment_method}`, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'paid_amount':
-      return [renderAmountLine(label || 'Bezahlt:', SAMPLE_DATA.paid_amount, el, cols)];
+      return [renderAmountLine(label || 'Bezahlt:', SAMPLE_DATA.paid_amount, el, cols, fmt)];
 
     case 'change':
-      return [renderAmountLine(label || 'Rueckgeld:', SAMPLE_DATA.change, el, cols)];
+      return [renderAmountLine(label || 'Rueckgeld:', SAMPLE_DATA.change, el, cols, fmt)];
 
     case 'qr_code':
       return [{ text: '', elementId: el.id, isQrCode: true }];
@@ -195,22 +213,22 @@ function renderField(el: TemplateElement, cols: number): PreviewLine[] {
   }
 }
 
-function renderAmountLine(lbl: string, amount: number, el: TemplateElement, cols: number): PreviewLine {
+function renderAmountLine(lbl: string, amount: number, el: TemplateElement, cols: number, fmt: AmountFormatter): PreviewLine {
   const align = el.align || 'justify';
   if (align === 'justify') {
     const paddedLbl = lbl.padEnd(cols - 12);
-    return { text: `${paddedLbl}${formatCurrency(amount).padStart(12)}`, bold: el.bold, big: el.big, elementId: el.id };
+    return { text: `${paddedLbl}${fmt(amount).padStart(12)}`, bold: el.bold, big: el.big, elementId: el.id };
   }
-  return { text: `${lbl} ${formatCurrency(amount)}`, bold: el.bold, big: el.big, align, elementId: el.id };
+  return { text: `${lbl} ${fmt(amount)}`, bold: el.bold, big: el.big, align, elementId: el.id };
 }
 
-function renderItemsList(el: TemplateElement, cols: number): PreviewLine[] {
+function renderItemsList(el: TemplateElement, cols: number, fmt: AmountFormatter): PreviewLine[] {
   const lines: PreviewLine[] = [];
 
   for (const item of SAMPLE_DATA.items) {
     if (el.showPrice !== false) {
       const qty = `${item.quantity}x`.padEnd(4);
-      const price = formatCurrency(item.total).padStart(10);
+      const price = fmt(item.total).padStart(10);
       const nameWidth = cols - 14;
       const name = item.name.length > nameWidth ? item.name.slice(0, nameWidth) : item.name.padEnd(nameWidth);
       lines.push({ text: `${qty}${name}${price}`, bold: el.bold, big: el.big, elementId: el.id });
@@ -234,8 +252,4 @@ function renderItemsList(el: TemplateElement, cols: number): PreviewLine[] {
   }
 
   return lines;
-}
-
-function formatCurrency(value: number): string {
-  return value.toFixed(2).replace('.', ',') + ' EUR';
 }

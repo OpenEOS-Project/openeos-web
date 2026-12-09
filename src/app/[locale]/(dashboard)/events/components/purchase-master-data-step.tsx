@@ -120,7 +120,7 @@ export function PurchaseMasterDataStep({
           ? { taxNumber: values.taxNumber.trim() }
           : {}),
         ...(withTse || values.vatId.trim() || status.values.vatId
-          ? { vatId: normalizeVatId(values.vatId) }
+          ? { vatId: normalizeVatId(values.vatId, status.country) }
           : {}),
         ...(taxNotification
           ? {

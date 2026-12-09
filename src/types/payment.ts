@@ -43,6 +43,8 @@ export interface Payment {
   paymentProvider: PaymentProvider;
   /** Mit Wertmarken beglichen (Euro), nicht in `amount`. */
   tokenAmount?: number | string;
+  /** Trinkgeld dieser Zahlung (in `amount` enthalten). */
+  tipAmount?: number | string;
   tokenLines?: import('@/types/token').PaymentTokenLine[];
   providerTransactionId: string | null;
   status: PaymentTransactionStatus;

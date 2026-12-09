@@ -315,6 +315,37 @@ export interface PaymentsBatchData {
   metadata?: Record<string, unknown>;
   discountAmount?: number;
   discountReason?: string;
+  /**
+   * Was die Zahlart kassiert (Geld nach den Marken, inkl. Trinkgeld). Passt er
+   * nicht zum Zahlbetrag der API: Bar 409 PAYABLE_TOTAL_MISMATCH, belastete
+   * Karte wird gebucht und markiert.
+   */
+  expectedTotal?: number;
+  /**
+   * Kennung der Belastung (UUID, neu je Kassierung, bei Wiederholung
+   * dieselbe). Nur Sammelzahlung; „Bestellung anlegen und bezahlen“ kennt sie nicht.
+   */
+  requestId?: string;
+}
+
+/** POST /device-api/orders/quote — Zahlbetrag offener Bestellungen (bucht nichts). */
+export interface BatchQuoteData {
+  /** 1–50, in der Reihenfolge der Zahlung (die letzte bekommt das Trinkgeld). */
+  orderIds: string[];
+  tipAmount?: number;
+  discountAmount?: number;
+  tokens?: import('@/types/token').TokenTender[];
+  tokenExcessAsTip?: boolean;
+}
+
+export interface BatchQuoteResponse {
+  /** Je Bestellung Summe (inkl. Trinkgeld) und Rundung nach Rabatt. */
+  orders: { id: string; total: number; roundingAmount: number }[];
+  /** Zu kassieren mit der Zahlart: inkl. Trinkgeld, ohne Marken. */
+  due: number;
+  tip: number;
+  tokenAmount: number;
+  currency: string;
 }
 
 export interface PaymentsBatchResponse {
@@ -322,6 +353,8 @@ export interface PaymentsBatchResponse {
   payments: Payment[];
   totalPaid: number;
   change: number;
+  /** `true`: schon gebucht (Wiederholung), nichts neu gebucht. */
+  replayed: boolean;
 }
 
 /** Antwort von POST /device-api/order-items/deliver. */

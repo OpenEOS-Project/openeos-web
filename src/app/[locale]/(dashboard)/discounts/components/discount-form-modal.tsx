@@ -14,6 +14,7 @@ import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import type { DiscountVoucher } from '@/types/discount-voucher';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { PriceInput } from '@/components/shared/price-input';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 
 // Als Factory, damit die Meldungen ueber next-intl uebersetzt werden —
 // ausserhalb der Komponente gibt es noch kein t().
@@ -45,6 +46,7 @@ interface DiscountFormModalProps {
 
 export function DiscountFormModal({ isOpen, organizationId, voucher, onClose }: DiscountFormModalProps) {
   const t = useTranslations('discounts');
+  const { currency } = useOrgCurrency();
   const tCommon = useTranslations('common');
   const tValidation = useTranslations('validation');
   const validationSchema = useMemo(() => createVoucherSchema(tValidation), [tValidation]);
@@ -180,14 +182,15 @@ export function DiscountFormModal({ isOpen, organizationId, voucher, onClose }: 
                 control={control}
                 render={({ field }) => (
                   <label className="auth-field">
-                    <span>{t('form.amount')} <span className="auth-field__req">*</span></span>
+                    <span>{t('form.amount', { currency: currency.symbol })} <span className="auth-field__req">*</span></span>
                     <PriceInput
                       value={field.value ?? 0}
                       onChange={field.onChange}
                       onBlur={field.onBlur}
                       invalid={!!errors.amount}
                     />
-                    {errors.amount && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
+                    {/* invalid_type = unlesbare Eingabe (NaN); das meldet PriceInput selbst. */}
+                    {errors.amount && errors.amount.type !== 'invalid_type' && <span role="alert" className="auth-field__error">{errors.amount.message}</span>}
                   </label>
                 )}
               />

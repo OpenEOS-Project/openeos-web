@@ -1,5 +1,6 @@
 {
   "common": {
+    "taxRatesError": "Die Steuersätze konnten nicht geladen werden. Speichern ist gesperrt, bis sie vorliegen.",
     "loading": "Laden...",
     "error": "Ein Fehler ist aufgetreten",
     "retry": "Erneut versuchen",
@@ -589,6 +590,7 @@
     "support": "Support",
     "adminEvents": "Events & Abrechnung",
     "adminTse": "Cloud-TSE",
+    "adminTaxRates": "Steuersätze",
     "adminRetention": "Löschprotokoll",
     "adminSupport": "Support-Anfragen",
     "adminReports": "Inhaltsmeldungen",
@@ -790,12 +792,14 @@
       "vatExempt": {
         "label": "Keine Umsatzsteuer",
         "hint": "Für Vereine und Kleinunternehmer nach § 19 UStG. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
+        "labelCh": "Keine Mehrwertsteuer",
+        "hintCh": "Für Organisationen, die von der Mehrwertsteuer befreit sind. Ist das an, tragen Produkte 0 % und es gibt keine Auswahl.",
         "hintNeutral": "Für Organisationen, die keine Umsatzsteuer ausweisen (z. B. Kleinunternehmerregelung). Ist das an, tragen Produkte 0 % und es gibt keine Auswahl."
       },
       "vatStatus": {
         "toLiable": {
           "title": "Ab sofort umsatzsteuerpflichtig?",
-          "effect": "Alle Buchungen bis jetzt bleiben steuerfrei (Kleinunternehmer, Schlüssel 6). Ab jetzt bucht OpenEOS mit {rates} – prüfe danach die Steuersätze deiner Produkte.",
+          "effect": "Alle Buchungen bis jetzt bleiben steuerfrei (Kleinunternehmer, Schlüssel 6). Ab jetzt bucht OpenEOS mit 7 % bzw. 19 % – prüfe danach die Steuersätze deiner Produkte.",
           "effectNeutral": "Alle Buchungen bis jetzt bleiben steuerfrei (Kleinunternehmer, Schlüssel 6). Ab jetzt bucht OpenEOS mit den Steuersätzen deiner Produkte – prüfe sie danach.",
           "confirm": "Abschluss erstellen und umstellen"
         },
@@ -805,6 +809,15 @@
           "confirm": "Abschluss erstellen und umstellen"
         },
         "closingFirst": "Deine Kasse hat eine Cloud-TSE. OpenEOS erstellt deshalb zuerst einen Kassenabschluss, damit alle bisherigen Vorgänge mit dem alten Steuerstatus abgeschlossen sind.",
+        "toLiableCh": {
+          "title": "Ab sofort mehrwertsteuerpflichtig?",
+          "effect": "Alle Buchungen bis jetzt bleiben ohne Mehrwertsteuer. Ab jetzt bucht OpenEOS mit 8.1 % bzw. 2.6 % MWST – prüfe danach die Steuersätze deiner Produkte."
+        },
+        "toExemptCh": {
+          "title": "Wieder von der Mehrwertsteuer befreit?",
+          "effect": "Alle Buchungen bis jetzt bleiben mit 8.1 % bzw. 2.6 % MWST gebucht. Ab jetzt bucht OpenEOS ohne Mehrwertsteuer und weist sie auf dem Beleg nicht mehr aus."
+        },
+        "limitsCh": "Ob du mehrwertsteuerpflichtig bist, klärst du mit deiner Treuhandstelle oder der Eidgenössischen Steuerverwaltung (ESTV). Die Sätze sind 8.1 % (Normalsatz) und 2.6 % (reduzierter Satz).",
         "limits": "Prüfe die Grenzen mit deinem Steuerberater: 25.000 € Umsatz im Vorjahr und 100.000 € im laufenden Jahr. Schon der Umsatz, mit dem du die 100.000 € überschreitest, ist steuerpflichtig.",
         "logged": "Der Wechsel wird mit Zeitpunkt protokolliert.",
         "changed": "Steuerstatus geändert.",
@@ -885,6 +898,7 @@
         "appIdPlaceholder": "SumUp App ID",
         "testConnection": "Verbindung testen",
         "testFailed": "Verbindungstest fehlgeschlagen. Bitte überprüfe deine Zugangsdaten.",
+        "currencyMismatchTitle": "SumUp-Währung passt nicht",
         "saveFailed": "Speichern fehlgeschlagen",
         "success": "Verbindung erfolgreich"
       },
@@ -1444,6 +1458,9 @@
       "vatId": "USt-IdNr.",
       "vatIdPlaceholder": "z. B. DE123456789",
       "vatIdInvalid": "Bitte gib eine gültige USt-IdNr. ein: zwei Buchstaben und Ziffern, z. B. DE123456789.",
+      "vatIdCh": "MWST-Nummer",
+      "vatIdPlaceholderCh": "z. B. CHE-123.456.789 MWST",
+      "vatIdInvalidCh": "Bitte gib eine gültige MWST-Nummer ein, z. B. CHE-123.456.789 MWST (auch TVA oder IVA, nicht VAT).",
       "eitherHint": "Eine der beiden Nummern genügt. Die meisten Vereine haben nur eine Steuernummer.",
       "save": "Änderungen speichern",
       "saving": "Speichern …",
@@ -1547,7 +1564,7 @@
         "endsNextDay": "Endet am Folgetag",
         "openingHoursHint": "Eine Endzeit vor der Startzeit bedeutet, dass der Shop über Mitternacht hinaus geöffnet bleibt. Tage ohne Häkchen bleiben geschlossen. Im Testmodus ist der Shop unabhängig von den Öffnungszeiten erreichbar. Vor dem Verkaufsstart nimmt der Shop nur mit Vorverkauf Bestellungen an, nach dem Ende der Veranstaltung gar nicht mehr.",
         "serviceFee": "Servicegebühr",
-        "serviceFeeUnit": "EUR pro Bestellung",
+        "serviceFeeUnit": "{currency} pro Bestellung",
         "serviceFeeHint": "Wird im Online-Shop pauschal pro Bestellung auf den Gesamtbetrag aufgeschlagen. Leer lassen für keine Gebühr.",
         "weekly": {
           "title": "Öffnungszeiten je Wochentag",
@@ -2029,7 +2046,7 @@
       "typeIngredients": "Zutatenliste",
       "required": "Pflichtfeld",
       "optionName": "Name",
-      "optionPrice": "Preis (€)",
+      "optionPrice": "Preis ({currency})",
       "defaultOption": "Standard",
       "includedOption": "Inkludiert",
       "addOption": "Option hinzufügen",
@@ -2055,7 +2072,9 @@
         "reduced": "{rate, number} % (ermäßigt)",
         "zero": "0 % (steuerfrei, Kleinunternehmer)",
         "exemptHint": "Die Organisation weist keine Umsatzsteuer aus. Umstellbar in den Organisationseinstellungen.",
-        "zeroNotTaxable": "0 % (nicht steuerbar)"
+        "zeroNotTaxable": "0 % (nicht steuerbar)",
+        "special": "{rate, number} % (Sondersatz)",
+        "exempt": "Von der Steuer ausgenommen"
       },
       "defaultStockUnit": "Stück",
       "iconSuggest": {
@@ -2184,7 +2203,7 @@
       },
       "text": {
         "label": "Speisekarte als Text",
-        "placeholder": "Vom Grill\nBratwurst im Brötchen 3,50\nSteak mit Brot 8,00\n\nGetränke\nPils 0,3 l 3,00 / 0,5 l 4,00 zzgl. 2 € Pfand",
+        "placeholder": "Vom Grill\nBratwurst im Brötchen 3,50\nSteak mit Brot 8,00\n\nGetränke\nPils 0,3 l 3,00 / 0,5 l 4,00 zzgl. 2,00 Pfand",
         "count": "{count} von {max} Zeichen"
       },
       "fileProblems": {
@@ -2230,7 +2249,7 @@
         "selectRow": "{name} übernehmen",
         "name": "Name",
         "category": "Kategorie",
-        "price": "Preis (€)",
+        "price": "Preis ({currency})",
         "taxRate": "MwSt.",
         "pfand": "Pfand",
         "variants": "Varianten",
@@ -2243,7 +2262,7 @@
       "variants": {
         "add": "Variante",
         "name": "Name",
-        "modifier": "Aufpreis (€)",
+        "modifier": "Aufpreis ({currency})",
         "remove": "Variante entfernen"
       },
       "icon": {
@@ -2467,13 +2486,13 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "z. B. Künstler-Bon 3 €",
+      "namePlaceholder": "z. B. Künstler-Bon",
       "description": "Beschreibung",
       "descriptionPlaceholder": "Optionale Beschreibung",
       "type": "Art",
       "typeFixedHint": "Fester Rabattbetrag, der an der Kasse abgezogen wird.",
       "typeManualHint": "Der Betrag wird beim Einlösen an der Kasse eingegeben.",
-      "amount": "Betrag (€)",
+      "amount": "Betrag ({currency})",
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Bons sind an der Kasse auswählbar.",
       "allowMultiple": "Mehrfach pro Bestellung",
@@ -2514,12 +2533,13 @@
     "form": {
       "name": "Name",
       "namePlaceholder": "z. B. Becher",
-      "amount": "Pfandbetrag (€)",
+      "amount": "Pfandbetrag ({currency})",
       "isActive": "Aktiv",
       "isActiveHint": "Nur aktive Pfand-Typen sind an der Kasse nutzbar.",
       "vatRate": "Mehrwertsteuer",
       "vatRateHint": "Steuersatz der Getränke/Waren, für die dieses Pfand gilt – meist der Regelsatz.",
       "vatRateExemptHint": "Deine Organisation weist keine Umsatzsteuer aus – auf Bons steht keine MwSt. Umstellbar in den Organisationseinstellungen.",
+      "vatRateCountryDefault": "Regelsatz des Landes",
       "vatRateOptions": {
         "standard": "{rate, number} % (Regelsatz)",
         "reduced": "{rate, number} % (ermäßigt)",
@@ -2564,7 +2584,7 @@
     },
     "empty": {
       "title": "Noch keine Wertmarken",
-      "description": "Leg Markentypen an, z. B. eine 2-€-Marke. Gäste kaufen sie an der Kasse und bezahlen damit wie mit Bargeld."
+      "description": "Leg Markentypen an, z. B. eine Getränkemarke. Gäste kaufen sie an der Kasse und bezahlen damit wie mit Bargeld."
     },
     "table": {
       "name": "Name",
@@ -2598,8 +2618,8 @@
     },
     "form": {
       "name": "Name",
-      "namePlaceholder": "z. B. 2-€-Marke",
-      "value": "Nennwert (€)",
+      "namePlaceholder": "z. B. Getränkemarke",
+      "value": "Nennwert ({currency})",
       "valueHint": "Verkaufspreis und Einlösewert zugleich.",
       "color": "Farbe",
       "colorHint": "So findet dein Team die Marke an der Kasse schneller – am besten die Farbe der echten Marke.",
@@ -2613,6 +2633,15 @@
         "name": "Einzweckgutschein",
         "text": "Nur für Artikel mit genau einem Steuersatz, z. B. nur Getränke zu 19 %. Die Umsatzsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
       },
+      "kindMultiCh": {
+        "name": "Wertgutschein",
+        "text": "Für alles einlösbar, z. B. eine Getränkemarke für alkoholische und alkoholfreie Getränke (ESTV, Beispiel 4). Der Verkauf ist kein Umsatz – die Mehrwertsteuer entsteht erst beim Einlösen, mit dem Satz der Ware."
+      },
+      "kindSingleCh": {
+        "name": "Leistungsgutschein",
+        "text": "Nur für Leistungen mit genau einem Steuersatz, z. B. nur Bier oder nur alkoholische Getränke (immer 8,1 %). Die Mehrwertsteuer entsteht schon beim Verkauf der Marke; beim Einlösen fällt keine mehr an."
+      },
+      "smallBusinessHintCh": "Deine Organisation ist nicht mehrwertsteuerpflichtig. Ohne MWST-Pflicht buchst du Wertmarken immer als Wertgutschein.",
       "smallBusinessHint": "Deine Organisation weist keine Umsatzsteuer aus (Kleinunternehmer). Wertmarken buchst du deshalb immer als Mehrzweckgutschein.",
       "vatRate": "Steuersatz",
       "vatRatePick": "Satz wählen",
@@ -2637,12 +2666,17 @@
       "errors": {
         "nameRequired": "Gib der Marke einen Namen.",
         "nameTooLong": "Der Name darf höchstens {max} Zeichen haben.",
-        "valueRange": "Der Nennwert liegt zwischen 0,01 € und 1.000 € (höchstens zwei Nachkommastellen).",
+        "valueRange": "Der Nennwert liegt zwischen {minValue} und {maxValue} (höchstens zwei Nachkommastellen).",
         "smallBusiness": "Als Kleinunternehmer buchst du Wertmarken immer als Mehrzweckgutschein.",
         "rateRequired": "Wähle den Steuersatz, für den der Einzweckgutschein gilt.",
         "restrictionRequiresEvent": "Kategorien und Artikel gehören zu einer Veranstaltung. Wähle die Veranstaltung – oder lass die Auswahl leer.",
         "noProducts": "In der Auswahl sind keine Artikel. Wähle Artikel aus, für die die Marke gilt.",
         "mixedRates": "Ein Einzweckgutschein geht nur, wenn alle gewählten Artikel denselben Steuersatz haben ({rate}). Gefunden: {rates}. Nimm einen Mehrzweckgutschein oder passe die Auswahl an."
+      },
+      "errorsCh": {
+        "smallBusiness": "Ohne MWST-Pflicht buchst du Wertmarken immer als Wertgutschein.",
+        "rateRequired": "Wähle den Steuersatz, für den der Leistungsgutschein gilt.",
+        "mixedRates": "Ein Leistungsgutschein geht nur, wenn alle gewählten Leistungen denselben Steuersatz haben ({rate}). Gefunden: {rates}. Nimm einen Wertgutschein oder passe die Auswahl an."
       }
     },
     "deleteConfirm": {
@@ -3022,6 +3056,13 @@
       "newCountry": "Neues Land",
       "saveCountry": "Land ändern",
       "countrySaved": "Land geändert: {country}",
+      "countryCurrency": "Währung der Organisation",
+      "countryCurrencyHint": "Das neue Land hat die Standardwährung {currency}. Sie wird mit der Landesänderung gesetzt.",
+      "currencyTitle": "Währung",
+      "currencyExplain": "Aktuell: {currency}. Die Währung folgt dem Land; hier kannst du sie als Support übersteuern.",
+      "newCurrency": "Neue Währung",
+      "saveCurrency": "Währung ändern",
+      "currencySaved": "Währung geändert: {currency}",
       "history": "Verlauf der Betriebsart",
       "countryHistory": "Verlauf des Landes",
       "historyEntry": "{from} → {to}",
@@ -3422,6 +3463,56 @@
         "testPrintFailed": "Testdruck fehlgeschlagen: {message}"
       }
     },
+    "taxRates": {
+      "metaTitle": "Steuersätze",
+      "title": "Steuersätze",
+      "description": "Umsatzsteuersätze je Land. Sätze werden nie bearbeitet oder gelöscht, weil Belege auf sie verweisen: lege einen Nachfolger an oder beende einen Satz.",
+      "createSuccessor": "Nachfolger anlegen",
+      "newRate": "Neuer Satz",
+      "close": "Schließen",
+      "closeTitle": "Steuersatz schließen",
+      "closeText": "Der Satz {country} · {label} ({rate} %) endet am gewählten Tag (dieser Tag gilt nicht mehr).",
+      "closeConfirm": "Satz schließen",
+      "successorHint": "Der offene Satz desselben Landes und derselben Art endet am Beginn des neuen Satzes.",
+      "empty": { "title": "Keine Steuersätze", "description": "Es sind noch keine Steuersätze angelegt." },
+      "fields": {
+        "replaces": "Ersetzt",
+        "country": "Land",
+        "countryPlaceholder": "Land wählen",
+        "rate": "Satz in %",
+        "labelKey": "Art",
+        "validFrom": "Gültig ab",
+        "validTo": "Gültig bis (ausschließlich)"
+      },
+      "columns": { "label": "Art", "rate": "Satz", "validFrom": "Gültig ab", "validTo": "Gültig bis", "status": "Status", "actions": "Aktionen" },
+      "labels": {
+        "standard": "Regelsatz",
+        "reduced": "Ermäßigt",
+        "special": "Sondersatz",
+        "zero": "Steuerfrei (0 %)",
+        "zeroNotTaxable": "Nicht steuerbar (0 %)",
+        "exempt": "Von der Steuer ausgenommen"
+      },
+      "status": { "upcoming": "Geplant", "open": "Gültig", "closed": "Beendet" },
+      "replaces": {
+        "choose": "Satz wählen",
+        "option": "{rate} % ({from} bis {to})",
+        "none": "Zusätzlicher Satz (ersetzt nichts)"
+      },
+      "openEnded": "unbefristet",
+      "errors": {
+        "country": "Bitte ein Land wählen.",
+        "rate": "Der Satz muss zwischen 0 und 100 liegen, mit höchstens 2 Nachkommastellen.",
+        "labelKey": "Bitte eine Art wählen.",
+        "validFrom": "Bitte ein Startdatum angeben.",
+        "replaces": "Bitte angeben, welchen Satz der neue ersetzt oder ob er zusätzlich gilt.",
+        "validFromPast": "Das Startdatum darf nicht in der Vergangenheit liegen.",
+        "validTo": "Bitte ein Enddatum angeben.",
+        "validToBeforeFrom": "Das Enddatum muss nach dem Beginn des Satzes liegen.",
+        "validToPast": "Das Enddatum darf nicht in der Vergangenheit liegen.",
+        "alreadyClosed": "Der Satz ist schon beendet."
+      }
+    },
     "tse": {
       "metaTitle": "Cloud-TSE",
       "title": "Cloud-TSE",
@@ -3630,6 +3721,7 @@
       "pickedUpDone": "Bestellung abgeschlossen"
     },
     "splitPayment": {
+      "zeroPart": "Für eine Bestellung ergibt die Auswahl noch keinen Betrag (Rundung). Wähle weitere Artikel dazu.",
       "title": "Rechnung teilen",
       "selectItems": "Artikel auswählen",
       "selectedAmount": "Ausgewählt",
@@ -3799,6 +3891,7 @@
       "discount": "Rabatt",
       "pfand": "Pfand",
       "tip": "Trinkgeld",
+      "rounding": "Rundung",
       "total": "Gesamt",
       "paid": "Bezahlt",
       "refunded": "Erstattet",
@@ -3844,7 +3937,10 @@
         "receipt_email_failed": "Beleg-Mail fehlgeschlagen",
         "hospitality_receipt_issued": "Bewirtungsbeleg {number} ausgestellt",
         "hospitality_receipt_output": "Bewirtungsbeleg ausgegeben",
-        "transferred": "Tisch übergeben von {from} an {to}"
+        "transferred": "Tisch übergeben von {from} an {to}",
+        "payment_total_mismatch": "Kartenzahlung mit abweichendem Betrag gebucht, zur Prüfung markiert",
+        "review_resolved": "Als geprüft markiert",
+        "payment_repeat_ignored": "Wiederholte Zahlung erkannt, nicht doppelt gebucht"
       },
       "optionWithout": "ohne {option}",
       "itemRefunded": "{count} erstattet",
@@ -4118,7 +4214,9 @@
       "splitPaidChange": "{amount} bezahlt · Rückgeld {change}",
       "tip": "Trinkgeld",
       "tipCustom": "Eigener Betrag",
-      "tipCustomLabel": "Trinkgeld in Euro",
+      "quoteFailed": "Der Betrag konnte nicht abgefragt werden. Ohne ihn lässt sich nicht kassieren.",
+      "quoteRetry": "Erneut abfragen",
+      "tipCustomLabel": "Trinkgeld in {currency}",
       "tipNone": "Kein Trinkgeld",
       "tipRoundUp": "Aufrunden auf {amount}",
       "title": "Kassieren · {context}",
@@ -4176,6 +4274,7 @@
       "printFailed": "Bon konnte nicht gedruckt werden.",
       "printed": "Bon wird gedruckt",
       "reprint": "Bon erneut drucken",
+      "rounding": "Rundung",
       "sum": "Summe",
       "testReceipt": "Testbon",
       "tip": "Trinkgeld",
@@ -4435,6 +4534,7 @@
       "refunded": "Erstattet"
     },
     "filters": {
+      "reviewRequired": "Zu prüfen",
       "allStatuses": "Alle Status",
       "allPayments": "Alle Zahlungen",
       "allChannels": "Alle Kanäle",
@@ -4464,7 +4564,8 @@
       "orders": "Bestellungen",
       "revenue": "Umsatz",
       "average": "Ø Bon",
-      "pfand": "Pfand"
+      "pfand": "Pfand",
+      "reviewRequired": "Zu prüfen"
     },
     "detail": {
       "title": "Bestellung #{number}",
@@ -4477,6 +4578,18 @@
       "discount": "Rabatt",
       "pfand": "Pfand",
       "tip": "Trinkgeld",
+      "rounding": "Rundung",
+      "review": {
+        "title": "Zahlung prüfen",
+        "text": "Die Karte wurde mit einem anderen Betrag belastet als erwartet. Bitte Beleg und Abrechnung prüfen.",
+        "charged": "Belastet",
+        "expected": "Erwartet",
+        "due": "Fällig",
+        "note": "Notiz (optional)",
+        "resolve": "Geprüft",
+        "resolved": "Als geprüft markiert.",
+        "hint": "Zu prüfen: Karte mit abweichendem Betrag belastet"
+      },
       "total": "Gesamt",
       "tse": {
         "title": "Cloud-TSE",
@@ -4563,7 +4676,10 @@
         "receipt_email_failed": "Beleg-Mail fehlgeschlagen",
         "hospitality_receipt_issued": "Bewirtungsbeleg {number} ausgestellt",
         "hospitality_receipt_output": "Bewirtungsbeleg ausgegeben",
-        "transferred": "Tisch übergeben von {from} an {to}"
+        "transferred": "Tisch übergeben von {from} an {to}",
+        "payment_total_mismatch": "Kartenzahlung mit abweichendem Betrag gebucht, zur Prüfung markiert",
+        "review_resolved": "Als geprüft markiert",
+        "payment_repeat_ignored": "Wiederholte Zahlung erkannt, nicht doppelt gebucht"
       },
       "payments": "Zahlungen"
     },
@@ -5138,6 +5254,8 @@
   "apiErrors": {
     "ACCOUNT_INACTIVE": "Das Konto ist deaktiviert.",
     "ACCOUNT_LOCKED": "Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
+    "CURRENCY_NOT_ALLOWED": "Die Währung {currency} ist für das Land {country} nicht zulässig. Erlaubt: {allowed}.",
+    "CURRENCY_LOCKED": "Die Währung ist auf {currency} festgelegt, weil es schon Zahlungen oder Belege gibt. Sie lässt sich nicht mehr ändern.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Das Konto ist vorübergehend gesperrt.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Nur Admins können Konten mit Startpasswort anlegen.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Nur Admins können Admins bearbeiten.",
@@ -5146,6 +5264,8 @@
     "AI_PROVIDER_ERROR": "Der Assistent ist gerade nicht erreichbar – bitte versuch es später noch einmal.",
     "AI_QUOTA_EXCEEDED": "Das Tageskontingent ({used} von {limit}) ist aufgebraucht – morgen geht es weiter.",
     "ALREADY_MEMBER": "Du bist bereits Mitglied dieser Organisation.",
+    "AMOUNT_INVALID": "Der Betrag ist nicht lesbar.",
+    "AMOUNT_NOT_ON_STEP": "Der Betrag muss ein Vielfaches von {step} sein.",
     "API_TOKEN_ENDPOINT_NOT_ALLOWED": "Dieser Endpunkt ist für API-Tokens nicht freigegeben.",
     "API_TOKEN_EXPIRES_IN_PAST": "Das Ablaufdatum muss in der Zukunft liegen.",
     "API_TOKEN_INVALID": "Der Zugang ist ungültig, abgelaufen oder widerrufen.",
@@ -5303,6 +5423,8 @@
     "PENDING_DEVICE_LIMIT_REACHED": "Gerade warten zu viele Geräte auf die Kopplung. Verknüpfe zuerst die wartenden Geräte oder versuche es später noch einmal.",
     "PASSWORD_INCORRECT": "Das Passwort ist falsch.",
     "PASSWORD_LOGIN_UNAVAILABLE": "Für dieses Konto ist kein Passwort gesetzt. Bitte melde dich per Anmeldelink an.",
+    "PAYABLE_TOTAL_MISMATCH": "Der Betrag hat sich geändert: zu zahlen sind jetzt {due} statt {expected}. Kassiere den neuen Betrag.",
+    "PAYMENT_TRANSACTION_ALREADY_BOOKED": "Diese Kartenzahlung ist schon gebucht und wurde nicht noch einmal gebucht. Lade die offenen Bestellungen neu und prüfe, was noch offen ist.",
     "PAYMENT_ALREADY_REFUNDED": "Die Zahlung wurde bereits erstattet.",
     "PAYMENT_AMOUNT_MISMATCH": "Der Betrag stimmt nicht überein. Erwartet: {expected}, erhalten: {received}.",
     "PAYMENT_EXCEEDS_REMAINING": "Der Zahlungsbetrag ({amount}) übersteigt den offenen Betrag ({remaining}).",
@@ -5343,8 +5465,8 @@
     "REFRESH_TOKEN_INVALID": "Deine Sitzung ist ungültig. Bitte melde dich erneut an.",
     "REFRESH_TOKEN_REVOKED": "Die Anmeldung wurde widerrufen. Bitte melde dich erneut an.",
     "REFUND_AMOUNT_INVALID": "Gib einen Betrag größer 0 ein.",
-    "REFUND_EXCEEDS_PAYMENT": "Über diese Zahlung sind höchstens {max} € erstattbar.",
-    "REFUND_EXCEEDS_REFUNDABLE": "Erstattbar sind höchstens {max} €.",
+    "REFUND_EXCEEDS_PAYMENT": "Über diese Zahlung sind höchstens {max} erstattbar.",
+    "REFUND_EXCEEDS_REFUNDABLE": "Erstattbar sind höchstens {max}.",
     "REFUND_FAILED": "Die Erstattung ist fehlgeschlagen. Es wurde nichts storniert – bitte versuche es später noch einmal.",
     "REFUND_ITEMS_REQUIRED": "Wähle mindestens eine Position.",
     "REFUND_NOTHING_TO_REFUND": "Für diese Bestellung ist nichts mehr zu erstatten.",
@@ -5393,6 +5515,7 @@
     "SUBSCRIPTION_CONFIG_NOT_FOUND": "Die Abo-Konfiguration wurde nicht gefunden.",
     "SUMUP_API_ERROR": "SumUp hat die Anfrage abgelehnt. Bitte versuche es später erneut oder prüfe die Zugangsdaten.",
     "SUMUP_DISABLED_IN_TEST_MODE": "Im Testmodus löst die Kasse keine echten SumUp-Kartenzahlungen aus. Kassiere Testbestellungen mit „Bar (Test)“ oder „Karte (Test)“.",
+    "SUMUP_CURRENCY_MISMATCH": "Das SumUp-Konto rechnet in {merchantCurrency}, die Organisation in {currency}. Bitte ein SumUp-Konto in {currency} verbinden.",
     "SUMUP_INVALID_CREDENTIALS": "SumUp-Zugangsdaten ungültig – bitte prüfen",
     "SUMUP_NOT_CONFIGURED": "SumUp ist noch nicht eingerichtet. Bitte hinterlege zuerst API-Key und Merchant Code.",
     "SUMUP_NO_CHECKOUT_URL": "SumUp hat keine Bezahlseite geliefert. Bitte versuche es erneut.",
@@ -5409,6 +5532,8 @@
     "TABLE_OUT_OF_AREA": "Die Position liegt außerhalb des Bereichs.",
     "TABLE_REQUIRED": "Wähl zuerst einen Tisch.",
     "TAX_RATE_NOT_ALLOWED": "Der Steuersatz {rate} % ist für diese Organisation nicht zulässig.",
+    "TAX_RATE_INVALID": "Der Steuersatz oder das Datum ist ungültig. Bitte die Angaben prüfen.",
+    "TAX_RATE_NOT_FOUND": "Der Steuersatz wurde nicht gefunden.",
     "TEST_LIMIT_REACHED": "Test-Limit erreicht ({maxOrders} Bestellungen). Schalte die Veranstaltung frei, um weiter zu kassieren.",
     "TOKEN_EXPIRED": "Deine Sitzung ist abgelaufen. Bitte melde dich erneut an.",
     "TOKEN_INVALID": "Der Link oder Schlüssel ist ungültig.",
@@ -5455,8 +5580,8 @@
     "TOKEN_SINGLE_PURPOSE_NO_PRODUCTS": "In den gewählten Kategorien bzw. Artikeln sind keine Artikel. Wähle Artikel aus, für die die Marke gilt.",
     "TOKEN_SINGLE_PURPOSE_MIXED_RATES": "Ein Einzweckgutschein geht nur, wenn alle zugeordneten Artikel denselben Steuersatz haben. Gefunden: {rates}. Nimm einen Mehrzweckgutschein oder passe die Auswahl an.",
     "TOKEN_NOT_ELIGIBLE": "Mindestens eine Marke gilt hier nicht – für eine andere Veranstaltung oder nicht für diese Artikel. Nimm weniger Marken und kassiere den Rest anders.",
-    "TOKEN_OVERPAYMENT": "Die Marken sind {excess, number, ::currency/EUR} mehr wert als der offene Betrag. Wechselgeld in Marken gibt es nicht: Nimm weniger Marken oder buche den Rest als Trinkgeld.",
-    "TOKEN_AMOUNT_INSUFFICIENT": "Die Marken reichen nicht: {missing, number, ::currency/EUR} sind noch offen. Kassiere den Rest bar oder mit Karte.",
+    "TOKEN_OVERPAYMENT": "Die Marken sind {excess} mehr wert als der offene Betrag. Wechselgeld in Marken gibt es nicht: Nimm weniger Marken oder buche den Rest als Trinkgeld.",
+    "TOKEN_AMOUNT_INSUFFICIENT": "Die Marken reichen nicht: {missing} sind noch offen. Kassiere den Rest bar oder mit Karte.",
     "TOKEN_BUYBACK_NOT_ALLOWED": "Für {tokenType} ist kein Rücktausch vorgesehen. Schalte ihn in der Verwaltung unter Wertmarken frei, wenn ihr Marken zurücknehmt.",
     "TOKEN_BUYBACK_EXCEEDS_OUTSTANDING": "Von {tokenType} sind laut OpenEOS nur {max} Stück im Umlauf – mehr kannst du nicht zurücktauschen.",
     "TOKEN_TRANSACTION_NOT_FOUND": "Diesen Vorgang gibt es nicht (mehr).",
@@ -5551,7 +5676,7 @@
     "ORGANIZATION_SETTING_NOT_UPDATABLE": "Diese Einstellung änderst du in ihrem eigenen Bereich. Lade die Seite neu und versuch es noch einmal.",
     "ORGANIZATION_SETTINGS_INVALID": "Diese Einstellung ist ungültig. Prüf die Angaben und versuch es noch einmal.",
     "TIP_PAYOUT_NOT_EMPLOYEE": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein.",
-    "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0 €.",
+    "TIP_PAYOUT_AMOUNT_INVALID": "Der Betrag passt nicht: höchstens das offene Kartentrinkgeld und mehr als 0.",
     "CURRENT_PASSWORD_REQUIRED": "Gib dein aktuelles Passwort ein.",
     "EMAIL_CHANGE_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen.",
     "EVENT_COPY_IN_PROGRESS": "Diese Veranstaltung wurde gerade schon angelegt. Lade die Liste neu.",
@@ -6311,6 +6436,7 @@
         "organization_name": "Organisationsname",
         "organization_address": "Adresse",
         "organization_phone": "Telefon",
+        "vat_number": "MWST-Nummer",
         "event_name": "Veranstaltung",
         "order_number": "Bestellnummer",
         "daily_number": "Tagesnummer",
@@ -7369,6 +7495,7 @@
     "nameTooShort": "Der Name muss mindestens 2 Zeichen lang sein",
     "settingsIntro": "Standard-Einstellungen für Bons, Rechnungen und Anzeige.",
     "currency": "Währung",
+    "currencyHint": "Die Währung richtet sich nach dem Land.",
     "language": "Sprache",
     "timezone": "Zeitzone",
     "confirmIntro": "Bitte prüfe deine Angaben. Nach dem Erstellen wechselst du automatisch zur neuen Organisation.",

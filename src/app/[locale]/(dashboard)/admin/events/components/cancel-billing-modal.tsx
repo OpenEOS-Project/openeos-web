@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { CircleAlert, TriangleAlert } from 'lucide-react';
 import { useCancelEventBilling, useCancelEventBillingPreview } from '@/hooks/use-admin-events';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { formatUnlockDeadline } from '@/utils/event-unlock';
 import { planPlatformRefund, type PlatformRefundMode } from '@/utils/platform-refund';
 import { invoiceDisplayStatus, isInvoicePayable } from '@/utils/stripe-invoice';
@@ -35,14 +35,19 @@ export function CancelBillingModal({ event, onClose }: CancelBillingModalProps) 
   const locale = useLocale();
   const preview = useCancelEventBillingPreview(event.id);
   const cancelBilling = useCancelEventBilling();
-  const apiErrorMessage = useApiErrorMessage();
+  // Plattform-Abrechnung: Waehrung der Storno-Vorschau, sonst EUR; nie die der Organisation.
+  const billingCurrency = preview.data?.currency;
+  const money = useCallback(
+    (value: number) => formatPlatformMoney(value, locale, billingCurrency),
+    [locale, billingCurrency],
+  );
+  const apiErrorMessage = useApiErrorMessage(money);
   const [mode, setMode] = useState<PlatformRefundMode>('full');
   const [amountText, setAmountText] = useState('');
   const [reason, setReason] = useState('');
   const [error, setError] = useState<string | null>(null);
 
   const data = preview.data;
-  const money = (value: number) => formatCurrency(value, locale);
   const plan = data ? planPlatformRefund(data, { mode, amountText, reason }) : null;
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
   const invoiceStatus = data?.invoice ? invoiceDisplayStatus(data.invoice.status, data.invoice.dueAt) : null;
