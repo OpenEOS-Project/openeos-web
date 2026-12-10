@@ -105,7 +105,28 @@ export interface PurchaseMasterDataInput {
   venue?: EventVenue | null;
 }
 
-export interface EventBilling {
+/** Ein Kalendermonat einer Freischaltung (Monatsdeckel). */
+export interface EventPriceMonth {
+  /** 'YYYY-MM' */
+  month: string;
+  days: number;
+  /** Tage × Tagespreis. */
+  base: number;
+  /** Nach dem Monatsdeckel, vor Nachlass. */
+  charged: number;
+}
+
+/** Monatsdeckel-Angaben der API (fehlen bei älteren API-Ständen). */
+export interface MonthlyCapFields {
+  /** Höchstens so viel je Organisation und Kalendermonat; 0 = kein Deckel. */
+  monthlyCap?: number;
+  /** Aufteilung auf die Kalendermonate. */
+  months?: EventPriceMonth[];
+  /** Summe nach Monatsdeckel, vor Nachlass. */
+  cappedPrice?: number;
+}
+
+export interface EventBilling extends MonthlyCapFields {
   /** Cloud-TSE zur Freischaltung (fehlt bei älteren API-Ständen). */
   tse?: EventTseTerms;
   /** Pflichtangaben vor dem Bezahlen (fehlt bei älteren API-Ständen = vollständig). */
@@ -172,7 +193,22 @@ export interface EventInvoiceSummary {
 
 /** Warum die Freischaltung gerade nicht storniert werden kann. */
 export type EventUnlockCancellationBlock =
-  'not_paid' | 'deadline_passed' | 'has_orders' | 'online_refund_unavailable';
+  | 'not_paid'
+  | 'deadline_passed'
+  | 'has_orders'
+  | 'online_refund_unavailable';
+
+/**
+ * Was ein Storno jetzt erstatten würde. Monatsdeckel: erstattet wird, um wie
+ * viel die Monatsbeträge ohne diese Freischaltung sinken; der Rest bleibt
+ * für die übrigen Veranstaltungen im Monat (`capRetained`).
+ */
+export interface EventUnlockRefundPreview {
+  charged: number;
+  refund: number;
+  capRetained: number;
+  months: { month: string; retained: number; events: string[] }[];
+}
 
 export interface EventUnlockCancellationInfo {
   allowed: boolean;
@@ -189,6 +225,8 @@ export interface EventUnlockCancellationInfo {
    * bezahlte Veranstaltung braucht sie). Nur bei `allowed`; ältere API: fehlt.
    */
   tseWillBeDeactivated?: boolean;
+  /** Nur wenn stornierbar: was der Storno erstatten würde (fehlt bei älteren API-Ständen). */
+  refund?: EventUnlockRefundPreview;
 }
 
 export type EventRefundStatus = 'pending' | 'succeeded' | 'failed' | 'canceled' | 'requires_action';
@@ -227,6 +265,8 @@ export interface EventUnlockCancellation {
   manualRefundRequired?: boolean;
   /** Wie das Geld zurückgeht; null bei Altfällen (Rechnung von Hand). */
   refundVia?: EventRefundVia | null;
+  /** Monatsdeckel: einbehalten statt erstattet (fehlt bei älteren API-Ständen). */
+  capRetained?: number | null;
   /**
    * Storno (Freischaltung aufgehoben) oder Kulanz durch die Plattform
    * (Erstattung, Freischaltung bleibt). Ältere APIs liefern das Feld nicht.
@@ -247,6 +287,11 @@ export interface PlatformCancellationPreview {
   refundedSoFar: number;
   /** Höchstens noch erstattbar. */
   refundable: number;
+  /** Was ein Storno ohne Betrag erstattet (Monatsdeckel: anteilig). Fehlt bei älteren API-Ständen. */
+  suggestedRefund?: number;
+  /** Davon im Monatsdeckel einbehalten. */
+  capRetained?: number;
+  capMonths?: { month: string; retained: number; events: string[] }[];
   /** Echte Bestellungen (ohne Testbestellungen). */
   realOrders: number;
   deadline: string | null;
@@ -319,7 +364,7 @@ export interface OrganizationInvoice {
 }
 
 /** Was eine Veranstaltung kosten wird, bevor es sie gibt. */
-export interface EventPricePreview {
+export interface EventPricePreview extends MonthlyCapFields {
   pricePerDay: number;
   days: number;
   /** Stunde, zu der ein Veranstaltungstag wechselt (Ortszeit der Organisation). */

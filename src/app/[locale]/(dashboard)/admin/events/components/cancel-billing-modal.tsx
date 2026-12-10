@@ -181,9 +181,26 @@ export function CancelBillingModal({ event, onClose }: CancelBillingModalProps) 
                   name="cancel-billing-mode"
                   checked={mode === 'full'}
                   onChange={() => setMode('full')}
-                  title={t('modeFull', { amount: money(data.refundable) })}
+                  title={
+                    data.capRetained
+                      ? t('modeFullCap', {
+                          amount: money(data.suggestedRefund ?? data.refundable),
+                          retained: money(data.capRetained),
+                          events: (data.capMonths ?? []).flatMap((m) => m.events).join(', '),
+                        })
+                      : t('modeFull', { amount: money(data.refundable) })
+                  }
                   testId="cancel-billing-mode-full"
                 />
+                {!!data.capRetained && (
+                  <ModeOption
+                    name="cancel-billing-mode"
+                    checked={mode === 'override'}
+                    onChange={() => setMode('override')}
+                    title={t('modeOverride', { amount: money(data.refundable) })}
+                    testId="cancel-billing-mode-override"
+                  />
+                )}
                 <ModeOption
                   name="cancel-billing-mode"
                   checked={mode === 'partial'}

@@ -15,6 +15,8 @@ import { eventsByStart } from '@/lib/event-copy';
 import { useEventPricePreview } from '@/hooks/use-event-price-preview';
 import { useDeployment } from '@/components/providers/setup-provider';
 import { useLocaleFormat, useIntlLocale } from '@/hooks/use-locale-format';
+import { capReduces, cappedPriceOf, showMonthRows } from '@/utils/monthly-cap';
+import { MonthlyCapBreakdown } from './monthly-cap-breakdown';
 import { shopUrlForEvent } from '@/lib/shop-url';
 import { LegalInfoWarning } from '@/components/shared/legal-info-warning';
 import { getShopUrl } from '@/lib/runtime-config';
@@ -594,18 +596,31 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                     {t('form.priceSum', { price: formatCurrency(preis.finalPrice) })}
                   </strong>
                   <span className="event-price-hint__calc">
-                    {preis.discountPercent > 0
-                      ? t('form.priceCalcDiscounted', {
+                    {capReduces(preis)
+                      ? t(preis.discountPercent > 0 ? 'form.priceCalcCappedDiscounted' : 'form.priceCalcCapped', {
                           days: preis.days,
                           perDay: formatCurrency(preis.pricePerDay),
                           gross: formatCurrency(preis.price),
+                          capped: formatCurrency(cappedPriceOf(preis)),
                           percent: preis.discountPercent,
                         })
-                      : t('form.priceCalc', {
-                          days: preis.days,
-                          perDay: formatCurrency(preis.pricePerDay),
-                        })}
+                      : preis.discountPercent > 0
+                        ? t('form.priceCalcDiscounted', {
+                            days: preis.days,
+                            perDay: formatCurrency(preis.pricePerDay),
+                            gross: formatCurrency(preis.price),
+                            percent: preis.discountPercent,
+                          })
+                        : t('form.priceCalc', {
+                            days: preis.days,
+                            perDay: formatCurrency(preis.pricePerDay),
+                          })}
                   </span>
+                  {/* Monatsdeckel: je Monat, sobald er etwas abzieht oder die
+                      Veranstaltung über einen Monatswechsel geht. */}
+                  {showMonthRows(preis) && (
+                    <MonthlyCapBreakdown price={preis} locale={locale} className="event-price-hint__calc" />
+                  )}
                   {/* Nur hier, wo es um den Preis geht: die Tage oben zaehlen
                       nach Datum, abgerechnet wird von 6 bis 6 Uhr. */}
                   <span className="event-price-hint__calc">

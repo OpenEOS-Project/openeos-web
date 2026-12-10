@@ -1,8 +1,11 @@
 import { parseAmount } from '@/utils/refund-form';
 import type { PlatformCancellationPreview } from '@/types/billing';
 
-/** Voller (noch erstattbarer) Betrag oder ein Teilbetrag. */
-export type PlatformRefundMode = 'full' | 'partial';
+/**
+ * `full`: was ein Storno erstattet (Monatsdeckel: anteilig, `suggestedRefund`),
+ * `override`: trotz Monatsdeckel alles noch Erstattbare, `partial`: Teilbetrag.
+ */
+export type PlatformRefundMode = 'full' | 'override' | 'partial';
 
 export type PlatformRefundProblem =
   | 'nothing_refundable'
@@ -37,9 +40,18 @@ export function planPlatformRefund(
   input: { mode: PlatformRefundMode; amountText: string; reason: string },
 ): PlatformRefundPlan {
   const partial = input.mode === 'partial';
-  const amount = partial ? parseAmount(input.amountText) : preview.refundable;
-  const isPartialAmount = partial && Number.isFinite(amount) && cents(amount) < cents(preview.refundable);
+  // Ohne Betrag erstattet die API anteilig (Monatsdeckel); ältere APIs alles.
+  const suggested = Math.min(preview.suggestedRefund ?? preview.refundable, preview.refundable);
+  const amount = partial
+    ? parseAmount(input.amountText)
+    : input.mode === 'override'
+      ? preview.refundable
+      : suggested;
+  const isPartialAmount = partial && Number.isFinite(amount) && cents(amount) < cents(suggested);
   const keepsUnlock = preview.realOrders > 0 || isPartialAmount;
+  const explicit =
+    (partial && Number.isFinite(amount) && cents(amount) !== cents(suggested)) ||
+    (input.mode === 'override' && cents(preview.refundable) !== cents(suggested));
 
   let problem: PlatformRefundProblem | null = null;
   if (cents(preview.refundable) <= 0) problem = 'nothing_refundable';
@@ -50,7 +62,7 @@ export function planPlatformRefund(
 
   return {
     amount,
-    payloadAmount: isPartialAmount ? cents(amount) / 100 : null,
+    payloadAmount: explicit ? cents(amount) / 100 : null,
     keepsUnlock,
     problem,
   };
