@@ -8,7 +8,7 @@ import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { useDeviceCurrency } from '@/hooks/use-device-currency';
-import { orderSplitPart } from '@/lib/money/cumulative-split';
+import { orderSplitItemSum, splitPartFor } from '@/lib/money/split-parts';
 import { amountReceivedFor } from '@/utils/cash-tender';
 import type { OrderItem } from '@/types/order';
 import type { PaymentMethod } from '@/types/payment';
@@ -108,17 +108,17 @@ export function SplitPaymentModal({
     return [...map.values()];
   }, [unpaidItems, orders, groupBy, t]);
 
-  // Zu zahlender Teil je Bestellung (kumulativ auf den Rundungsschritt, wie die API
-  // bucht); EUR: Summe der gewählten Positionen.
+  // Genauer Teil je Bestellung: Summe der gewählten Positionen. Bargeld rundet
+  // jeden Teil auf den Rundungsschritt (CHF 0.05, wie die API), Karte genau.
   const partsByOrder = useMemo(() => {
     const parts = new Map<string, number>();
     for (const order of orders) {
       const items = order.items ?? [];
       if (!items.some((item) => (selection[item.id] || 0) > 0)) continue;
-      parts.set(order.id, orderSplitPart(order, selection, currency.roundingStep));
+      parts.set(order.id, orderSplitItemSum(order, selection));
     }
     return parts;
-  }, [orders, selection, currency.roundingStep]);
+  }, [orders, selection]);
   const selectedTotal = Math.round([...partsByOrder.values()].reduce((sum, part) => sum + part, 0) * 100) / 100;
   // CHF: eine Auswahl, die keine Rundungsstufe erreicht, ergibt Teil 0 — die API lehnt sie ab.
   // EUR wie bisher (Trinkgeld, keine Sperre, löschen ab Betrag > 0).
@@ -130,6 +130,10 @@ export function SplitPaymentModal({
     },
     currency,
   );
+  // Barbetrag: jeder Teil für sich auf den Schritt gerundet (wie die API je Teilzahlung).
+  const cashDue =
+    [...partsByOrder.values()].reduce((sum, part) => sum + Math.round(splitPartFor(part, 'cash', currency.roundingStep) * 100), 0) /
+    100;
   const remaining = orders.reduce((sum, o) => sum + Number(o.total) - Number(o.paidAmount || 0), 0);
 
   const change = (entry: UnpaidItem, delta: number) =>
@@ -160,12 +164,15 @@ export function SplitPaymentModal({
       if (qty <= 0) continue;
       const bucket = byOrder.get(entry.orderId) ?? { items: [], amount: 0 };
       bucket.items.push({ orderItemId: entry.item.id, quantity: qty });
-      bucket.amount = partsByOrder.get(entry.orderId) ?? 0;
       byOrder.set(entry.orderId, bucket);
+    }
+    const method: PaymentMethod = paymentMethodOf(result);
+    // Bargeld je Teil gerundet (CHF 0.05), Karte genau — die API bucht die Differenz als Rundung.
+    for (const [orderId, bucket] of byOrder) {
+      bucket.amount = splitPartFor(partsByOrder.get(orderId) ?? 0, method, currency.roundingStep);
     }
     const payments = [...byOrder.entries()];
     const amounts = payments.map(([, p]) => p.amount);
-    const method: PaymentMethod = paymentMethodOf(result);
     const tseViews: Array<TseReceiptView | null | undefined> = [];
     try {
       for (const [index, [orderId, p]] of payments.entries()) {
@@ -312,6 +319,7 @@ export function SplitPaymentModal({
         onClose={() => setPaying(false)}
         title={t('title')}
         amount={selectedTotal}
+        cashDueOverride={cashDue}
         card={card}
         onPay={pay}
         allowTip={allowTip}

@@ -1,5 +1,6 @@
 import { currencyFromOrg, EUR_FALLBACK } from '@/lib/money/currencies';
-import { cumulativeSplitParts } from '@/lib/money/cumulative-split';
+import { cashAmount } from '@/app/[locale]/device/pos/utils/checkout-money';
+import { splitPaymentAmounts } from '@/lib/money/split-parts';
 import { formatDevicePrice, formatMoney, needsDescriptorFormat } from '@/lib/money/format-money';
 import { isOnStep, roundToStep } from '@/lib/money/rounding';
 import vectors from '@/lib/money/rounding-vectors.json';
@@ -7,7 +8,7 @@ import type { CurrencyDefinition } from '@/lib/money/types';
 import { expect, test } from '@playwright/test';
 
 /*
- * Geld-Kern: Formatierung, Rundung und kumulative Teilzahlung. Die Vektoren
+ * Geld-Kern: Formatierung, Rundung (nur Bargeld) und Teilzahlung. Die Vektoren
  * sind eine 1:1-Kopie aus der API und muessen dort wie hier bestehen.
  */
 
@@ -29,16 +30,20 @@ test.describe('roundToStep vectors', () => {
   }
 });
 
-test.describe('cumulativeSplit vectors', () => {
-  // Vektorform: [itemSums, step, roundingAmount, expectedParts]
-  for (const [itemSums, step, roundingAmount, expected] of vectors.cumulativeSplit as [
-    number[],
-    number,
-    number,
-    number[],
-  ][]) {
-    test(`${JSON.stringify(itemSums)} step ${step} rounding ${roundingAmount}`, () => {
-      expect(cumulativeSplitParts(itemSums, roundingAmount, step)).toEqual(expected);
+test.describe('splitParts vectors (only cash is rounded)', () => {
+  // Vektorform: [itemSums, methods, step, expectedAmounts]
+  for (const [itemSums, methods, step, expected] of vectors.splitParts as [number[], string[], number, number[]][]) {
+    test(`${JSON.stringify(itemSums)} ${methods.join('/')} step ${step}`, () => {
+      expect(splitPaymentAmounts(itemSums, methods, step)).toEqual(expected);
+    });
+  }
+});
+
+test.describe('cashDue vectors', () => {
+  // Vektorform: [remaining, step, cashAmount]
+  for (const [remaining, step, expected] of vectors.cashDue) {
+    test(`${remaining} @ ${step} -> ${expected}`, () => {
+      expect(cashAmount(remaining, { roundingStep: step })).toBe(expected);
     });
   }
 });

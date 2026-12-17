@@ -16,7 +16,9 @@ import type { DoneInfo } from './done-sheet';
 import { reportTse } from '../hooks/use-pos-tse';
 import type { TseReceiptView } from '@/types/tse';
 import { PaySheet, type PayResult } from './pay-sheet';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import { cashRounding } from '../utils/checkout-money';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { PosSheet } from './pos-sheet';
 import { usePosToast } from './pos-toast';
 
@@ -57,6 +59,7 @@ export function OpenOrdersSheet({
   const tPay = useTranslations('pos.pay');
   const tTables = useTranslations('pos.tables');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const toast = usePosToast();
@@ -167,6 +170,7 @@ export function OpenOrdersSheet({
   }
 
   const pay = async (result: PayResult) => {
+    const rounding = cashRounding(selected.map((o) => remainingOf(o)), Math.round((result.tokenValue ?? 0) * 100), paymentMethodOf(result), currency);
     const paidIds = selected.map((o) => o.id);
     let tse: TseReceiptView[] = [];
     try {
@@ -187,9 +191,11 @@ export function OpenOrdersSheet({
     onPaid({
       orderIds: paidIds,
       orderNumber: selected.length === 1 ? selected[0].orderNumber : null,
-      amount: total,
+      // Bargeld: je Bestellung auf den Schritt gerundet (CHF 0.05), sonst genau.
+      amount: Math.round((total + rounding) * 100) / 100,
       method: result.method,
-      change: cashChangeOf(result, total),
+      change: cashChangeOf(result, Math.round((total + rounding) * 100) / 100),
+      rounding,
       tokenValue: result.tokenValue,
       tip: result.tip,
       lines: selected.flatMap((order) =>
@@ -298,6 +304,7 @@ export function OpenOrdersSheet({
         title={t('title')}
         subtitle={`${selected.length} ${t('orders', { count: selected.length })}`}
         amount={total}
+        cashParts={selected.map((o) => remainingOf(o))}
         card={card}
         onPay={pay}
         disabled={disabled}

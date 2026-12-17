@@ -87,7 +87,7 @@ export function buildSnapshot(chargePfand: boolean, hidePrices: boolean, currenc
   const discount = cartDiscount(state, currency);
   // Net deposit after offsetting any returned ("verrechnet") deposit.
   const pfand = chargePfand ? state.getNetPfandTotal() : 0;
-  // Wie die Kasse kassiert: auf den Rundungsschritt der Währung gerundet (CHF 0.05).
+  // Genauer Betrag; nur Bargeld wird beim Kassieren gerundet (CHF 0.05).
   const payable = cartDue(state, chargePfand, currency);
 
   const snapshot: CustomerCartPayload = {

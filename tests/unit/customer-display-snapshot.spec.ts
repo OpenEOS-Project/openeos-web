@@ -51,8 +51,8 @@ test.describe('customer display snapshot', () => {
     expect(totals(EUR_FALLBACK)).toMatchObject({ discount: 4.34, payable: 0 });
   });
 
-  test('CHF: discount and amount as in the pay sheet', () => {
-    expect(totals(CHF)).toMatchObject({ discount: 4.3, payable: 0.05 });
+  test('CHF: discount capped on the step, amount exact (only cash is rounded, at the till)', () => {
+    expect(totals(CHF)).toMatchObject({ discount: 4.3, payable: 0.04 });
     expect(totals({ roundingStep: 0.05 })).toEqual(totals(CHF));
   });
 });

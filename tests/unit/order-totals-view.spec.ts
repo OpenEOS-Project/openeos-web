@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-import { doneRounding, openRoundingOf } from '@/app/[locale]/device/pos/utils/checkout-money';
 import { buildTotalRows } from '@/utils/order-totals-view';
 
 const labels = {
@@ -47,25 +46,5 @@ test.describe('order totals view', () => {
     );
     expect(rows.map((r) => r.key)).toEqual(['subtotal', 'discount', 'pfand', 'tip', 'total']);
     expect(rows[1]).toMatchObject({ label: 'Rabatt (Helfer)', value: '-2.00', negative: true });
-  });
-
-  test('doneRounding: booked value wins over the local estimate, open orders add up', () => {
-    expect(doneRounding({ fresh: 0.02, open: [] })).toBe(0.02);
-    expect(doneRounding({ fresh: 0.02, booked: '0.03', open: [] })).toBe(0.03);
-    expect(doneRounding({ fresh: 0.02, booked: 0, open: [] })).toBe(0);
-    expect(doneRounding({ fresh: 0, open: [0.02, -0.01, undefined, '0.01'] })).toBe(0.02);
-    expect(doneRounding({ fresh: 0, open: [] })).toBe(0);
-  });
-
-  test('openRoundingOf: response orders (re-rounded by the API) win over pre-payment orders', () => {
-    const local = [{ id: 'a', roundingAmount: 0.02 }];
-    const response = [
-      { id: 'a', roundingAmount: -0.01 },
-      { id: 'b', roundingAmount: 0.03 },
-      { id: 'new', roundingAmount: 0.04 },
-    ];
-    expect(openRoundingOf({ response, local, localIds: ['a'], excludeId: 'new' })).toEqual([-0.01, 0.03]);
-    // no response: fall back to the pre-payment open orders only
-    expect(openRoundingOf({ response: [], local: [...local, { id: 'x', roundingAmount: 1 }], localIds: ['a'] })).toEqual([0.02]);
   });
 });

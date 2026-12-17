@@ -3775,7 +3775,7 @@
       "pickedUpDone": "Bestellung abgeschlossen"
     },
     "splitPayment": {
-      "zeroPart": "Für eine Bestellung ergibt die Auswahl noch keinen Betrag (Rundung). Wähle weitere Artikel dazu.",
+      "zeroPart": "Für eine Bestellung ergibt die Auswahl keinen Betrag. Wähle weitere Artikel dazu.",
       "title": "Rechnung teilen",
       "selectItems": "Artikel auswählen",
       "selectedAmount": "Ausgewählt",
@@ -4292,6 +4292,7 @@
       "tokensHint": "Tippe ein, wie viele Marken der Gast dir gibt. Den Rest zahlt er bar oder mit Karte.",
       "tokensApplied": "abzgl. Wertmarken {amount}",
       "tokensRestShort": "Rest {amount}",
+      "cashRounded": "Bar gerundet: {amount} (Rundung {rounding})",
       "testCash": "Bar (Test)",
       "testCard": "Karte (Test)",
       "testHint": "Testmodus · kein Geld",

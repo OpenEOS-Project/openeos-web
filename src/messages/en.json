@@ -3787,7 +3787,7 @@
       "pickedUpDone": "Order completed"
     },
     "splitPayment": {
-      "zeroPart": "For one order the selection does not yet amount to a payable sum (rounding). Select more items.",
+      "zeroPart": "For one order the selection does not amount to a payable sum. Select more items.",
       "title": "Split bill",
       "selectItems": "Select items",
       "selectedAmount": "Selected",
@@ -4304,6 +4304,7 @@
       "tokensHint": "Enter how many tokens the guest hands over. The rest is paid in cash or by card.",
       "tokensApplied": "less tokens {amount}",
       "tokensRestShort": "Rest {amount}",
+      "cashRounded": "Cash rounded: {amount} (rounding {rounding})",
       "testCash": "Cash (test)",
       "testCard": "Card (test)",
       "testHint": "Test mode · no money",

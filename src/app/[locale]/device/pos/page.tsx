@@ -60,7 +60,6 @@ import {
   type OrderTransferredPayload,
 } from './hooks/use-pos-live';
 import { usePosTseOutage } from './hooks/use-pos-tse';
-import { discountReachesOpenOrders } from './utils/checkout-money';
 import { effectiveTableMode, mergeOpenTables, resolveTableSelectView, sameContext, sortAreas } from './utils/tables';
 import { posNotice } from './utils/pos-notice';
 import { useWaiterSession } from './hooks/use-waiter-session';
@@ -717,12 +716,12 @@ function PosApp() {
           title={t('pay.title', { context: contextLabel })}
           subtitle={t('order.itemCount', { count: cart.getItemCount() })}
           amount={totals.due}
+          cashParts={totals.cashParts}
           pfandIncluded={totals.pfand}
           card={card}
           discount={
             // Rabatt-Bons nur mit Recht „Rabatt“ (Bedienung ohne Schalter: aus).
-            // Mit Rundung (CHF) mindert ein Rabatt nur neue Positionen: ohne sie keiner.
-            may(waiter, 'discount') && (cart.items.length > 0 || discountReachesOpenOrders(currency))
+            may(waiter, 'discount')
               ? { vouchers, applied: cart.appliedVouchers, onApply: cart.applyVoucher, onRemove: cart.removeVoucher }
               : null
           }

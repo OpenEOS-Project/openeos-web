@@ -1,19 +1,16 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  checkoutDue,
-  discountReachesOpenOrders,
+  cashAmount,
   isCashReceivedValid,
   isManualDiscountValid,
-  parseCustomTip,
-  roundedPayable,
+  methodDue,
 } from '@/app/[locale]/device/pos/utils/checkout-money';
 import { mergeOpenTables } from '@/app/[locale]/device/pos/utils/tables';
 import { hasCapability } from '@/lib/api-capabilities';
 import { effectiveCurrency, EUR_FALLBACK } from '@/lib/money/currencies';
-import { orderSplitPart } from '@/lib/money/cumulative-split';
+import { splitPartFor } from '@/lib/money/split-parts';
 import { checkPriceInput } from '@/lib/money/price-input';
-import { isOnStep } from '@/lib/money/rounding';
 import type { CurrencyDefinition } from '@/lib/money/types';
 import type { ParkedCart } from '@/stores/cart-store';
 
@@ -62,10 +59,10 @@ test.describe('effectiveCurrency', () => {
 test.describe('without the capability the till computes as before', () => {
   const plain = effectiveCurrency(withoutRounding);
 
-  test('totals, cart and open tables are not rounded', () => {
-    expect(checkoutDue({ goods: 12.33 }, plain)).toEqual({ due: 12.33, rounding: 0 });
-    expect(checkoutDue({ goods: 12.33 }, CHF)).toEqual({ due: 12.35, rounding: 0.02 });
-    expect(roundedPayable(12.33, plain)).toBe(12.33);
+  test('cash is not rounded, open tables are exact', () => {
+    expect(methodDue([12.33], 0, 'cash', plain)).toBe(12.33);
+    expect(methodDue([12.33], 0, 'cash', CHF)).toBe(12.35);
+    expect(cashAmount(12.33, plain)).toBe(12.33);
     const parked = {
       'ev:togo': {
         context: { kind: 'togo' },
@@ -78,22 +75,14 @@ test.describe('without the capability the till computes as before', () => {
     expect(mergeOpenTables([], parked, 'ev', false, plain)[0].amount).toBe(12.33);
   });
 
-  test('no step checks for prices, cash, discount and tip', () => {
+  test('no step checks for prices, cash and discount', () => {
     expect(checkPriceInput('4.33', plain)).toEqual({ ok: true, value: 4.33 });
     expect(isCashReceivedValid(4.33, plain)).toBe(true);
     expect(isManualDiscountValid(2.33, plain)).toBe(true);
-    expect(parseCustomTip('1.23', plain)).toEqual({ tip: 1.23, valid: true });
   });
 
-  test('a discount may reach open orders again', () => {
-    expect(discountReachesOpenOrders(plain)).toBe(true);
-    expect(discountReachesOpenOrders(CHF)).toBe(false);
-  });
-
-  test('split parts are the sum of the selected items', () => {
-    const order = { items: [{ id: 'a', quantity: 3, unitPrice: 4.33 }] };
-    expect(orderSplitPart(order, { a: 1 }, plain.roundingStep)).toBe(4.33);
-    // mit Rundung liegt der Teil auf dem Schritt
-    expect(isOnStep(orderSplitPart(order, { a: 1 }, CHF.roundingStep), 0.05)).toBe(true);
+  test('cash split parts are the sum of the selected items', () => {
+    expect(splitPartFor(4.33, 'cash', plain.roundingStep)).toBe(4.33);
+    expect(splitPartFor(4.33, 'cash', CHF.roundingStep)).toBe(4.35);
   });
 });

@@ -13,8 +13,8 @@
  *   Währungs-Übersteuerung (`PATCH /admin/organizations/:id/currency`).
  * - `tax-rates`: Steuersätze von der API (`GET /organizations/:id/tax-rates`,
  *   auch `?scope=country`) statt der festen Liste (`src/lib/legacy-tax-rates.ts`).
- * - `rounding`: die API rundet auf den Schritt der Währung (CHF 0.05) und
- *   prüft Beträge darauf. Ohne sie gilt überall der Schritt 0.01
+ * - `rounding`: die API rundet Barzahlungen auf den Schritt der Währung
+ *   (CHF 0.05) und prüft Bar-Eingaben darauf; Karte und online genau. Ohne sie gilt überall der Schritt 0.01
  *   (`effectiveCurrency`), die Kasse rechnet dann wie vorher.
  */
 export type ApiCapability = 'currency' | 'tax-rates' | 'rounding';
