@@ -6,6 +6,7 @@ import { Banner, Icon, Meter } from '@openeos/ui';
 
 import { SettingsSectionHead } from '@/app/[locale]/(dashboard)/settings/components/settings-section-head';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { usePermissions } from '@/hooks/use-permissions';
 import {
   currentPostponement,
   formatBytes,
@@ -40,6 +41,7 @@ export function productName(productType: string | null | undefined): string {
  */
 export function TseStatusCard({ status }: { status: TseStatus }) {
   const t = useTranslations('integrations.tse.status');
+  const { isSuperAdmin } = usePermissions();
   const locale = useLocale();
   const { formatDate, formatDateTime, formatNumber, locale: intlLocale } = useLocaleFormat();
   const unit = status.unit!;
@@ -175,7 +177,13 @@ export function TseStatusCard({ status }: { status: TseStatus }) {
           </p>
         )}
 
-        {status.liveError && <p className="tse-muted">{t('liveError', { code: status.liveError })}</p>}
+        {status.liveError && (
+          <p className="tse-muted">
+            {t('liveError')}
+            {/* Anbietercode nur für den Support (die API nennt Vereinen nur die Fehlerklasse). */}
+            {isSuperAdmin && <span className="tse-mono"> ({status.liveError})</span>}
+          </p>
+        )}
 
         {previous.length > 0 && (
           <details className="tse-history">

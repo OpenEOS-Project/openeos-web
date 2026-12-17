@@ -912,6 +912,7 @@ test.describe('Folgemonat schon gebucht (Prognose der Abmeldung)', () => {
 test.describe('tseCreationErrorKind (keine Anbieterdetails für Vereine)', () => {
   test('credit, product type and access problems are ours to fix', () => {
     for (const code of [
+      'TSE_OPERATOR_ERROR',
       'E_CREDIT_TOKEN_TSE_LIMIT_REACHED',
       'E_CREDIT_TOKEN_TERMINATED',
       'E_PRODUCT_TYPE_INVALID',
@@ -923,7 +924,7 @@ test.describe('tseCreationErrorKind (keine Anbieterdetails für Vereine)', () =>
   });
 
   test('anything else gets the generic text', () => {
-    for (const code of ['E_CREATION_FAILED', 'E_MAINTENANCE_IN_PROGRESS', 'E_INTERNAL', '', null, undefined]) {
+    for (const code of ['TSE_PROVIDER_ERROR', 'E_CREATION_FAILED', 'E_MAINTENANCE_IN_PROGRESS', 'E_INTERNAL', '', null, undefined]) {
       expect(tseCreationErrorKind(code)).toBe('generic');
     }
   });

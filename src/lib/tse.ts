@@ -595,6 +595,8 @@ export function tseKeepLines(outlook: TseLifecycleOutlook | null | undefined): T
  * abgelehnt. Der Betreiber wird bei jedem endgültigen Fehlschlag informiert.
  */
 const TSE_OPERATOR_ERROR_CODES = new Set([
+  // Fehlerklasse, die die API Vereins-Admins statt des Anbietercodes nennt.
+  'TSE_OPERATOR_ERROR',
   'E_CREDIT_TOKEN_TSE_LIMIT_REACHED',
   'E_CREDIT_TOKEN_TERMINATED',
   'E_PRODUCT_TYPE_INVALID',

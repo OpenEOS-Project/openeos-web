@@ -7084,7 +7084,7 @@
         "signatures": "Signatures this month",
         "signaturesOf": "{count} of {limit}",
         "counts": "Last 30 days: {signed} signed · {training} training · {failed} unsigned",
-        "liveError": "Live values currently unavailable ({code}) – the TSE still signs.",
+        "liveError": "Live values currently unavailable – the TSE still signs.",
         "history": "{count, plural, one {Previous TSE} other {# previous TSEs}}",
         "unitState": {
           "creating": "being set up",

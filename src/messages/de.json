@@ -7072,7 +7072,7 @@
         "signatures": "Signaturen diesen Monat",
         "signaturesOf": "{count} von {limit}",
         "counts": "Letzte 30 Tage: {signed} signiert · {training} Training · {failed} ohne Signatur",
-        "liveError": "Live-Werte gerade nicht abrufbar ({code}) – die TSE signiert trotzdem.",
+        "liveError": "Live-Werte gerade nicht abrufbar – die TSE signiert trotzdem.",
         "history": "{count, plural, one {Frühere TSE} other {# frühere TSEs}}",
         "unitState": {
           "creating": "wird eingerichtet",
