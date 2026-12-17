@@ -1,30 +1,21 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useTranslations } from 'next-intl';
+
+import { useOrgCurrency } from '@/hooks/use-org-currency';
+import { checkPriceInput, formatPriceInput } from '@/lib/money/price-input';
+import type { CurrencyDefinition } from '@/lib/money/types';
 
 interface PriceInputProps {
   /** Betrag, so wie er im Formular steht. */
   value: number | string;
   onChange: (value: number) => void;
   onBlur?: () => void;
-  /** Anhang rechts. Standard EUR; Organisationen können eine andere Währung führen. */
-  currency?: string;
+  /** Waehrung; Standard die der Organisation (Verwaltung). Geraete reichen useDeviceCurrency() durch. */
+  currency?: CurrencyDefinition;
   placeholder?: string;
   invalid?: boolean;
-}
-
-/** Anzeige mit Komma, weil hier deutsch gerechnet wird. */
-function format(value: number | string): string {
-  const amount = typeof value === 'number' ? value : parseFloat(String(value).replace(',', '.'));
-  if (!Number.isFinite(amount)) return '';
-  return amount.toFixed(2).replace('.', ',');
-}
-
-/** Liest Komma wie Punkt und ignoriert alles andere. */
-function parse(text: string): number {
-  const cleaned = text.replace(/[^\d,.-]/g, '').replace(',', '.');
-  const amount = parseFloat(cleaned);
-  return Number.isFinite(amount) ? Math.round(amount * 100) / 100 : 0;
 }
 
 /**
@@ -42,41 +33,64 @@ export function PriceInput({
   value,
   onChange,
   onBlur,
-  currency = 'EUR',
-  placeholder = '0,00',
+  currency: currencyProp,
+  placeholder,
   invalid,
 }: PriceInputProps) {
-  const [text, setText] = useState(() => format(value));
+  const org = useOrgCurrency().currency;
+  const currency = currencyProp ?? org;
+  const t = useTranslations('apiErrors');
+  const [text, setText] = useState(() => formatPriceInput(value, currency));
+  const [unreadable, setUnreadable] = useState(false);
   const [editing, setEditing] = useState(false);
 
   /* Von außen gesetzte Werte übernehmen — etwa beim Öffnen des Dialogs mit
      einem bestehenden Produkt. Während des Tippens nicht, sonst würde die
      Eingabe unter dem Cursor umgeschrieben. */
   useEffect(() => {
-    if (!editing) setText(format(value));
-  }, [value, editing]);
+    // NaN = unlesbare Eingabe (siehe onChange): den Text stehen lassen, damit sie korrigierbar bleibt.
+    if (typeof value === 'number' && Number.isNaN(value)) return;
+    if (!editing) setText(formatPriceInput(value, currency));
+  }, [value, editing, currency]);
+
+  const read = (input: string) => {
+    if (input.trim() === '') return { ok: true, value: 0 } as const;
+    return checkPriceInput(input, currency);
+  };
 
   return (
-    <div className="oe-input-group price-group">
-      <input
-        type="text"
-        inputMode="decimal"
-        autoComplete="off"
-        className={`input${invalid ? ' input--error' : ''}`}
-        placeholder={placeholder}
-        value={text}
-        onFocus={() => setEditing(true)}
-        onChange={(event) => {
-          setText(event.target.value);
-          onChange(parse(event.target.value));
-        }}
-        onBlur={() => {
-          setEditing(false);
-          setText(format(parse(text)));
-          onBlur?.();
-        }}
-      />
-      <span className="oe-input-group__addon">{currency}</span>
-    </div>
+    <>
+      <div className="oe-input-group price-group">
+        <input
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          className={`input${invalid || unreadable ? ' input--error' : ''}`}
+          placeholder={placeholder ?? formatPriceInput(0, currency)}
+          value={text}
+          onFocus={() => setEditing(true)}
+          onChange={(event) => {
+            setText(event.target.value);
+            const result = read(event.target.value);
+            setUnreadable(!result.ok && result.error === 'invalid');
+            // Unlesbares meldet NaN, damit das Formular nicht mit 0 speichert.
+            onChange(result.ok ? result.value : Number.NaN);
+          }}
+          onBlur={() => {
+            setEditing(false);
+            const result = read(text);
+            // Unlesbares bleibt stehen und wird gemeldet, statt einen Preis vorzutäuschen.
+            if (result.ok) setText(formatPriceInput(result.value, currency));
+            onBlur?.();
+          }}
+        />
+        <span className="oe-input-group__addon">{currency.code}</span>
+      </div>
+      {unreadable && (
+        <span role="alert" className="auth-field__error">
+          {t('AMOUNT_INVALID')}
+        </span>
+      )}
+    </>
   );
 }

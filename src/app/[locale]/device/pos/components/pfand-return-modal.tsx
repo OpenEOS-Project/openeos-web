@@ -3,11 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, EmptyState, Icon, Stepper } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import type { PfandReturn, PfandType } from '@/types/pfand';
-import type { CartPfandReturnLine } from '@/stores/cart-store';
+import { pfandRate, type CartPfandReturnLine } from '@/stores/cart-store';
 import { reportTse } from '../hooks/use-pos-tse';
 import { PosSheet } from './pos-sheet';
 import { usePosToast } from './pos-toast';
@@ -54,7 +54,7 @@ export function PfandReturnModal({
   const t = useTranslations('pos.pfand');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [submitting, setSubmitting] = useState(false);
   // Beleg der Auszahlung (bleibt nach dem Schließen der Zählung offen).
@@ -100,7 +100,7 @@ export function PfandReturnModal({
           name: pt.name,
           unitAmount: Number(pt.amount),
           quantity: counts[pt.id],
-          vatRate: Number(pt.vatRate ?? 19),
+          vatRate: pfandRate(pt.vatRate),
         })),
     );
   };

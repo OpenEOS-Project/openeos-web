@@ -36,6 +36,7 @@ export function OrganizationGeneralSection() {
   const apiErrorMessage = useApiErrorMessage();
   const orgGeneralSchema = useMemo(() => createOrgGeneralSchema(tValidation), [tValidation]);
   const { currentOrganization, setCurrentOrganization } = useAuthStore();
+  const isSwiss = (currentOrganization?.organization?.country ?? '').toUpperCase() === 'CH';
   const { isAdmin } = usePermissions();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -235,12 +236,15 @@ export function OrganizationGeneralSection() {
               Schalter in der Fusszeile neben "Speichern" — er speichert
               aber sofort und gehoert deshalb zu den Feldern. */}
           <SettingToggle
-            label={t('vatExempt.label')}
+            label={t(isSwiss ? 'vatExempt.labelCh' : 'vatExempt.label')}
             hint={
-              /* § 19 UStG nur fuer deutsche Organisationen (und den Bestand ohne Land). */
-              (currentOrganization.organization?.country ?? 'DE').toUpperCase() === 'DE'
-                ? t('vatExempt.hint')
-                : t('vatExempt.hintNeutral')
+              /* Schweiz: eigener Text (MWST-Befreiung). § 19 UStG nur fuer
+                 deutsche Organisationen (und den Bestand ohne Land). */
+              isSwiss
+                ? t('vatExempt.hintCh')
+                : (currentOrganization.organization?.country ?? 'DE').toUpperCase() === 'DE'
+                  ? t('vatExempt.hint')
+                  : t('vatExempt.hintNeutral')
             }
             checked={currentOrganization.organization?.settings?.vatExempt !== false}
             disabled={!isAdmin || updateVatExempt.isPending || vatTarget !== null}
@@ -270,6 +274,7 @@ export function OrganizationGeneralSection() {
         <VatStatusDialog
           organizationId={currentOrganization.organizationId}
           vatExempt={vatTarget}
+          country={currentOrganization.organization?.country}
           onClose={() => setVatTarget(null)}
         />
       )}

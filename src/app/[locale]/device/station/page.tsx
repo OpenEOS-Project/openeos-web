@@ -10,7 +10,7 @@ import { useDisplayAppearance } from '@/hooks/use-display-appearance';
 import { CircleAlert, CircleCheck as CheckCircleIcon } from 'lucide-react';
 import { Icon } from '@openeos/ui';
 import { deviceApi } from '@/lib/api-client';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import {
   buildStationBoard,
   mergeSnapshot,
@@ -27,7 +27,7 @@ export default function DeviceStationPage() {
   const tUi = useTranslations('deviceUi.station');
   const router = useRouter();
   const queryClient = useQueryClient();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const hasHydrated = useDeviceHydration();
 
   const {

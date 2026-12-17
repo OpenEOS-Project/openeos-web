@@ -57,13 +57,15 @@ export type MasterDataErrorKey =
   | 'stateRequired'
   | 'stateMismatch'
   | 'vatIdInvalid'
+  | 'vatIdInvalidCh'
   | 'wIdNrInvalid';
 
 /**
  * Prüft das Formular wie die API: Name und Anschrift immer; mit Cloud-TSE
  * in Deutschland die Steuernummer (USt-IdNr. ersetzt sie nicht, 2026-11-30)
  * mit Bundesland beim Länderformat, sonst Steuernummer oder USt-IdNr.
- * Eingetragene Nummern (auch W-IdNr.) müssen immer stimmen.
+ * (Format nach Land: DE, CH). Eingetragene Nummern (auch W-IdNr.) müssen
+ * immer stimmen.
  */
 export function validatePurchaseMasterData(
   values: PurchaseMasterDataValues,
@@ -75,10 +77,12 @@ export function validatePurchaseMasterData(
   }
   const german = (options.country ?? 'DE').toUpperCase() === 'DE';
   const taxNumber = values.taxNumber.trim();
-  const vatId = normalizeVatId(values.vatId);
+  const vatId = normalizeVatId(values.vatId, options.country);
   if (taxNumber && german && !isWellFormedGermanTaxNumber(taxNumber))
     errors.taxNumber = 'taxNumberInvalid';
-  if (vatId && !isValidVatId(vatId)) errors.vatId = 'vatIdInvalid';
+  if (vatId && !isValidVatId(vatId, options.country)) {
+    errors.vatId = (options.country ?? '').trim().toUpperCase() === 'CH' ? 'vatIdInvalidCh' : 'vatIdInvalid';
+  }
   const wIdNr = (values.wIdNr ?? '').trim();
   if (wIdNr && !isValidWIdNr(wIdNr)) errors.wIdNr = 'wIdNrInvalid';
   if (options.withTse && german) {

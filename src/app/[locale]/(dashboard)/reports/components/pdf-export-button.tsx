@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 
 import type {
@@ -38,13 +39,14 @@ interface PdfExportButtonProps {
 export function PdfExportButton(props: PdfExportButtonProps) {
   const t = useTranslations('reports');
   const locale = useIntlLocale();
+  const { currency, intlLocale } = useOrgCurrency();
   const [isPending, setIsPending] = useState(false);
 
   const handleExport = async () => {
     if (isPending) return;
     setIsPending(true);
     try {
-      await generateReportsPdf(props, { t, locale });
+      await generateReportsPdf(props, { t, locale, currencyLocale: intlLocale, currencyCode: currency.code });
     } catch (error) {
       console.error('PDF export failed', error);
     } finally {

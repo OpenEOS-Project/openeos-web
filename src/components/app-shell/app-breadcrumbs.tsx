@@ -58,6 +58,7 @@ const PATH_TO_NAV_KEY: Record<string, string> = {
   '/admin/feedback': 'adminFeedback',
   '/admin/reports': 'adminReports',
   '/admin/tse': 'adminTse',
+  '/admin/tax-rates': 'adminTaxRates',
   '/admin/retention': 'adminRetention',
   '/admin/legal': 'adminLegal',
   '/legal/elster': 'legalElster',

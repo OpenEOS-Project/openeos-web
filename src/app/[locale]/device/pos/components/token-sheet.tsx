@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, ChoiceGroup, EmptyState, Icon, Receipt, Stepper, type ChoiceOption, type ReceiptLine } from '@openeos/ui';
 import { TseReceiptBlock } from '@/components/tse/tse-receipt-block';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { tokenTenders, tokenValue, tokensValueCents, type TokenTransaction, type TokenType } from '@/types/token';
@@ -51,7 +51,7 @@ export function TokenSheet({ mode, onClose, tokenTypes, eventId, card, disabled 
   const tDone = useTranslations('pos.done');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [method, setMethod] = useState<SaleMethod>('cash');
   const [given, setGiven] = useState<number | null>(null);

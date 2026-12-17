@@ -17,6 +17,7 @@ import {
   type ChoiceOption,
 } from '@openeos/ui';
 import { useDeviceOperatingMode } from '@/hooks/use-operating-mode';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { useDeviceStore } from '@/stores/device-store';
@@ -168,6 +169,7 @@ export function PaySheet({
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   // Demo-Veranstaltung: wird nie aktiviert — eigener Hinweis ohne „gelöscht“.
   const demo = usePosDemo();
   const compact = usePosCompact();
@@ -699,8 +701,8 @@ export function PaySheet({
               <input
                 className="oe-input pos-tipinput"
                 inputMode="decimal"
-                aria-label={t('tipCustomLabel')}
-                placeholder={t('tipCustomLabel')}
+                aria-label={t('tipCustomLabel', { currency: currency.symbol })}
+                placeholder={t('tipCustomLabel', { currency: currency.symbol })}
                 value={customTip}
                 onChange={(e) => {
                   setCustomTip(e.target.value);

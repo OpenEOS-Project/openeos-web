@@ -1,5 +1,9 @@
 /**
- * Umsatzsteuersätze für die Auswahl im Produktformular.
+ * Umsatzsteuersätze für die Auswahl im Produktformular — nur noch der
+ * Rückfall für eine API ohne die Fähigkeit `tax-rates`
+ * (src/lib/api-capabilities.ts). Meldet die API sie, kommen die Sätze von
+ * `GET /organizations/:id/tax-rates` (src/hooks/use-tax-rates.ts). Kann
+ * entfallen, sobald jede API die Fähigkeit meldet.
  *
  * Spiegelt `tax-rates.ts` in openeos-api (dort stehen auch die Quellen je
  * Land, geprüft am 2026-12-03). Maßgeblich ist der Server: er weist einen

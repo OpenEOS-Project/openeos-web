@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, EmptyState, Icon, Segment, Spinner, Stepper } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { amountReceivedFor } from '@/utils/cash-tender';
@@ -64,7 +64,7 @@ export function SplitPaymentModal({
   const formatPrice = useFormatPrice();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
 
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [groupBy, setGroupBy] = useState<GroupBy>('order');

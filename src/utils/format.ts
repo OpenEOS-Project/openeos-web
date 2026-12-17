@@ -20,18 +20,27 @@ const INTL_LOCALES: Record<string, string> = {
   en: 'en-GB',
 };
 
-export function toIntlLocale(locale: string): string {
+/** Schweizer Organisationen formatieren Zahlen schweizerisch (1’234.50). */
+const CH_INTL_LOCALES: Record<string, string> = {
+  de: 'de-CH',
+  en: 'en-CH',
+};
+
+export function toIntlLocale(locale: string, country?: string | null): string {
+  if (country?.toUpperCase() === 'CH' && CH_INTL_LOCALES[locale]) return CH_INTL_LOCALES[locale];
   return INTL_LOCALES[locale] ?? locale;
 }
 
 /**
- * Format a number as currency (EUR)
+ * Format a number as currency. `locale` ist eine Oberflaechensprache
+ * ('de'/'en', ohne Land wie bisher abgebildet) oder ein vollstaendiger Tag
+ * (wird unveraendert genutzt). `currencyCode` ist Pflicht — kein EUR-Default.
  */
-export function formatCurrency(amount: number | string, locale: string): string {
+export function formatCurrency(amount: number | string, locale: string, currencyCode: string): string {
   const numAmount = typeof amount === 'string' ? parseFloat(amount) : amount;
   return new Intl.NumberFormat(toIntlLocale(locale), {
     style: 'currency',
-    currency: 'EUR',
+    currency: currencyCode,
   }).format(numAmount);
 }
 

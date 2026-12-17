@@ -13,6 +13,7 @@ import {
   MapPin,
   MessagesSquare,
   PackageSearch,
+  Percent,
   Printer,
   Puzzle,
   ReceiptEuro,
@@ -69,6 +70,12 @@ export const superAdminNavItems: NavItemType[] = [
     labelKey: 'adminTse',
     href: '/admin/tse',
     icon: ShieldCheck,
+  },
+  {
+    // Umsatzsteuersätze je Land: Nachfolger anlegen, Sätze beenden.
+    labelKey: 'adminTaxRates',
+    href: '/admin/tax-rates',
+    icon: Percent,
   },
   {
     // Offene/fehlgeschlagene Kassenmeldungen (§ 146a Abs. 4 AO) aller Vereine.

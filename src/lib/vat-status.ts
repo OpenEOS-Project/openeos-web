@@ -3,7 +3,8 @@
  * Wechsel mit Cloud-TSE und Hinweis auf die Umsatzgrenzen
  * (Steuerberater 2026-11-10, Fragen 9/10).
  */
-import { countryTaxRates } from '@/lib/tax-rates';
+import { countryTaxRates } from '@/lib/legacy-tax-rates';
+import type { TaxRateOption } from '@/lib/money/types';
 import { ApiException } from '@/types/api';
 import type { Organization } from '@/types/organization';
 import type { SmallBusinessStatus } from '@/types/report';
@@ -40,24 +41,6 @@ export function smallBusinessLimitsApply(country: string | null | undefined): bo
   return (country || 'DE').toUpperCase() === 'DE';
 }
 
-/**
- * Die Sätze, mit denen eine umsatzsteuerpflichtige Organisation dieses
- * Landes bucht (ohne 0 %), aufsteigend und als Liste formatiert, z. B.
- * „7 % oder 19 %“. `null` für ein Land ohne geprüfte Sätze — dann bleibt
- * der Text neutral.
- */
-export function vatRatesText(country: string | null | undefined, locale: string): string | null {
-  const rates = (countryTaxRates(country || 'DE') ?? [])
-    .map((option) => option.rate)
-    .filter((rate) => rate > 0)
-    .sort((a, b) => a - b);
-  if (rates.length === 0) return null;
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  return new Intl.ListFormat(locale, { style: 'long', type: 'disjunction' }).format(
-    rates.map((rate) => `${number.format(rate)} %`),
-  );
-}
-
 export interface SmallBusinessNotice {
   kind: 'approaching' | 'exceeded';
   /** Welche Grenze: 100.000 € im laufenden oder 25.000 € im Vorjahr. */
@@ -89,4 +72,77 @@ export function smallBusinessNotice(status: SmallBusinessStatus | null | undefin
     limit,
     percent: limit > 0 ? Math.floor((revenue / limit) * 100) : 0,
   };
+}
+
+export interface VatDialogTextKeys {
+  title: string;
+  effect: string;
+  confirm: string;
+  /** `null`: kein Hinweis auf Grenzen (Länder ohne geprüften Text). */
+  limits: string | null;
+}
+
+/**
+ * Textschlüssel (unter `settings.organizationGeneral.vatStatus`) des
+ * Steuerstatus-Dialogs. Die Sätze stehen nie fest im Text, sondern kommen
+ * als `{rates}` (`vatRatesText`):
+ * - Schweiz: eigene Texte (MWST), ohne die deutschen Grenzen.
+ * - Sonst wie bisher: „ab jetzt mit {rates}“, solange Sätze bekannt sind,
+ *   sonst neutral; die Grenzen nach § 19 UStG nur für Deutschland und den
+ *   Bestand ohne Land.
+ */
+export function vatDialogTextKeys(
+  direction: 'toLiable' | 'toExempt',
+  country: string | null | undefined,
+  hasRates: boolean,
+): VatDialogTextKeys {
+  if ((country ?? '').trim().toUpperCase() === 'CH') {
+    return {
+      title: `${direction}Ch.title`,
+      effect: hasRates ? `${direction}Ch.effect` : `${direction}Ch.effectNeutral`,
+      confirm: `${direction}.confirm`,
+      limits: 'limitsCh',
+    };
+  }
+  return {
+    title: `${direction}.title`,
+    effect: direction === 'toLiable' && !hasRates ? 'toLiable.effectNeutral' : `${direction}.effect`,
+    confirm: `${direction}.confirm`,
+    limits: smallBusinessLimitsApply((country ?? '').trim()) ? 'limits' : null,
+  };
+}
+
+/**
+ * Die Sätze, mit denen eine steuerpflichtige Organisation des Landes bucht
+ * (ohne 0 % und ohne Sondersatz), aufsteigend. Mit der Fähigkeit `tax-rates` die Sätze des
+ * Landes von der API (`GET …/tax-rates?scope=country`, unabhängig vom
+ * Steuerstatus); ohne (ältere API) wie bisher die feste Liste, Bestand ohne
+ * Land als Deutschland.
+ */
+export function vatDialogRates(input: {
+  capable: boolean;
+  apiRates: readonly TaxRateOption[] | undefined;
+  country: string | null | undefined;
+}): number[] {
+  const options = input.capable ? (input.apiRates ?? []) : (countryTaxRates(input.country || 'DE') ?? []);
+  return options
+    // Der Sondersatz (CH Beherbergung) gilt nicht für Produkte einer Kasse (productRateOptions).
+    .filter((option) => option.labelKey !== 'special')
+    .map((option) => option.rate)
+    .filter((rate) => rate > 0)
+    .sort((a, b) => a - b);
+}
+
+/**
+ * Sätze als Liste für `{rates}`, z. B. „7 % oder 19 %“ (de-DE), „2.6 % oder
+ * 8.1 %“ (de-CH). `locale`: Intl-Locale mit dem Land der Organisation
+ * (`useOrgCurrency().intlLocale`). `null` ohne Sätze — dann bleibt der Text
+ * neutral.
+ */
+export function vatRatesText(rates: readonly number[], locale: string): string | null {
+  if (rates.length === 0) return null;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
+  return new Intl.ListFormat(locale, { style: 'long', type: 'disjunction' }).format(
+    rates.map((rate) => `${number.format(rate)} %`),
+  );
 }

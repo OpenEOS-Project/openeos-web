@@ -42,6 +42,9 @@ export interface PdfExportInput {
 export interface PdfExportI18n {
   t: ReportsT;
   locale: string;
+  /** Intl-Locale fuer Betraege (mit Organisationsland) und Waehrungscode der Organisation. */
+  currencyLocale: string;
+  currencyCode: string;
 }
 
 const PAGE_WIDTH = 210;
@@ -188,7 +191,7 @@ function drawKpiBoxes(
   doc: jsPDF,
   cursorY: number,
   sales: SalesReport | undefined,
-  { t, locale }: PdfExportI18n,
+  { t, locale, currencyLocale, currencyCode }: PdfExportI18n,
   orderOnly = false,
 ): number {
   cursorY = ensureSpace(doc, cursorY, 26);
@@ -200,10 +203,10 @@ function drawKpiBoxes(
         { label: t('pdf.kpi.cancellationRate'), value: sales ? formatPercent(sales.cancellationRate, locale) : '–' },
       ]
     : [
-        { label: t('pdf.kpi.revenue'), value: sales ? formatCurrency(sales.totalRevenue, locale) : '–' },
+        { label: t('pdf.kpi.revenue'), value: sales ? formatCurrency(sales.totalRevenue, currencyLocale, currencyCode) : '–' },
         { label: t('pdf.kpi.orders'), value: sales ? String(sales.totalOrders) : '–' },
-        { label: t('pdf.kpi.avgReceipt'), value: sales ? formatCurrency(sales.averageOrderValue, locale) : '–' },
-        { label: t('pdf.kpi.pfand'), value: sales ? formatCurrency(sales.pfandBalance, locale) : '–' },
+        { label: t('pdf.kpi.avgReceipt'), value: sales ? formatCurrency(sales.averageOrderValue, currencyLocale, currencyCode) : '–' },
+        { label: t('pdf.kpi.pfand'), value: sales ? formatCurrency(sales.pfandBalance, currencyLocale, currencyCode) : '–' },
         { label: t('pdf.kpi.cancellationRate'), value: sales ? formatPercent(sales.cancellationRate, locale) : '–' },
       ];
 
@@ -394,9 +397,9 @@ function addFooters(doc: jsPDF, { t, locale }: PdfExportI18n): void {
  * undefined report data — sections render a "no data" note instead of a table.
  */
 export async function generateReportsPdf(input: PdfExportInput, i18n: PdfExportI18n): Promise<void> {
-  const { t, locale } = i18n;
+  const { t, locale, currencyLocale, currencyCode } = i18n;
   const orderOnly = input.orderOnly ?? false;
-  const money = (amount: number) => formatCurrency(amount, locale);
+  const money = (amount: number) => formatCurrency(amount, currencyLocale, currencyCode);
   /* „Nur Bons“: OpenEOS erfasst kein Geld — keine Beträge (Umsatz, Ø-Preis,
      Ø Bon), keine Zahlarten, kein Abgleich; Rangfolge nach Menge. */
   const showAmounts = !orderOnly;

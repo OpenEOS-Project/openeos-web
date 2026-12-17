@@ -7,7 +7,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner, Icon, Spinner } from '@openeos/ui';
 import { isIntegrationEnabled } from '@/config/integrations';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useCustomerDisplayBroadcast } from '@/hooks/use-customer-display-broadcast';
 import { useDeviceSocket, type BroadcastMessage } from '@/hooks/use-device-socket';
 import { useDeviceTables } from '@/hooks/use-device-tables';
@@ -135,7 +135,7 @@ function PosApp() {
   const router = useRouter();
   const toast = usePosToast();
   const queryClient = useQueryClient();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const {
     deviceName,
     settings,
