@@ -9,6 +9,7 @@ import {
   lockedTokenFields,
   multiPurposeTokenNote,
   normalizeTokenApiError,
+  tokenApiErrorFormText,
   restrictedProducts,
   signedTransactionAmount,
   singlePurposeAvailable,
@@ -280,6 +281,21 @@ test.describe('API errors', () => {
     expect(normalized).toBeInstanceOf(ApiException);
     expect(normalized.reason).toBe('TOKEN_SINGLE_PURPOSE_MIXED_RATES');
     expect(normalized.params).toEqual({ rates: '19 %, 7 %', rate: 19 });
+  });
+
+  test('mixed rates for a Swiss organization: Swiss formatting and the Leistungsgutschein text', () => {
+    const error = new ApiException('VALIDATION_ERROR', 'x', 400, undefined, 'TOKEN_SINGLE_PURPOSE_MIXED_RATES', {
+      rates: [8.1, 2.6] as unknown as number,
+      rate: 8.1,
+    });
+    const normalized = normalizeTokenApiError(error, 'de', 'CH') as ApiException;
+    expect(normalized.params).toEqual({ rates: '8.1 %, 2.6 %', rate: 8.1 });
+    expect(tokenApiErrorFormText(error, 'de', 'CH')).toEqual({
+      key: 'errorsCh.mixedRates',
+      values: { rate: '8.1 %', rates: '8.1 %, 2.6 %' },
+    });
+    expect(tokenApiErrorFormText(error, 'de', 'DE')).toBeNull();
+    expect(tokenApiErrorFormText(new ApiException('CONFLICT', 'x', 409, undefined, 'TOKEN_TYPE_LOCKED'), 'de', 'CH')).toBeNull();
   });
 
   test('other errors stay untouched', () => {

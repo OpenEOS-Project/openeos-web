@@ -28,6 +28,7 @@ import {
   hasRestriction,
   lockedTokenFields,
   normalizeTokenApiError,
+  tokenApiErrorFormText,
   restrictedProducts,
   singlePurposeRates,
   singlePurposeStandardRateText,
@@ -199,7 +200,12 @@ function TokenTypeForm({
       }
       onClose();
     } catch (err) {
-      setApiError(apiErrorMessage(normalizeTokenApiError(err, locale), tCommon('error')));
+      const chText = tokenApiErrorFormText(err, locale, country);
+      setApiError(
+        chText
+          ? tForm(chText.key, chText.values)
+          : apiErrorMessage(normalizeTokenApiError(err, locale, country), tCommon('error')),
+      );
     }
   };
 
