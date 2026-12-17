@@ -560,6 +560,20 @@
       },
       "onlyOpeneos": "Nur Umsätze in OpenEOS – Umsätze außerhalb zählen auch.",
       "settingsLink": "Steuerstatus ändern"
+    },
+    "kassenmeldung": {
+      "title": "Kassenmeldung wartet auf dich",
+      "text": "Damit wir die Mitteilung über deine Kasse ans Finanzamt (§ 146a Abs. 4 AO) übermitteln können, fehlt noch: {items}.",
+      "due": "Frist: {date}",
+      "link": "Jetzt ergänzen",
+      "missing": {
+        "legalName": "offizieller Name",
+        "address": "Anschrift der Organisation",
+        "taxNumber": "Steuernummer",
+        "taxState": "Bundesland der Steuernummer",
+        "legalForm": "Rechtsform",
+        "notices": "Bestätigung der Datenschutz-Hinweise der Steuerverwaltung"
+      }
     }
   },
   "navigation": {
@@ -1466,8 +1480,8 @@
           "granted": "Auftrag erteilt",
           "revoked": "widerrufen"
         },
-        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). OpenEOS kann das in deinem Auftrag übernehmen.",
-        "grantedText": "OpenEOS übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
+        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) kann das in deinem Auftrag übernehmen.",
+        "grantedText": "LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
         "revokedText": "Du hast den Auftrag widerrufen. Bis du ihn wieder erteilst, übermittelt OpenEOS nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
         "grantedBy": "Erteilt von {email} am {date}",
         "revokedBy": "Widerrufen von {email} am {date}",
@@ -1727,7 +1741,9 @@
           "tax": "Steuernummer oder USt-IdNr.",
           "taxNumber": "Steuernummer",
           "taxState": "Bundesland der Steuernummer",
-          "mandate": "Auftrag zur Übermittlung ans Finanzamt"
+          "mandate": "Auftrag zur Übermittlung ans Finanzamt",
+          "legalForm": "Rechtsform",
+          "notices": "Datenschutz-Hinweise der Steuerverwaltung"
         },
         "errors": {
           "required": "Bitte ausfüllen.",
@@ -1738,7 +1754,9 @@
           "stateRequired": "Bitte wähle das Bundesland deines Finanzamts.",
           "stateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
           "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
-          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung."
+          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung.",
+          "legalFormRequired": "Bitte wähle die Rechtsform.",
+          "noticesRequired": "Bitte bestätige die Hinweise der Steuerverwaltung."
         },
         "textWithNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE und die Mitteilung ans Finanzamt die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
         "taxTitleNotification": "Steuerangaben",
@@ -1754,12 +1772,17 @@
         "venueName": "Name des Festorts",
         "venueNamePlaceholder": "z. B. Festplatz am See",
         "venueHint": "Die Mitteilung ans Finanzamt nennt den Ort, an dem die Kasse eingesetzt wird. Du kannst ihn später in den Einstellungen der Veranstaltung ändern.",
-        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt OpenEOS die Mitteilung ans Finanzamt für dich.",
+        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) die Mitteilung ans Finanzamt für dich.",
         "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
-        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
+        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) die Mitteilung ans Finanzamt übernimmt.",
         "venueHomePlain": "Ja",
         "textWithSelfNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
-        "selfNotification": "Die Mitteilung ans Finanzamt machst du selbst in Mein ELSTER. Die Angaben dafür findest du unter <link>Rechtliches → Angaben für die Finanzamt-Meldung</link>."
+        "selfNotification": "Die Mitteilung ans Finanzamt machst du selbst in Mein ELSTER. Die Angaben dafür findest du unter <link>Rechtliches → Angaben für die Finanzamt-Meldung</link>.",
+        "kmTitle": "Für die Mitteilung ans Finanzamt",
+        "kmText": "Diese Angaben braucht die Mitteilung über deine Kasse. Fehlen sie, kann sie nicht übermittelt werden.",
+        "legalForm": "Rechtsform",
+        "legalFormChoose": "Bitte wählen …",
+        "noticesLabel": "Ich habe die Hinweise der Steuerverwaltung gelesen und zur Kenntnis genommen."
       },
       "summary": {
         "title": "Deine Buchung",
@@ -8185,7 +8208,7 @@
       "wIdNr": "W-IdNr.",
       "mandateTitle": "Übermittlung",
       "mandate": {
-        "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
+        "granted": "Du hast LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
         "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – bis du ihn wieder erteilst, machst du die Mitteilung selbst, mit den Werten auf dieser Seite. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
         "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen.",
         "manual": "Die automatische Übermittlung ist hier nicht aktiv. Du machst die Mitteilung selbst in Mein ELSTER, mit den Werten auf dieser Seite."
@@ -8269,7 +8292,7 @@
         "badge": "Automatisch",
         "unavailableBadge": "Gerade nicht erreichbar",
         "testBadge": "Testbetrieb",
-        "text": "OpenEOS übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
+        "text": "LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
         "unavailableText": "Die Übermittlung ist im Moment nicht erreichbar. Geplante Mitteilungen werden automatisch nachgeholt.",
         "testText": "Testbetrieb: Mitteilungen gehen als Testfall an die Steuerverwaltung und werden dort verworfen. Sie zählen nicht als Meldung.",
         "tseChangeNo": "Ein reiner Wechsel der TSE (z. B. eine neue TSE für das nächste Fest) ist derzeit nicht meldepflichtig und löst keine Mitteilung aus. Die aktuelle TSE steht in jeder Mitteilung.",

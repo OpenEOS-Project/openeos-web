@@ -560,6 +560,20 @@
       },
       "onlyOpeneos": "Only revenue in OpenEOS – revenue outside of it counts too.",
       "settingsLink": "Change tax status"
+    },
+    "kassenmeldung": {
+      "title": "Tax office notification is waiting for you",
+      "text": "To submit the notification about your register to the tax office (section 146a(4) AO), we still need: {items}.",
+      "due": "Deadline: {date}",
+      "link": "Complete now",
+      "missing": {
+        "legalName": "official name",
+        "address": "address of the organization",
+        "taxNumber": "tax number",
+        "taxState": "federal state of the tax number",
+        "legalForm": "legal form",
+        "notices": "confirmation of the tax administration's privacy notices"
+      }
     }
   },
   "navigation": {
@@ -1478,8 +1492,8 @@
           "granted": "mandate granted",
           "revoked": "revoked"
         },
-        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
-        "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
+        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) can do this on your behalf.",
+        "grantedText": "LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the notification on your behalf. The club stays responsible for the details.",
         "revokedText": "You revoked the mandate. Until you grant it again, OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification. Your next purchase with Cloud-TSE asks for the mandate again.",
         "grantedBy": "Granted by {email} on {date}",
         "revokedBy": "Revoked by {email} on {date}",
@@ -2307,7 +2321,9 @@
           "tax": "tax number or VAT ID",
           "taxNumber": "tax number",
           "taxState": "federal state of the tax number",
-          "mandate": "mandate to submit to the tax office"
+          "mandate": "mandate to submit to the tax office",
+          "legalForm": "legal form",
+          "notices": "privacy notices of the tax administration"
         },
         "errors": {
           "required": "Please fill in.",
@@ -2318,7 +2334,9 @@
           "stateRequired": "Please choose the federal state of your tax office.",
           "stateMismatch": "The tax number does not match this state – please check both.",
           "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
-          "mandateRequired": "Please confirm the mandate to submit."
+          "mandateRequired": "Please confirm the mandate to submit.",
+          "legalFormRequired": "Please choose the legal form.",
+          "noticesRequired": "Please confirm the tax administration's notices."
         },
         "textWithNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE and the tax office notification, the tax number. We keep the details for future purchases.",
         "taxTitleNotification": "Tax details",
@@ -2334,12 +2352,17 @@
         "venueName": "Name of the venue",
         "venueNamePlaceholder": "e.g. Lakeside fairground",
         "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
-        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and OpenEOS submits the tax office notification for you.",
+        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the tax office notification for you.",
         "mandateDocs": "More about the tax office notification",
-        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
+        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) takes care of the tax office notification.",
         "venueHomePlain": "Yes",
         "textWithSelfNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE, the tax number. We keep the details for future purchases.",
-        "selfNotification": "You file the tax office notification yourself in Mein ELSTER. You find the details under <link>Legal → Details for the tax office notification</link>."
+        "selfNotification": "You file the tax office notification yourself in Mein ELSTER. You find the details under <link>Legal → Details for the tax office notification</link>.",
+        "kmTitle": "For the tax office notification",
+        "kmText": "The notification about your register needs these details. Without them it cannot be submitted.",
+        "legalForm": "Legal form",
+        "legalFormChoose": "Please choose …",
+        "noticesLabel": "I have read and taken note of the tax administration's notices."
       },
       "summary": {
         "title": "Your booking",
@@ -8197,7 +8220,7 @@
       "wIdNr": "W-IdNr.",
       "mandateTitle": "Submission",
       "mandate": {
-        "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
+        "granted": "You asked LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
         "revoked": "You revoked the mandate to submit – until you grant it again, you file the notification yourself, with the values on this page. Your next purchase with Cloud-TSE asks for the mandate again.",
         "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself.",
         "manual": "Automatic submission is not active here. You file the notification yourself in Mein ELSTER, using the values on this page."
@@ -8281,7 +8304,7 @@
         "badge": "Automatic",
         "unavailableBadge": "Currently unavailable",
         "testBadge": "Test mode",
-        "text": "OpenEOS submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
+        "text": "LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
         "unavailableText": "The transmission is currently unavailable. Planned notifications are sent automatically later.",
         "testText": "Test mode: notifications are sent to the tax administration as test cases and discarded there. They do not count as a notification.",
         "tseChangeNo": "A mere change of the TSE (e.g. a new TSE for the next event) currently does not have to be notified and does not trigger a notification. Every notification contains the current TSE.",
