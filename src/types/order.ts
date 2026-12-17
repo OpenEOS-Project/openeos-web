@@ -112,12 +112,13 @@ export interface Order {
   displayStatus?: import('./order-history').OrderDisplayStatus;
 }
 
-export type OrderChannel = 'service' | 'counter' | 'online';
+export type OrderChannel = 'service' | 'counter' | 'online' | 'qr';
 
 /** Derive a human-facing ordering channel from an order's source + fulfillment. */
 export function getOrderChannel(order: Pick<Order, 'source' | 'fulfillmentType'>): OrderChannel {
-  // Shop checkout and the QR self-order flow both count as "online".
-  if (order.source === 'online' || order.source === 'qr_order') return 'online';
+  // Table QR code (shop with a fixed table) has its own channel.
+  if (order.source === 'qr_order') return 'qr';
+  if (order.source === 'online') return 'online';
   return order.fulfillmentType === 'table_service' ? 'service' : 'counter';
 }
 

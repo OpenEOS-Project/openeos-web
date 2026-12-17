@@ -561,6 +561,20 @@
       },
       "onlyOpeneos": "Only revenue in OpenEOS – revenue outside of it counts too.",
       "settingsLink": "Change tax status"
+    },
+    "kassenmeldung": {
+      "title": "Tax office notification is waiting for you",
+      "text": "To submit the notification about your register to the tax office (section 146a(4) AO), we still need: {items}.",
+      "due": "Deadline: {date}",
+      "link": "Complete now",
+      "missing": {
+        "legalName": "official name",
+        "address": "address of the organization",
+        "taxNumber": "tax number",
+        "taxState": "federal state of the tax number",
+        "legalForm": "legal form",
+        "notices": "confirmation of the tax administration's privacy notices"
+      }
     }
   },
   "navigation": {
@@ -614,7 +628,9 @@
       "organization": "Organization"
     },
     "legalKassenmeldung": "Tax office notification",
-    "adminKassenmeldung": "Tax office notifications"
+    "adminKassenmeldung": "Tax office notifications",
+    "tableQrCodes": "QR codes",
+    "tableQrPrint": "Print sheet"
   },
   "settings": {
     "title": "Settings",
@@ -1497,8 +1513,8 @@
           "granted": "mandate granted",
           "revoked": "revoked"
         },
-        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). OpenEOS can do this on your behalf.",
-        "grantedText": "OpenEOS submits the notification on your behalf. The club stays responsible for the details.",
+        "noneText": "With a Cloud-TSE the tax office has to be told which register system you use (section 146a(4) AO). LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) can do this on your behalf.",
+        "grantedText": "LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the notification on your behalf. The club stays responsible for the details.",
         "revokedText": "You revoked the mandate. Until you grant it again, OpenEOS does not submit anything – you file the tax office notification yourself. You find the details under Legal → Details for the tax office notification. Your next purchase with Cloud-TSE asks for the mandate again.",
         "grantedBy": "Granted by {email} on {date}",
         "revokedBy": "Revoked by {email} on {date}",
@@ -1511,7 +1527,10 @@
         "granted": "Mandate granted.",
         "revoked": "Mandate revoked.",
         "failed": "That did not work.",
-        "docs": "More about the tax office notification"
+        "docs": "More about the tax office notification",
+        "manualText": "Automatic submission to the tax office is not enabled yet. Until then you file the notification yourself in Mein ELSTER – you find the details under Legal.",
+        "manualSelfHostedText": "This server has no automatic submission to the tax office. You file the notification yourself in Mein ELSTER – you find the details under Legal.",
+        "revokeConfirmTextManual": "Really revoke? You keep filing the tax office notification yourself in Mein ELSTER."
       }
     },
     "organizationReadOnly": "Only admins of your organization can change these details. They are shown here for reference.",
@@ -2229,7 +2248,9 @@
             "sat": "Sat",
             "sun": "Sun"
           }
-        }
+        },
+        "tableService": "Offer “to the table”",
+        "tableServiceHint": "Guests have their order brought to their table – by table number or table QR code. When off, the shop only offers pickup."
       },
       "tables": {
         "allAreas": "All areas",
@@ -2353,7 +2374,7 @@
         "surchargeLine": "+ {amount} per event",
         "question": "With cloud TSE (legally compliant cash)?",
         "yes": "Yes, with cloud TSE",
-        "yesHint": "OpenEOS sets up the TSE automatically for the first event day. From then on the till accepts cash in “All features”.",
+        "yesHint": "OpenEOS sets up the TSE automatically 12 hours before sales start. From then on the till accepts cash in “All features”.",
         "no": "No, without cloud TSE",
         "noHint": "Without the cloud TSE you take card and online payments; in Germany cash needs a TSE. You can add it later at any time.",
         "total": "+ {surcharge} cloud TSE · total {total}",
@@ -2389,7 +2410,9 @@
           "tax": "tax number or VAT ID",
           "taxNumber": "tax number",
           "taxState": "federal state of the tax number",
-          "mandate": "mandate to submit to the tax office"
+          "mandate": "mandate to submit to the tax office",
+          "legalForm": "legal form",
+          "notices": "privacy notices of the tax administration"
         },
         "errors": {
           "required": "Please fill in.",
@@ -2401,7 +2424,9 @@
           "stateRequired": "Please choose the federal state of your tax office.",
           "stateMismatch": "The tax number does not match this state – please check both.",
           "wIdNrInvalid": "Please enter the W-IdNr. as DE123456789-00001.",
-          "mandateRequired": "Please confirm the mandate to submit."
+          "mandateRequired": "Please confirm the mandate to submit.",
+          "legalFormRequired": "Please choose the legal form.",
+          "noticesRequired": "Please confirm the tax administration's notices."
         },
         "textWithNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE and the tax office notification, the tax number. We keep the details for future purchases.",
         "taxTitleNotification": "Tax details",
@@ -2417,10 +2442,17 @@
         "venueName": "Name of the venue",
         "venueNamePlaceholder": "e.g. Lakeside fairground",
         "venueHint": "The tax office notification names the place where the register is used. You can change it later in the event settings.",
-        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and OpenEOS submits the tax office notification for you.",
+        "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the tax office notification for you.",
         "mandateDocs": "More about the tax office notification",
-        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
-        "venueHomePlain": "Yes"
+        "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) takes care of the tax office notification.",
+        "venueHomePlain": "Yes",
+        "textWithSelfNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE, the tax number. We keep the details for future purchases.",
+        "selfNotification": "You file the tax office notification yourself in Mein ELSTER. You find the details under <link>Legal → Details for the tax office notification</link>.",
+        "kmTitle": "For the tax office notification",
+        "kmText": "The notification about your register needs these details. Without them it cannot be submitted.",
+        "legalForm": "Legal form",
+        "legalFormChoose": "Please choose …",
+        "noticesLabel": "I have read and taken note of the tax administration's notices."
       },
       "summary": {
         "title": "Your booking",
@@ -4583,7 +4615,8 @@
     "channel": {
       "service": "Table service",
       "counter": "Counter",
-      "online": "Online"
+      "online": "Online",
+      "qr": "QR order"
     },
     "summary": {
       "orders": "Orders",
@@ -5597,8 +5630,8 @@
     "CERTIFICATE_NOT_AVAILABLE": "The certificate is only available in Germany as long as OpenEOS cannot record cash: in “Orders only”, “Cashless” and “All features” without an active cloud TSE.",
     "TSE_NOT_AVAILABLE": "No cloud TSE is set up on this server.",
     "TSE_COUNTRY_NOT_SUPPORTED": "The cloud TSE is only available for organizations in Germany.",
-    "TSE_REQUIRES_PAID_EVENT": "A cloud TSE costs a monthly fee from the moment it is created. It is therefore only set up when a paid event is coming up – unlock an event first.",
-    "TSE_TOO_EARLY": "You can set up the cloud TSE from {availableFrom} at the earliest – in the month of your event “{eventName}”. So you don't pay for a month without an event.",
+    "TSE_REQUIRES_PAID_EVENT": "The cloud TSE comes with an event you unlock with cloud TSE. Unlock an event first and choose “Yes, with cloud TSE”.",
+    "TSE_TOO_EARLY": "You can set up the cloud TSE from {availableFrom} at the earliest – in the month of your event “{eventName}”.",
     "TSE_OVERRIDE_REASON_REQUIRED": "Please give a reason for the exception.",
     "TSE_NOT_FOUND": "There is no cloud TSE for your organization.",
     "TSE_NOT_ACTIVE": "The cloud TSE is not active.",
@@ -6350,7 +6383,10 @@
           "per_order": "1 ticket per order",
           "per_item": "1 ticket per product with barcode",
           "per_station": "1 ticket per location"
-        }
+        },
+        "guestPrinter": "Printer for shop and QR orders (optional)",
+        "guestPrinterSame": "Same as other orders",
+        "guestPrinterHint": "Guest orders from the online shop and table QR codes come in without a till. Pick a printer here to send their kitchen tickets there. Location printers still take priority; till orders stay unchanged."
       },
       "orderTicket": {
         "title": "Order ticket",
@@ -6985,7 +7021,7 @@
       },
       "requirements": {
         "country": "An organization in Germany",
-        "paidEvent": "A paid event – the TSE is only created then (it costs a monthly fee from that point on)",
+        "paidEvent": "An event you unlocked with cloud TSE – the TSE is included in the price",
         "internet": "Internet at the tills (during an outage you keep selling, receipts then carry a note)"
       },
       "deactivateEffect": "Without the integration, OpenEOS does not set up a cloud TSE; cash stays blocked in Germany.",
@@ -7016,16 +7052,16 @@
           "text": "The cloud TSE under the KassenSichV is only available for organizations in Germany. You find notes for your country in the settings under “Operating mode”."
         },
         "paidEventRequired": {
-          "short": "Unlock an event first – the TSE is set up with your first paid event",
+          "short": "Unlock an event with cloud TSE first – then the TSE gets set up",
           "title": "Unlock an event first",
-          "text": "The cloud TSE is set up with your first paid event. It costs a monthly fee from the moment it is created – so only once a paid event is coming up.",
+          "text": "The cloud TSE is set up for an event you unlock with cloud TSE (choose “Yes, with cloud TSE” when unlocking). It is included in the event price.",
           "actionUnlock": "Unlock “{name}”",
           "actionCreate": "Create event"
         },
         "integrationDisabled": {
           "short": "Switched off – switch it on and the TSE gets set up",
           "title": "Integration is switched off",
-          "text": "Switch on the cloud TSE and the TSE gets set up – automatically on the first day of the event, or earlier by you.",
+          "text": "Switch on the cloud TSE and the TSE gets set up – automatically 12 hours before sales start, or earlier by you.",
           "action": "Switch on cloud TSE"
         },
         "masterData": {
@@ -7037,7 +7073,7 @@
         "tooEarly": {
           "short": "Possible from {date} (month of “{name}”)",
           "title": "Possible from {date} (month of the event)",
-          "text": "Your event “{name}” starts on {start}. We don't set up the TSE before then – so you don't pay for a month without an event."
+          "text": "Your event “{name}” starts on {start}. We don't set up the TSE before the month of the event."
         },
         "tooEarlyCancellation": {
           "short": "Possible from {date} (after the free cancellation period of “{name}”)",
@@ -7051,9 +7087,9 @@
           "action": "Go to setup"
         },
         "ready": {
-          "short": "Ready – set it up now or automatically on the first day of the event",
+          "short": "Ready – set it up now or automatically 12 hours before sales start",
           "title": "Ready to set up",
-          "text": "Set up the TSE now – or leave it: we set it up automatically on the first day of the event.",
+          "text": "Set up the TSE now – or leave it: we set it up automatically 12 hours before sales start.",
           "action": "Set up now"
         },
         "creating": {
@@ -7077,11 +7113,15 @@
         "creating": {
           "title": "Setting up the TSE …",
           "text": "This usually takes only a few seconds. You can keep this page open – it updates by itself.",
-          "retrying": "Last attempt at {time} failed ({code}) – retrying automatically."
+          "retrying": "The last attempt at {time} didn't work – we keep trying automatically."
         },
         "failed": {
           "title": "Setup failed",
-          "text": "The TSE could not be set up on {date}."
+          "text": "The TSE could not be set up on {date}.",
+          "reason": {
+            "operator": "The TSE couldn't be created right now. We've been notified and are taking care of it.",
+            "generic": "Please try again later – if it still doesn't work, contact support."
+          }
         },
         "deactivated": {
           "title": "TSE deactivated",
@@ -7101,12 +7141,12 @@
           "setup": "TSE set up",
           "setupFrom": "TSE set up – possible from {date} (month of the event)",
           "setupFromCancellation": "TSE set up – possible from {date} (after the free cancellation period)",
-          "setupReady": "TSE set up – possible now, otherwise automatically on the first day of the event",
+          "setupReady": "TSE set up – possible now, otherwise automatically 12 hours before sales start",
           "setupCreating": "Setting up the TSE …",
           "done": "done",
           "open": "open"
         },
-        "autoNote": "We set up the TSE automatically on the first day of the event – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event, at the earliest 7 days before it starts (it's not possible while you can still cancel for free).",
+        "autoNote": "We set up the TSE automatically 12 hours before sales start (never before the month of the event) – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event, at the earliest 7 days before it starts (it's not possible while you can still cancel for free).",
         "createNow": "Set up now",
         "retry": "Try again",
         "starting": "Starting …",
@@ -7114,7 +7154,7 @@
         "createFrom": "Possible from {date} (month of the event).",
         "createFromCancellation": "Possible from {date} – until then you can still cancel the event for free.",
         "tooEarlyCancellation": "You can create the cloud TSE from {date}. Until then you can still cancel the event “{name}” for free.",
-        "costNote": "From setup on, the TSE fee applies for every month started.",
+        "costNote": "The cloud TSE is included in the price of your event – there are no extra costs.",
         "started": "The TSE is being set up.",
         "failedToStart": "The setup could not be started.",
         "override": {
@@ -7362,8 +7402,8 @@
         "more": "Show older"
       },
       "autoEnabled": {
-        "purchase": "Switched on automatically when you bought “{name}” on {date}. The TSE is set up for the first event day – nothing to do for you.",
-        "operatingMode": "Switched on automatically when you switched to “All features” (event “{name}”). The TSE is set up for the first event day – nothing to do for you."
+        "purchase": "Switched on automatically when you bought “{name}” on {date}. The TSE is set up automatically 12 hours before sales start – nothing to do for you.",
+        "operatingMode": "Switched on automatically when you switched to “All features” (event “{name}”). The TSE is set up automatically 12 hours before sales start – nothing to do for you."
       }
     }
   },
@@ -7534,7 +7574,9 @@
     "shifts": "Shift plans",
     "invitation": "Invitation",
     "tables": "Tables",
-    "verifyEmailChange": "Confirm new email address"
+    "verifyEmailChange": "Confirm new email address",
+    "tableQr": "Table QR codes",
+    "tableQrPrint": "Print table cards"
   },
   "tables": {
     "areas": {
@@ -7717,7 +7759,8 @@
       "viewMap": "Map",
       "wall": "Wall",
       "zone": "Zone",
-      "zoneActive": "Zone: {type}"
+      "zoneActive": "Zone: {type}",
+      "qrCodes": "QR codes"
     },
     "zone": {
       "bar": "Bar",
@@ -7995,7 +8038,7 @@
     "tseFollows": {
       "scheduled": "The cloud TSE will be set up automatically on {date} (“{name}”). Cash works from then on.",
       "missing": "Add your tax number and address first.",
-      "needsEvent": "OpenEOS sets up the cloud TSE automatically as soon as you activate an event. Cash works from then on.",
+      "needsEvent": "OpenEOS sets up the cloud TSE automatically when you choose “Yes, with cloud TSE” while unlocking an event. Cash works from then on.",
       "toEvents": "Go to events",
       "confirm": "The cloud TSE will be set up automatically on {date}. Until then the till accepts no cash."
     },
@@ -8205,7 +8248,7 @@
       "titleAvv": "New data processing agreement",
       "subtitleSince": "In effect since {date}",
       "textSince": "A new version has been in effect since {date}. We informed you by e-mail on {announced}. Please read the new version and confirm it. What has changed:",
-      "objectionNote": "For your customer account the change counts as accepted unless you object in text form within six weeks of our notice, e.g. by e-mail to {email}. If you object, the contract continues on the previous terms; LUXCODE may then terminate it with one month's notice to the end of a month.",
+      "objectionNote": "For your customer account the change counts as accepted unless you object in text form within six weeks of our notice, e.g. by e-mail to {email}. If you object, the contract continues on the previous terms; LUXCODE by Lukas Lukic-Spitznagel may then terminate it with one month's notice to the end of a month.",
       "consentNote": "This change only takes effect for your customer account with your consent. If you do not agree, the previous terms continue to apply – please write to us at {email}.",
       "later": "Remind me later",
       "titleAnlage1": "New service description and price list",
@@ -8273,7 +8316,7 @@
       "vatId": "VAT ID",
       "tseTitle": "Technical security system (TSE)",
       "tseText": "Report every TSE, including earlier ones. For a replaced TSE, enter the decommissioning date.",
-      "noTse": "No TSE has been set up for your organization. In Germany, a cloud TSE is part of the “All features” operating mode; it is set up in the month of your first paid event. Its details will then appear here.",
+      "noTse": "No TSE has been set up for your organization. In Germany, a cloud TSE is part of the “All features” operating mode; it is set up for an event you unlock with cloud TSE. Its details will then appear here.",
       "tseSerial": "TSE serial number",
       "tseCertification": "Certification ID (BSI)",
       "tseCertificateUntil": "Certificate valid until",
@@ -8305,9 +8348,10 @@
       "wIdNr": "W-IdNr.",
       "mandateTitle": "Submission",
       "mandate": {
-        "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
+        "granted": "You asked LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
         "revoked": "You revoked the mandate to submit – until you grant it again, you file the notification yourself, with the values on this page. Your next purchase with Cloud-TSE asks for the mandate again.",
-        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
+        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself.",
+        "manual": "Automatic submission is not active here. You file the notification yourself in Mein ELSTER, using the values on this page."
       },
       "mandateSettings": "Go to tax details",
       "establishmentsTitle": "Business premises",
@@ -8388,7 +8432,7 @@
         "badge": "Automatic",
         "unavailableBadge": "Currently unavailable",
         "testBadge": "Test mode",
-        "text": "OpenEOS submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
+        "text": "LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) submits the notifications on your behalf via ELSTER as soon as everything below is done – in time before the {months, plural, one {one-month} other {#-month}} deadline. It never holds up sales.",
         "unavailableText": "The transmission is currently unavailable. Planned notifications are sent automatically later.",
         "testText": "Test mode: notifications are sent to the tax administration as test cases and discarded there. They do not count as a notification.",
         "tseChangeNo": "A mere change of the TSE (e.g. a new TSE for the next event) currently does not have to be notified and does not trigger a notification. Every notification contains the current TSE.",
@@ -8401,7 +8445,8 @@
         "step2": "In Mein ELSTER, open the form “Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)”:",
         "formLink": "Open the form",
         "step3": "Fill in one notification per establishment – the preview below shows what goes in.",
-        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation."
+        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation.",
+        "textHosted": "Automatic transmission is not active yet, it follows soon. Until then you notify your cash register yourself in Mein ELSTER – it takes a few minutes."
       },
       "requirements": {
         "title": "Before OpenEOS submits",
@@ -9123,6 +9168,52 @@
         "confirm": "Delete for good"
       },
       "deleted": "The demo event has been deleted."
+    }
+  },
+  "tableQr": {
+    "title": "Table QR codes",
+    "subtitle": "One QR code per table: guests scan, order and pay in the shop – the table is already filled in.",
+    "back": "Tables",
+    "howTitle": "How it works",
+    "howText": "The code opens your event’s online shop with “to the table” set to this table. The shop must be enabled in the event. Orders arrive with the channel “QR order”.",
+    "scope": "Valid for",
+    "scopeHint": "Codes for every event are printed once and reused: they open the shop of the event that is currently running.",
+    "scopeAll": "Every running event with a shop",
+    "createAll": "{count, plural, =0 {All tables have a code} one {Create QR code for # table} other {Create QR codes for # tables}}",
+    "printSheet": "Open print sheet",
+    "created": "{count, plural, =0 {No new codes needed.} one {# QR code created.} other {# QR codes created.}}",
+    "deleted": "QR code deleted.",
+    "linkCopied": "Link copied.",
+    "copyFailed": "Copying failed.",
+    "noCode": "No code",
+    "noTables": "No tables yet",
+    "noTablesHint": "Create your tables under Tables first, then each one gets its QR code.",
+    "toTables": "Go to tables",
+    "caption": "Tables with their QR codes",
+    "columns": {
+      "table": "Table",
+      "area": "Area",
+      "code": "Code",
+      "scans": "Scans"
+    },
+    "actions": {
+      "create": "Create QR code",
+      "download": "Download image",
+      "copy": "Copy link",
+      "delete": "Delete"
+    },
+    "deleteTitle": "Delete QR code of table {label}?",
+    "deleteText": "Printed cards with this code will stop working. You can create a new code right away and print the card again.",
+    "print": {
+      "back": "QR codes",
+      "info": "{count, plural, =0 {No table cards} one {# table card} other {# table cards}} · A4, four cards per page. Print without margins or use “Save as PDF”.",
+      "print": "Print / PDF",
+      "table": "Table",
+      "steps": "Scan · Order · Pay",
+      "hint": "We bring everything to your table. No app needed.",
+      "qrTitle": "QR code for table {label}",
+      "empty": "No QR codes yet",
+      "emptyHint": "Create QR codes for your tables first."
     }
   }
 }

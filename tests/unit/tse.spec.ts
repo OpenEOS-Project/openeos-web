@@ -17,6 +17,7 @@ import {
   quotedEventNames,
   receiptTseViews,
   shortSerial,
+  tseCreationErrorKind,
   tseDeactivationParts,
   tseEventCheckFromEligibility,
   tseEventCheckFromEvents,
@@ -505,7 +506,7 @@ test.describe('Cloud-TSE reason → message', () => {
       'Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.'
     );
     expect(hints.paidEventRequired.text).toContain(
-      'Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet'
+      'Die Cloud-TSE wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest'
     );
     expect(hints.integrationDisabled.short).toBe(
       'Ausgeschaltet – einschalten, dann wird die TSE eingerichtet'
@@ -905,5 +906,34 @@ test.describe('Folgemonat schon gebucht (Prognose der Abmeldung)', () => {
       ['2026-12', 'paid_event_next_month', null],
       ['2027-01', 'paid_event_within_window', '2027-02'],
     ]);
+  });
+});
+
+test.describe('tseCreationErrorKind (keine Anbieterdetails für Vereine)', () => {
+  test('credit, product type and access problems are ours to fix', () => {
+    for (const code of [
+      'E_CREDIT_TOKEN_TSE_LIMIT_REACHED',
+      'E_CREDIT_TOKEN_TERMINATED',
+      'E_PRODUCT_TYPE_INVALID',
+      'E_UNAUTHORIZED',
+      'E_AUTH_FAILED',
+    ]) {
+      expect(tseCreationErrorKind(code), code).toBe('operator');
+    }
+  });
+
+  test('anything else gets the generic text', () => {
+    for (const code of ['E_CREATION_FAILED', 'E_MAINTENANCE_IN_PROGRESS', 'E_INTERNAL', '', null, undefined]) {
+      expect(tseCreationErrorKind(code)).toBe('generic');
+    }
+  });
+
+  test('both texts exist in every language and never mention the provider error', () => {
+    for (const messages of [de, en]) {
+      const reason = messages.integrations.tse.setup.failed.reason;
+      expect(Object.keys(reason).sort()).toEqual(['generic', 'operator']);
+      for (const text of Object.values(reason)) expect(text).not.toMatch(/E_[A-Z_]+|vendor|credit token/i);
+      expect(messages.integrations.tse.setup.creating.retrying).not.toContain('{code}');
+    }
   });
 });

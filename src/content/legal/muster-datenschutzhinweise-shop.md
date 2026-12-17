@@ -2,7 +2,7 @@
 
 **Stand: 18. November 2026**
 
-Dieses Muster stellt LUXCODE by Lukas Lukic-Spitznagel seinen Kunden (Vereinen und Gastronomiebetrieben) zur Verfügung, damit sie es in ihrem OpenEOS-Online-Shop, auf ihren Helferseiten und an der Kasse verwenden können. Verantwortlich für die Datenverarbeitung im Shop ist der Kunde, nicht LUXCODE. Der Kunde muss die Felder in eckigen Klammern ausfüllen und das Muster auf seine Verhältnisse prüfen. Die Felder mit geschweiften Klammern sind die Angaben der Organisation (Name, Anschrift, Kontakt-E-Mail); derzeit trägt der Kunde sie selbst ein.
+Dieses Muster stellt LUXCODE by Lukas Lukic-Spitznagel seinen Kunden (Vereinen und Gastronomiebetrieben) zur Verfügung, damit sie es in ihrem OpenEOS-Online-Shop, auf ihren Helferseiten und an der Kasse verwenden können. Verantwortlich für die Datenverarbeitung im Shop ist der Kunde, nicht LUXCODE by Lukas Lukic-Spitznagel. Der Kunde muss die Felder in eckigen Klammern ausfüllen und das Muster auf seine Verhältnisse prüfen. Die Felder mit geschweiften Klammern sind die Angaben der Organisation (Name, Anschrift, Kontakt-E-Mail); derzeit trägt der Kunde sie selbst ein.
 
 ---
 

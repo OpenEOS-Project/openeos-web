@@ -9,15 +9,35 @@ import { taxOfficeNotificationsApi } from '@/lib/api-client';
 export const taxOfficeNotificationsKey = (organizationId: string | undefined) =>
   ['tax-office-notifications', organizationId] as const;
 
-/** Kassenmeldung: Stand, Hinweise, Soll-Stand und Verlauf (Admins). */
-export function useTaxOfficeNotifications(organizationId: string | undefined) {
+/**
+ * Kassenmeldung: Stand, Hinweise, Soll-Stand und Verlauf (Admins).
+ * `poll: false` (Kaufdialog): kein regelmäßiges Auffrischen.
+ */
+export function useTaxOfficeNotifications(
+  organizationId: string | undefined,
+  options: { enabled?: boolean; poll?: boolean } = {}
+) {
   const locale = useLocale();
   return useQuery({
     queryKey: [...taxOfficeNotificationsKey(organizationId), locale],
     queryFn: async () => (await taxOfficeNotificationsApi.overview(organizationId!, locale)).data,
-    enabled: !!organizationId,
+    enabled: !!organizationId && options.enabled !== false,
     // Übermittlungen laufen im Hintergrund — Stand regelmäßig auffrischen.
-    refetchInterval: 60_000,
+    refetchInterval: options.poll === false ? false : 60_000,
+  });
+}
+
+/**
+ * Dashboard-Hinweis: wartet eine Mitteilung auf Angaben des Vereins?
+ * Ältere API-Stände (404) oder Nicht-Admins (403) bleiben still.
+ */
+export function useKassenmeldungAttention(organizationId: string | undefined, enabled: boolean) {
+  return useQuery({
+    queryKey: [...taxOfficeNotificationsKey(organizationId), 'attention'],
+    queryFn: async () => (await taxOfficeNotificationsApi.attention(organizationId!)).data,
+    enabled: !!organizationId && enabled,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
   });
 }
 

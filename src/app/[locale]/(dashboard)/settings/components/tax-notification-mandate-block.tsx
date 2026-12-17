@@ -4,6 +4,7 @@ import { useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { toast } from '@/components/shared/toast';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
@@ -17,6 +18,9 @@ import { taxNotificationDocsUrl } from '@/lib/tax-notification';
  * Aufzeichnungssysteme (§ 146a Abs. 4 AO) zu übermitteln: Stand, wer/wann,
  * erteilen oder widerrufen. Nach dem Widerruf meldet der Verein selbst,
  * bis er den Auftrag wieder erteilt (der nächste Kauf mit Cloud-TSE fragt erneut).
+ * Ohne automatische Kassenmeldung (`automatic: false`) nur ein neutraler
+ * Hinweis zum selbst Melden; erteilen lässt sich dann nichts, ein
+ * bestehender Auftrag bleibt sichtbar und widerrufbar.
  * Nur für Admins (die API verlangt die Rolle).
  */
 export function TaxNotificationMandateBlock({
@@ -34,9 +38,12 @@ export function TaxNotificationMandateBlock({
   const mutation = useSetTaxNotificationMandate(organizationId);
   const [confirmGrant, setConfirmGrant] = useState(false);
   const [confirmRevoke, setConfirmRevoke] = useState(false);
+  const selfHosted = useDeployment().mode === 'selfhosted';
 
   if (!canEdit || !query.data) return null;
   const mandate = query.data;
+  // Fehlt bei älteren API-Ständen: wie bisher mit Auftrag.
+  const automatic = mandate.automatic !== false;
 
   const change = (grant: boolean) =>
     mutation.mutate(
@@ -74,11 +81,15 @@ export function TaxNotificationMandateBlock({
         </span>
       </div>
       <p style={{ margin: 0, color: 'color-mix(in oklab, var(--ink) 70%, transparent)' }}>
-        {mandate.status === 'granted'
-          ? t('grantedText')
-          : mandate.status === 'revoked'
-            ? t('revokedText')
-            : t('noneText')}
+        {!automatic
+          ? selfHosted
+            ? t('manualSelfHostedText')
+            : t('manualText')
+          : mandate.status === 'granted'
+            ? t('grantedText')
+            : mandate.status === 'revoked'
+              ? t('revokedText')
+              : t('noneText')}
       </p>
       {mandate.current && (
         <p
@@ -95,7 +106,8 @@ export function TaxNotificationMandateBlock({
         </p>
       )}
 
-      {mandate.status !== 'granted' &&
+      {automatic &&
+        mandate.status !== 'granted' &&
         (confirmGrant ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <blockquote
@@ -143,7 +155,7 @@ export function TaxNotificationMandateBlock({
       {mandate.status === 'granted' &&
         (confirmRevoke ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span>{t('revokeConfirmText')}</span>
+            <span>{automatic ? t('revokeConfirmText') : t('revokeConfirmTextManual')}</span>
             <div style={{ display: 'flex', gap: 8 }}>
               <button
                 type="button"

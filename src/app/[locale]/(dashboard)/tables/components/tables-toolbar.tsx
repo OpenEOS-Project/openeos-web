@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Button, Dropdown, DropdownOption, Icon, Segment, Status, Switch, Toolbar, type FloorTool, type IconName } from '@openeos/ui';
 
+import { useRouter } from '@/i18n/routing';
 import type { DiningTableShape, TableDecorType, TableZoneType } from '@/types/table';
 
 import type { SaveState } from './use-layout-draft';
@@ -68,6 +69,7 @@ export function TablesToolbar({
   const tZone = useTranslations('tables.zone');
   const tSave = useTranslations('tables.save');
   const mapTools = canEditMap && view === 'map';
+  const router = useRouter();
 
   const tone = saveState === 'saved' ? 'live' : saveState === 'error' ? 'danger' : 'warn';
 
@@ -85,6 +87,10 @@ export function TablesToolbar({
         <Button variant="secondary" size="sm" onClick={onBulk} disabled={busy}>
           <Icon name="grid" />
           {t('bulk')}
+        </Button>
+        <Button variant="secondary" size="sm" onClick={() => router.push('/tables/qr-codes')} data-testid="tables-qr-codes">
+          <Icon name="qr" />
+          {t('qrCodes')}
         </Button>
         {mapTools && (
           <Dropdown

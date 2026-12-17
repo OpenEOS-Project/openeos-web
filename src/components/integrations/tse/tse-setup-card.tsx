@@ -14,7 +14,7 @@ import { useIntegrationErrorMessage, useSetIntegrationEnabled } from '@/hooks/us
 import { useCreateTse, type useTseSetup } from '@/hooks/use-tse';
 import { ApiException } from '@/types/api';
 import { reasonError } from '@/lib/operating-mode';
-import { isMonthlyDeactivation, shortSerial, type TseSetupStep } from '@/lib/tse';
+import { isMonthlyDeactivation, shortSerial, tseCreationErrorKind, type TseSetupStep } from '@/lib/tse';
 import type { TseMasterDataField, TseStatus } from '@/types/tse';
 
 import { TseChecklist } from './tse-checklist';
@@ -32,7 +32,7 @@ interface TseSetupCardProps {
  * Grund, an dem es gerade hängt, mit der Aktion dazu (Land festlegen,
  * Veranstaltung freischalten, …), darunter die Checkliste aller
  * Voraussetzungen (✓ erfüllt, • offen), „Jetzt einrichten“ bzw. der
- * Hinweis auf die automatische Anlage am ersten Veranstaltungstag, der
+ * Hinweis auf die automatische Anlage 12 Stunden vor Verkaufsbeginn, der
  * Fortschritt während der Anlage und ein gescheiterter Versuch. Der
  * Support kann Veranstaltung und Monat mit Grund übergehen.
  */
@@ -143,7 +143,9 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
             <p>{t('creating.text')}</p>
             {unit?.lastError && (
               <p className="tse-muted">
-                {t('creating.retrying', { code: unit.lastError.code, time: formatDateTime(unit.lastError.at) })}
+                {t('creating.retrying', { time: formatDateTime(unit.lastError.at) })}
+                {/* Anbieterdetails nur für den Support. */}
+                {isSuperAdmin && <span className="tse-mono"> ({unit.lastError.code})</span>}
               </p>
             )}
           </div>
@@ -159,15 +161,14 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
       <div className="tse-setup">
         {unit?.state === 'failed' && (
           <Banner tone="danger" icon={<Icon name="alert" />} title={t('failed.title')}>
-            {t('failed.text', { date: formatDateTime(unit.failedAt ?? unit.createdAt) })}
-            {unit.lastError && (
-              <>
-                {' '}
-                <span className="tse-mono">
-                  {unit.lastError.code}
-                  {unit.lastError.message ? ` – ${unit.lastError.message}` : ''}
-                </span>
-              </>
+            {t('failed.text', { date: formatDateTime(unit.failedAt ?? unit.createdAt) })}{' '}
+            {t(`failed.reason.${tseCreationErrorKind(unit.lastError?.code)}`)}
+            {/* Rohe Anbieterfehler (englisch, Request-ID) sieht nur der Support. */}
+            {isSuperAdmin && unit.lastError && (
+              <span className="tse-mono tse-muted" style={{ display: 'block', marginTop: 4 }} data-testid="tse-failed-raw">
+                {unit.lastError.code}
+                {unit.lastError.message ? ` – ${unit.lastError.message}` : ''}
+              </span>
             )}
           </Banner>
         )}

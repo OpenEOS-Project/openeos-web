@@ -18,6 +18,7 @@ import {
   TriangleAlert,
 } from 'lucide-react';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { DetailPageHead } from '@/components/shared/detail-page-head';
 import { toast } from '@/components/shared/toast';
 
@@ -122,13 +123,14 @@ export function KassenmeldungView() {
 
 function ModeCard({ data }: { data: TaxOfficeNotificationsOverview }) {
   const t = useTranslations('legal.kassenmeldung');
+  const selfHosted = useDeployment().mode === 'selfhosted';
   if (data.mode === 'manual') {
     return (
       <section className="app-card legal-intro" data-testid="kassenmeldung-manual">
         <p>{t('intro')}</p>
         <p className="legal-hint">
           <Info aria-hidden="true" />
-          <span>{t('manual.text')}</span>
+          <span>{selfHosted ? t('manual.text') : t('manual.textHosted')}</span>
         </p>
         <ol className="km-steps">
           <li>
