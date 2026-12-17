@@ -2271,7 +2271,7 @@
         "surchargeLine": "+ {amount} per event",
         "question": "With cloud TSE (legally compliant cash)?",
         "yes": "Yes, with cloud TSE",
-        "yesHint": "OpenEOS sets up the TSE automatically for the first event day. From then on the till accepts cash in “All features”.",
+        "yesHint": "OpenEOS sets up the TSE automatically 12 hours before sales start. From then on the till accepts cash in “All features”.",
         "no": "No, without cloud TSE",
         "noHint": "Without the cloud TSE you take card and online payments; in Germany cash needs a TSE. You can add it later at any time.",
         "total": "+ {surcharge} cloud TSE · total {total}",
@@ -5485,8 +5485,8 @@
     "CERTIFICATE_NOT_AVAILABLE": "The certificate is only available in Germany as long as OpenEOS cannot record cash: in “Orders only”, “Cashless” and “All features” without an active cloud TSE.",
     "TSE_NOT_AVAILABLE": "No cloud TSE is set up on this server.",
     "TSE_COUNTRY_NOT_SUPPORTED": "The cloud TSE is only available for organizations in Germany.",
-    "TSE_REQUIRES_PAID_EVENT": "A cloud TSE costs a monthly fee from the moment it is created. It is therefore only set up when a paid event is coming up – unlock an event first.",
-    "TSE_TOO_EARLY": "You can set up the cloud TSE from {availableFrom} at the earliest – in the month of your event “{eventName}”. So you don't pay for a month without an event.",
+    "TSE_REQUIRES_PAID_EVENT": "The cloud TSE comes with an event you unlock with cloud TSE. Unlock an event first and choose “Yes, with cloud TSE”.",
+    "TSE_TOO_EARLY": "You can set up the cloud TSE from {availableFrom} at the earliest – in the month of your event “{eventName}”.",
     "TSE_OVERRIDE_REASON_REQUIRED": "Please give a reason for the exception.",
     "TSE_NOT_FOUND": "There is no cloud TSE for your organization.",
     "TSE_NOT_ACTIVE": "The cloud TSE is not active.",
@@ -6876,7 +6876,7 @@
       },
       "requirements": {
         "country": "An organization in Germany",
-        "paidEvent": "A paid event – the TSE is only created then (it costs a monthly fee from that point on)",
+        "paidEvent": "An event you unlocked with cloud TSE – the TSE is included in the price",
         "internet": "Internet at the tills (during an outage you keep selling, receipts then carry a note)"
       },
       "deactivateEffect": "Without the integration, OpenEOS does not set up a cloud TSE; cash stays blocked in Germany.",
@@ -6907,16 +6907,16 @@
           "text": "The cloud TSE under the KassenSichV is only available for organizations in Germany. You find notes for your country in the settings under “Operating mode”."
         },
         "paidEventRequired": {
-          "short": "Unlock an event first – the TSE is set up with your first paid event",
+          "short": "Unlock an event with cloud TSE first – then the TSE gets set up",
           "title": "Unlock an event first",
-          "text": "The cloud TSE is set up with your first paid event. It costs a monthly fee from the moment it is created – so only once a paid event is coming up.",
+          "text": "The cloud TSE is set up for an event you unlock with cloud TSE (choose “Yes, with cloud TSE” when unlocking). It is included in the event price.",
           "actionUnlock": "Unlock “{name}”",
           "actionCreate": "Create event"
         },
         "integrationDisabled": {
           "short": "Switched off – switch it on and the TSE gets set up",
           "title": "Integration is switched off",
-          "text": "Switch on the cloud TSE and the TSE gets set up – automatically on the first day of the event, or earlier by you.",
+          "text": "Switch on the cloud TSE and the TSE gets set up – automatically 12 hours before sales start, or earlier by you.",
           "action": "Switch on cloud TSE"
         },
         "masterData": {
@@ -6928,7 +6928,7 @@
         "tooEarly": {
           "short": "Possible from {date} (month of “{name}”)",
           "title": "Possible from {date} (month of the event)",
-          "text": "Your event “{name}” starts on {start}. We don't set up the TSE before then – so you don't pay for a month without an event."
+          "text": "Your event “{name}” starts on {start}. We don't set up the TSE before the month of the event."
         },
         "tooEarlyCancellation": {
           "short": "Possible from {date} (after the free cancellation period of “{name}”)",
@@ -6942,9 +6942,9 @@
           "action": "Go to setup"
         },
         "ready": {
-          "short": "Ready – set it up now or automatically on the first day of the event",
+          "short": "Ready – set it up now or automatically 12 hours before sales start",
           "title": "Ready to set up",
-          "text": "Set up the TSE now – or leave it: we set it up automatically on the first day of the event.",
+          "text": "Set up the TSE now – or leave it: we set it up automatically 12 hours before sales start.",
           "action": "Set up now"
         },
         "creating": {
@@ -6968,11 +6968,15 @@
         "creating": {
           "title": "Setting up the TSE …",
           "text": "This usually takes only a few seconds. You can keep this page open – it updates by itself.",
-          "retrying": "Last attempt at {time} failed ({code}) – retrying automatically."
+          "retrying": "The last attempt at {time} didn't work – we keep trying automatically."
         },
         "failed": {
           "title": "Setup failed",
-          "text": "The TSE could not be set up on {date}."
+          "text": "The TSE could not be set up on {date}.",
+          "reason": {
+            "operator": "The TSE couldn't be created right now. We've been notified and are taking care of it.",
+            "generic": "Please try again later – if it still doesn't work, contact support."
+          }
         },
         "deactivated": {
           "title": "TSE deactivated",
@@ -6992,12 +6996,12 @@
           "setup": "TSE set up",
           "setupFrom": "TSE set up – possible from {date} (month of the event)",
           "setupFromCancellation": "TSE set up – possible from {date} (after the free cancellation period)",
-          "setupReady": "TSE set up – possible now, otherwise automatically on the first day of the event",
+          "setupReady": "TSE set up – possible now, otherwise automatically 12 hours before sales start",
           "setupCreating": "Setting up the TSE …",
           "done": "done",
           "open": "open"
         },
-        "autoNote": "We set up the TSE automatically on the first day of the event – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event, at the earliest 7 days before it starts (it's not possible while you can still cancel for free).",
+        "autoNote": "We set up the TSE automatically 12 hours before sales start (never before the month of the event) – you don't need to do anything else. If you want to test beforehand, you can also set it up yourself in the month of the event, at the earliest 7 days before it starts (it's not possible while you can still cancel for free).",
         "createNow": "Set up now",
         "retry": "Try again",
         "starting": "Starting …",
@@ -7005,7 +7009,7 @@
         "createFrom": "Possible from {date} (month of the event).",
         "createFromCancellation": "Possible from {date} – until then you can still cancel the event for free.",
         "tooEarlyCancellation": "You can create the cloud TSE from {date}. Until then you can still cancel the event “{name}” for free.",
-        "costNote": "From setup on, the TSE fee applies for every month started.",
+        "costNote": "The cloud TSE is included in the price of your event – there are no extra costs.",
         "started": "The TSE is being set up.",
         "failedToStart": "The setup could not be started.",
         "override": {
@@ -7252,8 +7256,8 @@
         "more": "Show older"
       },
       "autoEnabled": {
-        "purchase": "Switched on automatically when you bought “{name}” on {date}. The TSE is set up for the first event day – nothing to do for you.",
-        "operatingMode": "Switched on automatically when you switched to “All features” (event “{name}”). The TSE is set up for the first event day – nothing to do for you."
+        "purchase": "Switched on automatically when you bought “{name}” on {date}. The TSE is set up automatically 12 hours before sales start – nothing to do for you.",
+        "operatingMode": "Switched on automatically when you switched to “All features” (event “{name}”). The TSE is set up automatically 12 hours before sales start – nothing to do for you."
       }
     }
   },
@@ -7887,7 +7891,7 @@
     "tseFollows": {
       "scheduled": "The cloud TSE will be set up automatically on {date} (“{name}”). Cash works from then on.",
       "missing": "Add your tax number and address first.",
-      "needsEvent": "OpenEOS sets up the cloud TSE automatically as soon as you activate an event. Cash works from then on.",
+      "needsEvent": "OpenEOS sets up the cloud TSE automatically when you choose “Yes, with cloud TSE” while unlocking an event. Cash works from then on.",
       "toEvents": "Go to events",
       "confirm": "The cloud TSE will be set up automatically on {date}. Until then the till accepts no cash."
     },
@@ -8165,7 +8169,7 @@
       "vatId": "VAT ID",
       "tseTitle": "Technical security system (TSE)",
       "tseText": "Report every TSE, including earlier ones. For a replaced TSE, enter the decommissioning date.",
-      "noTse": "No TSE has been set up for your organization. In Germany, a cloud TSE is part of the “All features” operating mode; it is set up in the month of your first paid event. Its details will then appear here.",
+      "noTse": "No TSE has been set up for your organization. In Germany, a cloud TSE is part of the “All features” operating mode; it is set up for an event you unlock with cloud TSE. Its details will then appear here.",
       "tseSerial": "TSE serial number",
       "tseCertification": "Certification ID (BSI)",
       "tseCertificateUntil": "Certificate valid until",

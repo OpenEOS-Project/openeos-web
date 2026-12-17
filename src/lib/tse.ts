@@ -588,3 +588,29 @@ export function tseKeepLines(outlook: TseLifecycleOutlook | null | undefined): T
   }
   return lines;
 }
+
+/**
+ * Fehlercodes, bei denen der Verein nichts tun kann: Guthaben/Kontingent
+ * beim TSE-Anbieter erschöpft, Tarif ungültig oder Zugang des Betreibers
+ * abgelehnt. Der Betreiber wird bei jedem endgültigen Fehlschlag informiert.
+ */
+const TSE_OPERATOR_ERROR_CODES = new Set([
+  'E_CREDIT_TOKEN_TSE_LIMIT_REACHED',
+  'E_CREDIT_TOKEN_TERMINATED',
+  'E_PRODUCT_TYPE_INVALID',
+]);
+
+export type TseCreationErrorKind = 'operator' | 'generic';
+
+/**
+ * Welche Meldung der Verein zu einer gescheiterten Anlage sieht. Rohe
+ * Anbieterfehler (englisch, mit Request-ID) bekommen nur Super-Admins zu
+ * sehen.
+ */
+export function tseCreationErrorKind(code: string | null | undefined): TseCreationErrorKind {
+  const value = (code ?? '').toUpperCase();
+  if (TSE_OPERATOR_ERROR_CODES.has(value)) return 'operator';
+  if (value.startsWith('E_CREDIT_TOKEN')) return 'operator';
+  if (/AUTH|UNAUTHORI[SZ]ED|FORBIDDEN|CREDENTIAL/.test(value)) return 'operator';
+  return 'generic';
+}
