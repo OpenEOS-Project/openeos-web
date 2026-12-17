@@ -7,7 +7,11 @@ import { useTranslations } from 'next-intl';
 import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
 import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
 import { formatCurrency } from '@/utils/format';
-import { missingForCheckout, parseMissingParam } from '@/utils/purchase-master-data';
+import {
+  isKassenmeldungAutomatic,
+  missingForCheckout,
+  parseMissingParam,
+} from '@/utils/purchase-master-data';
 
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { toast } from '@/components/shared/toast';
@@ -461,7 +465,11 @@ export function EventCheckoutDialog({
               )}
 
               {needsMasterData ? (
-                <MissingMasterDataNotice missing={missing} withTse={includesTse} />
+                <MissingMasterDataNotice
+                  missing={missing}
+                  withTse={includesTse}
+                  automatic={isKassenmeldungAutomatic(masterData)}
+                />
               ) : !payByInvoice ? (
                 <div
                   role="status"
@@ -735,9 +743,12 @@ export function EventCheckoutDialog({
 function MissingMasterDataNotice({
   missing,
   withTse,
+  automatic,
 }: {
   missing: PurchaseMasterDataField[];
   withTse: boolean;
+  /** Automatische Kassenmeldung: sonst kein Hinweis, dass OpenEOS meldet. */
+  automatic: boolean;
 }) {
   const t = useTranslations('events.checkout.masterData');
   const items: string[] = [];
@@ -769,7 +780,7 @@ function MissingMasterDataNotice({
       <span>{t('noticeText', { items: items.join(' · ') })}</span>
       {withTse && (taxMissing || notification) && (
         <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 60%, transparent)' }}>
-          {notification ? t('noticeNotification') : t('noticeTse')}
+          {notification && automatic ? t('noticeNotification') : t('noticeTse')}
         </span>
       )}
     </div>

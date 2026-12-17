@@ -85,6 +85,11 @@ export interface PurchaseMasterDataStatus {
     version: string;
     text: string;
   };
+  /**
+   * Übermittelt OpenEOS die Mitteilung auf diesem Server automatisch?
+   * Fehlt bei älteren API-Ständen (dann wie bisher: mit Auftrag).
+   */
+  kassenmeldung?: { automatic: boolean };
 }
 
 /** `PUT /organizations/:id/purchase-master-data` */

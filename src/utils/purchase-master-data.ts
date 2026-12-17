@@ -104,11 +104,21 @@ export function validateVenue(
 }
 
 /**
- * Muss der Dialog den Auftrag zur Übermittlung abfragen? DE + TSE und der
- * Auftrag ist nicht erteilt — nie erteilt oder widerrufen (seit 2026-12-01
- * fragt jeder Kauf mit Cloud-TSE nach einem Widerruf erneut).
+ * Übermittelt OpenEOS die Mitteilung ans Finanzamt automatisch? Ohne
+ * Angabe (ältere API) wie bisher: ja.
+ */
+export function isKassenmeldungAutomatic(status: PurchaseMasterDataStatus | undefined): boolean {
+  return status?.kassenmeldung?.automatic !== false;
+}
+
+/**
+ * Muss der Dialog den Auftrag zur Übermittlung abfragen? DE + TSE, die
+ * automatische Kassenmeldung ist eingerichtet und der Auftrag ist nicht
+ * erteilt — nie erteilt oder widerrufen (seit 2026-12-01 fragt jeder Kauf
+ * mit Cloud-TSE nach einem Widerruf erneut).
  */
 export function needsMandate(status: PurchaseMasterDataStatus, withTse: boolean): boolean {
+  if (!isKassenmeldungAutomatic(status)) return false;
   const german = (status.country ?? 'DE').toUpperCase() === 'DE';
   const mandate = status.mandate?.status;
   return withTse && german && (mandate === 'none' || mandate === 'revoked');

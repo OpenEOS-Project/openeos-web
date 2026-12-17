@@ -217,7 +217,12 @@ export interface ElsterInfo {
   tse: ElsterTseUnit[];
   /** Betriebsstätten: Anschrift der Organisation und abweichende Festorte. */
   establishments?: ElsterEstablishment[];
-  mandate?: { status: TaxNotificationMandateStatus; current: TaxNotificationMandateEntry | null };
+  mandate?: {
+    status: TaxNotificationMandateStatus;
+    current: TaxNotificationMandateEntry | null;
+    /** Automatische Kassenmeldung eingerichtet (fehlt bei älteren API-Ständen: ja). */
+    automatic?: boolean;
+  };
   /** `legalName`, `street`, `zip`, `city`, `taxNumber`, `taxState`, `transmissionMandate`. */
   missing?: string[];
 }
@@ -253,4 +258,9 @@ export interface TaxNotificationMandateView {
   version: string;
   text: string;
   history: TaxNotificationMandateEntry[];
+  /**
+   * Automatische Kassenmeldung eingerichtet? Fehlt bei älteren
+   * API-Ständen (dann wie bisher: ja).
+   */
+  automatic?: boolean;
 }

@@ -4,7 +4,9 @@ import { type FormEvent, useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Link } from '@/i18n/routing';
 import {
+  isKassenmeldungAutomatic,
   needsMandate,
   validatePurchaseMasterData,
   validateVenue,
@@ -82,6 +84,8 @@ export function PurchaseMasterDataStep({
   const german = (status.country ?? 'DE').toUpperCase() === 'DE';
   const taxNotification = withTse && german && !!status.mandate;
   const askMandate = needsMandate(status, withTse);
+  // Ohne automatische Kassenmeldung meldet der Verein selbst in Mein ELSTER.
+  const automatic = isKassenmeldungAutomatic(status);
   const [mandate, setMandate] = useState(false);
   const [elsewhere, setElsewhere] = useState(!!initialVenue);
   const [venue, setVenue] = useState<EventVenue>(initialVenue ?? EMPTY_VENUE);
@@ -230,7 +234,13 @@ export function PurchaseMasterDataStep({
             margin: '4px 0 0',
           }}
         >
-          {taxNotification ? t('textWithNotification') : withTse ? t('textWithTse') : t('text')}
+          {taxNotification
+            ? automatic
+              ? t('textWithNotification')
+              : t('textWithSelfNotification')
+            : withTse
+              ? t('textWithTse')
+              : t('text')}
         </p>
       </div>
 
@@ -407,6 +417,21 @@ export function PurchaseMasterDataStep({
             {t('venueHint')}
           </span>
         </fieldset>
+      )}
+
+      {taxNotification && !automatic && (
+        <p
+          style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }}
+          data-testid="purchase-md-self-notification"
+        >
+          {t.rich('selfNotification', {
+            link: (chunks) => (
+              <Link href="/legal/elster" target="_blank">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
       )}
 
       {taxNotification && askMandate && (
