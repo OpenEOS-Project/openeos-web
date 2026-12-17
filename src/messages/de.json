@@ -1480,7 +1480,10 @@
         "granted": "Auftrag erteilt.",
         "revoked": "Auftrag widerrufen.",
         "failed": "Das hat nicht geklappt.",
-        "docs": "Mehr zur Mitteilung ans Finanzamt"
+        "docs": "Mehr zur Mitteilung ans Finanzamt",
+        "manualText": "Die automatische Übermittlung ans Finanzamt ist noch nicht freigeschaltet. Bis dahin meldest du selbst in Mein ELSTER – die Angaben findest du unter Rechtliches.",
+        "manualSelfHostedText": "Auf diesem Server gibt es keine automatische Übermittlung ans Finanzamt. Du meldest selbst in Mein ELSTER – die Angaben findest du unter Rechtliches.",
+        "revokeConfirmTextManual": "Wirklich widerrufen? Die Mitteilung ans Finanzamt machst du weiter selbst in Mein ELSTER."
       }
     },
     "organizationReadOnly": "Nur Admins deiner Organisation können diese Angaben ändern. Du siehst sie hier zum Nachlesen.",
@@ -1752,7 +1755,9 @@
         "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt OpenEOS die Mitteilung ans Finanzamt für dich.",
         "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
         "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
-        "venueHomePlain": "Ja"
+        "venueHomePlain": "Ja",
+        "textWithSelfNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
+        "selfNotification": "Die Mitteilung ans Finanzamt machst du selbst in Mein ELSTER. Die Angaben dafür findest du unter <link>Rechtliches → Angaben für die Finanzamt-Meldung</link>."
       },
       "summary": {
         "title": "Deine Buchung",
@@ -8174,7 +8179,8 @@
       "mandate": {
         "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
         "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – bis du ihn wieder erteilst, machst du die Mitteilung selbst, mit den Werten auf dieser Seite. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
-        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen."
+        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen.",
+        "manual": "Die automatische Übermittlung ist hier nicht aktiv. Du machst die Mitteilung selbst in Mein ELSTER, mit den Werten auf dieser Seite."
       },
       "mandateSettings": "Zu den Steuerangaben",
       "establishmentsTitle": "Betriebsstätten",
@@ -8268,7 +8274,8 @@
         "step2": "In Mein ELSTER das Formular „Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)“ öffnen:",
         "formLink": "Zum Formular",
         "step3": "Je Betriebsstätte eine Mitteilung ausfüllen – die Vorschau unten zeigt, was hineingehört.",
-        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen."
+        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen.",
+        "textHosted": "Die automatische Übermittlung ist noch nicht aktiv, sie folgt bald. Bis dahin meldest du deine Kasse selbst in Mein ELSTER – das dauert ein paar Minuten."
       },
       "requirements": {
         "title": "Bevor OpenEOS meldet",

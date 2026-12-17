@@ -192,6 +192,69 @@ test.describe('Purchase with Cloud-TSE: tax office notification data', () => {
     );
   });
 
+  test('without automatic Kassenmeldung: no mandate, notify yourself in Mein ELSTER', async ({
+    adminPage,
+  }) => {
+    const eventName = unique('Selbst');
+    const eventsPage = new EventsPage(adminPage);
+    await eventsPage.goto();
+    await eventsPage.createEvent({ name: eventName, startDate: '2027-02-13' });
+    await pretendHosted(adminPage);
+    await adminPage.route(/\/events\/[^/]+\/billing$/, (route) =>
+      route.fulfill({
+        json: {
+          data: billingBody({
+            masterData: masterData({
+              missingWithTse: ['taxState'],
+              kassenmeldung: { automatic: false },
+            }),
+          }),
+        },
+      })
+    );
+    let body: Record<string, unknown> | null = null;
+    await adminPage.route(/\/organizations\/[^/]+\/purchase-master-data$/, async (route) => {
+      body = route.request().postDataJSON() as Record<string, unknown>;
+      await route.fulfill({
+        json: {
+          data: masterData({
+            values: { ...masterData().values, taxState: 'BW', taxNumberElster: '2812034567890' },
+            missingWithTse: [],
+            kassenmeldung: { automatic: false },
+          }),
+        },
+      });
+    });
+    await adminPage.reload();
+    await eventsPage.rowAction(eventName, 'Aktivieren');
+    const dialog = adminPage.locator('.modal__panel');
+    const notice = dialog.getByTestId('checkout-master-data-notice');
+    await expect(notice).toContainText('Bundesland der Steuernummer');
+    await expect(notice).not.toContainText('Auftrag zur Übermittlung');
+    await expect(notice).not.toContainText('OpenEOS');
+
+    await dialog.getByRole('button', { name: 'Weiter' }).click();
+    const form = dialog.getByTestId('purchase-master-data');
+    await expect(form.getByTestId('purchase-md-self-notification')).toContainText(
+      'Die Mitteilung ans Finanzamt machst du selbst in Mein ELSTER.'
+    );
+    await expect(
+      form.getByRole('link', { name: 'Rechtliches → Angaben für die Finanzamt-Meldung' })
+    ).toHaveAttribute('href', /\/legal\/elster$/);
+    await expect(form.getByTestId('purchase-md-mandate')).toHaveCount(0);
+    await expect(form).not.toContainText('OpenEOS übermittelt');
+
+    // Bundesland bleibt Pflicht, der Auftrag nicht.
+    await dialog.getByRole('button', { name: 'Speichern und weiter' }).click();
+    await expect(form.getByText('Bitte wähle das Bundesland deines Finanzamts.')).toBeVisible();
+    await expect(form.getByText('Bitte bestätige den Auftrag zur Übermittlung.')).toHaveCount(0);
+    await form.getByTestId('purchase-md-taxState').selectOption('BW');
+    await dialog.getByRole('button', { name: 'Speichern und weiter' }).click();
+    await expect.poll(() => body).not.toBeNull();
+    expect(body).toMatchObject({ taxNumber: '12/345/67890', taxState: 'BW' });
+    expect(body).not.toHaveProperty('transmissionMandate');
+  });
+
   test('revoked mandate: the purchase asks for it again', async ({ adminPage }) => {
     const eventName = unique('Widerruf');
     const eventsPage = new EventsPage(adminPage);

@@ -1492,7 +1492,10 @@
         "granted": "Mandate granted.",
         "revoked": "Mandate revoked.",
         "failed": "That did not work.",
-        "docs": "More about the tax office notification"
+        "docs": "More about the tax office notification",
+        "manualText": "Automatic submission to the tax office is not enabled yet. Until then you file the notification yourself in Mein ELSTER – you find the details under Legal.",
+        "manualSelfHostedText": "This server has no automatic submission to the tax office. You file the notification yourself in Mein ELSTER – you find the details under Legal.",
+        "revokeConfirmTextManual": "Really revoke? You keep filing the tax office notification yourself in Mein ELSTER."
       }
     },
     "organizationReadOnly": "Only admins of your organization can change these details. They are shown here for reference.",
@@ -2332,7 +2335,9 @@
         "mandateRevoked": "You revoked the mandate to submit. A purchase with Cloud-TSE needs it again – confirm it here and OpenEOS submits the tax office notification for you.",
         "mandateDocs": "More about the tax office notification",
         "noticeNotification": "We need the tax number and the mandate because the Cloud-TSE is included and OpenEOS takes care of the tax office notification.",
-        "venueHomePlain": "Yes"
+        "venueHomePlain": "Yes",
+        "textWithSelfNotification": "Before buying we need your organization's legal name and billing address – and, for the Cloud-TSE, the tax number. We keep the details for future purchases.",
+        "selfNotification": "You file the tax office notification yourself in Mein ELSTER. You find the details under <link>Legal → Details for the tax office notification</link>."
       },
       "summary": {
         "title": "Your booking",
@@ -8186,7 +8191,8 @@
       "mandate": {
         "granted": "You asked OpenEOS to submit the notification on your behalf. The club stays responsible for the details. Until submission starts, you find all values to enter here.",
         "revoked": "You revoked the mandate to submit – until you grant it again, you file the notification yourself, with the values on this page. Your next purchase with Cloud-TSE asks for the mandate again.",
-        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself."
+        "none": "No mandate to submit yet. You can grant it in the tax details or file the notification yourself.",
+        "manual": "Automatic submission is not active here. You file the notification yourself in Mein ELSTER, using the values on this page."
       },
       "mandateSettings": "Go to tax details",
       "establishmentsTitle": "Business premises",
@@ -8280,7 +8286,8 @@
         "step2": "In Mein ELSTER, open the form “Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)”:",
         "formLink": "Open the form",
         "step3": "Fill in one notification per establishment – the preview below shows what goes in.",
-        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation."
+        "step4": "Submit and keep the confirmation with the transfer ticket with your procedural documentation.",
+        "textHosted": "Automatic transmission is not active yet, it follows soon. Until then you notify your cash register yourself in Mein ELSTER – it takes a few minutes."
       },
       "requirements": {
         "title": "Before OpenEOS submits",
