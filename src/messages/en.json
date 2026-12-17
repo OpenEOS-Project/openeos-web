@@ -2142,7 +2142,9 @@
             "sat": "Sat",
             "sun": "Sun"
           }
-        }
+        },
+        "tableService": "Offer “to the table”",
+        "tableServiceHint": "Guests have their order brought to their table – by table number or table QR code. When off, the shop only offers pickup."
       },
       "tables": {
         "allAreas": "All areas",
@@ -6231,7 +6233,10 @@
           "per_order": "1 ticket per order",
           "per_item": "1 ticket per product with barcode",
           "per_station": "1 ticket per location"
-        }
+        },
+        "guestPrinter": "Printer for shop and QR orders (optional)",
+        "guestPrinterSame": "Same as other orders",
+        "guestPrinterHint": "Guest orders from the online shop and table QR codes come in without a till. Pick a printer here to send their kitchen tickets there. Location printers still take priority; till orders stay unchanged."
       },
       "orderTicket": {
         "title": "Order ticket",
@@ -7413,7 +7418,9 @@
     "shifts": "Shift plans",
     "invitation": "Invitation",
     "tables": "Tables",
-    "verifyEmailChange": "Confirm new email address"
+    "verifyEmailChange": "Confirm new email address",
+    "tableQr": "Table QR codes",
+    "tableQrPrint": "Print table cards"
   },
   "tables": {
     "areas": {
@@ -7596,7 +7603,8 @@
       "viewMap": "Map",
       "wall": "Wall",
       "zone": "Zone",
-      "zoneActive": "Zone: {type}"
+      "zoneActive": "Zone: {type}",
+      "qrCodes": "QR codes"
     },
     "zone": {
       "bar": "Bar",
@@ -9002,6 +9010,52 @@
         "confirm": "Delete for good"
       },
       "deleted": "The demo event has been deleted."
+    }
+  },
+  "tableQr": {
+    "title": "Table QR codes",
+    "subtitle": "One QR code per table: guests scan, order and pay in the shop – the table is already filled in.",
+    "back": "Tables",
+    "howTitle": "How it works",
+    "howText": "The code opens your event’s online shop with “to the table” set to this table. The shop must be enabled in the event. Orders arrive with the channel “QR order”.",
+    "scope": "Valid for",
+    "scopeHint": "Codes for every event are printed once and reused: they open the shop of the event that is currently running.",
+    "scopeAll": "Every running event with a shop",
+    "createAll": "{count, plural, =0 {All tables have a code} one {Create QR code for # table} other {Create QR codes for # tables}}",
+    "printSheet": "Open print sheet",
+    "created": "{count, plural, =0 {No new codes needed.} one {# QR code created.} other {# QR codes created.}}",
+    "deleted": "QR code deleted.",
+    "linkCopied": "Link copied.",
+    "copyFailed": "Copying failed.",
+    "noCode": "No code",
+    "noTables": "No tables yet",
+    "noTablesHint": "Create your tables under Tables first, then each one gets its QR code.",
+    "toTables": "Go to tables",
+    "caption": "Tables with their QR codes",
+    "columns": {
+      "table": "Table",
+      "area": "Area",
+      "code": "Code",
+      "scans": "Scans"
+    },
+    "actions": {
+      "create": "Create QR code",
+      "download": "Download image",
+      "copy": "Copy link",
+      "delete": "Delete"
+    },
+    "deleteTitle": "Delete QR code of table {label}?",
+    "deleteText": "Printed cards with this code will stop working. You can create a new code right away and print the card again.",
+    "print": {
+      "back": "QR codes",
+      "info": "{count, plural, =0 {No table cards} one {# table card} other {# table cards}} · A4, four cards per page. Print without margins or use “Save as PDF”.",
+      "print": "Print / PDF",
+      "table": "Table",
+      "steps": "Scan · Order · Pay",
+      "hint": "We bring everything to your table. No app needed.",
+      "qrTitle": "QR code for table {label}",
+      "empty": "No QR codes yet",
+      "emptyHint": "Create QR codes for your tables first."
     }
   }
 }
