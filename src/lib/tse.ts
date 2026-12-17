@@ -157,19 +157,28 @@ interface TseEventLike {
   startDate: string | null;
   endDate: string | null;
   billingStatus?: string | null;
+  /** Mit Cloud-TSE freigeschaltet (fehlt bei älteren API-Ständen). */
+  tseIncluded?: boolean | null;
   /** Dauerbetrieb: ohne Ende laeuft die Veranstaltung offen weiter. */
   isPermanent?: boolean;
+}
+
+/**
+ * Ende einer Veranstaltung: `endDate` ist ein Kalendertag (Mitternacht des
+ * letzten Tages), sie läuft also bis zum Ende dieses Tages — wie in der API
+ * (`TseUnitService.qualifyingEvents`). `null`: Dauerbetrieb ohne Ende.
+ */
+function eventEnd(e: TseEventLike & { startDate: string }): number | null {
+  if (e.isPermanent && !e.endDate) return null;
+  return new Date(e.endDate ?? e.startDate).getTime() + DAY_MS;
 }
 
 function upcoming(events: ReadonlyArray<TseEventLike>, now: Date) {
   return events
     .filter((e): e is TseEventLike & { startDate: string } => !!e.startDate)
     .filter((e) => {
-      if (e.isPermanent && !e.endDate) return true;
-      const end = e.endDate
-        ? new Date(e.endDate).getTime()
-        : new Date(e.startDate).getTime() + DAY_MS;
-      return end > now.getTime();
+      const end = eventEnd(e);
+      return end === null || end > now.getTime();
     })
     .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime());
 }
@@ -186,7 +195,8 @@ export function tseEventCheckFromEvents(
 ): TseEventCheck {
   const now = options.now ?? new Date();
   const first = upcoming(events, now).find(
-    (e) => options.selfHosted || UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none')
+    (e) =>
+      options.selfHosted || (UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none') && withTse(e))
   );
   if (!first) return { event: null, availableFrom: null };
   const monthStart = `${berlinDate(new Date(first.startDate)).slice(0, 7)}-01`;
@@ -194,6 +204,29 @@ export function tseEventCheckFromEvents(
     event: { id: first.id, name: first.name, startDate: first.startDate },
     availableFrom: berlinDate(now) < monthStart ? monthStart : null,
   };
+}
+
+/** Mit Cloud-TSE gekauft? Ältere API-Stände liefern das Feld nicht — dann zählt sie. */
+function withTse(e: TseEventLike): boolean {
+  return e.tseIncluded === undefined || e.tseIncluded === true;
+}
+
+/**
+ * Bezahlte Veranstaltungen mit Cloud-TSE, die gerade laufen (begonnen, Ende
+ * des letzten Tages noch nicht erreicht) — beim Deaktivieren der TSE wird
+ * dann sofort das Bargeld gesperrt. Gleiche Regel wie die API.
+ */
+export function tseRunningEvents<T extends TseEventLike>(
+  events: ReadonlyArray<T>,
+  options: { selfHosted: boolean; now?: Date }
+): T[] {
+  const now = (options.now ?? new Date()).getTime();
+  return (upcoming(events, new Date(now)) as T[]).filter(
+    (e) =>
+      new Date(e.startDate as string).getTime() <= now &&
+      (options.selfHosted ||
+        (UNLOCKED_BILLING_STATUSES.has(e.billingStatus ?? 'none') && withTse(e)))
+  );
 }
 
 /** Nächste Veranstaltung, die sich noch freischalten lässt — Ziel des Knopfs „freischalten“. */

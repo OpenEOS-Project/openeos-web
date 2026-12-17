@@ -610,6 +610,9 @@ const STATUS_TONE: Record<string, string> = {
   failed: 'badge--error',
 };
 
+/** Gesperrt aus einem Grund, den nur der Betreiber klären kann (nicht der Verein). */
+const OPERATOR_BLOCKED_REASONS = new Set(['tse_certification_invalid']);
+
 function HistoryCard({
   entry,
   organizationId,
@@ -622,6 +625,8 @@ function HistoryCard({
   const apiErrorMessage = useApiErrorMessage();
   const retry = useRetryNotification(organizationId);
   const [busy, setBusy] = useState(false);
+  const operatorBlocked =
+    entry.status === 'blocked' && !!entry.blockedReason && OPERATOR_BLOCKED_REASONS.has(entry.blockedReason);
 
   const download = async () => {
     setBusy(true);
@@ -646,7 +651,7 @@ function HistoryCard({
         </span>
         <span className="km-badges">
           <span className={`badge ${STATUS_TONE[entry.status] ?? 'badge--neutral'}`}>
-            {t(`status.${entry.status}`)}
+            {operatorBlocked ? t('status.blockedOperator') : t(`status.${entry.status}`)}
           </span>
           {entry.testMode && <span className="badge badge--warning">{t('history.testCase')}</span>}
         </span>
@@ -700,7 +705,7 @@ function HistoryCard({
             {t('history.receipt')}
           </button>
         )}
-        {(entry.status === 'failed' || entry.status === 'blocked') && (
+        {(entry.status === 'failed' || (entry.status === 'blocked' && !operatorBlocked)) && (
           <button
             type="button"
             className="btn btn--ghost btn--sm"

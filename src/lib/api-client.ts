@@ -2696,10 +2696,14 @@ export const tseApi = {
   create: (organizationId: string, body: { override?: boolean; reason?: string } = {}) =>
     apiClient.post<ApiResponse<import('@/types/tse').TseUnit>>(`/organizations/${organizationId}/tse`, body),
 
-  /** Endgültig deaktivieren — `confirm: true` ist Pflicht. */
-  deactivate: (organizationId: string, reason?: string) =>
+  /**
+   * Endgültig deaktivieren — `confirm: true` ist Pflicht; läuft gerade eine
+   * Veranstaltung mit Cloud-TSE, zusätzlich `confirmRunningEvent`.
+   */
+  deactivate: (organizationId: string, reason?: string, confirmRunningEvent = false) =>
     apiClient.post<ApiResponse<import('@/types/tse').TseUnit>>(`/organizations/${organizationId}/tse/deactivate`, {
       confirm: true,
+      ...(confirmRunningEvent ? { confirmRunningEvent: true } : {}),
       ...(reason ? { reason } : {}),
     }),
 
