@@ -1562,7 +1562,9 @@
             "sat": "Sa",
             "sun": "So"
           }
-        }
+        },
+        "tableService": "„An den Tisch“ anbieten",
+        "tableServiceHint": "Gäste lassen sich ihre Bestellung an den Tisch bringen – per Tischnummer oder Tisch-QR-Code. Ausgeschaltet gibt es im Shop nur Abholung."
       },
       "tables": {
         "allAreas": "Alle Bereiche",
@@ -6219,7 +6221,10 @@
           "per_order": "1 Bon pro Bestellung",
           "per_item": "1 Bon pro Produkt mit Barcode",
           "per_station": "1 Bon pro Standort"
-        }
+        },
+        "guestPrinter": "Drucker für Shop- und QR-Bestellungen (optional)",
+        "guestPrinterSame": "Wie andere Bestellungen",
+        "guestPrinterHint": "Gastbestellungen aus dem Online-Shop und über Tisch-QR-Codes kommen ohne Kasse. Wählst du hier einen Drucker, gehen ihre Küchenbons dorthin. Standort-Drucker haben weiter Vorrang, Bestellungen der Kassen bleiben unverändert."
       },
       "orderTicket": {
         "title": "Bestellbon",
@@ -7401,7 +7406,9 @@
     "shifts": "Schichtpläne",
     "invitation": "Einladung",
     "tables": "Tische",
-    "verifyEmailChange": "Neue E-Mail-Adresse bestätigen"
+    "verifyEmailChange": "Neue E-Mail-Adresse bestätigen",
+    "tableQr": "Tisch-QR-Codes",
+    "tableQrPrint": "Tischkarten drucken"
   },
   "tables": {
     "areas": {
@@ -7584,7 +7591,8 @@
       "viewMap": "Karte",
       "wall": "Wand",
       "zone": "Zone",
-      "zoneActive": "Zone: {type}"
+      "zoneActive": "Zone: {type}",
+      "qrCodes": "QR-Codes"
     },
     "zone": {
       "bar": "Bar/Theke",
@@ -8990,6 +8998,52 @@
         "confirm": "Endgültig löschen"
       },
       "deleted": "Die Demo-Veranstaltung ist gelöscht."
+    }
+  },
+  "tableQr": {
+    "title": "Tisch-QR-Codes",
+    "subtitle": "Je Tisch ein QR-Code: Gäste scannen, bestellen und bezahlen im Shop – der Tisch ist schon eingetragen.",
+    "back": "Tische",
+    "howTitle": "So funktioniert’s",
+    "howText": "Der Code führt in den Online-Shop deiner Veranstaltung, „An den Tisch“ mit diesem Tisch ist fest eingestellt. Dafür muss in der Veranstaltung der Shop eingeschaltet sein. Bestellungen kommen mit dem Kanal „QR-Bestellung“ an.",
+    "scope": "Gilt für",
+    "scopeHint": "Codes für jede Veranstaltung druckst du einmal und nutzt sie immer wieder: Sie führen in den Shop der gerade laufenden Veranstaltung.",
+    "scopeAll": "Jede laufende Veranstaltung mit Shop",
+    "createAll": "{count, plural, =0 {Alle Tische haben einen Code} one {QR-Code für # Tisch erstellen} other {QR-Codes für # Tische erstellen}}",
+    "printSheet": "Druckbogen öffnen",
+    "created": "{count, plural, =0 {Keine neuen Codes nötig.} one {# QR-Code erstellt.} other {# QR-Codes erstellt.}}",
+    "deleted": "QR-Code gelöscht.",
+    "linkCopied": "Link kopiert.",
+    "copyFailed": "Kopieren hat nicht geklappt.",
+    "noCode": "Kein Code",
+    "noTables": "Noch keine Tische",
+    "noTablesHint": "Leg zuerst unter Tische deine Tische an, dann bekommt jeder seinen QR-Code.",
+    "toTables": "Zu den Tischen",
+    "caption": "Tische mit ihren QR-Codes",
+    "columns": {
+      "table": "Tisch",
+      "area": "Bereich",
+      "code": "Code",
+      "scans": "Scans"
+    },
+    "actions": {
+      "create": "QR-Code erstellen",
+      "download": "Als Bild herunterladen",
+      "copy": "Link kopieren",
+      "delete": "Löschen"
+    },
+    "deleteTitle": "QR-Code von Tisch {label} löschen?",
+    "deleteText": "Gedruckte Karten mit diesem Code funktionieren danach nicht mehr. Du kannst gleich einen neuen Code erstellen und die Karte neu drucken.",
+    "print": {
+      "back": "QR-Codes",
+      "info": "{count, plural, =0 {Keine Tischkarten} one {# Tischkarte} other {# Tischkarten}} · A4, vier Karten je Seite. Drucke ohne Ränder bzw. mit „Als PDF speichern“.",
+      "print": "Drucken / PDF",
+      "table": "Tisch",
+      "steps": "Scannen · Bestellen · Bezahlen",
+      "hint": "Wir bringen dir alles an den Tisch. Keine App nötig.",
+      "qrTitle": "QR-Code für Tisch {label}",
+      "empty": "Noch keine QR-Codes",
+      "emptyHint": "Erstelle zuerst QR-Codes für deine Tische."
     }
   }
 }
