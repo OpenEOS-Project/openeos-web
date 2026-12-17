@@ -45,7 +45,8 @@ test.describe('shop privacy template', () => {
   test('intro, stand and guidance are read for the club', () => {
     expect(template.stand).toBe('Stand: 18. November 2026');
     expect(template.intro).toHaveLength(1);
-    expect(template.intro[0]).toMatch(/^Dieses Muster stellt LUXCODE/);
+    expect(template.intro[0]).toMatch(/^Dieses Muster stellt LUXCODE by Lukas Lukic-Spitznagel /);
+    expect(template.intro[0]).toContain('nicht LUXCODE by Lukas Lukic-Spitznagel.');
     expect(template.guidance).toHaveLength(6);
     expect(template.guidance[4]).toMatch(/Kassenpersonal über Abschnitt 7/);
     expect(template.guidance[5]).toMatch(/Abschnitt 8 gilt/);

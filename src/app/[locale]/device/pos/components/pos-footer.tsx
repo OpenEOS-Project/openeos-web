@@ -22,7 +22,7 @@ export function PosFooter() {
   return (
     <footer className="pos-foot">
       <span className="pos-foot__group">
-        <span>&copy; {new Date().getFullYear()} LUXCODE</span>
+        <span>&copy; {new Date().getFullYear()} LUXCODE by Lukas Lukic-Spitznagel</span>
         <span title={`Build ${APP_VERSION}`}>OpenEOS {versionLabel}</span>
       </span>
       {versions.enabled && (
