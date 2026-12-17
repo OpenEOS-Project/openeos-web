@@ -64,6 +64,8 @@ const PATH_TO_NAV_KEY: Record<string, string> = {
   '/legal/kassenmeldung': 'legalKassenmeldung',
   '/admin/kassenmeldung': 'adminKassenmeldung',
   '/legal/shop': 'legalShop',
+  '/tables/qr-codes': 'tableQrCodes',
+  '/tables/qr-codes/print': 'tableQrPrint',
 };
 
 function humanize(seg: string): string {

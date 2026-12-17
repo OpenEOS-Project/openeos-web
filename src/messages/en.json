@@ -612,7 +612,9 @@
       "organization": "Organization"
     },
     "legalKassenmeldung": "Tax office notification",
-    "adminKassenmeldung": "Tax office notifications"
+    "adminKassenmeldung": "Tax office notifications",
+    "tableQrCodes": "QR codes",
+    "tableQrPrint": "Print sheet"
   },
   "settings": {
     "title": "Settings",
@@ -4477,7 +4479,8 @@
     "channel": {
       "service": "Table service",
       "counter": "Counter",
-      "online": "Online"
+      "online": "Online",
+      "qr": "QR order"
     },
     "summary": {
       "orders": "Orders",
