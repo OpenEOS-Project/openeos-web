@@ -1,4 +1,5 @@
 import {
+  isKassenmeldungAutomatic,
   missingForCheckout,
   needsMandate,
   parseMissingParam,
@@ -165,6 +166,21 @@ test.describe('Pflichtangaben beim Kauf', () => {
     expect(needsMandate({ ...withMandate('none'), country: 'AT' }, true)).toBe(false);
     // Ältere API ohne `mandate`: nie fragen.
     expect(needsMandate(status, true)).toBe(false);
+    // Ohne automatische Kassenmeldung: nie fragen, auch nach Widerruf.
+    const manual = (s: 'none' | 'granted' | 'revoked') => ({
+      ...withMandate(s),
+      kassenmeldung: { automatic: false },
+    });
+    expect(needsMandate(manual('none'), true)).toBe(false);
+    expect(needsMandate(manual('revoked'), true)).toBe(false);
+    expect(isKassenmeldungAutomatic(manual('none'))).toBe(false);
+    // Mit automatischer Kassenmeldung wie bisher.
+    expect(needsMandate({ ...withMandate('none'), kassenmeldung: { automatic: true } }, true)).toBe(
+      true
+    );
+    // Ältere API ohne `kassenmeldung`: wie bisher (automatisch).
+    expect(isKassenmeldungAutomatic(withMandate('none'))).toBe(true);
+    expect(isKassenmeldungAutomatic(undefined)).toBe(true);
     expect(parseMissingParam('taxState,transmissionMandate')).toEqual([
       'taxState',
       'transmissionMandate',

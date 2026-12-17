@@ -178,3 +178,14 @@ export interface AdminTaxOfficeNotifications {
     overdue: boolean;
   })[];
 }
+
+/** `GET /organizations/:id/tax-office-notifications/attention` (Dashboard-Hinweis). */
+export interface KassenmeldungAttention {
+  /** Mitteilungen, die auf Angaben des Vereins warten. */
+  waiting: number;
+  /** `legalName`, `street`, `zip`, `city`, `taxNumber`, `taxState`, `legalForm`, `notices`. */
+  missing: string[];
+  dueAt: string | null;
+  /** Seite zum Nachtragen (`/legal/kassenmeldung`). */
+  path: string;
+}

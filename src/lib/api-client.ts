@@ -2832,6 +2832,11 @@ export const taxOfficeNotificationsApi = {
     apiClient.get<
       ApiResponse<import('@/types/tax-office-notifications').TaxOfficeNotificationsOverview>
     >(`/organizations/${orgId}/tax-office-notifications?locale=${locale === 'en' ? 'en' : 'de'}`),
+  /** Dashboard: Mitteilungen, die auf Angaben des Vereins warten (Admins). */
+  attention: (orgId: string) =>
+    apiClient.get<
+      ApiResponse<import('@/types/tax-office-notifications').KassenmeldungAttention>
+    >(`/organizations/${orgId}/tax-office-notifications/attention`),
   acknowledgeNotices: (orgId: string, items: { id: string; version: string }[]) =>
     apiClient.post<ApiResponse<import('@/types/tax-office-notifications').ProviderNotice[]>>(
       `/organizations/${orgId}/tax-office-notifications/notices/acknowledge`,
