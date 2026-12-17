@@ -16,7 +16,7 @@ import {
 import { Badge, Banner, Button, Icon, Spinner } from '@openeos/ui';
 import { useMutation } from '@tanstack/react-query';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 
 import { deviceApi } from '@/lib/api-client';
@@ -25,6 +25,7 @@ import { canCompleteOrder } from '@/lib/operating-mode';
 
 import type { OrderDetail, OrderDetailItem } from '@/types/order-history';
 import { testCheckout, type PosCardMode } from '@/utils/pos-card-mode';
+import { buildTotalRows } from '@/utils/order-totals-view';
 
 import { useInvalidateOrders, useOrderDetail, useOrderTse, useRefundGate } from '../hooks/use-order-history';
 import type { DoneInfo } from './done-sheet';
@@ -34,7 +35,9 @@ import { PosTseReceipts } from './pos-tse-receipts';
 import { OrderCancelSheet } from './order-cancel-sheet';
 import { OrderRefundSheet, type RefundPreset } from './order-refund-sheet';
 import { type PayResult, PaySheet } from './pay-sheet';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import { cashRounding } from '../utils/checkout-money';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { PinPromptSheet } from './pin-prompt-sheet';
 import { PosSheet } from './pos-sheet';
 import { ReceiptHandoutSheet } from './receipt-handout-sheet';
@@ -70,8 +73,9 @@ export function OrderDetailSheet({
   const t = useTranslations('pos.orderHistory');
   const locale = useLocale();
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const invalidate = useInvalidateOrders();
   const gate = useRefundGate();
   const { data: order, isLoading } = useOrderDetail(orderId);
@@ -131,6 +135,7 @@ export function OrderDetailSheet({
     });
 
   const pay = async (result: PayResult) => {
+    const rounding = cashRounding([order?.remaining ?? 0], Math.round((result.tokenValue ?? 0) * 100), paymentMethodOf(result), currency);
     if (!order) return;
     let tse: TseReceiptView[] = [];
     try {
@@ -149,9 +154,11 @@ export function OrderDetailSheet({
     onPaid({
       orderIds: [order.id],
       orderNumber: order.orderNumber,
-      amount: order.remaining,
+      // Bargeld: je Bestellung auf den Schritt gerundet (CHF 0.05), sonst genau.
+      amount: Math.round((order.remaining + rounding) * 100) / 100,
       method: result.method,
-      change: cashChangeOf(result, order.remaining),
+      change: cashChangeOf(result, Math.round((order.remaining + rounding) * 100) / 100),
+      rounding,
       tokenValue: result.tokenValue,
       tip: result.tip,
       lines: order.items
@@ -429,35 +436,23 @@ function OrderDetailBody({
         </ul>
         {!orderOnly && (
         <dl className="pos-sums">
-          <div>
-            <dt>{t('subtotal')}</dt>
-            <dd>{formatPrice(order.subtotal)}</dd>
-          </div>
-          {order.discountAmount > 0 && (
-            <div>
-              <dt>
-                {t('discount')}
-                {order.discountReason ? ` (${order.discountReason})` : ''}
-              </dt>
-              <dd className="pos-oh-neg">{formatPrice(-order.discountAmount)}</dd>
+          {buildTotalRows(
+            order,
+            {
+              subtotal: t('subtotal'),
+              discount: t('discount'),
+              pfand: t('pfand'),
+              tip: t('tip'),
+              rounding: t('rounding'),
+              total: t('total'),
+            },
+            formatPrice,
+          ).map((row) => (
+            <div key={row.key} className={row.strong ? 'pos-oh-total' : undefined}>
+              <dt>{row.label}</dt>
+              <dd className={row.negative ? 'pos-oh-neg' : undefined}>{row.value}</dd>
             </div>
-          )}
-          {order.pfandTotal > 0 && (
-            <div>
-              <dt>{t('pfand')}</dt>
-              <dd>{formatPrice(order.pfandTotal)}</dd>
-            </div>
-          )}
-          {order.tipAmount > 0 && (
-            <div>
-              <dt>{t('tip')}</dt>
-              <dd>{formatPrice(order.tipAmount)}</dd>
-            </div>
-          )}
-          <div className="pos-oh-total">
-            <dt>{t('total')}</dt>
-            <dd>{formatPrice(order.total)}</dd>
-          </div>
+          ))}
           <div>
             <dt>{t('paid')}</dt>
             <dd>{formatPrice(order.paidAmount)}</dd>

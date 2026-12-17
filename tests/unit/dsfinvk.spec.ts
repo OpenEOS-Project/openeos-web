@@ -58,6 +58,38 @@ test.describe('tax details', () => {
     expect(isValidVatId('ATU12345678')).toBe(true);
     expect(isValidVatId('123456789')).toBe(false);
     expect(isValidVatId('')).toBe(true);
+    // Land ohne Schweizer Format ändert nichts
+    expect(isValidVatId('DE123456789', 'DE')).toBe(true);
+    expect(isValidVatId('DE12345678', 'DE')).toBe(false);
+  });
+
+  test('VAT ID Switzerland: CHE-123.456.789 followed by MWST, TVA or IVA', () => {
+    expect(isValidVatId('CHE-123.456.789 MWST', 'CH')).toBe(true);
+    expect(isValidVatId('CHE-123.456.789 TVA', 'CH')).toBe(true);
+    expect(isValidVatId('CHE-123.456.789 IVA', 'CH')).toBe(true);
+    expect(isValidVatId('che-123.456.789mwst', 'CH')).toBe(true);
+    expect(isValidVatId('CHE-123.456.789 VAT', 'CH')).toBe(false);
+    // Ohne Zusatz (so haben viele Vereine sie gespeichert): gültig, gilt als MWST.
+    expect(isValidVatId('CHE-123.456.789', 'CH')).toBe(true);
+    expect(isValidVatId('che123456789', 'CH')).toBe(true);
+    expect(isValidVatId('CHE-123.456.78', 'CH')).toBe(false);
+    expect(isValidVatId('DE123456789', 'CH')).toBe(false);
+    expect(isValidVatId('', 'CH')).toBe(true);
+    expect(isValidVatId('CHE-123.456.789 MWST', 'DE')).toBe(false); // nur mit Schweizer Format für CH
+  });
+
+  test('normalizeVatId prints the Swiss number like the API', () => {
+    expect(normalizeVatId('che123456789mwst', 'CH')).toBe('CHE-123.456.789 MWST');
+    // Ohne Zusatz speichert die API (vat-number.ts) „MWST“ dazu; TVA/IVA bleiben.
+    expect(normalizeVatId('CHE-123.456.789', 'CH')).toBe('CHE-123.456.789 MWST');
+    expect(normalizeVatId('CHE-123.456.789 TVA', 'CH')).toBe('CHE-123.456.789 TVA');
+    for (const input of ['CHE-123.456.789', 'che 123 456 789 iva', 'CHE-123.456.789 MWST']) {
+      const saved = normalizeVatId(input, 'CH');
+      expect(normalizeVatId(saved, 'CH')).toBe(saved);
+      expect(isValidVatId(saved, 'CH')).toBe(true);
+    }
+    expect(normalizeVatId('CHE-123.456.789 VAT', 'CH')).toBe('CHE-123.456.789VAT');
+    expect(normalizeVatId(' de 123 456 789 ', 'DE')).toBe('DE123456789');
   });
 
   test('tax number: 10–13 digits with separators', () => {

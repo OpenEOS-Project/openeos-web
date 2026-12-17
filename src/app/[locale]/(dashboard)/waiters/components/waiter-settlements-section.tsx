@@ -242,6 +242,7 @@ function SettlementDetailModal({
             <SettlementTseLine tse={settlement.tse} />
             <SettlementFigures
               totals={settlement.totals}
+              money={formatCurrency}
               cashCounted={settlement.cashCounted}
               difference={settlement.difference}
             />

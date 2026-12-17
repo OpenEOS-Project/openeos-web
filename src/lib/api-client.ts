@@ -61,6 +61,11 @@ export async function apiExceptionFromResponse(response: Response): Promise<ApiE
   return new ApiException(code, message, response.status, details, reason, params);
 }
 
+/** Pfad der Steuersätze einer Organisation; `scope=country` nur, wenn verlangt. */
+export function taxRatesPath(organizationId: string, scope?: 'country'): string {
+  return `/organizations/${organizationId}/tax-rates${scope ? `?scope=${scope}` : ''}`;
+}
+
 /** Dateiname aus `Content-Disposition` (`filename="…"` oder `filename*=UTF-8''…`). */
 export function filenameFromDisposition(header: string | null): string | null {
   if (!header) return null;
@@ -476,6 +481,16 @@ export const organizationsApi = {
 
   delete: (id: string) =>
     apiClient.delete(`/organizations/${id}`),
+
+  /**
+   * Umsatzsteuersätze, die die Organisation heute wählen darf; mit
+   * `scope: 'country'` die heute gültigen Sätze des Landes unabhängig vom
+   * Steuerstatus. Nur mit der Fähigkeit `tax-rates` (src/lib/api-capabilities.ts).
+   */
+  getTaxRates: (id: string, scope?: 'country') =>
+    apiClient.get<ApiResponse<import('@/lib/money/types').TaxRateOption[]>>(
+      taxRatesPath(id, scope),
+    ),
 
   /**
    * Steuerstatus wechseln (Admins): erst Kassenabschluss, dann
@@ -1485,9 +1500,19 @@ export const adminApi = {
     ),
 
   /** Land einer Organisation ändern (Support, Grund ist Pflicht). */
-  setOrganizationCountry: (id: string, data: { country: string; reason: string }) =>
+  setOrganizationCountry: (id: string, data: import('@/config/org-options').CountryChangeBody) =>
     apiClient.patch<ApiResponse<import('@/types/organization').OperatingModeState>>(
       `/admin/organizations/${id}/country`,
+      data,
+    ),
+
+  /**
+   * Währung einer Organisation übersteuern (Support, Grund ist Pflicht). Nur
+   * mit der Fähigkeit `currency`; nach Geldbewegung mit `confirmMoneyMoved`.
+   */
+  setOrganizationCurrency: (id: string, data: { currency: string; reason: string; confirmMoneyMoved?: true }) =>
+    apiClient.patch<ApiResponse<import('@/types/organization').Organization>>(
+      `/admin/organizations/${id}/currency`,
       data,
     ),
 
@@ -1518,6 +1543,17 @@ export const adminApi = {
 
   /** Überfällige Abmeldungen und Ergebnisse der Gesundheitsprüfung (roter Hinweis). */
   tseAlerts: () => apiClient.get<ApiResponse<import('@/types/tse').AdminTseAlerts>>('/admin/tse/alerts'),
+
+  /** Alle Steuersätze (Super-Admin). Sätze werden nie bearbeitet oder gelöscht. */
+  listTaxRates: () => apiClient.get<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate[]>>('/admin/tax-rates'),
+
+  /** Nachfolger anlegen; der offene Satz desselben Landes und derselben Art endet zum validFrom. */
+  createTaxRate: (data: import('@/lib/admin-tax-rates').CreateTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>('/admin/tax-rates', data),
+
+  /** Beendet einen offenen Satz zum Kalendertag validTo (ausschließlich). */
+  closeTaxRate: (id: string, data: import('@/lib/admin-tax-rates').CloseTaxRateBody) =>
+    apiClient.post<ApiResponse<import('@/lib/admin-tax-rates').AdminTaxRate>>(`/admin/tax-rates/${id}/close`, data),
 
   listPrinters: (params?: { organizationId?: string }) =>
     apiClient.get<ApiResponse<import('@/types/printer').AdminPrinterOverviewEntry[]>>(
@@ -1864,6 +1900,10 @@ export const deviceApi = {
         name: string;
         settings: import('@/types/organization').OrganizationSettings;
         country?: string | null;
+        currency?: import('@/lib/money/types').CurrencyDefinition;
+        taxRates?: import('@/lib/money/types').TaxRateOption[];
+        /** Fähigkeiten des API-Stands (src/lib/api-capabilities.ts); fehlt bei älterer API. */
+        capabilities?: string[];
         operatingMode?: import('@/lib/operating-mode').OperatingMode;
         operatingModeLegacy?: boolean;
         operatingModeSince?: string | null;
@@ -2025,11 +2065,11 @@ export const deviceApi = {
       { useDeviceAuth: true }
     ),
 
-  // SumUp card reader checkout
-  initiateCheckout: (amount: number, currency: string = 'EUR') =>
+  // SumUp card reader checkout (die Währung bestimmt die API serverseitig)
+  initiateCheckout: (amount: number) =>
     apiClient.post<ApiResponse<unknown>>(
       '/device-api/sumup/checkout',
-      { amount, currency },
+      { amount },
       { useDeviceAuth: true }
     ),
 

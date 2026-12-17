@@ -3,7 +3,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Banner, Button, CartLine, EmptyState, Icon, IconBox, Spinner, useSwipeToClose } from '@openeos/ui';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
+import { cartDiscount, cartDue } from '../utils/checkout-money';
 import { useCartHydration, useCartStore, type CartItem } from '@/stores/cart-store';
 import { tableCloseState } from '@/lib/operating-mode';
 import type { Order, OrderItem } from '@/types/order';
@@ -95,16 +97,16 @@ export function PosCart({
   const t = useTranslations('pos.cartV2');
   const tTables = useTranslations('pos.tables');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const hydrated = useCartHydration();
   const {
     items,
     updateItemQuantity,
     removeItem,
     clearCart,
+    appliedVouchers,
+    pfandReturns,
     getTotal,
-    getDiscount,
-    getPayableTotal,
-    getNetTotal,
     getPfandOffset,
     getNetPfandUnits,
     getNewPfandUnits,
@@ -124,8 +126,11 @@ export function PosCart({
   // Summen ausschließlich aus dem Warenkorb-Speicher (unveränderte Logik).
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = getTotal();
-  const discount = getDiscount();
-  const payable = chargePfand ? getPayableTotal() : getNetTotal();
+  // Angezeigt wird der genaue Betrag (Rabatt gedeckelt wie im Kassieren-Blatt);
+  // nur Bargeld wird beim Kassieren gerundet (CHF 0.05).
+  const cart = { items, appliedVouchers, pfandReturns };
+  const discount = cartDiscount(cart, currency);
+  const payable = cartDue(cart, chargePfand, currency);
   const credited = chargePfand ? getPfandOffset().convertedSum : 0;
   const tokensShown = chargePfand && (getNewPfandUnits() > 0 || getReturnedPfandUnits() > 0);
   const netTokens = chargePfand ? getNetPfandUnits() : 0;

@@ -15,6 +15,7 @@ import { getOrderChannel, type Order, type OrderChannel, type OrderItemStatus } 
 import type { OrderDetail, OrderDisplayStatus } from '@/types/order-history';
 import { cancellableQuantity, paymentIcon, paymentKey } from '@/utils/order-history';
 import type { RefundPreset } from '@/utils/refund-form';
+import { buildTotalRows } from '@/utils/order-totals-view';
 
 import { TseReceiptBlock } from '@/components/tse/tse-receipt-block';
 import { useOrderTse } from '@/hooks/use-tse';
@@ -104,6 +105,27 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
   const discount = Number(detail?.discountAmount ?? order.discountAmount ?? 0);
   const pfand = Number(detail?.pfandTotal ?? order.pfandTotal ?? 0);
   const tip = Number(detail?.tipAmount ?? order.tipAmount ?? 0);
+  const rounding = Number(detail?.roundingAmount ?? order.roundingAmount ?? 0);
+  const totalRows = buildTotalRows(
+    {
+      subtotal,
+      discountAmount: discount,
+      discountReason: order.discountReason,
+      pfandTotal: pfand,
+      tipAmount: tip,
+      roundingAmount: rounding,
+      total,
+    },
+    {
+      subtotal: t('orders.detail.subtotal'),
+      discount: t('orders.detail.discount'),
+      pfand: t('orders.detail.pfand'),
+      tip: t('orders.detail.tip'),
+      rounding: t('orders.detail.rounding'),
+      total: t('orders.detail.total'),
+    },
+    (value) => formatCurrency(value),
+  );
 
   // Wie an der Kasse: unbezahlte Positionen stornieren, bezahlte nur mit
   // Erstattung; erstatten, solange etwas erstattbar ist.
@@ -168,16 +190,14 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
             {/* Totals — nicht in „Nur Bons“ (OpenEOS erfasst dort kein Geld). */}
             {!orderOnly && (
               <div style={{ borderTop: '1px solid color-mix(in oklab, var(--ink) 10%, transparent)', paddingTop: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <TotalRow label={t('orders.detail.subtotal')} value={formatCurrency(subtotal)} />
-                {discount > 0 && (
+                {totalRows.map((row) => (
                   <TotalRow
-                    label={order.discountReason ? `${t('orders.detail.discount')} (${order.discountReason})` : t('orders.detail.discount')}
-                    value={`−${formatCurrency(discount)}`}
+                    key={row.key}
+                    label={row.label}
+                    value={row.negative ? row.value.replace('-', '−') : row.value}
+                    strong={row.strong}
                   />
-                )}
-                {pfand > 0 && <TotalRow label={t('orders.detail.pfand')} value={formatCurrency(pfand)} />}
-                {tip > 0 && <TotalRow label={t('orders.detail.tip')} value={formatCurrency(tip)} />}
-                <TotalRow label={t('orders.detail.total')} value={formatCurrency(total)} strong />
+                ))}
                 {paidAmount > 0 && (
                   <TotalRow label={t('orders.paid')} value={formatCurrency(paidAmount)} />
                 )}

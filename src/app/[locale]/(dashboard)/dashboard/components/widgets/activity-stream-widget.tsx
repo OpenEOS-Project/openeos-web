@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 
 import { useActivityStream } from '@/hooks/use-reports';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { formatCurrency } from '@/utils/format';
 import type { ActivityEntry } from '@/types/report';
 
@@ -22,6 +23,7 @@ interface Props {
 export function ActivityStreamWidget({ organizationId }: Props) {
   const t = useTranslations('dashboard.widgets.activity');
   const locale = useIntlLocale();
+  const { currency, intlLocale } = useOrgCurrency();
   const { data, isLoading } = useActivityStream(organizationId);
 
   const uhrzeit = (iso: string) =>
@@ -80,7 +82,7 @@ export function ActivityStreamWidget({ organizationId }: Props) {
               </span>
               <span>
                 {beschriftung(e)}
-                {e.amount !== null ? ` · ${formatCurrency(e.amount, locale)}` : ''}
+                {e.amount !== null ? ` · ${formatCurrency(e.amount, intlLocale, currency.code)}` : ''}
               </span>
             </div>
           ))}

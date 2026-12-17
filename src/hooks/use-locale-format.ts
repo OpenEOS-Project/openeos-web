@@ -3,6 +3,7 @@
 import { useMemo } from 'react';
 import { useLocale } from 'next-intl';
 
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import {
   formatChatTimestamp,
   formatCurrency,
@@ -35,10 +36,12 @@ export function useIntlLocale(): string {
  */
 export function useLocaleFormat() {
   const locale = useLocale();
+  const { currency, intlLocale } = useOrgCurrency();
   return useMemo(
     () => ({
       locale: toIntlLocale(locale),
-      formatCurrency: (amount: number | string) => formatCurrency(amount, locale),
+      /** Betrag in der Waehrung der Organisation, Locale mit Organisationsland. */
+      formatCurrency: (amount: number | string) => formatCurrency(amount, intlLocale, currency.code),
       formatDate: (date: string | Date | null | undefined) => formatDate(date, locale),
       formatDateTime: (date: string | Date | null | undefined) => formatDateTime(date, locale),
       formatTime: (date: string | Date) => formatTime(date, locale),
@@ -46,6 +49,6 @@ export function useLocaleFormat() {
       formatPercent: (value: number, fractionDigits?: number) => formatPercent(value, locale, fractionDigits),
       formatChatTimestamp: (date: string | Date) => formatChatTimestamp(date, locale),
     }),
-    [locale],
+    [locale, currency.code, intlLocale],
   );
 }

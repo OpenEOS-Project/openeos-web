@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { notifyCustomerDisplayOrderCompleted } from '@/hooks/use-customer-display-broadcast';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { deviceTablesApi } from '@/lib/device-tables-api';
@@ -23,7 +24,17 @@ import type { DoneInfo } from '../components/done-sheet';
 import type { PayResult } from '../components/pay-sheet';
 import { usePosToast } from '../components/pos-toast';
 import { billOf, contextId } from '../utils/tables';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import {
+  cartDiscount,
+  cashRounding,
+  checkoutDue,
+  checkoutParts,
+  discountLimit,
+  tabDue,
+} from '../utils/checkout-money';
+import { remainingOf } from '../utils/tables';
+import type { CurrencyDefinition } from '@/lib/money/types';
 import { reportTse } from './use-pos-tse';
 import type { TseReceiptView } from '@/types/tse';
 
@@ -54,31 +65,74 @@ interface CheckoutContext {
 }
 
 export interface CheckoutTotals {
-  /** Zu zahlen: offene Bestellungen + Warenkorb − Rabatt. */
+  /**
+   * Zu zahlen: offene Bestellungen + Warenkorb − Rabatt, centgenau. Bargeld
+   * rundet das Kassieren-Blatt je Bestellung (`cashParts`, `methodDue`).
+   */
   due: number;
+  /**
+   * Genaue Beträge je Bestellung in der Reihenfolge der Zahlung (offene,
+   * die neue zuletzt), Rabatt verteilt wie die API. Summe = `due`.
+   */
+  cashParts: number[];
   /** Netto-Pfand der ungesendeten Positionen. */
   pfand: number;
   /** Angewandter Rabatt (gedeckelt wie die API rechnet). */
   discount: number;
   sentOpen: number;
   openOrderIds: string[];
+  /** Warenwert der ungesendeten Positionen (ohne Pfand). */
+  goods: number;
+  hasNewItems: boolean;
 }
 
 /**
  * Summen fürs Kassieren (Spezifikation §5.2.3). Ohne gesendete Bestellungen
- * identisch mit `getPayableTotal()` des Warenkorbs; mit ihnen darf ein
- * Rabatt auch deren Positionen (ohne Pfand) mindern.
+ * `getPayableTotal()` des Warenkorbs; mit ihnen darf ein Rabatt auch deren
+ * Positionen (ohne Pfand) mindern. Centgenau — Bargeld rundet erst das
+ * Kassieren-Blatt (CHF 0.05, nur Bar).
  */
-export function checkoutTotals(cart: CartContents, chargePfand: boolean, sentOrders: Order[]): CheckoutTotals {
+export function checkoutTotals(
+  cart: CartContents,
+  chargePfand: boolean,
+  sentOrders: Order[],
+  currency: CurrencyDefinition,
+): CheckoutTotals {
   const bill = billOf(sentOrders);
   const itemsTotal = cartItemsTotal(cart.items);
   const pfand = chargePfand
     ? Math.max(cartPfandTotal(cart.items) - cartPfandOffset(cart.items, cart.pfandReturns).convertedSum, 0)
     : 0;
   const requested = cart.appliedVouchers.reduce((sum, v) => sum + v.amount, 0);
-  const discount = Math.min(requested, itemsTotal + bill.sentDiscountable);
-  const due = Math.max(0, Math.round((bill.sentOpen + itemsTotal + pfand - discount) * 100) / 100);
-  return { due, pfand, discount, sentOpen: bill.sentOpen, openOrderIds: bill.openOrderIds };
+  const discount = Math.min(requested, discountLimit(itemsTotal, bill.sentDiscountable, currency));
+  const hasOpen = bill.openOrderIds.length > 0;
+  const due = hasOpen
+    ? tabDue({ sentOpen: bill.sentOpen, goods: itemsTotal, pfand, discount })
+    : checkoutDue({ goods: itemsTotal, pfand, discount });
+  const byId = new Map(sentOrders.map((o) => [o.id, o]));
+  const cashParts = checkoutParts({
+    open: bill.openOrderIds.map((id) => {
+      const order = byId.get(id)!;
+      const remaining = remainingOf(order);
+      return {
+        remaining,
+        discountable: Math.max(0, Math.min(remaining, Number(order.subtotal) - Number(order.discountAmount || 0))),
+      };
+    }),
+    fresh: cart.items.length > 0 ? itemsTotal + pfand : null,
+    freshDiscountable: itemsTotal,
+    discount,
+  });
+  return {
+    due,
+    cashParts,
+    pfand,
+    discount,
+    sentOpen: bill.sentOpen,
+    openOrderIds: bill.openOrderIds,
+    goods: itemsTotal,
+    hasNewItems: cart.items.length > 0,
+  };
 }
 
 export function errorReason(error: unknown): string | null {
@@ -136,9 +190,10 @@ export function usePosCheckout({
   const t = useTranslations('pos');
   const locale = useLocale();
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [isSending, setIsSending] = useState(false);
 
   /** Positionen für die API; mit Pfand verrechnete Einheiten gehen als Nachfüllen. */
@@ -222,7 +277,8 @@ export function usePosCheckout({
     const count = cart.getItemCount();
     setIsSending(true);
     try {
-      const order = await createOrder(cart.getDiscount());
+      // Rabatt gedeckelt wie beim Kassieren (CHF: auf dem Schritt, sonst 400 AMOUNT_NOT_ON_STEP).
+      const order = await createOrder(cartDiscount(cart, currency));
       clearSent();
       invalidate();
       notifyCustomerDisplayOrderCompleted('tab', order.orderNumber || order.dailyNumber?.toString() || null);
@@ -239,7 +295,7 @@ export function usePosCheckout({
   /** Kassieren des Kontexts; liefert die Daten für das Abschluss-Blatt. */
   const pay = async (result: PayResult): Promise<DoneInfo> => {
     const cart = useCartStore.getState();
-    const totals = checkoutTotals(cart, chargePfand, sentOrders);
+    const totals = checkoutTotals(cart, chargePfand, sentOrders, currency);
     const hasOpen = totals.openOrderIds.length > 0;
     const sentLines = sentOrders.flatMap((order) =>
       (order.items ?? [])
@@ -253,12 +309,20 @@ export function usePosCheckout({
           };
         }),
     );
+    // Rundung nur bei Bargeld (CHF 0.05, je Bestellung wie die API).
+    const rounding = cashRounding(
+      totals.cashParts,
+      Math.round((result.tokenValue ?? 0) * 100),
+      paymentMethodOf(result),
+      currency,
+    );
     const snapshot: DoneInfo = {
       orderIds: [],
       orderNumber: null,
-      amount: totals.due,
+      // Bargeld: der gerundete Betrag, den der Gast zahlt.
+      amount: (Math.round(totals.due * 100) + Math.round(rounding * 100)) / 100,
       method: result.method,
-      change: cashChangeOf(result, totals.due),
+      change: cashChangeOf(result, (Math.round(totals.due * 100) + Math.round(rounding * 100)) / 100),
       // Ueberzahlung mit Marken wird Trinkgeld (der Server bucht es so).
       tip: result.tip + (result.tokenExcessAsTip ? Math.max(0, (result.tokenValue ?? 0) - totals.due) : 0),
       tokenValue: result.tokenValue,
@@ -272,6 +336,7 @@ export function usePosCheckout({
       ],
       pfand: totals.pfand,
       discount: totals.discount,
+      rounding,
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
 

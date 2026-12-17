@@ -22,7 +22,7 @@ import {
   Textarea,
 } from '@openeos/ui';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useDeviceOperatingMode } from '@/hooks/use-operating-mode';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { useRefundForm } from '@/hooks/use-refund-form';
@@ -71,7 +71,7 @@ export function OrderRefundSheet({ preset, order, onClose, run, onDone }: OrderR
   const t = useTranslations('pos.orderHistory');
   const formatPrice = useFormatPrice();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const open = preset !== null;
 
   // Bargeldlos: nur auf die unbare Zahlung zurück, nie aus der Kasse.

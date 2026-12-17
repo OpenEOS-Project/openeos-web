@@ -1,5 +1,6 @@
 import { generateTemplate } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/template-generator';
 import { INTEGRATIONS, integrationAvailability } from '@/config/integrations';
+import { EUR_FALLBACK } from '@/lib/money/currencies';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 import { expect, test } from '@playwright/test';
@@ -741,10 +742,13 @@ test.describe('integration availability', () => {
 
 test.describe('receipt designer', () => {
   test('prints the payment label from the API, raw method as fallback', () => {
-    const source = generateTemplate({
-      paperWidth: 80,
-      elements: [{ id: 'e1', type: 'field', field: 'payment_method', condition: 'payment_method' }],
-    });
+    const source = generateTemplate(
+      {
+        paperWidth: 80,
+        elements: [{ id: 'e1', type: 'field', field: 'payment_method', condition: 'payment_method' }],
+      },
+      EUR_FALLBACK,
+    );
     expect(source).toContain('Zahlungsart: {{ payment_label|default(payment_method) }}');
     expect(source).not.toMatch(/\{\{\s*payment_method\s*\}\}/);
   });

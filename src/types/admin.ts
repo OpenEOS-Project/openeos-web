@@ -54,6 +54,8 @@ export interface AdminEventListItem {
   status: string;
   orderCount: number;
   revenueTotal: number;
+  /** ISO-Code der Waehrung des Umsatzes. Die API liefert das Feld noch nicht; ohne gilt EUR. */
+  currency?: string;
   invoicedAt: string | null;
   invoicedBy: string | null;
   invoiceNote: string | null;

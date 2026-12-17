@@ -5,13 +5,14 @@ import { Icon, type DataColumn } from '@openeos/ui';
 
 import { useAdminStats, useAdminRevenueStats, useAdminRecentActivity } from '@/hooks/use-admin';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { AdminTable, CellNone, CellText } from '@/components/shared/admin-table';
 import type { AdminAuditLog } from '@/types/admin';
 import '@/styles/admin-table-wave4.css';
 
 export function SuperAdminDashboard() {
   const t = useTranslations('dashboard.superAdmin');
-  const { formatCurrency, formatDateTime } = useLocaleFormat();
+  const { locale, formatDateTime } = useLocaleFormat();
   const { data: stats, isLoading: isLoadingStats } = useAdminStats();
   const { data: revenue, isLoading: isLoadingRevenue } = useAdminRevenueStats();
   const { data: auditLogs, isLoading: isLoadingLogs } = useAdminRecentActivity();
@@ -74,7 +75,7 @@ export function SuperAdminDashboard() {
         </div>
         <div className="stat-card stat-card--accent">
           <div className="stat-card__label">{t('stats.totalRevenue')}</div>
-          <div className="stat-card__value">{isLoading ? '—' : formatCurrency(revenue?.eventRevenue ?? revenue?.totalRevenue ?? 0)}</div>
+          <div className="stat-card__value">{isLoading ? '—' : formatPlatformMoney(revenue?.eventRevenue ?? revenue?.totalRevenue ?? 0, locale)}</div>
           <div className="stat-card__sub">{t('stats.totalRevenueSubtitle')}</div>
         </div>
         <div className="stat-card">

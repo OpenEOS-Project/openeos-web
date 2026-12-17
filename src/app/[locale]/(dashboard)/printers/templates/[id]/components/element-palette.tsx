@@ -30,8 +30,9 @@ import {
   UnfoldVertical,
   User,
 } from 'lucide-react';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { cx } from '@/utils/cx';
-import { PALETTE_ITEMS, PALETTE_CATEGORIES } from '../utils/palette-items';
+import { PALETTE_CATEGORIES, paletteItemsFor } from '../utils/palette-items';
 import type { PaletteItem } from '@/types/print-template';
 
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -91,6 +92,8 @@ function DraggablePaletteItem({ item, label, hint }: { item: PaletteItem; label:
 
 export function ElementPalette() {
   const t = useTranslations('printTemplates.designer');
+  const { currency } = useOrgCurrency();
+  const paletteItems = paletteItemsFor(currency);
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
@@ -99,7 +102,7 @@ export function ElementPalette() {
       </div>
       <div className="flex-1 overflow-y-auto p-4 space-y-5">
         {PALETTE_CATEGORIES.map(({ key, labelKey }) => {
-          const items = PALETTE_ITEMS.filter((item) => item.category === key);
+          const items = paletteItems.filter((item) => item.category === key);
           if (items.length === 0) return null;
 
           return (

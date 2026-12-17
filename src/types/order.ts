@@ -79,6 +79,8 @@ export interface Order {
   taxTotal: number;
   total: number;
   paidAmount: number;
+  /** Rundung auf den Währungsschritt (CHF 0.05); fehlt = 0. */
+  roundingAmount?: number;
   tipAmount: number;
   discountAmount: number;
   discountReason: string | null;

@@ -1,4 +1,7 @@
+import type { CurrencyDefinition } from '@/lib/money/types';
 import type { TemplateElement, PrintTemplateType } from '@/types/print-template';
+
+import { currencyAwareReceipt } from './template-generator';
 
 let idCounter = 0;
 function nextId(): string {
@@ -9,12 +12,13 @@ export function resetIdCounter() {
   idCounter = 0;
 }
 
-export function getDefaultElements(type: PrintTemplateType): TemplateElement[] {
+/** Standardelemente je Vorlagentyp; die MWST-Nummer nur im waehrungsfaehigen Beleg (nicht Euro). */
+export function getDefaultElements(type: PrintTemplateType, currency: Pick<CurrencyDefinition, 'code'>): TemplateElement[] {
   resetIdCounter();
 
   switch (type) {
     case 'receipt':
-      return getReceiptDefault();
+      return getReceiptDefault(currencyAwareReceipt(currency));
     case 'kitchen_ticket':
       return getKitchenDefault();
     case 'order_ticket':
@@ -24,12 +28,15 @@ export function getDefaultElements(type: PrintTemplateType): TemplateElement[] {
   }
 }
 
-function getReceiptDefault(): TemplateElement[] {
+function getReceiptDefault(withVatNumber: boolean): TemplateElement[] {
   return [
     { id: nextId(), type: 'text', content: '*** TESTMODUS ***', align: 'center', bold: true, big: true, condition: 'is_test' },
     { id: nextId(), type: 'field', field: 'organization_name', align: 'center', bold: true, big: true },
     { id: nextId(), type: 'field', field: 'organization_address', align: 'center', condition: 'organization.address' },
     { id: nextId(), type: 'field', field: 'organization_phone', align: 'center', label: 'Tel: ', condition: 'organization.phone' },
+    ...(withVatNumber
+      ? [{ id: nextId(), type: 'field', field: 'vat_number', align: 'center', condition: 'organization.vat_number' } as TemplateElement]
+      : []),
     { id: nextId(), type: 'separator', char: '=' },
     { id: nextId(), type: 'field', field: 'event_name', align: 'center', condition: 'event_name' },
     { id: nextId(), type: 'separator', char: '-' },

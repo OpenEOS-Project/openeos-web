@@ -4,13 +4,16 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, EmptyState, Icon, Segment, Spinner, Stepper } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
+import { orderSplitItemSum, splitPartFor } from '@/lib/money/split-parts';
 import { amountReceivedFor } from '@/utils/cash-tender';
 import type { OrderItem } from '@/types/order';
 import type { PaymentMethod } from '@/types/payment';
 import { testCheckout, type PosCardMode } from '@/utils/pos-card-mode';
+import { splitSheetRules } from '../utils/checkout-money';
 import { paymentMethodOf } from '../utils/pay-result';
 import { useOpenOrders, type OpenOrdersScope } from '../hooks/use-open-orders';
 import { PaySheet, type PayResult } from './pay-sheet';
@@ -64,7 +67,8 @@ export function SplitPaymentModal({
   const formatPrice = useFormatPrice();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
+  const currency = useDeviceCurrency();
 
   const [selection, setSelection] = useState<Record<string, number>>({});
   const [groupBy, setGroupBy] = useState<GroupBy>('order');
@@ -104,10 +108,32 @@ export function SplitPaymentModal({
     return [...map.values()];
   }, [unpaidItems, orders, groupBy, t]);
 
-  const selectedTotal = unpaidItems.reduce(
-    (sum, entry) => sum + entry.unitPrice * (selection[entry.item.id] || 0),
-    0,
+  // Genauer Teil je Bestellung: Summe der gewählten Positionen. Bargeld rundet
+  // jeden Teil auf den Rundungsschritt (CHF 0.05, wie die API), Karte genau.
+  const partsByOrder = useMemo(() => {
+    const parts = new Map<string, number>();
+    for (const order of orders) {
+      const items = order.items ?? [];
+      if (!items.some((item) => (selection[item.id] || 0) > 0)) continue;
+      parts.set(order.id, orderSplitItemSum(order, selection));
+    }
+    return parts;
+  }, [orders, selection]);
+  const selectedTotal = Math.round([...partsByOrder.values()].reduce((sum, part) => sum + part, 0) * 100) / 100;
+  // CHF: eine Auswahl, die keine Rundungsstufe erreicht, ergibt Teil 0 — die API lehnt sie ab.
+  // EUR wie bisher (Trinkgeld, keine Sperre, löschen ab Betrag > 0).
+  const { allowTip, hasZeroPart, canClear } = splitSheetRules(
+    {
+      parts: [...partsByOrder.values()],
+      selectedTotal,
+      hasSelection: Object.keys(selection).length > 0,
+    },
+    currency,
   );
+  // Barbetrag: jeder Teil für sich auf den Schritt gerundet (wie die API je Teilzahlung).
+  const cashDue =
+    [...partsByOrder.values()].reduce((sum, part) => sum + Math.round(splitPartFor(part, 'cash', currency.roundingStep) * 100), 0) /
+    100;
   const remaining = orders.reduce((sum, o) => sum + Number(o.total) - Number(o.paidAmount || 0), 0);
 
   const change = (entry: UnpaidItem, delta: number) =>
@@ -138,12 +164,15 @@ export function SplitPaymentModal({
       if (qty <= 0) continue;
       const bucket = byOrder.get(entry.orderId) ?? { items: [], amount: 0 };
       bucket.items.push({ orderItemId: entry.item.id, quantity: qty });
-      bucket.amount += entry.unitPrice * qty;
       byOrder.set(entry.orderId, bucket);
+    }
+    const method: PaymentMethod = paymentMethodOf(result);
+    // Bargeld je Teil gerundet (CHF 0.05), Karte genau — die API bucht die Differenz als Rundung.
+    for (const [orderId, bucket] of byOrder) {
+      bucket.amount = splitPartFor(partsByOrder.get(orderId) ?? 0, method, currency.roundingStep);
     }
     const payments = [...byOrder.entries()];
     const amounts = payments.map(([, p]) => p.amount);
-    const method: PaymentMethod = paymentMethodOf(result);
     const tseViews: Array<TseReceiptView | null | undefined> = [];
     try {
       for (const [index, [orderId, p]] of payments.entries()) {
@@ -208,7 +237,7 @@ export function SplitPaymentModal({
                 ]}
               />
               <span className="pos-grow" />
-              <Button variant="ghost" size="sm" disabled={selectedTotal <= 0} onClick={() => setSelection({})}>
+              <Button variant="ghost" size="sm" disabled={!canClear} onClick={() => setSelection({})}>
                 {t('clearSelection')}
               </Button>
               <Button variant="ghost" size="sm" onClick={() => selectAll(unpaidItems)}>
@@ -224,11 +253,16 @@ export function SplitPaymentModal({
                 <small>{t('selectedAmount')}</small>
                 <b>{formatPrice(selectedTotal)}</b>
               </span>
+              {hasZeroPart && (
+                <span className="pos-hint" role="alert">
+                  {t('zeroPart')}
+                </span>
+              )}
               <Button
                 variant="primary"
                 size="lg"
                 className="oe-grow"
-                disabled={selectedTotal <= 0 || disabled}
+                disabled={selectedTotal <= 0 || hasZeroPart || disabled}
                 onClick={() => setPaying(true)}
               >
                 <Icon name="receipt" />
@@ -285,8 +319,10 @@ export function SplitPaymentModal({
         onClose={() => setPaying(false)}
         title={t('title')}
         amount={selectedTotal}
+        cashDueOverride={cashDue}
         card={card}
         onPay={pay}
+        allowTip={allowTip}
         disabled={disabled}
         testMode={testCheckout(orders, testMode)}
       />

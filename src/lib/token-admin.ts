@@ -14,8 +14,9 @@
  * dieselben Fehler nur schon vor dem Speichern.
  */
 import type { OperatingModeView } from '@/lib/operating-mode';
-import { taxRatesFor } from '@/lib/tax-rates';
+import type { TaxRateOption } from '@/lib/money/types';
 import { ApiException } from '@/types/api';
+import { formatRateNumber } from '@/lib/tax-rate-options';
 import type { VatReport } from '@/types/report';
 import type {
   TokenFigures,
@@ -77,18 +78,44 @@ export interface TokenProductLike {
 const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
- * Sätze, die ein Einzweckgutschein haben kann: die Sätze der Organisation
- * ohne 0 % (die API verlangt einen Satz > 0). Leer = kein Einzweck
- * (Kleinunternehmer oder ein Land ohne geprüfte Sätze).
+ * Sätze, die ein Einzweckgutschein haben kann: die Sätze, die die API der
+ * Organisation liefert, ohne 0 % (die API verlangt einen Satz > 0). Leer =
+ * kein Einzweck (steuerbefreit oder noch keine Sätze geladen).
  */
-export function singlePurposeRates(country: string | null | undefined, vatExempt: boolean | undefined): number[] {
-  return taxRatesFor(country ?? undefined, vatExempt)
-    .map((option) => option.rate)
-    .filter((rate) => rate > 0);
+export function singlePurposeRates(options: TaxRateOption[]): number[] {
+  return options.map((option) => option.rate).filter((rate) => rate > 0);
 }
 
-export function singlePurposeAvailable(country: string | null | undefined, vatExempt: boolean | undefined): boolean {
-  return singlePurposeRates(country, vatExempt).length > 0;
+export function singlePurposeAvailable(options: TaxRateOption[]): boolean {
+  return singlePurposeRates(options).length > 0;
+}
+
+/**
+ * Übersetzungsschlüssel (unter `tokens.form`) für Name und Hilfetext der
+ * Gutscheinarten. Schweiz: Wertgutschein (Mehrzweck) und Leistungsgutschein
+ * (Einzweck) nach ESTV; sonst die bisherigen Texte.
+ */
+export function tokenKindTextKeys(country: string | null | undefined): {
+  multi: { name: string; text: string };
+  single: { name: string; text: string };
+  smallBusinessHint: string;
+} {
+  const ch = (country ?? '').toUpperCase() === 'CH';
+  const multi = ch ? 'kindMultiCh' : 'kindMulti';
+  const single = ch ? 'kindSingleCh' : 'kindSingle';
+  return {
+    multi: { name: `${multi}.name`, text: `${multi}.text` },
+    single: { name: `${single}.name`, text: `${single}.text` },
+    smallBusinessHint: ch ? 'smallBusinessHintCh' : 'smallBusinessHint',
+  };
+}
+
+/** Fehlertext-Schlüssel (unter `tokens.form`); Schweiz mit Wert-/Leistungsgutschein-Wortlaut. */
+export function tokenFormErrorKey(country: string | null | undefined, error: TokenFormError): string {
+  const ch = (country ?? '').toUpperCase() === 'CH';
+  return ch && (error === 'smallBusiness' || error === 'rateRequired' || error === 'mixedRates')
+    ? `errorsCh.${error}`
+    : `errors.${error}`;
 }
 
 /** Werte des Formulars für einen bestehenden oder neuen Markentyp. */
@@ -254,25 +281,68 @@ export function tokenTypePayload(values: TokenTypeFormValues): TokenTypeInput {
   };
 }
 
-/** Satz als Text („19 %“, „5,5 %“ auf Deutsch). */
-export function formatRate(rate: number, locale: string): string {
-  const text = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'de-DE', { maximumFractionDigits: 2 }).format(rate);
-  return `${text} %`;
+/**
+ * Satz als Text („19 %“, „5,5 %“ auf Deutsch). Schweizer Organisationen
+ * (`country` CH) schreiben schweizerisch: „8.1 %“.
+ */
+export function formatRate(rate: number, locale: string, country?: string | null): string {
+  return `${formatRateNumber(rate, locale, country)} %`;
+}
+
+/**
+ * Wert für `{rate}` im Schweizer Leistungsgutschein-Text: der Normalsatz
+ * der gelieferten Sätze, formatiert; `'none'` ohne Normalsatz (der Text
+ * lässt den Satz dann weg).
+ */
+export function singlePurposeStandardRateText(
+  options: readonly TaxRateOption[],
+  locale: string,
+  country: string | null | undefined,
+): string {
+  const standard = options.find((option) => option.labelKey === 'standard');
+  return standard ? formatRate(standard.rate, locale, country) : 'none';
 }
 
 /**
  * TOKEN_SINGLE_PURPOSE_MIXED_RATES liefert `params.rates` als Liste — die
- * Übersetzung braucht Text („19 %, 7 %“). Andere Fehler bleiben, wie sie sind.
+ * Übersetzung braucht Text („19 %, 7 %“; Schweiz: „8.1 %, 2.6 %“). Andere
+ * Fehler bleiben, wie sie sind.
  */
-export function normalizeTokenApiError(error: unknown, locale: string): unknown {
+export function normalizeTokenApiError(error: unknown, locale: string, country?: string | null): unknown {
   if (!(error instanceof ApiException) || !error.params) return error;
   const raw = (error.params as Record<string, unknown>).rates;
   if (!Array.isArray(raw)) return error;
-  const rates = raw.map((r) => formatRate(Number(r), locale)).join(', ');
+  const rates = raw.map((r) => formatRate(Number(r), locale, country)).join(', ');
   return new ApiException(error.code, error.message, error.status, error.details, error.reason, {
     ...error.params,
     rates,
   });
+}
+
+/**
+ * Schweizer Organisationen: TOKEN_SINGLE_PURPOSE_MIXED_RATES der API mit
+ * dem Text des Formulars zeigen („Leistungsgutschein/Wertgutschein“ statt
+ * „Einzweck-/Mehrzweckgutschein“), Sätze schweizerisch formatiert. Liefert
+ * Schlüssel (unter dem Formular-Namensraum) und Werte, sonst `null`.
+ */
+export function tokenApiErrorFormText(
+  error: unknown,
+  locale: string,
+  country: string | null | undefined,
+): { key: string; values: { rate: string; rates: string } } | null {
+  if ((country ?? '').toUpperCase() !== 'CH') return null;
+  if (!(error instanceof ApiException)) return null;
+  if (error.reason !== 'TOKEN_SINGLE_PURPOSE_MIXED_RATES' && error.code !== 'TOKEN_SINGLE_PURPOSE_MIXED_RATES') return null;
+  const params = (error.params ?? {}) as Record<string, unknown>;
+  const list = Array.isArray(params.rates) ? params.rates.map(Number) : [];
+  const rate = Number(params.rate ?? list[0]);
+  return {
+    key: tokenFormErrorKey(country, 'mixedRates'),
+    values: {
+      rate: Number.isFinite(rate) ? formatRate(rate, locale, country) : '',
+      rates: list.map((r) => formatRate(r, locale, country)).join(', '),
+    },
+  };
 }
 
 /* ── Anzeige ───────────────────────────────────────────────────────── */

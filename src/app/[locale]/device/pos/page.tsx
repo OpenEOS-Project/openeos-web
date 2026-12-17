@@ -7,7 +7,8 @@ import { useRouter } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner, Icon, Spinner } from '@openeos/ui';
 import { isIntegrationEnabled } from '@/config/integrations';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useCustomerDisplayBroadcast } from '@/hooks/use-customer-display-broadcast';
 import { useDeviceSocket, type BroadcastMessage } from '@/hooks/use-device-socket';
 import { useDeviceTables } from '@/hooks/use-device-tables';
@@ -135,7 +136,8 @@ function PosApp() {
   const router = useRouter();
   const toast = usePosToast();
   const queryClient = useQueryClient();
-  const apiErrorMessage = useApiErrorMessage();
+  const currency = useDeviceCurrency();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const {
     deviceName,
     settings,
@@ -247,7 +249,7 @@ function PosApp() {
   // „Nur Bons“: kein Pfand (keine Beträge, keine Auszahlung).
   const chargePfand =
     !orderOnly && resolveChargePfand(orgSettings?.pfand, context?.kind === 'table' ? 'table' : 'counter');
-  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly);
+  useCustomerDisplayBroadcast(socket, isConnected, chargePfand, orderOnly, currency.roundingStep);
 
   const orderingMode = effectiveOrderingMode(
     activeEvent?.settings?.orderingMode || orgSettings?.pos?.orderingMode,
@@ -269,10 +271,10 @@ function PosApp() {
   const tableStatus = useTableStatus(eventId, { enabled: tablesEnabled, live: isConnected });
   const openTables = useMemo(() => {
     if (!tablesEnabled) return [];
-    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand);
+    const entries = mergeOpenTables(tableStatus.status, cart.parked, eventId, chargePfand, currency);
     // „Nur Bons“: keine offenen Beträge — der Tisch ist nur „offen“.
     return orderOnly ? entries.map((entry) => ({ ...entry, amount: 0 })) : entries;
-  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly]);
+  }, [tablesEnabled, tableStatus.status, cart.parked, eventId, chargePfand, orderOnly, currency]);
   // Bedienungen (Kurzname, Farbe) für Tischbesitz und Hinweise.
   const waiterTiles = useQuery({
     queryKey: ['device-waiters'],
@@ -485,7 +487,7 @@ function PosApp() {
     );
   }
 
-  const totals = checkoutTotals(cart, chargePfand, sentOrders);
+  const totals = checkoutTotals(cart, chargePfand, sentOrders, currency);
   // Offener Tisch mit gesendeten Bestellungen: übergeben (eigene jede
   // Bedienung, fremde nur Schichtleitung — der Server prüft das).
   const currentEntry =
@@ -714,6 +716,7 @@ function PosApp() {
           title={t('pay.title', { context: contextLabel })}
           subtitle={t('order.itemCount', { count: cart.getItemCount() })}
           amount={totals.due}
+          cashParts={totals.cashParts}
           pfandIncluded={totals.pfand}
           card={card}
           discount={

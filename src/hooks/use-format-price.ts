@@ -3,17 +3,19 @@
 import { useCallback } from 'react';
 import { useLocale } from 'next-intl';
 
-import { formatCurrency } from '@/utils/format';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
+import { formatDevicePrice } from '@/lib/money/format-money';
 
 /**
- * Betrag in Euro, formatiert nach der Sprache der Oberflaeche.
+ * Betrag in der Waehrung der Geraete-Organisation.
  *
- * Die Geraeteansichten haben bisher fest 'de-DE' benutzt — auf einer
- * englisch eingestellten Kasse stand dann "3,50 €" neben englischem Text.
- * Die Waehrung bleibt Euro; nur Trennzeichen und Stellung folgen der
- * Sprache.
+ * Euro folgt der Sprache der Oberflaeche, wie bisher (3122c4d): auf einer
+ * englisch eingestellten Kasse `€3.50`, auf einer deutschen `3,50 €`.
+ * Andere Waehrungen (CHF) stehen nach ihrem Deskriptor wie auf dem Beleg
+ * (`CHF 1'234.50`).
  */
 export function useFormatPrice() {
   const locale = useLocale();
-  return useCallback((amount: number | string) => formatCurrency(amount, locale), [locale]);
+  const currency = useDeviceCurrency();
+  return useCallback((amount: number | string) => formatDevicePrice(amount, currency, locale), [currency, locale]);
 }
