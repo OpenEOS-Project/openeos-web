@@ -13,6 +13,10 @@ import type {
   PurchaseMasterDataStatus,
   PurchaseMasterDataValues,
 } from '@/types/billing';
+import type {
+  ProviderNotice,
+  TaxOfficeNotificationsOverview,
+} from '@/types/tax-office-notifications';
 
 const FIELDS: readonly PurchaseMasterDataField[] = [
   'legalName',
@@ -122,4 +126,32 @@ export function needsMandate(status: PurchaseMasterDataStatus, withTse: boolean)
   const german = (status.country ?? 'DE').toUpperCase() === 'DE';
   const mandate = status.mandate?.status;
   return withTse && german && (mandate === 'none' || mandate === 'revoked');
+}
+
+/** Was die Kassenmeldung außer den Pflichtangaben vom Kauf braucht. */
+export interface KassenmeldungPurchaseGaps {
+  /** Rechtsform fehlt. */
+  legalForm: boolean;
+  /** Hinweise der Steuerverwaltung (Datenschutz, ERiC), noch nicht bestätigt. */
+  notices: ProviderNotice[];
+}
+
+/**
+ * Rechtsform und Datenschutz-Hinweise der Steuerverwaltung fragt der
+ * Kaufdialog mit dem Auftrag ab, damit die Mitteilung nicht später auf
+ * Angaben wartet (Entscheidung 2026-12-18). Nur mit automatischer
+ * Kassenmeldung; ohne Stand (lädt, Fehler) fehlt nichts.
+ */
+export function kassenmeldungPurchaseGaps(
+  overview: Pick<TaxOfficeNotificationsOverview, 'mode' | 'legalForm' | 'notices'> | undefined
+): KassenmeldungPurchaseGaps {
+  if (!overview || overview.mode !== 'automatic') return { legalForm: false, notices: [] };
+  return {
+    legalForm: !overview.legalForm,
+    notices: overview.notices.filter((n) => n.requiresAcknowledgement && !n.acknowledged),
+  };
+}
+
+export function hasKassenmeldungGaps(gaps: KassenmeldungPurchaseGaps): boolean {
+  return gaps.legalForm || gaps.notices.length > 0;
 }
