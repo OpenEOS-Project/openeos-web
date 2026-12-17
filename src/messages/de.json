@@ -612,7 +612,9 @@
       "organization": "Organisation"
     },
     "legalKassenmeldung": "Kassenmeldung",
-    "adminKassenmeldung": "Kassenmeldungen"
+    "adminKassenmeldung": "Kassenmeldungen",
+    "tableQrCodes": "QR-Codes",
+    "tableQrPrint": "Druckbogen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -4465,7 +4467,8 @@
     "channel": {
       "service": "Bedienung",
       "counter": "Bon-Kasse",
-      "online": "Online"
+      "online": "Online",
+      "qr": "QR-Bestellung"
     },
     "summary": {
       "orders": "Bestellungen",

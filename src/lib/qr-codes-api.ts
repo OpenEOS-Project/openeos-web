@@ -24,9 +24,12 @@ export const qrCodesApi = {
 
   remove: (organizationId: string, id: string) => apiClient.delete<void>(`${base(organizationId)}/${id}`),
 
-  /** QR-Code als PNG (Data-URL), serverseitig erzeugt. */
+  /**
+   * QR-Code serverseitig erzeugt: PNG als Data-URL bzw. SVG-Text in `data`
+   * (die API liefert `{ data, contentType }` ohne weitere Huelle).
+   */
   image: (organizationId: string, id: string, format: 'png' | 'svg' = 'png') =>
-    apiClient.get<ApiResponse<{ data: string; contentType: string }>>(
+    apiClient.get<{ data: string; contentType: string }>(
       `${base(organizationId)}/${id}/image?format=${format}`,
     ),
 };

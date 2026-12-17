@@ -34,6 +34,9 @@
   flex-wrap: wrap;
   gap: 8px;
 }
+.qr-codes__none {
+  white-space: nowrap;
+}
 .qr-codes__code {
   font-family: var(--f-mono);
   font-size: 12px;

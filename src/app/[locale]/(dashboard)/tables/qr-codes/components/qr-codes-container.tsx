@@ -72,9 +72,9 @@ export function QrCodesContainer() {
   const download = async (row: Row) => {
     if (!row.code) return;
     try {
-      const { data } = await qrCodesApi.image(organizationId, row.code.id, 'png');
+      const image = await qrCodesApi.image(organizationId, row.code.id, 'png');
       const link = document.createElement('a');
-      link.href = data.data;
+      link.href = image.data;
       link.download = `tisch-${row.table.label}.png`;
       link.click();
     } catch (error) {
@@ -118,7 +118,7 @@ export function QrCodesContainer() {
       header: t('columns.code'),
       mobile: 'meta',
       cell: ({ code }) =>
-        code ? <code className="qr-codes__code">{code.code}</code> : <Badge tone="warn">{t('noCode')}</Badge>,
+        code ? <code className="qr-codes__code">{code.code}</code> : <Badge tone="warn" className="qr-codes__none">{t('noCode')}</Badge>,
     },
     {
       id: 'scans',
