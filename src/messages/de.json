@@ -1686,7 +1686,7 @@
         "surchargeLine": "+ {amount} je Veranstaltung",
         "question": "Mit Cloud-TSE (Bargeld rechtssicher)?",
         "yes": "Ja, mit Cloud-TSE",
-        "yesHint": "OpenEOS richtet die TSE zum ersten Veranstaltungstag automatisch ein. Ab dann nimmt die Kasse in „Alle Funktionen“ Bargeld an.",
+        "yesHint": "OpenEOS richtet die TSE automatisch 12 Stunden vor Verkaufsbeginn ein. Ab dann nimmt die Kasse in „Alle Funktionen“ Bargeld an.",
         "no": "Nein, ohne Cloud-TSE",
         "noHint": "Ohne Cloud-TSE kassierst du mit Karte und online; in Deutschland braucht Bargeld eine TSE. Du kannst sie später jederzeit dazunehmen.",
         "total": "+ {surcharge} Cloud-TSE · gesamt {total}",
@@ -5466,8 +5466,8 @@
     "CERTIFICATE_NOT_AVAILABLE": "Die Bescheinigung gibt es nur in Deutschland, solange OpenEOS kein Bargeld erfassen kann: in „Nur Bons“, „Bargeldlos“ und „Alle Funktionen“ ohne aktive Cloud-TSE.",
     "TSE_NOT_AVAILABLE": "Auf diesem Server ist keine Cloud-TSE eingerichtet.",
     "TSE_COUNTRY_NOT_SUPPORTED": "Die Cloud-TSE gibt es nur für Organisationen in Deutschland.",
-    "TSE_REQUIRES_PAID_EVENT": "Eine Cloud-TSE kostet ab dem Anlegen jeden Monat. Sie wird deshalb erst eingerichtet, wenn eine bezahlte Veranstaltung ansteht – schalte zuerst eine Veranstaltung frei.",
-    "TSE_TOO_EARLY": "Die Cloud-TSE kannst du frühestens ab dem {availableFrom} einrichten – im Monat deiner Veranstaltung „{eventName}“. So zahlst du keinen Monat ohne Veranstaltung.",
+    "TSE_REQUIRES_PAID_EVENT": "Die Cloud-TSE gehört zu einer Veranstaltung, die du mit Cloud-TSE freischaltest. Schalte zuerst eine Veranstaltung frei und wähl dabei „Ja, mit Cloud-TSE“.",
+    "TSE_TOO_EARLY": "Die Cloud-TSE kannst du frühestens ab dem {availableFrom} einrichten – im Monat deiner Veranstaltung „{eventName}“.",
     "TSE_OVERRIDE_REASON_REQUIRED": "Bitte gib einen Grund für die Ausnahme an.",
     "TSE_NOT_FOUND": "Für deine Organisation gibt es keine Cloud-TSE.",
     "TSE_NOT_ACTIVE": "Die Cloud-TSE ist nicht aktiv.",
@@ -6854,7 +6854,7 @@
       },
       "requirements": {
         "country": "Eine Organisation in Deutschland",
-        "paidEvent": "Eine bezahlte Veranstaltung – erst dann wird die TSE angelegt (sie kostet ab dann jeden Monat)",
+        "paidEvent": "Eine Veranstaltung, die du mit Cloud-TSE freigeschaltet hast – die TSE ist im Preis enthalten",
         "internet": "Internet an den Kassen (bei einem Ausfall kassierst du weiter, die Bons tragen dann einen Vermerk)"
       },
       "deactivateEffect": "Ohne die Integration richtet OpenEOS keine Cloud-TSE ein; Bargeld bleibt in Deutschland gesperrt.",
@@ -6885,16 +6885,16 @@
           "text": "Die Cloud-TSE nach KassenSichV gibt es nur für Organisationen in Deutschland. Hinweise für dein Land findest du in den Einstellungen unter „Betriebsart“."
         },
         "paidEventRequired": {
-          "short": "Schalte zuerst eine Veranstaltung frei – mit deiner ersten bezahlten Veranstaltung wird die TSE eingerichtet",
+          "short": "Schalte zuerst eine Veranstaltung mit Cloud-TSE frei – dann wird die TSE eingerichtet",
           "title": "Schalte zuerst eine Veranstaltung frei",
-          "text": "Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet. Sie kostet ab dem Anlegen jeden Monat – deshalb erst, wenn eine bezahlte Veranstaltung ansteht.",
+          "text": "Die Cloud-TSE wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest (beim Freischalten „Ja, mit Cloud-TSE“ wählen). Sie ist im Preis der Veranstaltung enthalten.",
           "actionUnlock": "„{name}“ freischalten",
           "actionCreate": "Veranstaltung anlegen"
         },
         "integrationDisabled": {
           "short": "Ausgeschaltet – einschalten, dann wird die TSE eingerichtet",
           "title": "Integration ist ausgeschaltet",
-          "text": "Schalte die Cloud-TSE ein, dann wird die TSE eingerichtet – automatisch am ersten Veranstaltungstag oder vorher von dir.",
+          "text": "Schalte die Cloud-TSE ein, dann wird die TSE eingerichtet – automatisch 12 Stunden vor Verkaufsbeginn oder vorher von dir.",
           "action": "Cloud-TSE einschalten"
         },
         "masterData": {
@@ -6906,7 +6906,7 @@
         "tooEarly": {
           "short": "Ab {date} möglich (Monat von „{name}“)",
           "title": "Ab {date} möglich (Monat der Veranstaltung)",
-          "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Vorher richten wir die TSE nicht ein – so zahlst du keinen Monat ohne Veranstaltung."
+          "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Vor dem Monat der Veranstaltung richten wir die TSE nicht ein."
         },
         "tooEarlyCancellation": {
           "short": "Ab {date} möglich (nach der kostenlosen Stornofrist von „{name}“)",
@@ -6920,9 +6920,9 @@
           "action": "Zur Einrichtung"
         },
         "ready": {
-          "short": "Bereit – jetzt einrichten oder automatisch am ersten Veranstaltungstag",
+          "short": "Bereit – jetzt einrichten oder automatisch 12 Stunden vor Verkaufsbeginn",
           "title": "Bereit zum Einrichten",
-          "text": "Richte die TSE jetzt ein – oder lass es: Am ersten Veranstaltungstag richten wir sie automatisch ein.",
+          "text": "Richte die TSE jetzt ein – oder lass es: 12 Stunden vor Verkaufsbeginn richten wir sie automatisch ein.",
           "action": "Jetzt einrichten"
         },
         "creating": {
@@ -6946,11 +6946,15 @@
         "creating": {
           "title": "Die TSE wird eingerichtet …",
           "text": "Das dauert meist nur wenige Sekunden. Du kannst die Seite offen lassen – sie aktualisiert sich von selbst.",
-          "retrying": "Letzter Versuch um {time} gescheitert ({code}) – es geht automatisch weiter."
+          "retrying": "Der letzte Versuch um {time} hat nicht geklappt – wir versuchen es automatisch weiter."
         },
         "failed": {
           "title": "Einrichtung fehlgeschlagen",
-          "text": "Die TSE konnte am {date} nicht eingerichtet werden."
+          "text": "Die TSE konnte am {date} nicht eingerichtet werden.",
+          "reason": {
+            "operator": "Die TSE konnte gerade nicht angelegt werden. Wir sind informiert und kümmern uns darum.",
+            "generic": "Versuch es später noch einmal – wenn es wieder nicht klappt, melde dich beim Support."
+          }
         },
         "deactivated": {
           "title": "TSE deaktiviert",
@@ -6970,12 +6974,12 @@
           "setup": "TSE eingerichtet",
           "setupFrom": "TSE eingerichtet – ab {date} möglich (Monat der Veranstaltung)",
           "setupFromCancellation": "TSE eingerichtet – ab {date} möglich (nach der kostenlosen Stornofrist)",
-          "setupReady": "TSE eingerichtet – jetzt möglich, sonst automatisch am ersten Veranstaltungstag",
+          "setupReady": "TSE eingerichtet – jetzt möglich, sonst automatisch 12 Stunden vor Verkaufsbeginn",
           "setupCreating": "TSE wird eingerichtet …",
           "done": "erfüllt",
           "open": "offen"
         },
-        "autoNote": "Wir richten die TSE am ersten Veranstaltungstag automatisch ein – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten, frühestens 7 Tage vor Beginn (solange du noch kostenlos stornieren kannst, geht es noch nicht).",
+        "autoNote": "Wir richten die TSE automatisch 12 Stunden vor Verkaufsbeginn ein (nie vor dem Monat der Veranstaltung) – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten, frühestens 7 Tage vor Beginn (solange du noch kostenlos stornieren kannst, geht es noch nicht).",
         "createNow": "Jetzt einrichten",
         "retry": "Erneut versuchen",
         "starting": "Wird gestartet …",
@@ -6983,7 +6987,7 @@
         "createFrom": "Geht ab {date} (Monat der Veranstaltung).",
         "createFromCancellation": "Geht ab {date} – bis dahin kannst du die Veranstaltung noch kostenlos stornieren.",
         "tooEarlyCancellation": "Die Cloud-TSE kannst du ab dem {date} anlegen. Bis dahin kannst du die Veranstaltung „{name}“ noch kostenlos stornieren.",
-        "costNote": "Ab dem Einrichten fällt die TSE-Gebühr für jeden angefangenen Monat an.",
+        "costNote": "Die Cloud-TSE ist im Preis deiner Veranstaltung enthalten – es kommen keine weiteren Kosten dazu.",
         "started": "Die TSE wird eingerichtet.",
         "failedToStart": "Die Einrichtung konnte nicht gestartet werden.",
         "override": {
@@ -7230,8 +7234,8 @@
         "more": "Ältere anzeigen"
       },
       "autoEnabled": {
-        "purchase": "Automatisch eingeschaltet beim Kauf von „{name}“ am {date}. Die TSE wird zum ersten Veranstaltungstag eingerichtet – du musst nichts tun.",
-        "operatingMode": "Automatisch eingeschaltet beim Wechsel auf „Alle Funktionen“ (Veranstaltung „{name}“). Die TSE wird zum ersten Veranstaltungstag eingerichtet – du musst nichts tun."
+        "purchase": "Automatisch eingeschaltet beim Kauf von „{name}“ am {date}. Die TSE wird automatisch 12 Stunden vor Verkaufsbeginn eingerichtet – du musst nichts tun.",
+        "operatingMode": "Automatisch eingeschaltet beim Wechsel auf „Alle Funktionen“ (Veranstaltung „{name}“). Die TSE wird automatisch 12 Stunden vor Verkaufsbeginn eingerichtet – du musst nichts tun."
       }
     }
   },
@@ -7862,7 +7866,7 @@
     "tseFollows": {
       "scheduled": "Cloud-TSE wird am {date} automatisch eingerichtet („{name}“). Bargeld geht ab dann.",
       "missing": "Trag vorher Steuernummer und Anschrift ein.",
-      "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, sobald du eine Veranstaltung freischaltest. Ab dann geht Bargeld.",
+      "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, wenn du beim Freischalten einer Veranstaltung „Ja, mit Cloud-TSE“ wählst. Ab dann geht Bargeld.",
       "toEvents": "Zu den Veranstaltungen",
       "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
     },
@@ -8140,7 +8144,7 @@
       "vatId": "USt-IdNr.",
       "tseTitle": "Technische Sicherheitseinrichtung (TSE)",
       "tseText": "Melde jede TSE, auch frühere. Für eine ausgetauschte TSE gibst du das Datum der Außerbetriebnahme an.",
-      "noTse": "Für deine Organisation ist keine TSE eingerichtet. Eine Cloud-TSE gibt es in Deutschland in der Betriebsart „Alle Funktionen“; sie wird im Monat deiner ersten bezahlten Veranstaltung eingerichtet. Dann stehen ihre Angaben hier.",
+      "noTse": "Für deine Organisation ist keine TSE eingerichtet. Eine Cloud-TSE gibt es in Deutschland in der Betriebsart „Alle Funktionen“; sie wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest. Dann stehen ihre Angaben hier.",
       "tseSerial": "Seriennummer der TSE",
       "tseCertification": "Zertifizierungs-ID (BSI)",
       "tseCertificateUntil": "Zertifikat gültig bis",
