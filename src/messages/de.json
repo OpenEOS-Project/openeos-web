@@ -8092,7 +8092,7 @@
       "titleAvv": "Neuer Auftragsverarbeitungsvertrag",
       "subtitleSince": "Gilt seit {date}",
       "textSince": "Seit dem {date} gilt eine neue Fassung. Wir haben dich am {announced} per E-Mail darüber informiert. Bitte lies die neue Fassung und bestätige sie. Das hat sich geändert:",
-      "objectionNote": "Für dein Kundenkonto gilt die Änderung als angenommen, wenn du nicht innerhalb von sechs Wochen nach unserer Mitteilung in Textform widersprichst, z. B. per E-Mail an {email}. Widersprichst du, läuft der Vertrag zu den bisherigen Bedingungen weiter; LUXCODE kann ihn dann mit einer Frist von einem Monat zum Monatsende kündigen.",
+      "objectionNote": "Für dein Kundenkonto gilt die Änderung als angenommen, wenn du nicht innerhalb von sechs Wochen nach unserer Mitteilung in Textform widersprichst, z. B. per E-Mail an {email}. Widersprichst du, läuft der Vertrag zu den bisherigen Bedingungen weiter; LUXCODE by Lukas Lukic-Spitznagel kann ihn dann mit einer Frist von einem Monat zum Monatsende kündigen.",
       "consentNote": "Diese Änderung wird für dein Kundenkonto nur mit deiner Zustimmung wirksam. Stimmst du nicht zu, gelten die bisherigen Bedingungen weiter – schreib uns dann bitte an {email}.",
       "later": "Später erinnern",
       "titleAnlage1": "Neue Leistungsbeschreibung und Preisliste",
