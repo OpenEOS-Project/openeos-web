@@ -4,7 +4,10 @@ import { useTranslations } from 'next-intl';
 
 import { useLegalVersions } from '@/hooks/use-legal';
 import { formatCurrency } from '@/utils/format';
+import { capReduces, cappedPriceOf, showMonthRows } from '@/utils/monthly-cap';
 import type { EventBilling } from '@/types/billing';
+
+import { MonthlyCapBreakdown } from './monthly-cap-breakdown';
 
 import '@/styles/legal.css';
 
@@ -35,6 +38,7 @@ export function PurchaseSummary({
   locale,
 }: PurchaseSummaryProps) {
   const t = useTranslations('events.checkout.summary');
+  const tCap = useTranslations('events.checkout.cap');
   const legal = useLegalVersions();
   const discounted = billing.discountPercent > 0;
 
@@ -63,6 +67,14 @@ export function PurchaseSummary({
           <dt>{t('days')}</dt>
           <dd>{t('daysValue', { days: billing.days, pricePerDay: formatCurrency(billing.pricePerDay, locale) })}</dd>
         </div>
+        {showMonthRows(billing) && (
+          <div>
+            <dt>{tCap('summary')}</dt>
+            <dd>
+              <MonthlyCapBreakdown price={billing} locale={locale} />
+            </dd>
+          </div>
+        )}
         {discounted && (
           <div>
             <dt>{t('discount')}</dt>
@@ -71,7 +83,9 @@ export function PurchaseSummary({
                 ? t('discountFirstEvent', { percent: billing.discountPercent })
                 : t('discountPercent', { percent: billing.discountPercent })}
               <span className="purchase-summary__sub">
-                {t('discountFrom', { price: formatCurrency(billing.price, locale) })}
+                {capReduces(billing)
+                  ? t('discountFromCapped', { price: formatCurrency(cappedPriceOf(billing), locale) })
+                  : t('discountFrom', { price: formatCurrency(billing.price, locale) })}
               </span>
             </dd>
           </div>

@@ -71,4 +71,22 @@ test.describe('planPlatformRefund', () => {
         .problem,
     ).toBe('online_refund_unavailable');
   });
+
+  test('monthly cap: "full" sends no amount and the API refunds proportionally', () => {
+    const capped = preview({ suggestedRefund: 25, capRetained: 15 });
+    const plan = planPlatformRefund(capped, { mode: 'full', amountText: '', reason: 'Absage' });
+    expect(plan).toMatchObject({ amount: 25, payloadAmount: null, keepsUnlock: false, problem: null });
+  });
+
+  test('monthly cap: override refunds everything (sent explicitly), still a cancellation', () => {
+    const capped = preview({ suggestedRefund: 25, capRetained: 15 });
+    const plan = planPlatformRefund(capped, { mode: 'override', amountText: '', reason: 'Unwetter' });
+    expect(plan).toMatchObject({ amount: 40, payloadAmount: 40, keepsUnlock: false, problem: null });
+  });
+
+  test('monthly cap: less than the proportional refund is goodwill', () => {
+    const capped = preview({ suggestedRefund: 25, capRetained: 15 });
+    const plan = planPlatformRefund(capped, { mode: 'partial', amountText: '10', reason: 'x' });
+    expect(plan).toMatchObject({ amount: 10, payloadAmount: 10, keepsUnlock: true });
+  });
 });
