@@ -94,6 +94,13 @@ export function ElsterInfoView() {
         </p>
       </section>
 
+      <p className="legal-hint" data-testid="elster-kassenmeldung-link">
+        <Info aria-hidden="true" />
+        <span>
+          {t('kassenmeldungHint')} <Link href="/legal/kassenmeldung">{t('kassenmeldungLink')}</Link>
+        </span>
+      </p>
+
       {data.mandate && <MandateSection mandate={data.mandate} />}
 
       {missing && missing.length > 0 && (
@@ -267,7 +274,9 @@ function MandateSection({ mandate }: { mandate: NonNullable<ElsterInfo['mandate'
       <h2 id="elster-mandate-title" className="legal-card__title">
         {t('mandateTitle')} <span className={`badge ${tone}`}>{tStatus(mandate.status)}</span>
       </h2>
-      <p className="legal-card__text">{t(`mandate.${mandate.status}`)}</p>
+      <p className="legal-card__text">
+        {mandate.automatic === false ? t('mandate.manual') : t(`mandate.${mandate.status}`)}
+      </p>
       <p className="legal-card__text">
         <Link href="/settings?tab=org-tax">{t('mandateSettings')}</Link>
       </p>

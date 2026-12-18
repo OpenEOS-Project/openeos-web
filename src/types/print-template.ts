@@ -8,6 +8,7 @@ export type TemplateElementType = 'separator' | 'text' | 'spacer' | 'feed' | 'cu
 // Available data fields
 export type TemplateFieldType =
   | 'organization_name'
+  | 'organization_legal_name'
   | 'organization_address'
   | 'organization_phone'
   | 'event_name'

@@ -61,6 +61,7 @@ function createEventSchema(t: (key: string) => string, tTables: (key: string) =>
       orderingMode: z.enum(['immediate', 'tab']).optional(),
       endDate: z.string().optional(),
       shopEnabled: z.boolean().optional(),
+      shopTableService: z.boolean().optional(),
       shopServiceFee: z.string().optional(),
       presale: z.boolean().optional(),
       earlyStartHours: z.string().optional(),
@@ -126,6 +127,7 @@ const EMPTY_FORM: EventFormData = {
   startDate: '',
   endDate: '',
   shopEnabled: false,
+  shopTableService: true,
   shopServiceFee: '',
   presale: false,
   earlyStartHours: '',
@@ -233,6 +235,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
         startDate: start,
         endDate: end,
         shopEnabled: event.settings?.shop?.enabled === true,
+        // „An den Tisch“ im Shop: ohne Angabe an (Bestand).
+        shopTableService: event.settings?.enableTableService !== false,
         shopServiceFee: typeof fee === 'number' && fee > 0 ? String(fee) : '',
         presale: event.settings?.sales?.presale === true,
         earlyStartHours:
@@ -390,7 +394,14 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
           id: event.id,
           data: {
             ...payload,
-            settings: { ...event.settings, ...orderingMode, shop: shopSettings, tables, sales },
+            settings: {
+              ...event.settings,
+              ...orderingMode,
+              shop: shopSettings,
+              tables,
+              sales,
+              enableTableService: data.shopTableService !== false,
+            },
             // Nur bei Änderung mitschicken — ältere API-Stände kennen `venue` nicht.
             ...(showVenue && venueChanged ? { venue: nextVenue } : {}),
           },
@@ -403,7 +414,13 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
             startDate: toIsoAtMidnight(data.startDate),
             endDate: permanent ? undefined : toIsoAtMidnight(nextEnd),
             ...(permanent ? { isPermanent: true } : {}),
-            settings: { ...orderingMode, shop: shopSettings, tables, sales },
+            settings: {
+              ...orderingMode,
+              shop: shopSettings,
+              tables,
+              sales,
+              enableTableService: data.shopTableService !== false,
+            },
             ...(copySource ? { copyFromEventId: copySource.id } : {}),
           },
         });
@@ -874,6 +891,26 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                         )}
                       />
                     )}
+
+                    {/* „An den Tisch“: Gäste lassen sich die Bestellung an
+                        den Tisch bringen (Tischnummer oder Tisch-QR-Code).
+                        Aus: im Shop nur Abholung. */}
+                    <Controller
+                      name="shopTableService"
+                      control={control}
+                      render={({ field: tableField }) => (
+                        <Checkbox
+                          checked={tableField.value !== false}
+                          onChange={(e) => tableField.onChange(e.target.checked)}
+                          data-testid="event-shop-table-service"
+                        >
+                          <span style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+                            <span>{t('form.shop.tableService')}</span>
+                            <span className="auth-field__hint">{t('form.shop.tableServiceHint')}</span>
+                          </span>
+                        </Checkbox>
+                      )}
+                    />
 
                     <div>
                       {/* Kein .auth-field-Huelle: deren Eingaberegel wuerde auch

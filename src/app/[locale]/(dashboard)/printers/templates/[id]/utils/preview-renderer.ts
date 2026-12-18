@@ -13,7 +13,7 @@ interface PreviewLine {
 }
 
 const SAMPLE_DATA = {
-  organization: { name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789' },
+  organization: { name: 'Mein Verein', legal_name: 'Mein Verein e.V.', address: 'Hauptstr. 1, 12345 Musterstadt', phone: '0123 456789' },
   event_name: 'Sommerfest 2026',
   order_number: '2026-0042',
   daily_number: '42',
@@ -106,6 +106,9 @@ function renderField(el: TemplateElement, cols: number): PreviewLine[] {
   switch (field) {
     case 'organization_name':
       return [{ text: SAMPLE_DATA.organization.name, bold: el.bold, big: el.big, align: el.align as PreviewLine['align'], elementId: el.id }];
+
+    case 'organization_legal_name':
+      return [{ text: SAMPLE_DATA.organization.legal_name, align: el.align as PreviewLine['align'], elementId: el.id }];
 
     case 'organization_address':
       return [{ text: SAMPLE_DATA.organization.address, align: el.align as PreviewLine['align'], elementId: el.id }];

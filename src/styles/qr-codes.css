@@ -1,0 +1,179 @@
+/* Tisch-QR-Codes: Verwaltung (Tische → QR-Codes) und Druckbogen. */
+
+.qr-codes {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.qr-codes__back {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  color: color-mix(in oklab, var(--ink) 60%, transparent);
+  text-decoration: none;
+}
+.qr-codes__back:hover {
+  color: var(--ink);
+}
+
+.qr-codes__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.qr-codes__scope {
+  min-width: 260px;
+  flex: 1 1 260px;
+  max-width: 420px;
+}
+.qr-codes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.qr-codes__none {
+  white-space: nowrap;
+}
+.qr-codes__code {
+  font-family: var(--f-mono);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Druckbogen ---------- */
+
+.qr-print__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+}
+.qr-print__info {
+  flex: 1;
+  margin: 0;
+  font-size: 13px;
+  color: color-mix(in oklab, var(--ink) 60%, transparent);
+}
+
+/* Bildschirm: Karten im Raster, gleiche Proportionen wie gedruckt (A6). */
+.qr-print__sheet {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.qr-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  aspect-ratio: 105 / 148;
+  padding: 7% 8%;
+  background: #fff;
+  color: #111;
+  border: 1px dashed #b5b5b5;
+  border-radius: 6px;
+  box-sizing: border-box;
+  break-inside: avoid;
+}
+.qr-card__event {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.qr-card__kicker {
+  margin: 10px 0 0;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #555;
+}
+.qr-card__label {
+  margin: 0 0 10px;
+  font-family: var(--f-display, inherit);
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  word-break: break-word;
+}
+.qr-card__qr {
+  width: 62%;
+  height: auto;
+}
+.qr-card__steps {
+  margin: 12px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.qr-card__hint {
+  margin: 4px 0 0;
+  font-size: 11px;
+  color: #555;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 0;
+  }
+  html,
+  body {
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .qr-print__sheet,
+  .qr-print__sheet * {
+    visibility: visible;
+  }
+  .qr-print__sheet {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: grid;
+    grid-template-columns: 105mm 105mm;
+    grid-auto-rows: 148.5mm;
+    gap: 0;
+    width: 210mm;
+  }
+  .qr-card {
+    aspect-ratio: auto;
+    width: 105mm;
+    height: 148.5mm;
+    border-radius: 0;
+    padding: 12mm 10mm;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .qr-card__event {
+    font-size: 11pt;
+  }
+  .qr-card__kicker {
+    font-size: 10pt;
+  }
+  .qr-card__label {
+    font-size: 48pt;
+  }
+  .qr-card__qr {
+    width: 60mm;
+  }
+  .qr-card__steps {
+    font-size: 12pt;
+  }
+  .qr-card__hint {
+    font-size: 8.5pt;
+  }
+}

@@ -609,13 +609,17 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                       <input
                         type="text"
-                        className="input" style={{ flex: 1 }}
+                        className="input"
+                        // .input/.select haben global width:100% — ohne feste
+                        // Breite der Auswahl verdraengt sie das Namensfeld.
+                        style={{ flex: '1 1 0', minWidth: 120 }}
                         placeholder={t('form.groupNamePlaceholder')}
                         value={group.name}
                         onChange={(e) => handleUpdateGroup(groupIndex, 'name', e.target.value)}
                       />
                       <select
                         className="select"
+                        style={{ flex: 'none', width: 'auto' }}
                         value={group.type}
                         onChange={(e) => handleUpdateGroup(groupIndex, 'type', e.target.value)}
                       >

@@ -99,6 +99,8 @@ export interface OrganizationSettings {
       /** per_order = full order on one ticket (default), per_item = one ticket per
        *  OrderItem (incl. barcode), per_station = one ticket per production station. */
       mode?: 'per_order' | 'per_item' | 'per_station';
+      /** Drucker für Shop- und QR-Bestellungen (ohne Kasse); leer = wie bisher. */
+      guestPrinterId?: string | null;
     };
     orderTicketPrinting?: {
       enabled: boolean;

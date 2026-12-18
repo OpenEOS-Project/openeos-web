@@ -88,6 +88,13 @@ function generateField(el: TemplateElement, cols: number): string | null {
         el.condition,
       );
 
+    case 'organization_legal_name':
+      return wrapCondition(
+        'organization.legal_name',
+        formatText('{{ organization.legal_name }}', el),
+        el.condition ?? 'organization.legal_name',
+      );
+
     case 'organization_address':
       return wrapCondition(
         'organization.address',

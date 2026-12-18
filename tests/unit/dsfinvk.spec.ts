@@ -69,10 +69,15 @@ test.describe('tax details', () => {
   });
 
   test('missing master data like the API', () => {
+    const address = { contact: { address: 'Weg 1', zipCode: '12345', city: 'Ort' } };
     expect(missingMasterData({})).toEqual(['taxNumber', 'street', 'zip', 'city']);
-    expect(
-      missingMasterData({ vatId: 'DE123456789', contact: { address: 'Weg 1', zipCode: '12345', city: 'Ort' } }),
-    ).toEqual([]);
+    // Deutschland (auch ohne Land): die USt-IdNr. ersetzt die Steuernummer nicht.
+    expect(missingMasterData({ vatId: 'DE123456789', ...address }, 'DE')).toEqual(['taxNumber']);
+    expect(missingMasterData({ vatId: 'DE123456789', ...address })).toEqual(['taxNumber']);
+    expect(missingMasterData({ taxNumber: '12/345/67890', vatId: 'DE123456789', ...address }, 'DE')).toEqual([]);
+    expect(missingMasterData({ taxNumber: '1234', ...address }, 'DE')).toEqual(['taxNumber']);
+    // Andere Länder: Steuernummer oder USt-IdNr.
+    expect(missingMasterData({ vatId: 'ATU12345678', ...address }, 'AT')).toEqual([]);
     expect(missingMasterData({ taxNumber: '12/345/67890', contact: { address: ' ', city: 'Ort' } })).toEqual([
       'street',
       'zip',

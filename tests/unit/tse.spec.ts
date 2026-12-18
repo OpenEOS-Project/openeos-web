@@ -17,6 +17,7 @@ import {
   quotedEventNames,
   receiptTseViews,
   shortSerial,
+  tseCreationErrorKind,
   tseDeactivationParts,
   tseEventCheckFromEligibility,
   tseEventCheckFromEvents,
@@ -27,6 +28,7 @@ import {
   tseRequirements,
   tseSetupStep,
   tseSetupStepFrom,
+  tseRunningEvents,
   tseUnlockCandidate,
 } from '@/lib/tse';
 
@@ -429,6 +431,31 @@ test.describe('Cloud-TSE paid event check', () => {
     ).toBe('soon');
     expect(tseUnlockCandidate([ev('paid', '2026-11-20T10:00:00.000Z', 'paid')], now)).toBeNull();
   });
+
+  test('a one-day event still runs on its day (staging 18.12.: no cancelled event suggested)', () => {
+    // Date-only event: start and end are both 18.12. 00:00 Berlin.
+    const day = '2026-12-17T23:00:00.000Z';
+    const fest = { ...ev('fest', day, 'paid', day), tseIncluded: true };
+    const cancelled = { ...ev('jahresabschluss', '2026-12-29T23:00:00.000Z', 'none', '2026-12-30T23:00:00.000Z'), tseIncluded: null };
+    const at = new Date('2026-12-17T23:30:00.000Z'); // 00:30 Berlin
+    expect(tseEventCheckFromEvents([fest, cancelled], { selfHosted: false, now: at }).event?.id).toBe('fest');
+    expect(tseRunningEvents([fest, cancelled], { selfHosted: false, now: at }).map((e) => e.id)).toEqual(['fest']);
+    // Over after the day ends.
+    const next = new Date('2026-12-18T23:30:00.000Z');
+    expect(tseRunningEvents([fest], { selfHosted: false, now: next })).toEqual([]);
+  });
+
+  test('only events bought with Cloud-TSE count (like the API)', () => {
+    const at = new Date('2026-11-16T12:00:00.000Z');
+    const without = { ...ev('without', '2026-11-16T09:00:00.000Z', 'paid'), tseIncluded: false };
+    const legacy = { ...ev('legacy', '2026-11-16T09:00:00.000Z', 'paid'), tseIncluded: null };
+    expect(tseEventCheckFromEvents([without, legacy], { selfHosted: false, now: at }).event).toBeNull();
+    expect(tseRunningEvents([without, legacy], { selfHosted: false, now: at })).toEqual([]);
+    // Older API without the field: counts.
+    expect(tseRunningEvents([ev('old', '2026-11-16T09:00:00.000Z', 'paid')], { selfHosted: false, now: at })).toHaveLength(1);
+    // Not started yet: not running.
+    expect(tseRunningEvents([ev('later', '2026-11-20T09:00:00.000Z', 'paid')], { selfHosted: false, now: at })).toEqual([]);
+  });
 });
 
 test.describe('Cloud-TSE reason → message', () => {
@@ -505,7 +532,7 @@ test.describe('Cloud-TSE reason → message', () => {
       'Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.'
     );
     expect(hints.paidEventRequired.text).toContain(
-      'Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet'
+      'Die Cloud-TSE wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest'
     );
     expect(hints.integrationDisabled.short).toBe(
       'Ausgeschaltet – einschalten, dann wird die TSE eingerichtet'
@@ -739,6 +766,20 @@ test.describe('integration availability', () => {
 });
 
 test.describe('receipt designer', () => {
+  test('offers the official name (§ 6 KassenSichV) as a conditional field', () => {
+    const source = generateTemplate({
+      paperWidth: 80,
+      elements: [{ id: 'e1', type: 'field', field: 'organization_legal_name' }],
+    });
+    expect(source).toContain('{% if organization.legal_name is defined and organization.legal_name %}');
+    expect(source).toContain('{{ organization.legal_name }}');
+  });
+
+  test('labels the TSE export as a ZIP with TAR files', () => {
+    expect(de.integrations.tse.nachschau.exportTse).toBe('TSE-Export (ZIP mit TAR)');
+    expect(en.integrations.tse.nachschau.exportTse).toBe('TSE export (ZIP with TAR)');
+  });
+
   test('prints the payment label from the API, raw method as fallback', () => {
     const source = generateTemplate({
       paperWidth: 80,
@@ -905,5 +946,35 @@ test.describe('Folgemonat schon gebucht (Prognose der Abmeldung)', () => {
       ['2026-12', 'paid_event_next_month', null],
       ['2027-01', 'paid_event_within_window', '2027-02'],
     ]);
+  });
+});
+
+test.describe('tseCreationErrorKind (keine Anbieterdetails für Vereine)', () => {
+  test('credit, product type and access problems are ours to fix', () => {
+    for (const code of [
+      'TSE_OPERATOR_ERROR',
+      'E_CREDIT_TOKEN_TSE_LIMIT_REACHED',
+      'E_CREDIT_TOKEN_TERMINATED',
+      'E_PRODUCT_TYPE_INVALID',
+      'E_UNAUTHORIZED',
+      'E_AUTH_FAILED',
+    ]) {
+      expect(tseCreationErrorKind(code), code).toBe('operator');
+    }
+  });
+
+  test('anything else gets the generic text', () => {
+    for (const code of ['TSE_PROVIDER_ERROR', 'E_CREATION_FAILED', 'E_MAINTENANCE_IN_PROGRESS', 'E_INTERNAL', '', null, undefined]) {
+      expect(tseCreationErrorKind(code)).toBe('generic');
+    }
+  });
+
+  test('both texts exist in every language and never mention the provider error', () => {
+    for (const messages of [de, en]) {
+      const reason = messages.integrations.tse.setup.failed.reason;
+      expect(Object.keys(reason).sort()).toEqual(['generic', 'operator']);
+      for (const text of Object.values(reason)) expect(text).not.toMatch(/E_[A-Z_]+|vendor|credit token/i);
+      expect(messages.integrations.tse.setup.creating.retrying).not.toContain('{code}');
+    }
   });
 });

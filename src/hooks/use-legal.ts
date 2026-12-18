@@ -178,6 +178,9 @@ export function useSetTaxNotificationMandate(organizationId: string | undefined)
     onSuccess: (data) => {
       queryClient.setQueryData(['legal', 'tax-notification-mandate', organizationId], data);
       void queryClient.invalidateQueries({ queryKey: ['legal', 'elster', organizationId] });
+      void queryClient.invalidateQueries({
+        queryKey: ['tax-office-notifications', organizationId],
+      });
     },
   });
 }

@@ -46,6 +46,7 @@ function createElementFromPalette(item: PaletteItem): TemplateElement {
     base.field = item.field;
     switch (item.field) {
       case 'organization_name': base.align = 'center'; base.bold = true; base.big = true; break;
+      case 'organization_legal_name': base.align = 'center'; base.condition = 'organization.legal_name'; break;
       case 'organization_address': base.align = 'center'; break;
       case 'organization_phone': base.align = 'center'; base.label = 'Tel: '; base.condition = 'organization.phone'; break;
       case 'event_name': base.align = 'center'; base.condition = 'event_name'; break;

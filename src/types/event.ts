@@ -108,6 +108,8 @@ export interface Event {
   venue?: import('./billing').EventVenue | null;
   /** Abrechnungsstand der Freischaltung (nur im gehosteten Betrieb von Belang). */
   billingStatus?: import('./billing').EventBillingStatus;
+  /** Mit Cloud-TSE freigeschaltet (`null`: ohne bzw. vor der Frage). */
+  tseIncluded?: boolean | null;
   /** Phase (fehlt bei älteren API-Versionen — dann gilt der Status). */
   phase?: EventPhase;
   /** Ab hier echte Verkäufe (ISO); `null` ohne Datumsphasen. */

@@ -7,7 +7,14 @@ import { useTranslations } from 'next-intl';
 import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
 import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
 import { formatCurrency } from '@/utils/format';
-import { missingForCheckout, parseMissingParam } from '@/utils/purchase-master-data';
+import {
+  hasKassenmeldungGaps,
+  isKassenmeldungAutomatic,
+  kassenmeldungPurchaseGaps,
+  missingForCheckout,
+  parseMissingParam,
+} from '@/utils/purchase-master-data';
+import type { KassenmeldungPurchaseGaps } from '@/utils/purchase-master-data';
 
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { toast } from '@/components/shared/toast';
@@ -16,6 +23,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useActivateEvent, useCreateEventCheckout, useOrderInvoice } from '@/hooks/use-events';
 import { usePurchaseTermsAcceptance } from '@/hooks/use-legal';
 import { useIntlLocale } from '@/hooks/use-locale-format';
+import { useTaxOfficeNotifications } from '@/hooks/use-tax-office-notifications';
 
 import { billingApi } from '@/lib/api-client';
 import { DEFAULT_BUSINESS_DAY_START_HOUR } from '@/lib/event-schedule';
@@ -132,6 +140,19 @@ export function EventCheckoutDialog({
     };
   }, [name, organizationId, companySearchEnabled]);
 
+  // Rechtsform und Hinweise der Steuerverwaltung gleich beim Kauf (mit dem
+  // Auftrag), sonst wartet die Kassenmeldung später auf Angaben.
+  const kassenmeldungActive =
+    !!billing &&
+    checkoutIncludesTse(billing.tse, withTse) &&
+    !!masterData?.mandate &&
+    (masterData.country ?? 'DE').toUpperCase() === 'DE' &&
+    isKassenmeldungAutomatic(masterData);
+  const kassenmeldung = useTaxOfficeNotifications(organizationId, {
+    enabled: kassenmeldungActive,
+    poll: false,
+  });
+
   if (!event || !billing) return null;
 
   const handleSelectCompany = (result: CompanySearchResultItem) => {
@@ -148,10 +169,13 @@ export function EventCheckoutDialog({
   const includesTse = checkoutIncludesTse(tse, withTse);
   // Erst die Pflichtangaben, dann die Zahlung (die Registrierung fragt sie nicht ab).
   const missing = missingForCheckout(masterData, tse, withTse);
-  const needsMasterData = missing.length > 0;
   // Neue API (Mitteilung ans Finanzamt): Festort im Kaufdialog anzeigen.
   const germanNotification =
     !!masterData?.mandate && (masterData.country ?? 'DE').toUpperCase() === 'DE';
+  const kmGaps = kassenmeldungPurchaseGaps(kassenmeldungActive ? kassenmeldung.data : undefined);
+  const needsKassenmeldungData = hasKassenmeldungGaps(kmGaps);
+  const kassenmeldungLoading = kassenmeldungActive && kassenmeldung.isLoading;
+  const needsMasterData = missing.length > 0 || needsKassenmeldungData;
   const tseAnswer = tse?.offer === 'optional' ? (withTse ?? undefined) : undefined;
   const tseSurcharge = checkoutTseSurcharge(tse, withTse);
   const total = Math.round((billing.finalPrice + tseSurcharge) * 100) / 100;
@@ -334,6 +358,11 @@ export function EventCheckoutDialog({
               venue={venue}
               onSaved={handleMasterDataSaved}
               onPendingChange={setMasterDataPending}
+              kassenmeldung={
+                needsKassenmeldungData && kassenmeldung.data
+                  ? { legalForm: kassenmeldung.data.legalForm, notices: kmGaps.notices }
+                  : undefined
+              }
             />
           ) : (
             <>
@@ -486,7 +515,12 @@ export function EventCheckoutDialog({
               )}
 
               {needsMasterData ? (
-                <MissingMasterDataNotice missing={missing} withTse={includesTse} />
+                <MissingMasterDataNotice
+                  missing={missing}
+                  kassenmeldung={kmGaps}
+                  withTse={includesTse}
+                  automatic={isKassenmeldungAutomatic(masterData)}
+                />
               ) : !payByInvoice ? (
                 <div
                   role="status"
@@ -714,7 +748,7 @@ export function EventCheckoutDialog({
                   setError(null);
                   setStep('masterData');
                 }}
-                disabled={!tseAnswered || isSubmitting}
+                disabled={!tseAnswered || isSubmitting || kassenmeldungLoading}
                 data-testid="checkout-master-data-continue"
               >
                 {t('masterData.continue')}
@@ -735,7 +769,7 @@ export function EventCheckoutDialog({
                   type="button"
                   className="btn btn--primary"
                   onClick={handleSubmit}
-                  disabled={!formValid || isSubmitting}
+                  disabled={!formValid || isSubmitting || kassenmeldungLoading}
                 >
                   {isSubmitting ? tCommon('saving') : free ? t('cap.unlockFree') : t('submit')}
                 </button>
@@ -745,7 +779,7 @@ export function EventCheckoutDialog({
                   type="button"
                   className="btn btn--primary"
                   onClick={handlePayOnline}
-                  disabled={isSubmitting || !tseAnswered}
+                  disabled={isSubmitting || !tseAnswered || kassenmeldungLoading}
                 >
                   {isSubmitting
                     ? free
@@ -767,10 +801,16 @@ export function EventCheckoutDialog({
 /** Was vor dem Bezahlen noch fehlt (Hinweis vor dem Formularschritt). */
 function MissingMasterDataNotice({
   missing,
+  kassenmeldung,
   withTse,
+  automatic,
 }: {
   missing: PurchaseMasterDataField[];
+  /** Rechtsform/Hinweise für die Kassenmeldung (fragt der Dialog mit ab). */
+  kassenmeldung: KassenmeldungPurchaseGaps;
   withTse: boolean;
+  /** Automatische Kassenmeldung: sonst kein Hinweis, dass OpenEOS meldet. */
+  automatic: boolean;
 }) {
   const t = useTranslations('events.checkout.masterData');
   const items: string[] = [];
@@ -782,6 +822,8 @@ function MissingMasterDataNotice({
   if (taxMissing) items.push(notification ? t('missing.taxNumber') : t('missing.tax'));
   if (missing.includes('taxState')) items.push(t('missing.taxState'));
   if (missing.includes('transmissionMandate')) items.push(t('missing.mandate'));
+  if (kassenmeldung.legalForm) items.push(t('missing.legalForm'));
+  if (kassenmeldung.notices.length > 0) items.push(t('missing.notices'));
   return (
     <div
       role="status"
@@ -802,7 +844,7 @@ function MissingMasterDataNotice({
       <span>{t('noticeText', { items: items.join(' · ') })}</span>
       {withTse && (taxMissing || notification) && (
         <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 60%, transparent)' }}>
-          {notification ? t('noticeNotification') : t('noticeTse')}
+          {notification && automatic ? t('noticeNotification') : t('noticeTse')}
         </span>
       )}
     </div>

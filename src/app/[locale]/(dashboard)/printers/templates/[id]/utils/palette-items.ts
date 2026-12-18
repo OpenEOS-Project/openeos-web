@@ -10,6 +10,7 @@ export const PALETTE_ITEMS: PaletteItem[] = [
 
   // Organization fields
   { type: 'field', field: 'organization_name', labelKey: 'fields.organization_name', icon: 'building', category: 'organization' },
+  { type: 'field', field: 'organization_legal_name', labelKey: 'fields.organization_legal_name', icon: 'building', category: 'organization' },
   { type: 'field', field: 'organization_address', labelKey: 'fields.organization_address', icon: 'marker-pin', category: 'organization' },
   { type: 'field', field: 'organization_phone', labelKey: 'fields.organization_phone', icon: 'phone', category: 'organization' },
   { type: 'field', field: 'event_name', labelKey: 'fields.event_name', icon: 'calendar', category: 'organization' },

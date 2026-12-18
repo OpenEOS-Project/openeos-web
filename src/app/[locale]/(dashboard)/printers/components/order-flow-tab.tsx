@@ -76,6 +76,8 @@ export function OrderFlowTab() {
   const [kitchenMode, setKitchenMode] = useState<KitchenTicketMode>((kitchen.mode as KitchenTicketMode) || 'per_order');
   const [kitchenPrinterId, setKitchenPrinterId] = useState(kitchen.printerId ?? '');
   const [kitchenTemplateId, setKitchenTemplateId] = useState(kitchen.templateId ?? '');
+  // Eigener Drucker für Shop- und QR-Bestellungen (leer: wie Kassenbestellungen ohne Gerätedrucker).
+  const [kitchenGuestPrinterId, setKitchenGuestPrinterId] = useState(kitchen.guestPrinterId ?? '');
 
   // Order ticket card state
   const [orderEnabled, setOrderEnabled] = useState(orderTicket.enabled);
@@ -122,6 +124,7 @@ export function OrderFlowTab() {
           mode: kitchenMode,
           printerId: kitchenPrinterId || null,
           templateId: kitchenTemplateId || null,
+          guestPrinterId: kitchenGuestPrinterId || null,
         },
       });
       const res = await organizationsApi.update(orgId, { settings: merged });
@@ -229,6 +232,25 @@ export function OrderFlowTab() {
             </select>
             <p style={{ fontSize: 11, color: 'color-mix(in oklab, var(--ink) 50%, transparent)', margin: '2px 0 0' }}>
               {tf('routingChainHint')}
+            </p>
+          </FieldRow>
+
+          <FieldRow label={tf('kitchen.guestPrinter')}>
+            <select
+              className="select"
+              value={kitchenGuestPrinterId}
+              onChange={(e) => setKitchenGuestPrinterId(e.target.value)}
+              data-testid="kitchen-guest-printer"
+            >
+              <option value="">{tf('kitchen.guestPrinterSame')}</option>
+              {printersFor(kitchenGuestPrinterId).map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.isOnline ? p.name : `${p.name} (${t('printers.offline')})`}
+                </option>
+              ))}
+            </select>
+            <p style={{ fontSize: 11, color: 'color-mix(in oklab, var(--ink) 50%, transparent)', margin: '2px 0 0' }}>
+              {tf('kitchen.guestPrinterHint')}
             </p>
           </FieldRow>
 

@@ -28,6 +28,7 @@ function getReceiptDefault(): TemplateElement[] {
   return [
     { id: nextId(), type: 'text', content: '*** TESTMODUS ***', align: 'center', bold: true, big: true, condition: 'is_test' },
     { id: nextId(), type: 'field', field: 'organization_name', align: 'center', bold: true, big: true },
+    { id: nextId(), type: 'field', field: 'organization_legal_name', align: 'center', condition: 'organization.legal_name' },
     { id: nextId(), type: 'field', field: 'organization_address', align: 'center', condition: 'organization.address' },
     { id: nextId(), type: 'field', field: 'organization_phone', align: 'center', label: 'Tel: ', condition: 'organization.phone' },
     { id: nextId(), type: 'separator', char: '=' },

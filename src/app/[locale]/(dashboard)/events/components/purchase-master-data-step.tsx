@@ -4,15 +4,20 @@ import { type FormEvent, useState } from 'react';
 
 import { useLocale, useTranslations } from 'next-intl';
 
+import { Link } from '@/i18n/routing';
+import '@/styles/legal.css';
 import {
+  isKassenmeldungAutomatic,
   needsMandate,
   validatePurchaseMasterData,
   validateVenue,
 } from '@/utils/purchase-master-data';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { taxOfficeNotificationsKey } from '@/hooks/use-tax-office-notifications';
 
-import { billingApi } from '@/lib/api-client';
+import { billingApi, taxOfficeNotificationsApi } from '@/lib/api-client';
 import { normalizeVatId } from '@/lib/dsfinvk';
 import {
   GERMAN_STATES,
@@ -29,6 +34,9 @@ import type {
   PurchaseMasterDataStatus,
   PurchaseMasterDataValues,
 } from '@/types/billing';
+import { LEGAL_FORMS, type LegalForm, type ProviderNotice } from '@/types/tax-office-notifications';
+
+import { NoticeMarkdown } from '../../legal/components/notice-markdown';
 
 const EMPTY_VENUE: EventVenue = { name: '', street: '', zip: '', city: '' };
 
@@ -47,6 +55,12 @@ interface PurchaseMasterDataStepProps {
   venue?: EventVenue | null;
   onSaved: (status: PurchaseMasterDataStatus, venue?: EventVenue | null) => void;
   onPendingChange?: (pending: boolean) => void;
+  /**
+   * Automatische Kassenmeldung und es fehlt etwas: Rechtsform (vorbelegt,
+   * wenn schon gesetzt) und die noch nicht bestätigten Hinweise der
+   * Steuerverwaltung — gespeichert über die Endpunkte der Kassenmeldung.
+   */
+  kassenmeldung?: { legalForm: LegalForm | null; notices: ProviderNotice[] };
 }
 
 /**
@@ -67,8 +81,11 @@ export function PurchaseMasterDataStep({
   venue: initialVenue,
   onSaved,
   onPendingChange,
+  kassenmeldung,
 }: PurchaseMasterDataStepProps) {
   const t = useTranslations('events.checkout.masterData');
+  const tKm = useTranslations('legal.kassenmeldung');
+  const queryClient = useQueryClient();
   const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
   const [values, setValues] = useState<PurchaseMasterDataValues>({
@@ -82,13 +99,19 @@ export function PurchaseMasterDataStep({
   const german = (status.country ?? 'DE').toUpperCase() === 'DE';
   const taxNotification = withTse && german && !!status.mandate;
   const askMandate = needsMandate(status, withTse);
+  // Ohne automatische Kassenmeldung meldet der Verein selbst in Mein ELSTER.
+  const automatic = isKassenmeldungAutomatic(status);
   const [mandate, setMandate] = useState(false);
   const [elsewhere, setElsewhere] = useState(!!initialVenue);
   const [venue, setVenue] = useState<EventVenue>(initialVenue ?? EMPTY_VENUE);
+  const [legalForm, setLegalForm] = useState<string>(kassenmeldung?.legalForm ?? '');
+  const [noticesConfirmed, setNoticesConfirmed] = useState(false);
 
   const errors = validatePurchaseMasterData(values, { withTse, country: status.country });
   const venueErrors = taxNotification && eventId ? validateVenue(venue, elsewhere) : {};
   const mandateError = askMandate && !mandate;
+  const legalFormError = !!kassenmeldung && !legalForm;
+  const noticesError = !!kassenmeldung && kassenmeldung.notices.length > 0 && !noticesConfirmed;
   const show = (key: keyof PurchaseMasterDataValues) => {
     const err = submitted ? errors[key] : undefined;
     return err ? t(`errors.${err}`) : undefined;
@@ -106,11 +129,28 @@ export function PurchaseMasterDataStep({
     event.preventDefault();
     setSubmitted(true);
     setError(null);
-    if (Object.keys(errors).length > 0 || Object.keys(venueErrors).length > 0 || mandateError)
+    if (
+      Object.keys(errors).length > 0 ||
+      Object.keys(venueErrors).length > 0 ||
+      mandateError ||
+      legalFormError ||
+      noticesError
+    )
       return;
     setPending(true);
     onPendingChange?.(true);
     try {
+      if (kassenmeldung) {
+        if (legalForm !== kassenmeldung.legalForm) {
+          await taxOfficeNotificationsApi.setLegalForm(organizationId, legalForm);
+        }
+        if (kassenmeldung.notices.length > 0) {
+          await taxOfficeNotificationsApi.acknowledgeNotices(
+            organizationId,
+            kassenmeldung.notices.map((n) => ({ id: n.id, version: n.version }))
+          );
+        }
+      }
       const response = await billingApi.savePurchaseMasterData(organizationId, {
         legalName: values.legalName.trim(),
         street: values.street.trim(),
@@ -145,6 +185,11 @@ export function PurchaseMasterDataStep({
           ? { transmissionMandate: true, transmissionMandateVersion: status.mandate.version }
           : {}),
       });
+      if (kassenmeldung) {
+        await queryClient.invalidateQueries({
+          queryKey: taxOfficeNotificationsKey(organizationId),
+        });
+      }
       onSaved(response.data, taxNotification && eventId ? (elsewhere ? venue : null) : undefined);
     } catch (err) {
       setError(apiErrorMessage(err, t('saveFailed')));
@@ -230,7 +275,13 @@ export function PurchaseMasterDataStep({
             margin: '4px 0 0',
           }}
         >
-          {taxNotification ? t('textWithNotification') : withTse ? t('textWithTse') : t('text')}
+          {taxNotification
+            ? automatic
+              ? t('textWithNotification')
+              : t('textWithSelfNotification')
+            : withTse
+              ? t('textWithTse')
+              : t('text')}
         </p>
       </div>
 
@@ -407,6 +458,106 @@ export function PurchaseMasterDataStep({
             {t('venueHint')}
           </span>
         </fieldset>
+      )}
+
+      {taxNotification && !automatic && (
+        <p
+          style={{ fontSize: 13, color: 'var(--ink)', margin: 0 }}
+          data-testid="purchase-md-self-notification"
+        >
+          {t.rich('selfNotification', {
+            link: (chunks) => (
+              <Link href="/legal/elster" target="_blank">
+                {chunks}
+              </Link>
+            ),
+          })}
+        </p>
+      )}
+
+      {taxNotification && kassenmeldung && (
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            padding: '12px 14px',
+            borderRadius: 10,
+            border: '1px solid color-mix(in oklab, var(--ink) 8%, transparent)',
+            fontSize: 13,
+          }}
+          data-testid="purchase-md-kassenmeldung"
+        >
+          <div style={{ color: 'var(--ink)' }}>
+            <b>{t('kmTitle')}</b>
+            <span
+              style={{
+                display: 'block',
+                fontSize: 12,
+                color: 'color-mix(in oklab, var(--ink) 55%, transparent)',
+              }}
+            >
+              {t('kmText')}
+            </span>
+          </div>
+          <label className="auth-field" htmlFor="purchase-md-legalForm">
+            <span>
+              {t('legalForm')} <span className="auth-field__req">*</span>
+            </span>
+            <select
+              id="purchase-md-legalForm"
+              className={`input${submitted && legalFormError ? 'input--error' : ''}`}
+              value={legalForm}
+              onChange={(e) => setLegalForm(e.target.value)}
+              aria-invalid={submitted && legalFormError}
+              disabled={pending}
+              data-testid="purchase-md-legalForm"
+            >
+              <option value="">{t('legalFormChoose')}</option>
+              {LEGAL_FORMS.map((form) => (
+                <option key={form} value={form}>
+                  {tKm(`legalForms.${form}`)}
+                </option>
+              ))}
+            </select>
+            {submitted && legalFormError && (
+              <span className="auth-field__error" role="alert">
+                {t('errors.legalFormRequired')}
+              </span>
+            )}
+          </label>
+          {kassenmeldung.notices.length > 0 && (
+            <div className="km-notices" data-testid="purchase-md-notices">
+              {kassenmeldung.notices.map((notice) => (
+                <details key={notice.id} className="km-notice">
+                  <summary>{notice.title}</summary>
+                  <div className="km-notice__body">
+                    <NoticeMarkdown text={notice.body} />
+                  </div>
+                </details>
+              ))}
+              <label style={{ display: 'flex', gap: 8, alignItems: 'flex-start', marginTop: 8 }}>
+                <input
+                  type="checkbox"
+                  checked={noticesConfirmed}
+                  onChange={(e) => setNoticesConfirmed(e.target.checked)}
+                  disabled={pending}
+                  aria-invalid={submitted && noticesError}
+                  data-testid="purchase-md-notices-checkbox"
+                  style={{ marginTop: 3 }}
+                />
+                <span>
+                  {t('noticesLabel')} <span className="auth-field__req">*</span>
+                </span>
+              </label>
+              {submitted && noticesError && (
+                <span className="auth-field__error" role="alert">
+                  {t('errors.noticesRequired')}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
       )}
 
       {taxNotification && askMandate && (

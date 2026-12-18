@@ -86,7 +86,7 @@ export function OrganizationTaxSection() {
     values.taxState !== initial.taxState ||
     normalizeWIdNr(values.wIdNr) !== normalizeWIdNr(initial.wIdNr) ||
     normalizeVatId(values.vatId) !== normalizeVatId(initial.vatId);
-  const missing = missingMasterData(settings);
+  const missing = missingMasterData(settings, organization.country);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();

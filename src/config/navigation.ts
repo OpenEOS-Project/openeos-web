@@ -19,6 +19,7 @@ import {
   ReceiptText,
   Recycle,
   Scale,
+  Send,
   Settings,
   ShieldCheck,
   ShoppingBag,
@@ -68,6 +69,13 @@ export const superAdminNavItems: NavItemType[] = [
     labelKey: 'adminTse',
     href: '/admin/tse',
     icon: ShieldCheck,
+  },
+  {
+    // Offene/fehlgeschlagene Kassenmeldungen (§ 146a Abs. 4 AO) aller Vereine.
+    labelKey: 'adminKassenmeldung',
+    href: '/admin/kassenmeldung',
+    saasOnly: true,
+    icon: Send,
   },
   {
     // Protokoll der Löschläufe und Löschungen (auch durch Vereine selbst).
