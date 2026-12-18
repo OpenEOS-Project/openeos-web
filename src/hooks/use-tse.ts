@@ -121,7 +121,8 @@ export function useDeactivateTse(organizationId: string | undefined) {
   const queryClient = useQueryClient();
   const refreshOrganization = useRefreshCurrentOrganization();
   return useMutation({
-    mutationFn: async (reason?: string) => (await tseApi.deactivate(organizationId!, reason)).data,
+    mutationFn: async (input: { reason?: string; confirmRunningEvent?: boolean } = {}) =>
+      (await tseApi.deactivate(organizationId!, input.reason, input.confirmRunningEvent)).data,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: tseKeys.all(organizationId ?? '') });
       await queryClient.invalidateQueries({ queryKey: ['operating-mode', organizationId] });

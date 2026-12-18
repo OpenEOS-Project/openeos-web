@@ -5517,6 +5517,7 @@
     "TSE_NOT_FOUND": "There is no cloud TSE for your organization.",
     "TSE_NOT_ACTIVE": "The cloud TSE is not active.",
     "TSE_DEACTIVATION_CONFIRM_REQUIRED": "Deactivating the TSE is permanent – please confirm it explicitly.",
+    "TSE_DEACTIVATION_EVENT_RUNNING": "An event with Cloud TSE is running right now – confirm explicitly that your registers stop accepting cash immediately.",
     "TSE_ACTIVE_DEACTIVATE_FIRST": "Your cloud TSE is set up. Deactivate it first on the “Cloud TSE” page in the danger zone – the integration is then switched off automatically.",
     "TSE_PROVIDER_ERROR": "The TSE service is not responding right now. Please try again in a moment.",
     "TSE_EXPORT_NOT_FOUND": "This export does not exist (anymore).",
@@ -6357,6 +6358,7 @@
       },
       "fields": {
         "organization_name": "Organization Name",
+        "organization_legal_name": "Official name",
         "organization_address": "Address",
         "organization_phone": "Phone",
         "event_name": "Event",
@@ -7187,6 +7189,12 @@
           "reason": "Reason (optional, for the log)",
           "reasonPlaceholder": "e.g. season over, club no longer uses a till",
           "check": "I understand that the TSE will be deactivated permanently.",
+          "running": {
+            "title": "An event with Cloud TSE is running right now",
+            "text": "{names} is running right now. If you deactivate the TSE now, your registers stop accepting cash immediately – in the middle of the event. You only set up a new TSE once you switch the integration on again.",
+            "check": "I understand that cash is blocked immediately.",
+            "unknownEvent": "An event"
+          },
           "submit": "Deactivate permanently",
           "pending": "Deactivating …"
         }
@@ -7218,7 +7226,7 @@
         "items": {
           "dsfinvk": "DSFinV-K export (ZIP)",
           "dsfinvkHint": "– all register transactions of the selected days in the tax office format.",
-          "tse": "TSE export (TAR)",
+          "tse": "TSE export (ZIP with TAR)",
           "tseHint": "– the signed data of the cloud TSE.",
           "procedure": "Procedure documentation",
           "procedureHint": "– describes how you use the register. You'll find a template in the docs."
@@ -7230,7 +7238,7 @@
         "today": "Today",
         "rangeHint": "A business day runs from 6 am to 6 am. If today is in the period, the day is closed first (cash register closing).",
         "exportDsfinvk": "Export DSFinV-K",
-        "exportTse": "TSE export (TAR)",
+        "exportTse": "TSE export (ZIP with TAR)",
         "exporting": "Creating …",
         "exported": "DSFinV-K export downloaded.",
         "tseExported": "TSE export downloaded.",
@@ -8415,6 +8423,7 @@
       "status": {
         "pending": "Planned",
         "blocked": "Waiting for you",
+        "blockedOperator": "Being resolved by the operator",
         "submitting": "Submitting",
         "submitted": "Submitted",
         "failed": "Error",
@@ -8423,7 +8432,8 @@
       "blocked": {
         "mandate_missing": "your mandate to submit",
         "notices_unacknowledged": "your confirmation of the data protection notices",
-        "data_incomplete": "missing data (legal form, tax number or address)"
+        "data_incomplete": "missing data (legal form, tax number or address)",
+        "tse_certification_invalid": "LUXCODE by Lukas Lukic-Spitznagel (operator of OpenEOS) – the TSE did not report a valid certification ID. We have been notified and are resolving it, you do not need to do anything. The notification is then sent automatically."
       },
       "reasons": {
         "system_commissioned": "Cash register commissioned",

@@ -5505,6 +5505,7 @@
     "TSE_NOT_FOUND": "Für deine Organisation gibt es keine Cloud-TSE.",
     "TSE_NOT_ACTIVE": "Die Cloud-TSE ist nicht aktiv.",
     "TSE_DEACTIVATION_CONFIRM_REQUIRED": "Das Deaktivieren der TSE ist endgültig – bitte bestätige es ausdrücklich.",
+    "TSE_DEACTIVATION_EVENT_RUNNING": "Gerade läuft eine Veranstaltung mit Cloud-TSE – bestätige ausdrücklich, dass deine Kassen ab sofort kein Bargeld mehr annehmen.",
     "TSE_ACTIVE_DEACTIVATE_FIRST": "Deine Cloud-TSE ist eingerichtet. Deaktiviere sie zuerst auf der Seite „Cloud-TSE“ in der Gefahrenzone – danach wird die Integration automatisch ausgeschaltet.",
     "TSE_PROVIDER_ERROR": "Der TSE-Dienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.",
     "TSE_EXPORT_NOT_FOUND": "Diesen Export gibt es nicht (mehr).",
@@ -6345,6 +6346,7 @@
       },
       "fields": {
         "organization_name": "Organisationsname",
+        "organization_legal_name": "Offizieller Name",
         "organization_address": "Adresse",
         "organization_phone": "Telefon",
         "event_name": "Veranstaltung",
@@ -7175,6 +7177,12 @@
           "reason": "Grund (optional, fürs Protokoll)",
           "reasonPlaceholder": "z. B. Saison beendet, Verein nutzt keine Kasse mehr",
           "check": "Ich habe verstanden, dass die TSE endgültig deaktiviert wird.",
+          "running": {
+            "title": "Gerade läuft eine Veranstaltung mit Cloud-TSE",
+            "text": "{names} läuft gerade. Deaktivierst du die TSE jetzt, nehmen deine Kassen sofort kein Bargeld mehr an – mitten in der Veranstaltung. Eine neue TSE richtest du dann erst wieder ein, wenn du die Integration einschaltest.",
+            "check": "Mir ist klar, dass Bargeld sofort gesperrt wird.",
+            "unknownEvent": "Eine Veranstaltung"
+          },
           "submit": "Endgültig deaktivieren",
           "pending": "Wird deaktiviert …"
         }
@@ -7206,7 +7214,7 @@
         "items": {
           "dsfinvk": "DSFinV-K-Export (ZIP)",
           "dsfinvkHint": "– alle Kassenvorgänge der gewählten Tage im Format des Finanzamts.",
-          "tse": "TSE-Export (TAR)",
+          "tse": "TSE-Export (ZIP mit TAR)",
           "tseHint": "– die signierten Daten der Cloud-TSE.",
           "procedure": "Verfahrensdokumentation",
           "procedureHint": "– beschreibt, wie du die Kasse einsetzt. Eine Vorlage findest du in der Doku."
@@ -7218,7 +7226,7 @@
         "today": "Heute",
         "rangeHint": "Ein Geschäftstag geht von 6 bis 6 Uhr. Liegt heute im Zeitraum, wird der Tag vorher abgeschlossen (Kassenabschluss).",
         "exportDsfinvk": "DSFinV-K exportieren",
-        "exportTse": "TSE-Export (TAR)",
+        "exportTse": "TSE-Export (ZIP mit TAR)",
         "exporting": "Wird erstellt …",
         "exported": "DSFinV-K-Export heruntergeladen.",
         "tseExported": "TSE-Export heruntergeladen.",
@@ -8403,6 +8411,7 @@
       "status": {
         "pending": "Geplant",
         "blocked": "Wartet auf dich",
+        "blockedOperator": "In Klärung beim Betreiber",
         "submitting": "Wird übermittelt",
         "submitted": "Übermittelt",
         "failed": "Fehler",
@@ -8411,7 +8420,8 @@
       "blocked": {
         "mandate_missing": "deinen Auftrag zur Übermittlung",
         "notices_unacknowledged": "die Bestätigung der Datenschutz-Hinweise",
-        "data_incomplete": "fehlende Angaben (Rechtsform, Steuernummer oder Anschrift)"
+        "data_incomplete": "fehlende Angaben (Rechtsform, Steuernummer oder Anschrift)",
+        "tse_certification_invalid": "LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) – die TSE hat keine gültige Zertifizierungs-ID gemeldet. Wir sind informiert und klären das, du musst nichts tun. Danach geht die Mitteilung automatisch raus."
       },
       "reasons": {
         "system_commissioned": "Kasse in Betrieb genommen",
