@@ -8,7 +8,6 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Banner, Icon, Spinner } from '@openeos/ui';
 import { isIntegrationEnabled } from '@/config/integrations';
 import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
-import { useDeviceCapability } from '@/hooks/use-api-capability';
 import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useCustomerDisplayBroadcast } from '@/hooks/use-customer-display-broadcast';
 import { useDeviceSocket, type BroadcastMessage } from '@/hooks/use-device-socket';
@@ -50,6 +49,8 @@ import { SplitPaymentModal } from './components/split-payment-modal';
 import { TableSwitchSheet } from './components/table-switch-sheet';
 import { useOpenOrders, type OpenOrdersScope } from './hooks/use-open-orders';
 import { usePayableDue } from './hooks/use-payable-due';
+import { useDeviceServerQuote } from '@/hooks/use-server-quote';
+import type { PaymentMethod } from '@/types/payment';
 import { checkoutTotals, usePosCheckout } from './hooks/use-pos-checkout';
 import { usePosData } from './hooks/use-pos-data';
 import { usePosTheme } from './hooks/use-pos-theme';
@@ -62,7 +63,6 @@ import {
   type OrderTransferredPayload,
 } from './hooks/use-pos-live';
 import { usePosTseOutage } from './hooks/use-pos-tse';
-import { discountReachesOpenOrders } from './utils/checkout-money';
 import { effectiveTableMode, mergeOpenTables, resolveTableSelectView, sameContext, sortAreas } from './utils/tables';
 import { posNotice } from './utils/pos-notice';
 import { useWaiterSession } from './hooks/use-waiter-session';
@@ -140,8 +140,11 @@ function PosApp() {
   const toast = usePosToast();
   const queryClient = useQueryClient();
   const currency = useDeviceCurrency();
-  // API mit Abfrage des Zahlbetrags, expectedTotal/requestId und Wiederholung.
-  const serverQuote = useDeviceCapability('payment-quote');
+  // API mit Abfrage des Zahlbetrags, expectedTotal/requestId und Wiederholung —
+  // nur außerhalb des Euro (EUR/DE-Kassen bleiben genau wie bisher).
+  const serverQuote = useDeviceServerQuote();
+  // Zahlart im Kassieren-Blatt: die Abfrage nennt den Betrag dieser Zahlart (Bar gerundet).
+  const [payMethod, setPayMethod] = useState<PaymentMethod | null>(null);
   const apiErrorMessage = useDeviceApiErrorMessage();
   const {
     deviceName,
@@ -340,10 +343,10 @@ function PosApp() {
         ? t('tables.togo')
         : t('cartV2.contextCounter');
 
-  const totals = checkoutTotals(cart, chargePfand, sentOrders, currency, serverQuote);
+  const totals = checkoutTotals(cart, chargePfand, sentOrders, currency);
   // Zahlbetrag: offene Bestellungen kommen von der API (Abfrage, nur mit
   // `payment-quote`), sonst lokal.
-  const payable = usePayableDue({ open: sheet === 'pay', totals, currency, serverQuote });
+  const payable = usePayableDue({ open: sheet === 'pay', totals, currency, serverQuote, paymentMethod: payMethod });
 
   const checkout = usePosCheckout({
     eventId,
@@ -727,13 +730,15 @@ function PosApp() {
           title={t('pay.title', { context: contextLabel })}
           subtitle={t('order.itemCount', { count: cart.getItemCount() })}
           amount={payable.due}
+          // Ohne Abfrage rundet das Blatt Bargeld je Bestellung; mit Abfrage
+          // nennt die API den Betrag der gewählten Zahlart schon gerundet.
+          cashParts={serverQuote ? undefined : totals.cashParts}
+          onMethodChange={setPayMethod}
           pfandIncluded={totals.pfand}
           card={card}
           discount={
             // Rabatt-Bons nur mit Recht „Rabatt“ (Bedienung ohne Schalter: aus).
-            // Mit Rundung (CHF) ohne Abfrage der API mindert ein Rabatt nur neue
-            // Positionen: ohne sie keiner.
-            may(waiter, 'discount') && (cart.items.length > 0 || discountReachesOpenOrders(currency, serverQuote))
+            may(waiter, 'discount')
               ? { vouchers, applied: cart.appliedVouchers, onApply: cart.applyVoucher, onRemove: cart.removeVoucher }
               : null
           }

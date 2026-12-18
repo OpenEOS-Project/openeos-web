@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Checkbox, EmptyState, Icon, Spinner } from '@openeos/ui';
-import { useDeviceCapability } from '@/hooks/use-api-capability';
+import { useDeviceServerQuote } from '@/hooks/use-server-quote';
 import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceTablesApi } from '@/lib/device-tables-api';
@@ -12,14 +12,15 @@ import { canCompleteOrder, itemsInProduction } from '@/lib/operating-mode';
 import { testCheckout, type PosCardMode } from '@/utils/pos-card-mode';
 import { errorReason } from '../hooks/use-pos-checkout';
 import { useOpenOrders } from '../hooks/use-open-orders';
-import { chargeTargetIds } from '../utils/checkout-money';
+import { cashRounding, chargeTargetIds, isCashPaymentMethod } from '../utils/checkout-money';
 import { remainingOf } from '../utils/tables';
 import type { Order } from '@/types/order';
 import type { DoneInfo } from './done-sheet';
 import { reportTse } from '../hooks/use-pos-tse';
 import type { TseReceiptView } from '@/types/tse';
 import { PaySheet, type PayResult } from './pay-sheet';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { PosSheet } from './pos-sheet';
 import { usePosToast } from './pos-toast';
 
@@ -60,12 +61,13 @@ export function OpenOrdersSheet({
   const tPay = useTranslations('pos.pay');
   const tTables = useTranslations('pos.tables');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const toast = usePosToast();
   const apiErrorMessage = useDeviceApiErrorMessage();
   // `requestId`/`expectedTotal` nur, wenn die API sie kennt (`payment-quote`).
-  const serverQuote = useDeviceCapability('payment-quote');
+  const serverQuote = useDeviceServerQuote();
   const { orders, isLoading } = useOpenOrders(eventId, { kind: 'counter' }, isOpen);
 
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
@@ -176,7 +178,21 @@ export function OpenOrdersSheet({
     // gespeichert), nicht die aktuelle Auswahl: nach einer gebuchten Karte ohne
     // Antwort sehen sie lokal bezahlt aus und fehlen in der Auswahl.
     const paidIds = chargeTargetIds(result, selected.map((o) => o.id));
-    const charged = result.payableDue ?? total;
+    // Bargeld: je Bestellung auf den Schritt gerundet (CHF 0.05), sonst genau.
+    // Mit Abfrage (`serverQuote`) steht der kassierte Betrag am Ergebnis.
+    const method = paymentMethodOf(result);
+    const exactRounding = cashRounding(
+      selected.map((o) => remainingOf(o)),
+      Math.round((result.tokenValue ?? 0) * 100),
+      method,
+      currency,
+    );
+    const charged = result.payableDue ?? Math.round((total + exactRounding) * 100) / 100;
+    const roundingCents = Math.round((charged - total) * 100);
+    const rounding =
+      isCashPaymentMethod(method) && Math.abs(roundingCents) * 2 <= Math.round(currency.roundingStep * 100)
+        ? roundingCents / 100
+        : 0;
     let bookedOrders: Order[] = [];
     let tse: TseReceiptView[] = [];
     try {
@@ -204,6 +220,7 @@ export function OpenOrdersSheet({
       amount: charged,
       method: result.method,
       change: cashChangeOf(result, charged),
+      rounding,
       tokenValue: result.tokenValue,
       tip: result.tip,
       lines: paidOrders.flatMap((order) =>
@@ -312,6 +329,7 @@ export function OpenOrdersSheet({
         title={t('title')}
         subtitle={`${selected.length} ${t('orders', { count: selected.length })}`}
         amount={total}
+        cashParts={selected.map((o) => remainingOf(o))}
         card={card}
         onPay={pay}
         disabled={disabled}

@@ -176,7 +176,7 @@ export function mergeOpenTables(
     for (const [key, cart] of Object.entries(parked)) {
       if (!key.startsWith(`${eventId}:`) || cart.items.length === 0) continue;
       const id = contextId(cart.context);
-      // Wie die Kasse kassiert: Rabatt gedeckelt, auf den Rundungsschritt gerundet (CHF 0.05).
+      // Wie die Kasse: Rabatt gedeckelt, genauer Betrag (nur Bargeld wird beim Kassieren gerundet).
       const local = cartDue(cart, chargePfand, currency);
       const existing = byId.get(id);
       if (existing) {

@@ -1,4 +1,4 @@
-import { orderSplitPart, splitPartAmount } from '@/lib/money/cumulative-split';
+import { orderSplitItemSum, splitPartFor } from '@/lib/money/split-parts';
 import vectors from '@/lib/money/rounding-vectors.json';
 import { isCashReceivedValid, splitSheetRules } from '@/app/[locale]/device/pos/utils/checkout-money';
 import { EUR_FALLBACK } from '@/lib/money/currencies';
@@ -16,74 +16,40 @@ const item = (id: string, unitPrice: number, quantity = 1, paidQuantity = 0) => 
   status: 'pending',
 });
 
-test.describe('splitPartAmount', () => {
-  for (const [sums, step, rounding, parts] of vectors.cumulativeSplit as [
-    number[],
-    number,
-    number,
-    number[],
-  ][]) {
-    test(`Vektor ${sums.join('/')} @ ${step}`, () => {
-      const allItems = sums.reduce((a, b) => a + b, 0);
-      let before = 0;
-      sums.forEach((sum, i) => {
-        const part = splitPartAmount({
-          paidBefore: before,
-          current: sum,
-          allItems,
-          roundingAmount: rounding,
-          step,
-          settles: i === sums.length - 1,
-        });
-        expect(part).toBeCloseTo(parts[i], 10);
-        before += sum;
-      });
+test.describe('splitPartFor (only cash is rounded)', () => {
+  for (const [sums, methods, step, amounts] of vectors.splitParts as [number[], string[], number, number[]][]) {
+    test(`Vektor ${sums.join('/')} ${methods.join('/')} @ ${step}`, () => {
+      sums.forEach((sum, i) => expect(splitPartFor(sum, methods[i], step)).toBe(amounts[i]));
     });
   }
+
+  test('test_cash rounds like cash, card/SumUp/tokens stay exact', () => {
+    expect(splitPartFor(4.33, 'test_cash', 0.05)).toBe(4.35);
+    for (const method of ['card', 'sumup_terminal', 'test_card', 'tokens']) {
+      expect(splitPartFor(4.33, method, 0.05)).toBe(4.33);
+    }
+  });
 });
 
-test.describe('orderSplitPart', () => {
-  test('CHF: 4.32, 4.32, 3.68 (Rundung -0.02) einzeln bezahlt -> 4.30, 4.30, 3.70', () => {
+test.describe('orderSplitItemSum', () => {
+  test('exact sum of the selected items, whatever was paid before', () => {
     const order = (paid: [number, number, number]) => ({
-      roundingAmount: -0.02,
       items: [item('a', 4.32, 1, paid[0]), item('b', 4.32, 1, paid[1]), item('c', 3.68, 1, paid[2])],
     });
-    expect(orderSplitPart(order([0, 0, 0]), { a: 1 }, 0.05)).toBe(4.3);
-    expect(orderSplitPart(order([1, 0, 0]), { b: 1 }, 0.05)).toBe(4.3);
-    expect(orderSplitPart(order([1, 1, 0]), { c: 1 }, 0.05)).toBe(3.7);
+    expect(orderSplitItemSum(order([0, 0, 0]), { a: 1 })).toBe(4.32);
+    expect(orderSplitItemSum(order([1, 0, 0]), { b: 1 })).toBe(4.32);
+    expect(orderSplitItemSum(order([1, 1, 0]), { c: 1 })).toBe(3.68);
+    expect(orderSplitItemSum(order([0, 0, 0]), { a: 1, b: 1, c: 1 })).toBe(12.32);
   });
 
-  test('EUR: Teil ist die Summe der Positionen', () => {
-    const order = { roundingAmount: 0, items: [item('a', 4.32), item('b', 4.32), item('c', 3.68)] };
-    expect(orderSplitPart(order, { a: 1 }, 0.01)).toBe(4.32);
-    expect(orderSplitPart(order, { a: 1, b: 1 }, 0.01)).toBe(8.64);
-    expect(orderSplitPart(order, { a: 1, b: 1, c: 1 }, 0.01)).toBe(12.32);
-  });
-
-  test('Mehrfachmenge: 3 x 4.33 (Preis + Optionen), Stueck fuer Stueck', () => {
-    // Summe 12.99, gerundet 13.00 -> Rundung +0.01; Teile 4.30 + 4.35 + 4.35 = 13.00
-    const base = { id: 'a', quantity: 3, unitPrice: 4.3, optionsPrice: 0.03, status: 'pending' };
-    const parts = [0, 1, 2].map((paid) =>
-      orderSplitPart({ roundingAmount: 0.01, items: [{ ...base, paidQuantity: paid }] }, { a: 1 }, 0.05),
-    );
-    expect(parts).toEqual([4.3, 4.35, 4.35]);
-    expect(parts.reduce((x, y) => x + y, 0)).toBeCloseTo(13, 10);
-  });
-
-  test('stornierte Positionen zaehlen nicht', () => {
-    // Summe 4.32 + 1.01 = 5.33, gerundet 5.35 -> Rundung +0.02
+  test('quantity and options price, cancelled items do not count', () => {
     const order = {
-      roundingAmount: 0.02,
-      items: [item('a', 4.32), { ...item('x', 9.99), status: 'cancelled' }, item('b', 1.01)],
+      items: [
+        { id: 'a', quantity: 3, unitPrice: 4.3, optionsPrice: 0.03, status: 'pending', paidQuantity: 0 },
+        { ...item('x', 9.99), status: 'cancelled' },
+      ],
     };
-    expect(orderSplitPart(order, { a: 1 }, 0.05)).toBe(4.3);
-    expect(orderSplitPart({ ...order, items: [{ ...order.items[0], paidQuantity: 1 }, order.items[1], order.items[2]] }, { b: 1 }, 0.05)).toBe(1.05);
-    expect(orderSplitPart(order, { a: 1, b: 1 }, 0.05)).toBe(5.35);
-  });
-
-  test('Teil 0: Auswahl erreicht keine Rundungsstufe (nicht abschliessend)', () => {
-    const order = { roundingAmount: 0, items: [item('a', 0.02), item('b', 9.98)] };
-    expect(orderSplitPart(order, { a: 1 }, 0.05)).toBe(0);
+    expect(orderSplitItemSum(order, { a: 3, x: 1 })).toBe(12.99);
   });
 });
 

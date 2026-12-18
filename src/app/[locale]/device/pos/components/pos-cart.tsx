@@ -126,8 +126,8 @@ export function PosCart({
   // Summen ausschließlich aus dem Warenkorb-Speicher (unveränderte Logik).
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const subtotal = getTotal();
-  // Angezeigt wird, was kassiert wird: Rabatt gedeckelt wie im Kassieren-Blatt,
-  // auf den Rundungsschritt gerundet (CHF 0.05).
+  // Angezeigt wird der genaue Betrag (Rabatt gedeckelt wie im Kassieren-Blatt);
+  // nur Bargeld wird beim Kassieren gerundet (CHF 0.05).
   const cart = { items, appliedVouchers, pfandReturns };
   const discount = cartDiscount(cart, currency);
   const payable = cartDue(cart, chargePfand, currency);

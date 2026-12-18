@@ -17,13 +17,14 @@ import {
   type ChoiceOption,
 } from '@openeos/ui';
 import { useDeviceOperatingMode } from '@/hooks/use-operating-mode';
-import { useDeviceCapability } from '@/hooks/use-api-capability';
+import { useDeviceServerQuote } from '@/hooks/use-server-quote';
 import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { useDeviceStore } from '@/stores/device-store';
 import type { AppliedVoucher } from '@/stores/cart-store';
 import type { DiscountVoucher } from '@/types/discount-voucher';
+import type { PaymentMethod } from '@/types/payment';
 import { tokenTenders, tokenValue, tokensValueCents, type TokenTender, type TokenType } from '@/types/token';
 import { shouldOpenCashDrawer } from '@/utils/cash-drawer';
 import { initialPayMethod, isTestPayMethod, type PayMethod, type PosCardMode } from '@/utils/pos-card-mode';
@@ -33,6 +34,7 @@ import { usePosCompact } from '../hooks/use-pos-compact';
 import {
   isCashReceivedValid,
   isManualDiscountValid,
+  methodDue,
   parseCustomTip,
   payErrorAction,
   prepareCharge,
@@ -135,6 +137,24 @@ interface PaySheetProps {
   chargeOrderIds?: string[];
   /** Trinkgeld anbieten (Karte). Aus bei Teilzahlungen: die API bucht kein Trinkgeld. */
   allowTip?: boolean;
+  /**
+   * Genaue Beträge je Bestellung (Summe = `amount`) in der Reihenfolge der
+   * Zahlung. Bargeld rundet je Bestellung auf den Schritt der Währung (CHF
+   * 0.05, wie die API); Karte und alles andere kassieren genau. Fehlt: eine
+   * Bestellung über `amount`.
+   */
+  cashParts?: number[];
+  /**
+   * Barbetrag je Teil selbst bestimmen (Teilzahlung nach Positionen: die
+   * Teile sind schon die gerundeten Barbeträge). Fehlt: `methodDue`.
+   */
+  cashDueOverride?: number;
+  /**
+   * Gewählte Zahlart für die Preisanfrage (`payment-quote`): Bar und „Bar
+   * (Test)“ liefern ihre Zahlart (gerundeter Betrag), alles andere `null`
+   * (genauer Betrag).
+   */
+  onMethodChange?: (method: PaymentMethod | null) => void;
 }
 
 const TIP_PRESETS = [0.5, 1, 2] as const;
@@ -208,13 +228,16 @@ export function PaySheet({
   onRetryQuote,
   chargeOrderIds,
   allowTip = true,
+  cashParts,
+  cashDueOverride,
+  onMethodChange,
 }: PaySheetProps) {
   const t = useTranslations('pos.pay');
   const tApiErrors = useTranslations('apiErrors');
   const formatPrice = useFormatPrice();
   const currency = useDeviceCurrency();
-  // API mit expectedTotal/requestId: nur dann stempelt das Blatt die Belastung.
-  const serverQuote = useDeviceCapability('payment-quote');
+  // API mit expectedTotal/requestId (nur außerhalb des Euro): nur dann stempelt das Blatt die Belastung.
+  const serverQuote = useDeviceServerQuote();
   // Demo-Veranstaltung: wird nie aktiviert — eigener Hinweis ohne „gelöscht“.
   const demo = usePosDemo();
   const compact = usePosCompact();
@@ -244,8 +267,21 @@ export function PaySheet({
   const [excessAsTip, setExcessAsTip] = useState(false);
   const tokenCents = tokensValueCents(tokenTypes, tokenCounts);
   const amountCents = Math.round(amount * 100);
-  /** Geld, das nach den Marken noch offen ist. */
-  const moneyDue = Math.max(0, amountCents - tokenCents) / 100;
+  /** Bar oder „Bar (Test)“: Eingabe „Gegeben“ mit Rückgeld; nur hier wird gerundet. */
+  const cashInput = method === 'cash' || method === 'test_cash';
+  /** Geld, das nach den Marken noch offen ist (genau: Karte, Rest). */
+  const exactMoneyDue = Math.max(0, amountCents - tokenCents) / 100;
+  /** Barbetrag: je Bestellung auf den Rundungsschritt (CHF 0.05), sonst genau. */
+  const cashMoneyDue =
+    cashDueOverride ?? methodDue(cashParts ?? [amount], tokenCents, 'cash', currency);
+  /** Was die gewählte Zahlart kassiert: Bar gerundet, alles andere genau. */
+  const moneyDue = cashInput ? cashMoneyDue : exactMoneyDue;
+  const cashRounding = Math.round((cashMoneyDue - exactMoneyDue) * 100) / 100;
+  const quoteMethod: PaymentMethod | null = cashInput ? (method as 'cash' | 'test_cash') : null;
+  useEffect(() => {
+    if (open) onMethodChange?.(quoteMethod);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- nur bei Wechsel melden
+  }, [open, quoteMethod]);
   /** Marken mehr wert als offen (Wechselgeld in Marken gibt es nicht). */
   const tokenExcess = Math.max(0, tokenCents - amountCents) / 100;
   const tokenFields = (): Pick<PayResult, 'tokens' | 'tokenExcessAsTip' | 'tokenValue'> =>
@@ -275,7 +311,8 @@ export function PaySheet({
     // Nur mit `payment-quote`; sonst bleibt das Ergebnis wie bisher.
     const result = prepareCharge(withTokens, {
       serverQuote,
-      due: amount,
+      // Bar kassiert den gerundeten Betrag (Marken genau), alles andere genau.
+      due: cashInput ? Math.round(amountCents + cashRounding * 100) / 100 : amount,
       orderIds: chargeOrderIds,
       pendingRequestId: pendingRequestId.current,
     });
@@ -385,10 +422,8 @@ export function PaySheet({
   const roundUpTip = Math.max(0, Math.round((Math.ceil(moneyDue - 0.0001) - moneyDue) * 100) / 100);
   /** Karte: Betrag + Trinkgeld — dieselbe Zahl in Anzeige, Lesegerät und expectedTotal. */
   const cardTotal = (toCents(moneyDue) + toCents(tip)) / 100;
-  /** Eigenes Trinkgeld nicht auf dem Rundungsschritt (CHF 0.05): nichts starten. */
-  const tipInvalid = customTip !== null && !parseCustomTip(customTip, currency).valid;
-  /** Barbetrag nicht auf dem Rundungsschritt (CHF 0.05): Abschluss gesperrt, Hinweis. */
-  const givenOffStep = !!given && !isCashReceivedValid(givenAmount, currency);
+  /** Barbetrag nicht auf dem Rundungsschritt (CHF 0.05, nur Bar): Abschluss gesperrt, Hinweis. */
+  const givenOffStep = cashInput && !!given && !isCashReceivedValid(givenAmount, currency);
   const cardBusy = sumup.busy || sumup.state === 'success';
   const locked = busy || cardBusy || !!unsaved;
 
@@ -402,9 +437,6 @@ export function PaySheet({
       (!testMode && isTestPayMethod(method));
     if (stale) setMethod(firstMethod);
   }, [open, cashless, method, firstMethod, testMode]);
-
-  /** Bar oder „Bar (Test)“: Eingabe „Gegeben“ mit Rückgeld. */
-  const cashInput = method === 'cash' || method === 'test_cash';
 
   const testOptions: ChoiceOption<Method>[] = [
     { id: 'test_cash', label: t('testCash'), icon: 'cash', hint: t('testHint') },
@@ -513,7 +545,7 @@ export function PaySheet({
         {t('completeFree')}
       </Button>
     );
-  } else if (tokenCents > 0 && moneyDue <= 0) {
+  } else if (tokenCents > 0 && exactMoneyDue <= 0) {
     // Vollständig mit Wertmarken bezahlt (ggf. Überschuss als Trinkgeld).
     primary = (
       <Button
@@ -603,7 +635,7 @@ export function PaySheet({
         size="lg"
         className="oe-grow"
         loading={busy || sumup.state === 'success'}
-        disabled={disabled || tipInvalid}
+        disabled={disabled}
         onClick={startSumup}
       >
         {!(busy || sumup.state === 'success') && <Icon name="contactless" />}
@@ -823,18 +855,12 @@ export function PaySheet({
                 aria-label={t('tipCustomLabel', { currency: currency.symbol })}
                 placeholder={t('tipCustomLabel', { currency: currency.symbol })}
                 value={customTip}
-                aria-invalid={tipInvalid || undefined}
                 onChange={(e) => {
                   setCustomTip(e.target.value);
-                  // Auf dem Rundungsschritt (CHF 0.05) oder 0; Eingabe daneben: Hinweis, kein Start.
-                  setTip(parseCustomTip(e.target.value, currency).tip);
+                  // Karte: genau auf Cent, auch in CHF (nur Bargeld wird gerundet).
+                  setTip(parseCustomTip(e.target.value));
                 }}
               />
-            )}
-            {tipInvalid && (
-              <p className="pos-hint" role="alert">
-                {tApiErrors('AMOUNT_NOT_ON_STEP', { step: formatPrice(currency.roundingStep) })}
-              </p>
             )}
           </div>
           )}
@@ -920,6 +946,11 @@ export function PaySheet({
             <span className="oe-label">{t('due')}</span>
             <b className="oe-due__amount">{formatPrice(amount)}</b>
             {pfandIncluded > 0 && <small>{t('inclPfand', { amount: formatPrice(pfandIncluded) })}</small>}
+            {cashInput && Math.abs(cashRounding) >= 0.005 && (
+              <small className="pos-pay__rounding">
+                {t('cashRounded', { amount: formatPrice(cashMoneyDue), rounding: formatPrice(cashRounding) })}
+              </small>
+            )}
             {tokenCents > 0 && (
               <small className="pos-pay__tokens">
                 {t('tokensApplied', { amount: formatPrice(Math.min(tokenCents / 100, amount)) })}

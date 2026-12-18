@@ -13,15 +13,17 @@
  *   Währungs-Übersteuerung (`PATCH /admin/organizations/:id/currency`).
  * - `tax-rates`: Steuersätze von der API (`GET /organizations/:id/tax-rates`,
  *   auch `?scope=country`) statt der festen Liste (`src/lib/legacy-tax-rates.ts`).
- * - `rounding`: die API rundet auf den Schritt der Währung (CHF 0.05) und
- *   prüft Beträge darauf. Ohne sie gilt überall der Schritt 0.01
+ * - `rounding`: die API rundet Barzahlungen auf den Schritt der Währung
+ *   (CHF 0.05) und prüft Bar-Eingaben darauf; Karte und online genau. Ohne sie gilt überall der Schritt 0.01
  *   (`effectiveCurrency`), die Kasse rechnet dann wie vorher.
  * - `payment-quote`: Zahlbetrag offener Bestellungen von der API
  *   (`POST /device-api/orders/quote`), `expectedTotal` und `requestId` bei
  *   Zahlungen, Wiederholung (`replayed`/`paymentReplayed`), Prüfhinweis an
  *   Bestellungen (`?reviewRequired=true`, `review/resolve`). Ohne sie
  *   kassiert die Kasse den lokal gerechneten Betrag und sendet die Zahlung
- *   wie vorher; die Bestellliste zeigt keinen Prüf-Filter.
+ *   wie vorher; die Bestellliste zeigt keinen Prüf-Filter. Nur für
+ *   Organisationen außerhalb des Euro (`serverQuoteEnabled`): EUR/DE bleibt
+ *   genau wie bisher.
  */
 export type ApiCapability = 'currency' | 'tax-rates' | 'rounding' | 'payment-quote';
 
@@ -34,4 +36,15 @@ export interface CapabilitySource {
 export function hasCapability(source: CapabilitySource | null | undefined, capability: ApiCapability): boolean {
   const list = source?.capabilities;
   return Array.isArray(list) && list.includes(capability);
+}
+
+/**
+ * Server-Abfrage des Zahlbetrags (`payment-quote`) nur für Organisationen
+ * außerhalb des Euro (Entscheidung des Betreibers): deutsche/EUR-Kassen
+ * bleiben genau wie bisher — keine Abfrage, kein `expectedTotal`, keine
+ * `requestId`, kein Prüfhinweis. Die API meldet die Fähigkeit für EUR auch
+ * nicht; die Prüfung hier sichert gegen eine API, die es doch tut.
+ */
+export function serverQuoteEnabled(capable: boolean, currency: { code: string }): boolean {
+  return capable && currency.code !== 'EUR';
 }

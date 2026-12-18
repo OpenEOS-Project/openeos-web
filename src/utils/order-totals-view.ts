@@ -58,11 +58,16 @@ export function buildTotalRows(
   return rows;
 }
 
-/** `metadata.totalMismatch` der API: erwartet, fällig, belastet. */
+/**
+ * `metadata.totalMismatch` der API: erwartet, fällig, belastet und der
+ * Mehrbetrag einer belasteten Karte. Den Mehrbetrag bucht die API nicht
+ * (auch nicht als Trinkgeld) — die Prüfung entscheidet.
+ */
 export interface ReviewMismatch {
   expected: number | null;
   due: number | null;
   charged: number | null;
+  excess: number | null;
 }
 
 const numberOrNull = (value: unknown): number | null => {
@@ -75,7 +80,13 @@ export function reviewMismatchOf(metadata: Record<string, unknown> | null | unde
   const raw = metadata?.totalMismatch;
   if (!raw || typeof raw !== 'object') return null;
   const m = raw as Record<string, unknown>;
-  return { expected: numberOrNull(m.expected), due: numberOrNull(m.due), charged: numberOrNull(m.charged) };
+  const excess = numberOrNull(m.excess);
+  return {
+    expected: numberOrNull(m.expected),
+    due: numberOrNull(m.due),
+    charged: numberOrNull(m.charged),
+    excess: excess !== null && excess > 0 ? excess : null,
+  };
 }
 
 /**

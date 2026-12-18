@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { deviceApi } from '@/lib/api-client';
 import type { CurrencyDefinition } from '@/lib/money/types';
+import type { PaymentMethod } from '@/types/payment';
 import { payableState, quoteRequest } from '../utils/checkout-money';
 import type { CheckoutTotals } from './use-pos-checkout';
 
@@ -29,23 +30,28 @@ interface PayableDue {
  * rechnet die Kasse lokal (`checkoutTotals`). Gemischt (neue Positionen und
  * offene) ist es eine Schätzung — siehe `payableDue`.
  *
- * Nur mit der Fähigkeit `payment-quote` (`serverQuote`). Ohne sie keine
- * Abfrage: der lokale Betrag (`totals.due`), nie gesperrt — wie bisher.
+ * Nur mit der Fähigkeit `payment-quote` und außerhalb des Euro
+ * (`serverQuote`). Ohne keine Abfrage: der lokale Betrag (`totals.due`),
+ * nie gesperrt — wie bisher. Die Abfrage nennt den Betrag der gewählten
+ * Zahlart (Bargeld auf 0.05 gerundet, Karte genau).
  */
 export function usePayableDue({
   open,
   totals,
   currency,
   serverQuote,
+  paymentMethod = null,
 }: {
   open: boolean;
   totals: CheckoutTotals;
   currency: CurrencyDefinition;
   serverQuote: boolean;
+  /** Gewählte Zahlart: Bargeld fragt den gerundeten Betrag ab, alles andere den genauen. */
+  paymentMethod?: PaymentMethod | null;
 }): PayableDue {
-  const request = quoteRequest(totals, serverQuote, currency);
+  const request = quoteRequest(totals, serverQuote, currency, paymentMethod);
   const quote = useQuery({
-    queryKey: ['device-pay-quote', request?.orderIds ?? [], request?.discountAmount ?? 0],
+    queryKey: ['device-pay-quote', request?.orderIds ?? [], request?.discountAmount ?? 0, request?.paymentMethod ?? null],
     queryFn: () => deviceApi.quoteOrders(request!),
     enabled: open && request !== null,
     // Jede Abfrage ist frisch: ein alter Betrag darf nie kassiert werden.
@@ -55,7 +61,14 @@ export function usePayableDue({
     refetchOnWindowFocus: false,
   });
 
-  const signature = JSON.stringify([totals.openOrderIds, request?.discountAmount ?? 0, totals.goods, totals.pfand, totals.discount]);
+  const signature = JSON.stringify([
+    totals.openOrderIds,
+    request?.discountAmount ?? 0,
+    totals.goods,
+    totals.pfand,
+    totals.discount,
+    paymentMethod,
+  ]);
   const [override, setOverride] = useState<{ signature: string; due: number } | null>(null);
   useEffect(() => {
     if (!open) setOverride(null);
@@ -73,6 +86,7 @@ export function usePayableDue({
       fetching: quote.isFetching,
     },
     override: activeOverride,
+    paymentMethod,
   });
 
   return {

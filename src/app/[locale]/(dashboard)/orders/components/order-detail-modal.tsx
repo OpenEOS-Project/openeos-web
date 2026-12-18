@@ -47,6 +47,7 @@ const channelBadge: Record<OrderChannel, string> = {
   service: 'badge badge--info',
   counter: 'badge badge--neutral',
   online: 'badge badge--success',
+  qr: 'badge badge--success',
 };
 
 interface OrderDetailModalProps {
@@ -214,6 +215,11 @@ export function OrderDetailModal({ order, creatorLabel, orderOnly = false, onClo
                     {mismatch.due !== null && (
                       <span>
                         {t('orders.detail.review.due')}: {formatCurrency(mismatch.due)}
+                      </span>
+                    )}
+                    {mismatch.excess !== null && (
+                      <span>
+                        {t('orders.detail.review.excess')}: {formatCurrency(mismatch.excess)}
                       </span>
                     )}
                   </div>

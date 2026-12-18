@@ -336,6 +336,8 @@ export interface BatchQuoteData {
   discountAmount?: number;
   tokens?: import('@/types/token').TokenTender[];
   tokenExcessAsTip?: boolean;
+  /** Zahlart, für die abgefragt wird: Bargeld rundet `due` (CHF 0.05), sonst genau. */
+  paymentMethod?: PaymentMethod;
 }
 
 export interface BatchQuoteResponse {

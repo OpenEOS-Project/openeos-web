@@ -1,14 +1,19 @@
+import { isCashPaymentMethod } from '@/lib/money/split-parts';
 import { roundToStep, toCents, isOnStep } from '@/lib/money/rounding';
 import type { CurrencyDefinition } from '@/lib/money/types';
 import { cartItemsTotal, cartPfandOffset, cartPfandTotal, type CartContents } from '@/stores/cart-store';
+import type { BatchQuoteData } from '@/types/table';
+import type { PaymentMethod } from '@/types/payment';
 import { newChargeRequestId } from './pay-result';
 import type { PayResult } from '../components/pay-sheet';
-import type { BatchQuoteData } from '@/types/table';
 
 /*
- * Zahlbetrag der Kasse. Den Betrag bucht die API (CHF: auf 0.05 gerundet);
- * die Kasse zeigt und kassiert genau diesen Betrag. Alles Rechnen steht hier
- * (rein, getestet), die React-Teile rufen es nur auf.
+ * Zahlbetrag der Kasse. Bestellungen sind centgenau; nur Bargeld wird auf
+ * den Rundungsschritt der Währung gerundet (CHF 0.05, Schweizer Praxis:
+ * Bar gerundet, Karte und online genau). Die API rundet beim Kassieren mit
+ * Bargeld je Bestellung den Geldanteil (nach Marken) und bucht die
+ * Differenz als Rundung der Bestellung. Alles Rechnen steht hier (rein,
+ * getestet), die React-Teile rufen es nur auf.
  */
 
 const fromCents = (cents: number) => cents / 100;
@@ -16,62 +21,85 @@ const fromCents = (cents: number) => cents / 100;
 /** Was die Rechnungen hier von der Währung brauchen: nur den Rundungsschritt. */
 export type StepCurrency = Pick<CurrencyDefinition, 'roundingStep'>;
 
+export { isCashPaymentMethod };
+
 export interface DueParts {
   /** Waren (ohne Pfand). */
   goods: number;
   pfand?: number;
   /** Rabatt (bereits gedeckelt). */
   discount?: number;
-  /** Trinkgeld: liegt außerhalb der Rundungsbasis. */
+  /** Trinkgeld. */
   tip?: number;
 }
 
-/**
- * Zahlbetrag einer neuen Bestellung: Waren + Pfand − Rabatt auf den
- * Rundungsschritt der Währung (wie die API beim Anlegen), danach das
- * Trinkgeld. `rounding` = Rundungsbetrag (rund − roh).
- */
-export function checkoutDue(parts: DueParts, currency: StepCurrency): { due: number; rounding: number } {
+/** Zahlbetrag einer neuen Bestellung, centgenau: Waren + Pfand − Rabatt (nie negativ), dazu das Trinkgeld. */
+export function checkoutDue(parts: DueParts): number {
   const baseCents = Math.max(0, toCents(parts.goods) + toCents(parts.pfand ?? 0) - toCents(parts.discount ?? 0));
-  const roundedCents = toCents(roundToStep(fromCents(baseCents), currency.roundingStep));
-  return {
-    due: fromCents(roundedCents + toCents(parts.tip ?? 0)),
-    rounding: fromCents(roundedCents - baseCents),
-  };
+  return fromCents(baseCents + toCents(parts.tip ?? 0));
 }
 
 /**
- * Darf ein Rabatt offene Bestellungen mindern? Ohne Rundung (Schritt 0.01,
- * z. B. EUR) wie bisher ja. Mit Rundung (CHF 0.05) verteilt die API einen
- * Rabatt über alle Bestellungen und rundet jede neu: dann nur, wenn die Kasse
- * den Betrag bei der API abfragt (`serverQuote`, Fähigkeit `payment-quote`).
- * Ohne Abfrage kann die Kasse das nicht sicher vorausrechnen; dort mindert
- * ein Rabatt nur die neuen Positionen.
+ * Barbetrag für einen offenen Betrag (Vektoren `cashDue`): auf den Schritt
+ * gerundet, halb weg von null (CHF 7.33 → 7.35, 7.32 → 7.30). EUR: genau.
  */
-export function discountReachesOpenOrders(currency: StepCurrency, serverQuote = false): boolean {
-  return currency.roundingStep <= 0.01 || serverQuote;
+export function cashAmount(remaining: number, currency: StepCurrency): number {
+  return roundToStep(remaining, currency.roundingStep);
 }
 
 /**
- * Höchster Rabatt beim Kassieren. Ohne Rundung: neue Positionen plus der
- * rabattierbare Teil der offenen Bestellungen (wie bisher). Mit Rundung: auf
- * den Schritt abgerundet (sonst AMOUNT_NOT_ON_STEP) — mit Abfrage der API
- * (`serverQuote`) über neue und offene Positionen, ohne nur über den
- * Warenwert der neuen Positionen (der Rabatt bleibt ganz bei der neuen
- * Bestellung).
+ * Geldanteil je Bestellung nach den Wertmarken: die API verteilt freie
+ * Marken in der Reihenfolge der Bestellungen (die erste zuerst). Für
+ * eingeschränkte Marken ist das eine Schätzung — der Server rechnet genau.
  */
-export function discountLimit(
-  goods: number,
-  sentDiscountable: number,
+export function moneyPartsAfterTokens(parts: number[], tokenCents: number): number[] {
+  let left = Math.max(0, Math.round(tokenCents));
+  return parts.map((part) => {
+    const cents = Math.max(0, toCents(part));
+    const take = Math.min(cents, left);
+    left -= take;
+    return fromCents(cents - take);
+  });
+}
+
+/**
+ * Was die Zahlart kassiert (ohne Trinkgeld): Bargeld je Bestellung auf den
+ * Schritt gerundet und addiert (wie die API), alles andere genau.
+ */
+export function methodDue(
+  parts: number[],
+  tokenCents: number,
+  method: string | null | undefined,
   currency: StepCurrency,
-  serverQuote = false,
 ): number {
-  if (currency.roundingStep <= 0.01) return goods + sentDiscountable;
-  const reach = discountReachesOpenOrders(currency, serverQuote)
-    ? toCents(goods) + toCents(sentDiscountable)
-    : toCents(goods);
+  const money = moneyPartsAfterTokens(parts, tokenCents);
+  const cash = isCashPaymentMethod(method);
+  return fromCents(money.reduce((sum, part) => sum + toCents(cash ? cashAmount(part, currency) : part), 0));
+}
+
+/** Rundung, die eine Barzahlung bucht (Barbetrag − genauer Betrag); 0 bei Karte und EUR. */
+export function cashRounding(
+  parts: number[],
+  tokenCents: number,
+  method: string | null | undefined,
+  currency: StepCurrency,
+): number {
+  if (!isCashPaymentMethod(method)) return 0;
+  const exact = moneyPartsAfterTokens(parts, tokenCents).reduce((sum, part) => sum + toCents(part), 0);
+  return fromCents(toCents(methodDue(parts, tokenCents, method, currency)) - exact);
+}
+
+/**
+ * Höchster Rabatt beim Kassieren: neue Positionen plus der rabattierbare
+ * Teil der offenen Bestellungen (wie bisher). Mit Rundungsschritt (CHF) auf
+ * den Schritt abgerundet: der Rabatt wird gewählt, bevor die Zahlart
+ * feststeht, und bei Bargeld prüft die API ihn auf den Schritt.
+ */
+export function discountLimit(goods: number, sentDiscountable: number, currency: StepCurrency): number {
+  const limit = Math.max(0, toCents(goods) + toCents(sentDiscountable));
   const stepCents = toCents(currency.roundingStep);
-  return fromCents(Math.floor(Math.max(0, reach) / stepCents) * stepCents);
+  if (stepCents <= 1) return fromCents(limit);
+  return fromCents(Math.floor(limit / stepCents) * stepCents);
 }
 
 /** Pfand des Warenkorbs nach Verrechnung zurückgegebener Marken (nie negativ); 0 ohne Pfand. */
@@ -80,11 +108,7 @@ export function cartNetPfand(cart: CartContents, chargePfand: boolean): number {
   return Math.max(cartPfandTotal(cart.items) - cartPfandOffset(cart.items, cart.pfandReturns).convertedSum, 0);
 }
 
-/**
- * Rabatt des Warenkorbs, gedeckelt wie beim Kassieren (`discountLimit`):
- * ohne Rundung (EUR) bis zum Warenwert wie bisher, mit Rundung bis zum auf
- * den Schritt abgerundeten Warenwert.
- */
+/** Rabatt des Warenkorbs, gedeckelt wie beim Kassieren (`discountLimit`). */
 export function cartDiscount(cart: CartContents, currency: StepCurrency): number {
   const requested = cart.appliedVouchers.reduce((sum, v) => sum + v.amount, 0);
   return Math.min(requested, discountLimit(cartItemsTotal(cart.items), 0, currency));
@@ -92,45 +116,34 @@ export function cartDiscount(cart: CartContents, currency: StepCurrency): number
 
 /**
  * Was der Warenkorb kostet (Warenkorb, Kundenanzeige, offene Tische):
- * derselbe Betrag wie im Kassieren-Blatt ohne offene Bestellungen.
- * EUR: Warenwert − Rabatt (nie negativ) + Pfand wie bisher.
+ * centgenau, wie die Bestellung angelegt wird. Gerundet wird erst beim
+ * Kassieren mit Bargeld.
  */
 export function cartDue(cart: CartContents, chargePfand: boolean, currency: StepCurrency): number {
-  return checkoutDue(
-    { goods: cartItemsTotal(cart.items), pfand: cartNetPfand(cart, chargePfand), discount: cartDiscount(cart, currency) },
-    currency,
-  ).due;
+  return checkoutDue({
+    goods: cartItemsTotal(cart.items),
+    pfand: cartNetPfand(cart, chargePfand),
+    discount: cartDiscount(cart, currency),
+  });
 }
 
-/**
- * Zahlbetrag mit offenen Bestellungen (ohne Trinkgeld). Ohne Rundung wie
- * bisher: offen + Warenkorb − Rabatt. Mit Rundung ohne Abfrage der API: die
- * offenen Bestellungen liegen schon auf dem Schritt, der Rabatt
- * (`discountLimit`) trifft nur die neue Bestellung — deren Betrag rundet die
- * API wie `checkoutDue`. So ist der Betrag genau der, den die API bucht. Mit
- * Abfrage (`serverQuote`) nur die Schätzung bis zur Antwort (`payableDue`).
- */
-export function tabDue(
-  input: { sentOpen: number; goods: number; pfand: number; discount: number },
-  currency: CurrencyDefinition,
-  serverQuote = false,
-): number {
-  if (discountReachesOpenOrders(currency, serverQuote)) {
-    return Math.max(0, Math.round((input.sentOpen + input.goods + input.pfand - input.discount) * 100) / 100);
-  }
-  const fresh = checkoutDue({ goods: input.goods, pfand: input.pfand, discount: input.discount }, currency).due;
-  return fromCents(toCents(input.sentOpen) + toCents(fresh));
+/** Zahlbetrag mit offenen Bestellungen (ohne Trinkgeld), centgenau: offen + Warenkorb − Rabatt. */
+export function tabDue(input: { sentOpen: number; goods: number; pfand: number; discount: number }): number {
+  return Math.max(
+    0,
+    fromCents(toCents(input.sentOpen) + toCents(input.goods) + toCents(input.pfand) - toCents(input.discount)),
+  );
 }
 
 /**
  * Rabatt bei neuen Positionen plus offenen Bestellungen: die API verteilt von
  * der letzten Bestellung rückwärts, die neue ist die letzte — sie bekommt
  * zuerst (bis zum Warenwert), der Rest geht auf die offenen Bestellungen.
- * Mit Rundung (Schritt > 0.01, CHF) ist der Anteil der neuen Positionen auf
- * den Schritt abgerundet (Warenwert neben dem Schritt, alte Preise): so liegt
- * auch der Rest für die offenen Bestellungen auf dem Schritt (der Rabatt ist
- * es schon, `discountLimit`) und die Abfrage lehnt ihn nicht mit
- * AMOUNT_NOT_ON_STEP ab. Ohne Angabe der Währung und für EUR wie bisher.
+ * Mit Rundungsschritt (CHF) ist der Anteil der neuen Positionen auf den
+ * Schritt abgerundet: so liegt auch der Rest für die offenen Bestellungen auf
+ * dem Schritt (der Rabatt ist es schon, `discountLimit`), und eine Abfrage
+ * mit Bargeld lehnt ihn nicht mit AMOUNT_NOT_ON_STEP ab. Ohne Angabe der
+ * Währung und für EUR wie bisher.
  */
 export function discountSplit(
   discount: number,
@@ -154,24 +167,26 @@ export interface PayableInput {
   quotedOpen: number | null;
   /** Offene Bestellungen vorhanden (Standard: es gibt eine Abfrage). */
   hasOpen?: boolean;
+  /** Zahlart, für die abgefragt wurde: Bargeld rundet auch die neue Bestellung. */
+  paymentMethod?: string | null;
 }
 
 /**
  * Zahlbetrag (ohne Trinkgeld) für das Kassieren-Blatt.
- *  - nur neue Positionen: lokal (`checkoutDue`)
- *  - nur offene Bestellungen: genau die Abfrage der API
- *  - gemischt: Abfrage der offenen + `checkoutDue` der neuen Positionen. Das
- *    ist eine Schätzung (die API verteilt einen Rabatt über alle Bestellungen
- *    und rundet jede einzeln); weicht sie ab, gilt der Vertrag der API —
- *    Karte: gebucht und markiert, Bar: PAYABLE_TOTAL_MISMATCH mit `params.due`.
+ *  - nur neue Positionen: lokal (`checkoutDue`, bei Bargeld gerundet)
+ *  - nur offene Bestellungen: genau die Abfrage der API (für die Zahlart)
+ *  - gemischt: Abfrage der offenen + die neue Bestellung lokal. Das ist eine
+ *    Schätzung (die API verteilt einen Rabatt über alle Bestellungen);
+ *    weicht sie ab, gilt der Vertrag der API — Karte: gebucht bis zum
+ *    Zahlbetrag und zur Prüfung markiert, Bar: PAYABLE_TOTAL_MISMATCH mit
+ *    `params.due`.
  * `null`, solange die Abfrage fehlt.
  */
 export function payableDue(input: PayableInput): number | null {
   const hasOpen = input.hasOpen ?? input.quotedOpen !== null;
   const { forNew } = discountSplit(input.discount, input.goods, input.hasNewItems, input.currency);
-  const fresh = input.hasNewItems
-    ? checkoutDue({ goods: input.goods, pfand: input.pfand, discount: forNew }, input.currency).due
-    : 0;
+  const exactFresh = input.hasNewItems ? checkoutDue({ goods: input.goods, pfand: input.pfand, discount: forNew }) : 0;
+  const fresh = isCashPaymentMethod(input.paymentMethod) ? cashAmount(exactFresh, input.currency) : exactFresh;
   if (!hasOpen) return fresh;
   if (input.quotedOpen === null) return null;
   return fromCents(toCents(input.quotedOpen) + toCents(fresh));
@@ -179,26 +194,33 @@ export function payableDue(input: PayableInput): number | null {
 
 /**
  * Body der Abfrage `POST /device-api/orders/quote` für die offenen
- * Bestellungen (der Rabatt-Rest nach den neuen Positionen, `discountSplit`).
- * `null`: keine Abfrage — keine offenen Bestellungen oder die API meldet
- * `payment-quote` nicht (`serverQuote`; eine ältere API kennt den Endpunkt nicht).
+ * Bestellungen (der Rabatt-Rest nach den neuen Positionen, `discountSplit`)
+ * mit der gewählten Zahlart (Bargeld: `due` gerundet, sonst genau).
+ * `null`: keine Abfrage — keine offenen Bestellungen oder `serverQuote` aus
+ * (EUR-Organisation oder eine API ohne `payment-quote`).
  */
 export function quoteRequest(
   totals: { openOrderIds: string[]; discount: number; goods: number; hasNewItems: boolean },
   serverQuote: boolean,
   currency: StepCurrency,
+  paymentMethod?: PaymentMethod | null,
 ): BatchQuoteData | null {
   if (!serverQuote || totals.openOrderIds.length === 0) return null;
   const { forOpen } = discountSplit(totals.discount, totals.goods, totals.hasNewItems, currency);
-  return { orderIds: totals.openOrderIds, ...(forOpen > 0 ? { discountAmount: forOpen } : {}) };
+  return {
+    orderIds: totals.openOrderIds,
+    ...(forOpen > 0 ? { discountAmount: forOpen } : {}),
+    ...(paymentMethod ? { paymentMethod } : {}),
+  };
 }
 
 /**
  * Was das Kassieren-Blatt zeigt und ob es kassieren darf. Ohne Abfrage der
- * API (`serverQuote` aus): der lokal gerechnete Betrag (`totals.due`), nie
- * gesperrt — wie bisher. Mit Abfrage: ein Betrag der API (`override` nach
- * PAYABLE_TOTAL_MISMATCH) geht vor, sonst `payableDue`; solange die Abfrage
- * läuft oder scheiterte, eine gerundete Schätzung, gesperrt.
+ * API (`serverQuote` aus, z. B. jede EUR-Organisation): der lokal gerechnete
+ * Betrag (`totals.due`), nie gesperrt — wie bisher. Mit Abfrage: ein Betrag
+ * der API (`override` nach PAYABLE_TOTAL_MISMATCH) geht vor, sonst
+ * `payableDue`; solange die Abfrage läuft oder scheiterte, der genaue lokale
+ * Betrag als Schätzung, gesperrt.
  */
 export function payableState(input: {
   serverQuote: boolean;
@@ -206,6 +228,7 @@ export function payableState(input: {
   currency: CurrencyDefinition;
   quote: { due: number | null; pending: boolean; error: boolean; fetching: boolean };
   override: number | null;
+  paymentMethod?: string | null;
 }): { due: number; blocked: boolean; error: boolean } {
   const { serverQuote, totals, currency, quote, override } = input;
   if (!serverQuote) return { due: totals.due, blocked: false, error: false };
@@ -218,22 +241,21 @@ export function payableState(input: {
     hasNewItems: totals.hasNewItems,
     quotedOpen: hasOpen ? quote.due : null,
     hasOpen,
+    paymentMethod: input.paymentMethod,
   });
   return {
-    // Solange die Abfrage läuft, nur eine gerundete Schätzung (nicht kassierbar: `blocked`);
-    // nie der ungerundete lokale Betrag.
-    due: override ?? computed ?? roundedPayable(totals.due, currency),
+    due: override ?? computed ?? totals.due,
     blocked: hasOpen && override === null && (quote.pending || quote.error || quote.fetching),
     error: hasOpen && override === null && quote.error,
   };
 }
 
 /**
- * Ergebnis des Kassieren-Blatts für die Belastung. Mit `payment-quote`
- * (`serverQuote`): `expectedTotal` (der angezeigte Betrag), Bestellungen und
- * Zahlbetrag der Belastung (`stampCharge`) und die `requestId` — bei
- * „Erneut speichern“ die des ersten Versuchs. Ohne: unverändert wie bisher
- * (keine neuen Felder, keine Kennung).
+ * Ergebnis des Kassieren-Blatts für die Belastung. Mit `serverQuote`:
+ * `expectedTotal` (der angezeigte Betrag), Bestellungen und Zahlbetrag der
+ * Belastung (`stampCharge`) und die `requestId` — bei „Erneut speichern“
+ * die des ersten Versuchs. Ohne: unverändert wie bisher (keine neuen
+ * Felder, keine Kennung).
  */
 export function prepareCharge(
   result: PayResult,
@@ -260,38 +282,6 @@ export function expectedTotalOf({ due, tip, tokenValue }: { due: number; tip: nu
   return fromCents(Math.max(0, toCents(due) + toCents(tip) - toCents(tokenValue)));
 }
 
-/** Betrag, den Kassierer und Gast sehen: auf den Rundungsschritt der Währung gerundet (CHF 0.05, EUR unverändert). */
-export function roundedPayable(amount: number, currency: CurrencyDefinition): number {
-  return roundToStep(amount, currency.roundingStep);
-}
-
-/** Anzeige „zu zahlen“: Warenkorb gerundet, offene Bestellungen (liegen schon auf dem Schritt) dazu. */
-export function displayPayable(cartPart: number, openAmount: number, currency: CurrencyDefinition): number {
-  return fromCents(toCents(roundedPayable(cartPart, currency)) + toCents(openAmount));
-}
-
-/**
- * Regeln des Teilzahlungs-Blatts. Nur mit Rundung (Schritt > 0.01, CHF):
- * kein Trinkgeld auf der Karte (die API bucht bei Teilzahlungen keins), eine
- * Bestellung mit Teil 0 sperrt das Kassieren (die API lehnt sie ab), und
- * „Auswahl löschen“ geht, sobald etwas gewählt ist (auch bei Teil 0). Ohne
- * Rundung (EUR) wie bisher: Trinkgeld angeboten, keine Sperre, löschen ab
- * einem Betrag über 0.
- */
-export function splitSheetRules(
-  input: { parts: number[]; selectedTotal: number; hasSelection: boolean },
-  currency: CurrencyDefinition,
-): { allowTip: boolean; hasZeroPart: boolean; canClear: boolean } {
-  if (currency.roundingStep <= 0.01) {
-    return { allowTip: true, hasZeroPart: false, canClear: input.selectedTotal > 0 };
-  }
-  return {
-    allowTip: false,
-    hasZeroPart: input.parts.some((part) => part < 0.01),
-    canClear: input.hasSelection,
-  };
-}
-
 /**
  * Beim Start einer Belastung festhalten, was belastet wird (Bestellungen und
  * Betrag). Das Ergebnis liegt bei Fehlern im sessionStorage; „Erneut
@@ -311,16 +301,6 @@ export function stampCharge(result: PayResult, charge: { orderIds?: string[]; du
 /** Bestellungen, die kassiert werden: die gespeicherten der Belastung, sonst die lokal offenen. */
 export function chargeTargetIds(result: PayResult, localOpenIds: string[]): string[] {
   return result.orderIds ?? localOpenIds;
-}
-
-/** Eigener Rabatt (Tastatur) muss auf dem Rundungsschritt liegen (sonst 400 AMOUNT_NOT_ON_STEP). */
-export function isManualDiscountValid(amount: number, currency: CurrencyDefinition): boolean {
-  return isOnStep(amount, currency.roundingStep);
-}
-
-/** Erhaltener Barbetrag muss auf dem Rundungsschritt liegen (sonst 400 AMOUNT_NOT_ON_STEP). */
-export function isCashReceivedValid(amount: number, currency: CurrencyDefinition): boolean {
-  return isOnStep(amount, currency.roundingStep);
 }
 
 /** Kennung der Belastung: neu, wenn weder das Ergebnis (Wiederholung) noch ein offener Versuch eine hat. */
@@ -380,41 +360,6 @@ export function settledFromOrder(order: { total: number | string; tipAmount?: nu
   return { amount: fromCents(toCents(Number(order.total)) - tipCents), tip: fromCents(tipCents) };
 }
 
-/**
- * Rundung fürs Abschluss-Blatt (vorzeichenbehaftet): neue Bestellung = der
- * gebuchte Wert der Antwort (`booked`), sonst die lokale Schätzung
- * (`checkoutDue(...).rounding`); dazu die Rundung der mitbezahlten Bestellungen.
- */
-export function doneRounding(input: {
-  fresh: number;
-  booked?: number | string | null;
-  open: Array<number | string | null | undefined>;
-}): number {
-  const fresh = input.booked === undefined || input.booked === null ? input.fresh : Number(input.booked);
-  return fromCents(input.open.reduce<number>((acc, v) => acc + toCents(Number(v ?? 0)), toCents(fresh)));
-}
-
-type RoundedOrder = { id: string; roundingAmount?: number | string | null };
-
-/**
- * Rundung der mitbezahlten offenen Bestellungen: die Antwort der Zahlung
- * (die API rundet beim Verteilen eines Rabatts jede Bestellung neu) hat
- * Vorrang vor den Bestellungen vor der Zahlung. `excludeId` = die neue
- * Bestellung (deren Wert kommt gesondert). Ohne Antwort-Bestellungen
- * (Anlage mit Zahlung): Stand vor der Zahlung — dann bleibt es eine Schätzung.
- */
-export function openRoundingOf(input: {
-  response: RoundedOrder[];
-  local: RoundedOrder[];
-  localIds: string[];
-  excludeId?: string;
-}): Array<number | string | null | undefined> {
-  if (input.response.length > 0) {
-    return input.response.filter((o) => o.id !== input.excludeId).map((o) => o.roundingAmount);
-  }
-  return input.local.filter((o) => input.localIds.includes(o.id)).map((o) => o.roundingAmount);
-}
-
 export type PayErrorAction = 'refresh-total' | 'abandon-retry' | 'already-paid' | 'none';
 
 /** Was die kassierende Stelle nach einem API-Fehler tut. */
@@ -440,15 +385,91 @@ export function dueFromMismatch(paramsDue: number, { tokenValue, tip }: { tokenV
 }
 
 /**
- * Eigenes Trinkgeld: leer/ungültig/negativ = 0 (gültig); sonst muss der
- * Betrag auf dem Rundungsschritt liegen (CHF 0.05), sonst `valid: false`
- * (die Kasse zeigt AMOUNT_NOT_ON_STEP und startet nicht).
+ * Beträge für den Hinweis nach PAYABLE_TOTAL_MISMATCH in derselben Sicht wie
+ * das Kassieren-Blatt (`dueFromMismatch`: mit Marken, ohne Trinkgeld) —
+ * nicht die rohen `params` der API (Geld nach Marken, mit Trinkgeld), sonst
+ * nennen Hinweis und Blatt verschiedene Beträge. `expected`: was das Blatt
+ * kassieren wollte (`payableDue`), sonst aus `params.expected`.
  */
-export function parseCustomTip(raw: string, currency: CurrencyDefinition): { tip: number; valid: boolean } {
+export function mismatchNotice(
+  params: Record<string, unknown> | undefined,
+  result: { tokenValue?: number; tip: number; payableDue?: number },
+): { due: number; expected: number | null } | null {
+  const apiDue = Number(params?.due);
+  if (!Number.isFinite(apiDue)) return null;
+  const adjust = { tokenValue: result.tokenValue ?? 0, tip: result.tip };
+  const apiExpected = Number(params?.expected);
+  const expected =
+    result.payableDue ?? (params?.expected != null && Number.isFinite(apiExpected) ? dueFromMismatch(apiExpected, adjust) : null);
+  return { due: dueFromMismatch(apiDue, adjust), expected };
+}
+
+/**
+ * Genaue Beträge je Bestellung in der Reihenfolge der Zahlung (offene
+ * Bestellungen, die neue zuletzt) nach Verteilung des Rabatts von hinten,
+ * je Bestellung gedeckelt auf ihren rabattierbaren Teil — wie die API.
+ * Daraus rechnet das Kassieren-Blatt den Barbetrag (`methodDue`).
+ */
+export function checkoutParts(input: {
+  open: Array<{ remaining: number; discountable: number }>;
+  fresh: number | null;
+  freshDiscountable: number;
+  discount: number;
+}): number[] {
+  const parts = [
+    ...input.open.map((o) => ({ cents: toCents(o.remaining), cap: toCents(o.discountable) })),
+    ...(input.fresh !== null ? [{ cents: toCents(input.fresh), cap: toCents(input.freshDiscountable) }] : []),
+  ];
+  let left = toCents(input.discount);
+  for (let i = parts.length - 1; i >= 0 && left > 0; i -= 1) {
+    const take = Math.max(0, Math.min(left, parts[i].cap, parts[i].cents));
+    parts[i].cents -= take;
+    left -= take;
+  }
+  return parts.map((p) => fromCents(Math.max(0, p.cents)));
+}
+
+/**
+ * Regeln des Teilzahlungs-Blatts. Nur mit Rundungsschritt (CHF): kein
+ * Trinkgeld auf der Karte (die API bucht bei Teilzahlungen keins), eine
+ * Bestellung mit Teil 0 sperrt das Kassieren (die API lehnt sie ab), und
+ * „Auswahl löschen“ geht, sobald etwas gewählt ist. Ohne Rundung (EUR) wie
+ * bisher: Trinkgeld angeboten, keine Sperre, löschen ab einem Betrag über 0.
+ */
+export function splitSheetRules(
+  input: { parts: number[]; selectedTotal: number; hasSelection: boolean },
+  currency: StepCurrency,
+): { allowTip: boolean; hasZeroPart: boolean; canClear: boolean } {
+  if (currency.roundingStep <= 0.01) {
+    return { allowTip: true, hasZeroPart: false, canClear: input.selectedTotal > 0 };
+  }
+  return {
+    allowTip: false,
+    hasZeroPart: input.parts.some((part) => part < 0.01),
+    canClear: input.hasSelection,
+  };
+}
+
+/**
+ * Eigener Rabatt (Tastatur) auf dem Rundungsschritt: der Rabatt steht vor
+ * der Zahlart fest, und bei Bargeld lehnt die API einen Rabatt daneben ab
+ * (400 AMOUNT_NOT_ON_STEP).
+ */
+export function isManualDiscountValid(amount: number, currency: StepCurrency): boolean {
+  return isOnStep(amount, currency.roundingStep);
+}
+
+/** Erhaltener Barbetrag muss auf dem Rundungsschritt liegen (nur Bargeld; sonst 400 AMOUNT_NOT_ON_STEP). */
+export function isCashReceivedValid(amount: number, currency: StepCurrency): boolean {
+  return isOnStep(amount, currency.roundingStep);
+}
+
+/**
+ * Eigenes Trinkgeld (nur Karte): leer/ungültig/negativ = 0, sonst auf Cent.
+ * Karten werden genau belastet, auch in CHF — kein Rundungsschritt.
+ */
+export function parseCustomTip(raw: string): number {
   const parsed = parseFloat(raw.replace(',', '.'));
-  if (!Number.isFinite(parsed) || parsed <= 0) return { tip: 0, valid: true };
-  // Ohne Rundung (EUR) genau wie bisher auf Cent.
-  if (currency.roundingStep <= 0.01) return { tip: Math.round(parsed * 100) / 100, valid: true };
-  if (!isOnStep(parsed, currency.roundingStep)) return { tip: 0, valid: false };
-  return { tip: roundToStep(parsed, currency.roundingStep), valid: true };
+  if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+  return Math.round(parsed * 100) / 100;
 }

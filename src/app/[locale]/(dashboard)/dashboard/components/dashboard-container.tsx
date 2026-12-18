@@ -26,6 +26,7 @@ import { QuickStartCard } from './onboarding/quick-start-card';
 import { DemoEventGuide } from '@/components/demo-event/demo-event-guide';
 import { OperatingModeHint } from './operating-mode-hint';
 import { SmallBusinessHint } from './small-business-hint';
+import { KassenmeldungHint } from './kassenmeldung-hint';
 import { EventEmergencySupportNotice } from '@/components/shared/event-emergency-support-notice';
 import { PrintHealthBanner } from '@/components/printers/print-health-banner';
 import { useDeployment } from '@/components/providers/setup-provider';
@@ -321,6 +322,9 @@ export function DashboardContainer() {
 
         {/* Kleinunternehmer nahe an oder über der Umsatzgrenze (§ 19 UStG). */}
         <SmallBusinessHint organizationId={organizationId} orderOnly={orderOnly} />
+
+        {/* Kassenmeldung wartet auf Angaben des Vereins (nur Admins). */}
+        <KassenmeldungHint organizationId={organizationId} />
 
         {/* Notfall-Support, solange eine gebuchte Veranstaltung geplant oder aktiv ist. */}
         <EventEmergencySupportNotice organizationId={organizationId} />

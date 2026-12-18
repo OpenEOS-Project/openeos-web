@@ -16,7 +16,7 @@ import {
 import { Badge, Banner, Button, Icon, Spinner } from '@openeos/ui';
 import { useMutation } from '@tanstack/react-query';
 
-import { useDeviceCapability } from '@/hooks/use-api-capability';
+import { useDeviceServerQuote } from '@/hooks/use-server-quote';
 import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 
@@ -36,7 +36,9 @@ import { PosTseReceipts } from './pos-tse-receipts';
 import { OrderCancelSheet } from './order-cancel-sheet';
 import { OrderRefundSheet, type RefundPreset } from './order-refund-sheet';
 import { type PayResult, PaySheet } from './pay-sheet';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import { cashRounding } from '../utils/checkout-money';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { PinPromptSheet } from './pin-prompt-sheet';
 import { PosSheet } from './pos-sheet';
 import { ReceiptHandoutSheet } from './receipt-handout-sheet';
@@ -72,10 +74,11 @@ export function OrderDetailSheet({
   const t = useTranslations('pos.orderHistory');
   const locale = useLocale();
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const toast = usePosToast();
   const apiErrorMessage = useDeviceApiErrorMessage();
   // `requestId`/`expectedTotal` nur, wenn die API sie kennt (`payment-quote`).
-  const serverQuote = useDeviceCapability('payment-quote');
+  const serverQuote = useDeviceServerQuote();
   const invalidate = useInvalidateOrders();
   const gate = useRefundGate();
   const { data: order, isLoading } = useOrderDetail(orderId);
@@ -135,6 +138,7 @@ export function OrderDetailSheet({
     });
 
   const pay = async (result: PayResult) => {
+    const rounding = cashRounding([order?.remaining ?? 0], Math.round((result.tokenValue ?? 0) * 100), paymentMethodOf(result), currency);
     if (!order) return;
     let tse: TseReceiptView[] = [];
     try {
@@ -153,9 +157,11 @@ export function OrderDetailSheet({
     onPaid({
       orderIds: [order.id],
       orderNumber: order.orderNumber,
-      amount: order.remaining,
+      // Bargeld: je Bestellung auf den Schritt gerundet (CHF 0.05), sonst genau.
+      amount: Math.round((order.remaining + rounding) * 100) / 100,
       method: result.method,
-      change: cashChangeOf(result, order.remaining),
+      change: cashChangeOf(result, Math.round((order.remaining + rounding) * 100) / 100),
+      rounding,
       tokenValue: result.tokenValue,
       tip: result.tip,
       lines: order.items

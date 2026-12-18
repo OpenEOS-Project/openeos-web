@@ -5,7 +5,8 @@ import { useTranslations } from 'next-intl';
 import { CartBar, EmptyState, Icon, Spinner } from '@openeos/ui';
 import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { useFormatPrice } from '@/hooks/use-format-price';
-import { cartDue, displayPayable } from '../utils/checkout-money';
+import { toCents } from '@/lib/money/rounding';
+import { cartDue } from '../utils/checkout-money';
 import { useCartStore, type CartItem } from '@/stores/cart-store';
 import { useDeviceStore } from '@/stores/device-store';
 import type { Category } from '@/types/category';
@@ -123,13 +124,11 @@ export function PosOrderView({
       : (activeCategories.find((c) => c.id === selectedId)?.name ?? t('allItems'));
 
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
-  // Angezeigt wird, was kassiert wird: Warenkorb wie im Kassieren-Blatt (Rabatt
-  // gedeckelt, auf den Rundungsschritt gerundet, CHF 0.05) plus offene Bestellungen.
-  const payable = displayPayable(
-    cartDue({ items, appliedVouchers, pfandReturns }, chargePfand, currency),
-    sent?.openAmount ?? 0,
-    currency,
-  );
+  // Angezeigt wird der genaue Betrag wie im Kassieren-Blatt (Rabatt gedeckelt)
+  // plus offene Bestellungen; gerundet wird erst beim Kassieren mit Bargeld.
+  const payable =
+    (toCents(cartDue({ items, appliedVouchers, pfandReturns }, chargePfand, currency)) + toCents(sent?.openAmount ?? 0)) /
+    100;
 
   const selectCategory = (id: string) => {
     if (eventId) setLastCategory(eventId, id);

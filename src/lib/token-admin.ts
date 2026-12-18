@@ -305,17 +305,44 @@ export function singlePurposeStandardRateText(
 
 /**
  * TOKEN_SINGLE_PURPOSE_MIXED_RATES liefert `params.rates` als Liste — die
- * Übersetzung braucht Text („19 %, 7 %“). Andere Fehler bleiben, wie sie sind.
+ * Übersetzung braucht Text („19 %, 7 %“; Schweiz: „8.1 %, 2.6 %“). Andere
+ * Fehler bleiben, wie sie sind.
  */
-export function normalizeTokenApiError(error: unknown, locale: string): unknown {
+export function normalizeTokenApiError(error: unknown, locale: string, country?: string | null): unknown {
   if (!(error instanceof ApiException) || !error.params) return error;
   const raw = (error.params as Record<string, unknown>).rates;
   if (!Array.isArray(raw)) return error;
-  const rates = raw.map((r) => formatRate(Number(r), locale)).join(', ');
+  const rates = raw.map((r) => formatRate(Number(r), locale, country)).join(', ');
   return new ApiException(error.code, error.message, error.status, error.details, error.reason, {
     ...error.params,
     rates,
   });
+}
+
+/**
+ * Schweizer Organisationen: TOKEN_SINGLE_PURPOSE_MIXED_RATES der API mit
+ * dem Text des Formulars zeigen („Leistungsgutschein/Wertgutschein“ statt
+ * „Einzweck-/Mehrzweckgutschein“), Sätze schweizerisch formatiert. Liefert
+ * Schlüssel (unter dem Formular-Namensraum) und Werte, sonst `null`.
+ */
+export function tokenApiErrorFormText(
+  error: unknown,
+  locale: string,
+  country: string | null | undefined,
+): { key: string; values: { rate: string; rates: string } } | null {
+  if ((country ?? '').toUpperCase() !== 'CH') return null;
+  if (!(error instanceof ApiException)) return null;
+  if (error.reason !== 'TOKEN_SINGLE_PURPOSE_MIXED_RATES' && error.code !== 'TOKEN_SINGLE_PURPOSE_MIXED_RATES') return null;
+  const params = (error.params ?? {}) as Record<string, unknown>;
+  const list = Array.isArray(params.rates) ? params.rates.map(Number) : [];
+  const rate = Number(params.rate ?? list[0]);
+  return {
+    key: tokenFormErrorKey(country, 'mixedRates'),
+    values: {
+      rate: Number.isFinite(rate) ? formatRate(rate, locale, country) : '',
+      rates: list.map((r) => formatRate(r, locale, country)).join(', '),
+    },
+  };
 }
 
 /* ── Anzeige ───────────────────────────────────────────────────────── */

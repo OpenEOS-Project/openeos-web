@@ -20,7 +20,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth-store';
 import { ordersApi, eventsApi } from '@/lib/api-client';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
-import { useOrgCapability } from '@/hooks/use-api-capability';
+import { useOrgServerQuote } from '@/hooks/use-server-quote';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useOperatingMode } from '@/hooks/use-operating-mode';
@@ -47,6 +47,7 @@ const channelBadge: Record<OrderChannel, string> = {
   service: 'badge badge--info',
   counter: 'badge badge--neutral',
   online: 'badge badge--success',
+  qr: 'badge badge--success',
 };
 
 // Maps the combined channel filter to the API's source/fulfillmentType params.
@@ -54,6 +55,7 @@ const channelQuery: Record<OrderChannel, Record<string, string>> = {
   service: { source: 'pos', fulfillmentType: 'table_service' },
   counter: { source: 'pos', fulfillmentType: 'counter_pickup' },
   online: { source: 'online' },
+  qr: { source: 'qr_order' },
 };
 
 const PAGE_LIMIT = 50;
@@ -99,7 +101,8 @@ export function OrdersList() {
   // (wie in der Auswertung).
   const orderOnly = useOperatingMode().ordersOnly;
   // Prüfhinweise nur mit `payment-quote` (eine ältere API lehnt den Filter ab).
-  const showReview = orderReviewVisible({ capable: useOrgCapability('payment-quote'), orderOnly });
+  // Nur außerhalb des Euro (`useOrgServerQuote`): EUR-Organisationen sehen keinen Prüf-Filter.
+  const showReview = orderReviewVisible({ capable: useOrgServerQuote(), orderOnly });
 
   // Every filter change invalidates the current page — always jump back to page 1.
   const updateFilter = <T,>(setter: (value: T) => void) => (value: T) => {
@@ -535,6 +538,7 @@ export function OrdersList() {
           <option value="service">{t('orders.channel.service')}</option>
           <option value="counter">{t('orders.channel.counter')}</option>
           <option value="online">{t('orders.channel.online')}</option>
+          <option value="qr">{t('orders.channel.qr')}</option>
         </Select>
 
         {showReview && (

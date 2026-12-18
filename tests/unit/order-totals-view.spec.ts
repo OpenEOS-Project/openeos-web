@@ -2,7 +2,6 @@ import { expect, test } from '@playwright/test';
 
 import de from '../../src/messages/de.json';
 import en from '../../src/messages/en.json';
-import { doneRounding, openRoundingOf } from '@/app/[locale]/device/pos/utils/checkout-money';
 import { buildTotalRows, reviewMismatchOf, reviewTextKey } from '@/utils/order-totals-view';
 
 const labels = {
@@ -51,33 +50,13 @@ test.describe('order totals view', () => {
     expect(rows[1]).toMatchObject({ label: 'Rabatt (Helfer)', value: '-2.00', negative: true });
   });
 
-  test('doneRounding: booked value wins over the local estimate, open orders add up', () => {
-    expect(doneRounding({ fresh: 0.02, open: [] })).toBe(0.02);
-    expect(doneRounding({ fresh: 0.02, booked: '0.03', open: [] })).toBe(0.03);
-    expect(doneRounding({ fresh: 0.02, booked: 0, open: [] })).toBe(0);
-    expect(doneRounding({ fresh: 0, open: [0.02, -0.01, undefined, '0.01'] })).toBe(0.02);
-    expect(doneRounding({ fresh: 0, open: [] })).toBe(0);
-  });
-
-  test('openRoundingOf: response orders (re-rounded by the API) win over pre-payment orders', () => {
-    const local = [{ id: 'a', roundingAmount: 0.02 }];
-    const response = [
-      { id: 'a', roundingAmount: -0.01 },
-      { id: 'b', roundingAmount: 0.03 },
-      { id: 'new', roundingAmount: 0.04 },
-    ];
-    expect(openRoundingOf({ response, local, localIds: ['a'], excludeId: 'new' })).toEqual([-0.01, 0.03]);
-    // no response: fall back to the pre-payment open orders only
-    expect(openRoundingOf({ response: [], local: [...local, { id: 'x', roundingAmount: 1 }], localIds: ['a'] })).toEqual([0.02]);
-  });
-
   test('reviewMismatchOf reads the API totalMismatch shape', () => {
     expect(
       reviewMismatchOf({ reviewRequired: true, totalMismatch: { expected: 4, due: 4.3, charged: 4, batchId: 'b1' } }),
-    ).toEqual({ expected: 4, due: 4.3, charged: 4 });
+    ).toEqual({ expected: 4, due: 4.3, charged: 4, excess: null });
     expect(reviewMismatchOf({ reviewRequired: true })).toBeNull();
     expect(reviewMismatchOf(undefined)).toBeNull();
-    expect(reviewMismatchOf({ totalMismatch: { due: 4.3 } })).toEqual({ expected: null, due: 4.3, charged: null });
+    expect(reviewMismatchOf({ totalMismatch: { due: 4.3 } })).toEqual({ expected: null, due: 4.3, charged: null, excess: null });
   });
 
   test('review text: card charged differently with an expected amount, neutral when only a step amount was flagged', () => {

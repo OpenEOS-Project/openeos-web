@@ -561,6 +561,20 @@
       },
       "onlyOpeneos": "Nur Umsätze in OpenEOS – Umsätze außerhalb zählen auch.",
       "settingsLink": "Steuerstatus ändern"
+    },
+    "kassenmeldung": {
+      "title": "Kassenmeldung wartet auf dich",
+      "text": "Damit wir die Mitteilung über deine Kasse ans Finanzamt (§ 146a Abs. 4 AO) übermitteln können, fehlt noch: {items}.",
+      "due": "Frist: {date}",
+      "link": "Jetzt ergänzen",
+      "missing": {
+        "legalName": "offizieller Name",
+        "address": "Anschrift der Organisation",
+        "taxNumber": "Steuernummer",
+        "taxState": "Bundesland der Steuernummer",
+        "legalForm": "Rechtsform",
+        "notices": "Bestätigung der Datenschutz-Hinweise der Steuerverwaltung"
+      }
     }
   },
   "navigation": {
@@ -614,7 +628,9 @@
       "organization": "Organisation"
     },
     "legalKassenmeldung": "Kassenmeldung",
-    "adminKassenmeldung": "Kassenmeldungen"
+    "adminKassenmeldung": "Kassenmeldungen",
+    "tableQrCodes": "QR-Codes",
+    "tableQrPrint": "Druckbogen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -1485,8 +1501,8 @@
           "granted": "Auftrag erteilt",
           "revoked": "widerrufen"
         },
-        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). OpenEOS kann das in deinem Auftrag übernehmen.",
-        "grantedText": "OpenEOS übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
+        "noneText": "Mit einer Cloud-TSE ist dem Finanzamt mitzuteilen, welches Kassensystem du einsetzt (§ 146a Abs. 4 AO). LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) kann das in deinem Auftrag übernehmen.",
+        "grantedText": "LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) übermittelt die Mitteilung in deinem Auftrag. Die Verantwortung für die Angaben bleibt beim Verein.",
         "revokedText": "Du hast den Auftrag widerrufen. Bis du ihn wieder erteilst, übermittelt OpenEOS nichts – die Mitteilung ans Finanzamt machst du selbst. Die Angaben dafür findest du unter Rechtliches → Angaben für die Finanzamt-Meldung. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
         "grantedBy": "Erteilt von {email} am {date}",
         "revokedBy": "Widerrufen von {email} am {date}",
@@ -1499,7 +1515,10 @@
         "granted": "Auftrag erteilt.",
         "revoked": "Auftrag widerrufen.",
         "failed": "Das hat nicht geklappt.",
-        "docs": "Mehr zur Mitteilung ans Finanzamt"
+        "docs": "Mehr zur Mitteilung ans Finanzamt",
+        "manualText": "Die automatische Übermittlung ans Finanzamt ist noch nicht freigeschaltet. Bis dahin meldest du selbst in Mein ELSTER – die Angaben findest du unter Rechtliches.",
+        "manualSelfHostedText": "Auf diesem Server gibt es keine automatische Übermittlung ans Finanzamt. Du meldest selbst in Mein ELSTER – die Angaben findest du unter Rechtliches.",
+        "revokeConfirmTextManual": "Wirklich widerrufen? Die Mitteilung ans Finanzamt machst du weiter selbst in Mein ELSTER."
       }
     },
     "organizationReadOnly": "Nur Admins deiner Organisation können diese Angaben ändern. Du siehst sie hier zum Nachlesen.",
@@ -1581,7 +1600,9 @@
             "sat": "Sa",
             "sun": "So"
           }
-        }
+        },
+        "tableService": "„An den Tisch“ anbieten",
+        "tableServiceHint": "Gäste lassen sich ihre Bestellung an den Tisch bringen – per Tischnummer oder Tisch-QR-Code. Ausgeschaltet gibt es im Shop nur Abholung."
       },
       "tables": {
         "allAreas": "Alle Bereiche",
@@ -1705,7 +1726,7 @@
         "surchargeLine": "+ {amount} je Veranstaltung",
         "question": "Mit Cloud-TSE (Bargeld rechtssicher)?",
         "yes": "Ja, mit Cloud-TSE",
-        "yesHint": "OpenEOS richtet die TSE zum ersten Veranstaltungstag automatisch ein. Ab dann nimmt die Kasse in „Alle Funktionen“ Bargeld an.",
+        "yesHint": "OpenEOS richtet die TSE automatisch 12 Stunden vor Verkaufsbeginn ein. Ab dann nimmt die Kasse in „Alle Funktionen“ Bargeld an.",
         "no": "Nein, ohne Cloud-TSE",
         "noHint": "Ohne Cloud-TSE kassierst du mit Karte und online; in Deutschland braucht Bargeld eine TSE. Du kannst sie später jederzeit dazunehmen.",
         "total": "+ {surcharge} Cloud-TSE · gesamt {total}",
@@ -1741,7 +1762,9 @@
           "tax": "Steuernummer oder USt-IdNr.",
           "taxNumber": "Steuernummer",
           "taxState": "Bundesland der Steuernummer",
-          "mandate": "Auftrag zur Übermittlung ans Finanzamt"
+          "mandate": "Auftrag zur Übermittlung ans Finanzamt",
+          "legalForm": "Rechtsform",
+          "notices": "Datenschutz-Hinweise der Steuerverwaltung"
         },
         "errors": {
           "required": "Bitte ausfüllen.",
@@ -1753,7 +1776,9 @@
           "stateRequired": "Bitte wähle das Bundesland deines Finanzamts.",
           "stateMismatch": "Die Steuernummer passt nicht zu diesem Bundesland – bitte prüf beides.",
           "wIdNrInvalid": "Bitte gib die W-IdNr. im Format DE123456789-00001 ein.",
-          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung."
+          "mandateRequired": "Bitte bestätige den Auftrag zur Übermittlung.",
+          "legalFormRequired": "Bitte wähle die Rechtsform.",
+          "noticesRequired": "Bitte bestätige die Hinweise der Steuerverwaltung."
         },
         "textWithNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE und die Mitteilung ans Finanzamt die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
         "taxTitleNotification": "Steuerangaben",
@@ -1769,10 +1794,17 @@
         "venueName": "Name des Festorts",
         "venueNamePlaceholder": "z. B. Festplatz am See",
         "venueHint": "Die Mitteilung ans Finanzamt nennt den Ort, an dem die Kasse eingesetzt wird. Du kannst ihn später in den Einstellungen der Veranstaltung ändern.",
-        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt OpenEOS die Mitteilung ans Finanzamt für dich.",
+        "mandateRevoked": "Du hast den Auftrag zur Übermittlung widerrufen. Für einen Kauf mit Cloud-TSE brauchen wir ihn wieder – bestätige ihn hier, dann übermittelt LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) die Mitteilung ans Finanzamt für dich.",
         "mandateDocs": "Mehr zur Mitteilung ans Finanzamt",
-        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und OpenEOS die Mitteilung ans Finanzamt übernimmt.",
-        "venueHomePlain": "Ja"
+        "noticeNotification": "Die Steuernummer und den Auftrag brauchen wir, weil die Cloud-TSE dabei ist und LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) die Mitteilung ans Finanzamt übernimmt.",
+        "venueHomePlain": "Ja",
+        "textWithSelfNotification": "Vor dem Kauf brauchen wir den offiziellen Namen und die Rechnungsanschrift deiner Organisation – und für die Cloud-TSE die Steuernummer. Wir speichern die Angaben für die nächsten Käufe.",
+        "selfNotification": "Die Mitteilung ans Finanzamt machst du selbst in Mein ELSTER. Die Angaben dafür findest du unter <link>Rechtliches → Angaben für die Finanzamt-Meldung</link>.",
+        "kmTitle": "Für die Mitteilung ans Finanzamt",
+        "kmText": "Diese Angaben braucht die Mitteilung über deine Kasse. Fehlen sie, kann sie nicht übermittelt werden.",
+        "legalForm": "Rechtsform",
+        "legalFormChoose": "Bitte wählen …",
+        "noticesLabel": "Ich habe die Hinweise der Steuerverwaltung gelesen und zur Kenntnis genommen."
       },
       "summary": {
         "title": "Deine Buchung",
@@ -3743,7 +3775,7 @@
       "pickedUpDone": "Bestellung abgeschlossen"
     },
     "splitPayment": {
-      "zeroPart": "Für eine Bestellung ergibt die Auswahl noch keinen Betrag (Rundung). Wähle weitere Artikel dazu.",
+      "zeroPart": "Für eine Bestellung ergibt die Auswahl keinen Betrag. Wähle weitere Artikel dazu.",
       "title": "Rechnung teilen",
       "selectItems": "Artikel auswählen",
       "selectedAmount": "Ausgewählt",
@@ -4265,6 +4297,7 @@
       "tokensHint": "Tippe ein, wie viele Marken der Gast dir gibt. Den Rest zahlt er bar oder mit Karte.",
       "tokensApplied": "abzgl. Wertmarken {amount}",
       "tokensRestShort": "Rest {amount}",
+      "cashRounded": "Bar gerundet: {amount} (Rundung {rounding})",
       "testCash": "Bar (Test)",
       "testCard": "Karte (Test)",
       "testHint": "Testmodus · kein Geld",
@@ -4580,7 +4613,8 @@
     "channel": {
       "service": "Bedienung",
       "counter": "Bon-Kasse",
-      "online": "Online"
+      "online": "Online",
+      "qr": "QR-Bestellung"
     },
     "summary": {
       "orders": "Bestellungen",
@@ -4603,11 +4637,12 @@
       "rounding": "Rundung",
       "review": {
         "title": "Zahlung prüfen",
-        "text": "Die Karte wurde mit einem anderen Betrag belastet als erwartet. Bitte Beleg und Abrechnung prüfen.",
+        "text": "Die Karte wurde mit einem anderen Betrag belastet als erwartet. Gebucht ist höchstens der fällige Betrag; ein Mehrbetrag ist nicht als Trinkgeld gebucht. Prüfe Beleg und Abrechnung und entscheide, was mit der Differenz passiert (z. B. Erstattung).",
         "textOffStep": "Diese Zahlung wurde gebucht und zur Prüfung markiert: ein Betrag (z. B. Trinkgeld oder Rabatt) lag nicht auf dem Rundungsschritt. Bitte Beleg und Abrechnung prüfen.",
         "charged": "Belastet",
         "expected": "Erwartet",
         "due": "Fällig",
+        "excess": "Mehrbetrag (nicht gebucht)",
         "note": "Notiz (optional)",
         "resolve": "Geprüft",
         "resolved": "Als geprüft markiert.",
@@ -5614,8 +5649,8 @@
     "CERTIFICATE_NOT_AVAILABLE": "Die Bescheinigung gibt es nur in Deutschland, solange OpenEOS kein Bargeld erfassen kann: in „Nur Bons“, „Bargeldlos“ und „Alle Funktionen“ ohne aktive Cloud-TSE.",
     "TSE_NOT_AVAILABLE": "Auf diesem Server ist keine Cloud-TSE eingerichtet.",
     "TSE_COUNTRY_NOT_SUPPORTED": "Die Cloud-TSE gibt es nur für Organisationen in Deutschland.",
-    "TSE_REQUIRES_PAID_EVENT": "Eine Cloud-TSE kostet ab dem Anlegen jeden Monat. Sie wird deshalb erst eingerichtet, wenn eine bezahlte Veranstaltung ansteht – schalte zuerst eine Veranstaltung frei.",
-    "TSE_TOO_EARLY": "Die Cloud-TSE kannst du frühestens ab dem {availableFrom} einrichten – im Monat deiner Veranstaltung „{eventName}“. So zahlst du keinen Monat ohne Veranstaltung.",
+    "TSE_REQUIRES_PAID_EVENT": "Die Cloud-TSE gehört zu einer Veranstaltung, die du mit Cloud-TSE freischaltest. Schalte zuerst eine Veranstaltung frei und wähl dabei „Ja, mit Cloud-TSE“.",
+    "TSE_TOO_EARLY": "Die Cloud-TSE kannst du frühestens ab dem {availableFrom} einrichten – im Monat deiner Veranstaltung „{eventName}“.",
     "TSE_OVERRIDE_REASON_REQUIRED": "Bitte gib einen Grund für die Ausnahme an.",
     "TSE_NOT_FOUND": "Für deine Organisation gibt es keine Cloud-TSE.",
     "TSE_NOT_ACTIVE": "Die Cloud-TSE ist nicht aktiv.",
@@ -6367,7 +6402,10 @@
           "per_order": "1 Bon pro Bestellung",
           "per_item": "1 Bon pro Produkt mit Barcode",
           "per_station": "1 Bon pro Standort"
-        }
+        },
+        "guestPrinter": "Drucker für Shop- und QR-Bestellungen (optional)",
+        "guestPrinterSame": "Wie andere Bestellungen",
+        "guestPrinterHint": "Gastbestellungen aus dem Online-Shop und über Tisch-QR-Codes kommen ohne Kasse. Wählst du hier einen Drucker, gehen ihre Küchenbons dorthin. Standort-Drucker haben weiter Vorrang, Bestellungen der Kassen bleiben unverändert."
       },
       "orderTicket": {
         "title": "Bestellbon",
@@ -7003,7 +7041,7 @@
       },
       "requirements": {
         "country": "Eine Organisation in Deutschland",
-        "paidEvent": "Eine bezahlte Veranstaltung – erst dann wird die TSE angelegt (sie kostet ab dann jeden Monat)",
+        "paidEvent": "Eine Veranstaltung, die du mit Cloud-TSE freigeschaltet hast – die TSE ist im Preis enthalten",
         "internet": "Internet an den Kassen (bei einem Ausfall kassierst du weiter, die Bons tragen dann einen Vermerk)"
       },
       "deactivateEffect": "Ohne die Integration richtet OpenEOS keine Cloud-TSE ein; Bargeld bleibt in Deutschland gesperrt.",
@@ -7034,16 +7072,16 @@
           "text": "Die Cloud-TSE nach KassenSichV gibt es nur für Organisationen in Deutschland. Hinweise für dein Land findest du in den Einstellungen unter „Betriebsart“."
         },
         "paidEventRequired": {
-          "short": "Schalte zuerst eine Veranstaltung frei – mit deiner ersten bezahlten Veranstaltung wird die TSE eingerichtet",
+          "short": "Schalte zuerst eine Veranstaltung mit Cloud-TSE frei – dann wird die TSE eingerichtet",
           "title": "Schalte zuerst eine Veranstaltung frei",
-          "text": "Die Cloud-TSE wird mit deiner ersten bezahlten Veranstaltung eingerichtet. Sie kostet ab dem Anlegen jeden Monat – deshalb erst, wenn eine bezahlte Veranstaltung ansteht.",
+          "text": "Die Cloud-TSE wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest (beim Freischalten „Ja, mit Cloud-TSE“ wählen). Sie ist im Preis der Veranstaltung enthalten.",
           "actionUnlock": "„{name}“ freischalten",
           "actionCreate": "Veranstaltung anlegen"
         },
         "integrationDisabled": {
           "short": "Ausgeschaltet – einschalten, dann wird die TSE eingerichtet",
           "title": "Integration ist ausgeschaltet",
-          "text": "Schalte die Cloud-TSE ein, dann wird die TSE eingerichtet – automatisch am ersten Veranstaltungstag oder vorher von dir.",
+          "text": "Schalte die Cloud-TSE ein, dann wird die TSE eingerichtet – automatisch 12 Stunden vor Verkaufsbeginn oder vorher von dir.",
           "action": "Cloud-TSE einschalten"
         },
         "masterData": {
@@ -7055,7 +7093,7 @@
         "tooEarly": {
           "short": "Ab {date} möglich (Monat von „{name}“)",
           "title": "Ab {date} möglich (Monat der Veranstaltung)",
-          "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Vorher richten wir die TSE nicht ein – so zahlst du keinen Monat ohne Veranstaltung."
+          "text": "Deine Veranstaltung „{name}“ beginnt am {start}. Vor dem Monat der Veranstaltung richten wir die TSE nicht ein."
         },
         "tooEarlyCancellation": {
           "short": "Ab {date} möglich (nach der kostenlosen Stornofrist von „{name}“)",
@@ -7069,9 +7107,9 @@
           "action": "Zur Einrichtung"
         },
         "ready": {
-          "short": "Bereit – jetzt einrichten oder automatisch am ersten Veranstaltungstag",
+          "short": "Bereit – jetzt einrichten oder automatisch 12 Stunden vor Verkaufsbeginn",
           "title": "Bereit zum Einrichten",
-          "text": "Richte die TSE jetzt ein – oder lass es: Am ersten Veranstaltungstag richten wir sie automatisch ein.",
+          "text": "Richte die TSE jetzt ein – oder lass es: 12 Stunden vor Verkaufsbeginn richten wir sie automatisch ein.",
           "action": "Jetzt einrichten"
         },
         "creating": {
@@ -7095,11 +7133,15 @@
         "creating": {
           "title": "Die TSE wird eingerichtet …",
           "text": "Das dauert meist nur wenige Sekunden. Du kannst die Seite offen lassen – sie aktualisiert sich von selbst.",
-          "retrying": "Letzter Versuch um {time} gescheitert ({code}) – es geht automatisch weiter."
+          "retrying": "Der letzte Versuch um {time} hat nicht geklappt – wir versuchen es automatisch weiter."
         },
         "failed": {
           "title": "Einrichtung fehlgeschlagen",
-          "text": "Die TSE konnte am {date} nicht eingerichtet werden."
+          "text": "Die TSE konnte am {date} nicht eingerichtet werden.",
+          "reason": {
+            "operator": "Die TSE konnte gerade nicht angelegt werden. Wir sind informiert und kümmern uns darum.",
+            "generic": "Versuch es später noch einmal – wenn es wieder nicht klappt, melde dich beim Support."
+          }
         },
         "deactivated": {
           "title": "TSE deaktiviert",
@@ -7119,12 +7161,12 @@
           "setup": "TSE eingerichtet",
           "setupFrom": "TSE eingerichtet – ab {date} möglich (Monat der Veranstaltung)",
           "setupFromCancellation": "TSE eingerichtet – ab {date} möglich (nach der kostenlosen Stornofrist)",
-          "setupReady": "TSE eingerichtet – jetzt möglich, sonst automatisch am ersten Veranstaltungstag",
+          "setupReady": "TSE eingerichtet – jetzt möglich, sonst automatisch 12 Stunden vor Verkaufsbeginn",
           "setupCreating": "TSE wird eingerichtet …",
           "done": "erfüllt",
           "open": "offen"
         },
-        "autoNote": "Wir richten die TSE am ersten Veranstaltungstag automatisch ein – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten, frühestens 7 Tage vor Beginn (solange du noch kostenlos stornieren kannst, geht es noch nicht).",
+        "autoNote": "Wir richten die TSE automatisch 12 Stunden vor Verkaufsbeginn ein (nie vor dem Monat der Veranstaltung) – du musst nichts weiter tun. Wenn du vorher testen willst, kannst du sie im Monat der Veranstaltung auch selbst einrichten, frühestens 7 Tage vor Beginn (solange du noch kostenlos stornieren kannst, geht es noch nicht).",
         "createNow": "Jetzt einrichten",
         "retry": "Erneut versuchen",
         "starting": "Wird gestartet …",
@@ -7132,7 +7174,7 @@
         "createFrom": "Geht ab {date} (Monat der Veranstaltung).",
         "createFromCancellation": "Geht ab {date} – bis dahin kannst du die Veranstaltung noch kostenlos stornieren.",
         "tooEarlyCancellation": "Die Cloud-TSE kannst du ab dem {date} anlegen. Bis dahin kannst du die Veranstaltung „{name}“ noch kostenlos stornieren.",
-        "costNote": "Ab dem Einrichten fällt die TSE-Gebühr für jeden angefangenen Monat an.",
+        "costNote": "Die Cloud-TSE ist im Preis deiner Veranstaltung enthalten – es kommen keine weiteren Kosten dazu.",
         "started": "Die TSE wird eingerichtet.",
         "failedToStart": "Die Einrichtung konnte nicht gestartet werden.",
         "override": {
@@ -7380,8 +7422,8 @@
         "more": "Ältere anzeigen"
       },
       "autoEnabled": {
-        "purchase": "Automatisch eingeschaltet beim Kauf von „{name}“ am {date}. Die TSE wird zum ersten Veranstaltungstag eingerichtet – du musst nichts tun.",
-        "operatingMode": "Automatisch eingeschaltet beim Wechsel auf „Alle Funktionen“ (Veranstaltung „{name}“). Die TSE wird zum ersten Veranstaltungstag eingerichtet – du musst nichts tun."
+        "purchase": "Automatisch eingeschaltet beim Kauf von „{name}“ am {date}. Die TSE wird automatisch 12 Stunden vor Verkaufsbeginn eingerichtet – du musst nichts tun.",
+        "operatingMode": "Automatisch eingeschaltet beim Wechsel auf „Alle Funktionen“ (Veranstaltung „{name}“). Die TSE wird automatisch 12 Stunden vor Verkaufsbeginn eingerichtet – du musst nichts tun."
       }
     }
   },
@@ -7552,7 +7594,9 @@
     "shifts": "Schichtpläne",
     "invitation": "Einladung",
     "tables": "Tische",
-    "verifyEmailChange": "Neue E-Mail-Adresse bestätigen"
+    "verifyEmailChange": "Neue E-Mail-Adresse bestätigen",
+    "tableQr": "Tisch-QR-Codes",
+    "tableQrPrint": "Tischkarten drucken"
   },
   "tables": {
     "areas": {
@@ -7735,7 +7779,8 @@
       "viewMap": "Karte",
       "wall": "Wand",
       "zone": "Zone",
-      "zoneActive": "Zone: {type}"
+      "zoneActive": "Zone: {type}",
+      "qrCodes": "QR-Codes"
     },
     "zone": {
       "bar": "Bar/Theke",
@@ -8013,7 +8058,7 @@
     "tseFollows": {
       "scheduled": "Cloud-TSE wird am {date} automatisch eingerichtet („{name}“). Bargeld geht ab dann.",
       "missing": "Trag vorher Steuernummer und Anschrift ein.",
-      "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, sobald du eine Veranstaltung freischaltest. Ab dann geht Bargeld.",
+      "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, wenn du beim Freischalten einer Veranstaltung „Ja, mit Cloud-TSE“ wählst. Ab dann geht Bargeld.",
       "toEvents": "Zu den Veranstaltungen",
       "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
     },
@@ -8223,7 +8268,7 @@
       "titleAvv": "Neuer Auftragsverarbeitungsvertrag",
       "subtitleSince": "Gilt seit {date}",
       "textSince": "Seit dem {date} gilt eine neue Fassung. Wir haben dich am {announced} per E-Mail darüber informiert. Bitte lies die neue Fassung und bestätige sie. Das hat sich geändert:",
-      "objectionNote": "Für dein Kundenkonto gilt die Änderung als angenommen, wenn du nicht innerhalb von sechs Wochen nach unserer Mitteilung in Textform widersprichst, z. B. per E-Mail an {email}. Widersprichst du, läuft der Vertrag zu den bisherigen Bedingungen weiter; LUXCODE kann ihn dann mit einer Frist von einem Monat zum Monatsende kündigen.",
+      "objectionNote": "Für dein Kundenkonto gilt die Änderung als angenommen, wenn du nicht innerhalb von sechs Wochen nach unserer Mitteilung in Textform widersprichst, z. B. per E-Mail an {email}. Widersprichst du, läuft der Vertrag zu den bisherigen Bedingungen weiter; LUXCODE by Lukas Lukic-Spitznagel kann ihn dann mit einer Frist von einem Monat zum Monatsende kündigen.",
       "consentNote": "Diese Änderung wird für dein Kundenkonto nur mit deiner Zustimmung wirksam. Stimmst du nicht zu, gelten die bisherigen Bedingungen weiter – schreib uns dann bitte an {email}.",
       "later": "Später erinnern",
       "titleAnlage1": "Neue Leistungsbeschreibung und Preisliste",
@@ -8291,7 +8336,7 @@
       "vatId": "USt-IdNr.",
       "tseTitle": "Technische Sicherheitseinrichtung (TSE)",
       "tseText": "Melde jede TSE, auch frühere. Für eine ausgetauschte TSE gibst du das Datum der Außerbetriebnahme an.",
-      "noTse": "Für deine Organisation ist keine TSE eingerichtet. Eine Cloud-TSE gibt es in Deutschland in der Betriebsart „Alle Funktionen“; sie wird im Monat deiner ersten bezahlten Veranstaltung eingerichtet. Dann stehen ihre Angaben hier.",
+      "noTse": "Für deine Organisation ist keine TSE eingerichtet. Eine Cloud-TSE gibt es in Deutschland in der Betriebsart „Alle Funktionen“; sie wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest. Dann stehen ihre Angaben hier.",
       "tseSerial": "Seriennummer der TSE",
       "tseCertification": "Zertifizierungs-ID (BSI)",
       "tseCertificateUntil": "Zertifikat gültig bis",
@@ -8323,9 +8368,10 @@
       "wIdNr": "W-IdNr.",
       "mandateTitle": "Übermittlung",
       "mandate": {
-        "granted": "Du hast OpenEOS beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
+        "granted": "Du hast LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) beauftragt, die Mitteilung in deinem Auftrag zu übermitteln. Die Verantwortung für die Angaben bleibt beim Verein. Bis die Übermittlung startet, findest du hier alle Werte zum Eintragen.",
         "revoked": "Du hast den Auftrag zur Übermittlung widerrufen – bis du ihn wieder erteilst, machst du die Mitteilung selbst, mit den Werten auf dieser Seite. Der nächste Kauf mit Cloud-TSE fragt den Auftrag wieder ab.",
-        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen."
+        "none": "Noch kein Auftrag zur Übermittlung. Du kannst ihn in den Steuerangaben erteilen oder die Mitteilung selbst machen.",
+        "manual": "Die automatische Übermittlung ist hier nicht aktiv. Du machst die Mitteilung selbst in Mein ELSTER, mit den Werten auf dieser Seite."
       },
       "mandateSettings": "Zu den Steuerangaben",
       "establishmentsTitle": "Betriebsstätten",
@@ -8406,7 +8452,7 @@
         "badge": "Automatisch",
         "unavailableBadge": "Gerade nicht erreichbar",
         "testBadge": "Testbetrieb",
-        "text": "OpenEOS übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
+        "text": "LUXCODE by Lukas Lukic-Spitznagel (Betreiber von OpenEOS) übermittelt die Mitteilungen in deinem Auftrag automatisch über ELSTER, sobald alles unten erledigt ist – rechtzeitig vor Ablauf der Frist von {months, plural, one {einem Monat} other {# Monaten}}. Den Verkauf hält das nie auf.",
         "unavailableText": "Die Übermittlung ist im Moment nicht erreichbar. Geplante Mitteilungen werden automatisch nachgeholt.",
         "testText": "Testbetrieb: Mitteilungen gehen als Testfall an die Steuerverwaltung und werden dort verworfen. Sie zählen nicht als Meldung.",
         "tseChangeNo": "Ein reiner Wechsel der TSE (z. B. eine neue TSE für das nächste Fest) ist derzeit nicht meldepflichtig und löst keine Mitteilung aus. Die aktuelle TSE steht in jeder Mitteilung.",
@@ -8419,7 +8465,8 @@
         "step2": "In Mein ELSTER das Formular „Mitteilung über elektronische Aufzeichnungssysteme (§ 146a Absatz 4 AO)“ öffnen:",
         "formLink": "Zum Formular",
         "step3": "Je Betriebsstätte eine Mitteilung ausfüllen – die Vorschau unten zeigt, was hineingehört.",
-        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen."
+        "step4": "Absenden und die Eingangsbestätigung mit dem Transferticket zu deiner Verfahrensdokumentation legen.",
+        "textHosted": "Die automatische Übermittlung ist noch nicht aktiv, sie folgt bald. Bis dahin meldest du deine Kasse selbst in Mein ELSTER – das dauert ein paar Minuten."
       },
       "requirements": {
         "title": "Bevor OpenEOS meldet",
@@ -9141,6 +9188,52 @@
         "confirm": "Endgültig löschen"
       },
       "deleted": "Die Demo-Veranstaltung ist gelöscht."
+    }
+  },
+  "tableQr": {
+    "title": "Tisch-QR-Codes",
+    "subtitle": "Je Tisch ein QR-Code: Gäste scannen, bestellen und bezahlen im Shop – der Tisch ist schon eingetragen.",
+    "back": "Tische",
+    "howTitle": "So funktioniert’s",
+    "howText": "Der Code führt in den Online-Shop deiner Veranstaltung, „An den Tisch“ mit diesem Tisch ist fest eingestellt. Dafür muss in der Veranstaltung der Shop eingeschaltet sein. Bestellungen kommen mit dem Kanal „QR-Bestellung“ an.",
+    "scope": "Gilt für",
+    "scopeHint": "Codes für jede Veranstaltung druckst du einmal und nutzt sie immer wieder: Sie führen in den Shop der gerade laufenden Veranstaltung.",
+    "scopeAll": "Jede laufende Veranstaltung mit Shop",
+    "createAll": "{count, plural, =0 {Alle Tische haben einen Code} one {QR-Code für # Tisch erstellen} other {QR-Codes für # Tische erstellen}}",
+    "printSheet": "Druckbogen öffnen",
+    "created": "{count, plural, =0 {Keine neuen Codes nötig.} one {# QR-Code erstellt.} other {# QR-Codes erstellt.}}",
+    "deleted": "QR-Code gelöscht.",
+    "linkCopied": "Link kopiert.",
+    "copyFailed": "Kopieren hat nicht geklappt.",
+    "noCode": "Kein Code",
+    "noTables": "Noch keine Tische",
+    "noTablesHint": "Leg zuerst unter Tische deine Tische an, dann bekommt jeder seinen QR-Code.",
+    "toTables": "Zu den Tischen",
+    "caption": "Tische mit ihren QR-Codes",
+    "columns": {
+      "table": "Tisch",
+      "area": "Bereich",
+      "code": "Code",
+      "scans": "Scans"
+    },
+    "actions": {
+      "create": "QR-Code erstellen",
+      "download": "Als Bild herunterladen",
+      "copy": "Link kopieren",
+      "delete": "Löschen"
+    },
+    "deleteTitle": "QR-Code von Tisch {label} löschen?",
+    "deleteText": "Gedruckte Karten mit diesem Code funktionieren danach nicht mehr. Du kannst gleich einen neuen Code erstellen und die Karte neu drucken.",
+    "print": {
+      "back": "QR-Codes",
+      "info": "{count, plural, =0 {Keine Tischkarten} one {# Tischkarte} other {# Tischkarten}} · A4, vier Karten je Seite. Drucke ohne Ränder bzw. mit „Als PDF speichern“.",
+      "print": "Drucken / PDF",
+      "table": "Tisch",
+      "steps": "Scannen · Bestellen · Bezahlen",
+      "hint": "Wir bringen dir alles an den Tisch. Keine App nötig.",
+      "qrTitle": "QR-Code für Tisch {label}",
+      "empty": "Noch keine QR-Codes",
+      "emptyHint": "Erstelle zuerst QR-Codes für deine Tische."
     }
   }
 }

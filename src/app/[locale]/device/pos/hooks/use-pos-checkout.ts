@@ -23,18 +23,18 @@ import { uuidV4 } from '@/utils/uuid';
 import type { DoneInfo } from '../components/done-sheet';
 import type { PayResult } from '../components/pay-sheet';
 import { usePosToast } from '../components/pos-toast';
-import { billOf, contextId } from '../utils/tables';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { billOf, contextId, remainingOf } from '../utils/tables';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
 import {
   cartDiscount,
+  cashRounding,
   chargeTargetIds,
   checkoutDue,
+  checkoutParts,
   createAndPayFields,
   discountLimit,
-  doneRounding,
-  discountSplit,
-  openRoundingOf,
-  dueFromMismatch,
+  mismatchNotice,
+  isCashPaymentMethod,
   payErrorAction,
   settledFromBatch,
   settledFromOrder,
@@ -84,12 +84,17 @@ interface CheckoutContext {
 
 export interface CheckoutTotals {
   /**
-   * Zu zahlen: offene Bestellungen + Warenkorb − Rabatt — der Betrag, den
-   * die API bucht (Warenkorb auf den Rundungsschritt der Währung gerundet).
-   * Mit Abfrage der API (`serverQuote`) und offenen Bestellungen nur eine
-   * Schätzung aus den lokalen Daten: den Betrag nennt die Abfrage (`payableDue`).
+   * Zu zahlen: offene Bestellungen + Warenkorb − Rabatt, centgenau. Bargeld
+   * rundet das Kassieren-Blatt je Bestellung (`cashParts`, `methodDue`). Mit
+   * Abfrage der API (`serverQuote`, nur außerhalb des Euro) und offenen
+   * Bestellungen nur eine Schätzung: den Betrag nennt die Abfrage (`payableDue`).
    */
   due: number;
+  /**
+   * Genaue Beträge je Bestellung in der Reihenfolge der Zahlung (offene,
+   * die neue zuletzt), Rabatt verteilt wie die API. Summe = `due`.
+   */
+  cashParts: number[];
   /** Netto-Pfand der ungesendeten Positionen. */
   pfand: number;
   /** Angewandter Rabatt (gedeckelt wie die API rechnet). */
@@ -103,18 +108,15 @@ export interface CheckoutTotals {
 
 /**
  * Summen fürs Kassieren (Spezifikation §5.2.3). Ohne gesendete Bestellungen
- * `getPayableTotal()` des Warenkorbs (selbst ungerundet) auf den Rundungsschritt
- * der Währung gerundet (CHF 0.05) — der Betrag, den die API bucht. Mit ihnen
- * darf ein Rabatt ohne Rundung (EUR) auch deren Positionen (ohne Pfand)
- * mindern; mit Rundung nur die neuen Positionen (`discountLimit`, `tabDue`),
- * außer die Kasse fragt den Betrag bei der API ab (`serverQuote`).
+ * `getPayableTotal()` des Warenkorbs; mit ihnen darf ein Rabatt auch deren
+ * Positionen (ohne Pfand) mindern. Centgenau — Bargeld rundet erst das
+ * Kassieren-Blatt (CHF 0.05, nur Bar) bzw. die Abfrage der API.
  */
 export function checkoutTotals(
   cart: CartContents,
   chargePfand: boolean,
   sentOrders: Order[],
   currency: CurrencyDefinition,
-  serverQuote: boolean,
 ): CheckoutTotals {
   const bill = billOf(sentOrders);
   const itemsTotal = cartItemsTotal(cart.items);
@@ -122,13 +124,28 @@ export function checkoutTotals(
     ? Math.max(cartPfandTotal(cart.items) - cartPfandOffset(cart.items, cart.pfandReturns).convertedSum, 0)
     : 0;
   const requested = cart.appliedVouchers.reduce((sum, v) => sum + v.amount, 0);
-  const discount = Math.min(requested, discountLimit(itemsTotal, bill.sentDiscountable, currency, serverQuote));
+  const discount = Math.min(requested, discountLimit(itemsTotal, bill.sentDiscountable, currency));
   const hasOpen = bill.openOrderIds.length > 0;
   const due = hasOpen
-    ? tabDue({ sentOpen: bill.sentOpen, goods: itemsTotal, pfand, discount }, currency, serverQuote)
-    : checkoutDue({ goods: itemsTotal, pfand, discount }, currency).due;
+    ? tabDue({ sentOpen: bill.sentOpen, goods: itemsTotal, pfand, discount })
+    : checkoutDue({ goods: itemsTotal, pfand, discount });
+  const byId = new Map(sentOrders.map((o) => [o.id, o]));
+  const cashParts = checkoutParts({
+    open: bill.openOrderIds.map((id) => {
+      const order = byId.get(id)!;
+      const remaining = remainingOf(order);
+      return {
+        remaining,
+        discountable: Math.max(0, Math.min(remaining, Number(order.subtotal) - Number(order.discountAmount || 0))),
+      };
+    }),
+    fresh: cart.items.length > 0 ? itemsTotal + pfand : null,
+    freshDiscountable: itemsTotal,
+    discount,
+  });
   return {
     due,
+    cashParts,
     pfand,
     discount,
     sentOpen: bill.sentOpen,
@@ -193,6 +210,7 @@ export function usePosCheckout({
   serverQuote,
 }: CheckoutContext) {
   const t = useTranslations('pos');
+  const tApiErrors = useTranslations('apiErrors');
   const locale = useLocale();
   const formatPrice = useFormatPrice();
   const currency = useDeviceCurrency();
@@ -305,7 +323,7 @@ export function usePosCheckout({
    */
   const pay = async (result: PayResult, payableDue: number): Promise<DoneInfo> => {
     const cart = useCartStore.getState();
-    const local = checkoutTotals(cart, chargePfand, sentOrders, currency, serverQuote);
+    const local = checkoutTotals(cart, chargePfand, sentOrders, currency);
     // Eine Wiederholung („Erneut speichern“, auch nach Neuladen) bucht die beim
     // Start gespeicherten Bestellungen und den gespeicherten Betrag — lokal
     // sehen sie nach einem gebuchten, aber unbeantworteten Versuch bezahlt aus
@@ -328,31 +346,25 @@ export function usePosCheckout({
           };
         }),
     );
-    // Rundung der neuen Positionen (lokale Schätzung wie die API; die Antwort
-    // ersetzt sie) und der mitbezahlten offenen Bestellungen.
-    const freshRounding =
-      cart.items.length > 0
-        ? checkoutDue(
-            {
-              goods: totals.goods,
-              pfand: totals.pfand,
-              discount: hasOpen
-                ? discountSplit(totals.discount, totals.goods, totals.hasNewItems, currency).forNew
-                : totals.discount,
-            },
-            currency,
-          ).rounding
-        : 0;
-    // Stand vor der Zahlung; mit der Antwort einer Sammelzahlung ersetzt
-    // (die API rundet beim Verteilen eines Rabatts jede Bestellung neu).
-    const openRoundingBefore = openRoundingOf({ response: [], local: sentOrders, localIds: totals.openOrderIds });
-    let responseOrders: Order[] = [];
+    // Rundung nur bei Bargeld (CHF 0.05, je Bestellung wie die API). Mit
+    // Abfrage (`serverQuote`) ist sie im Betrag der API schon enthalten: dann
+    // nur die Differenz zum genauen Betrag (Anzeige im Abschluss-Blatt).
+    const method = paymentMethodOf(result);
+    const stepCents = Math.round(currency.roundingStep * 100);
+    const quotedRounding = Math.round((totals.due - local.due) * 100);
+    const rounding = serverQuote
+      ? isCashPaymentMethod(method) && result.payableDue === undefined && Math.abs(quotedRounding) * 2 <= stepCents
+        ? quotedRounding / 100
+        : 0
+      : cashRounding(local.cashParts, Math.round((result.tokenValue ?? 0) * 100), method, currency);
+    // Was der Gast zahlt: mit Abfrage genau ihr Betrag, sonst bei Bargeld gerundet.
+    const paidDue = serverQuote ? totals.due : (Math.round(totals.due * 100) + Math.round(rounding * 100)) / 100;
     const snapshot: DoneInfo = {
       orderIds: [],
       orderNumber: null,
-      amount: totals.due,
+      amount: paidDue,
       method: result.method,
-      change: cashChangeOf(result, totals.due),
+      change: cashChangeOf(result, paidDue),
       // Ueberzahlung mit Marken wird Trinkgeld (der Server bucht es so).
       tip: result.tip + (result.tokenExcessAsTip ? Math.max(0, (result.tokenValue ?? 0) - totals.due) : 0),
       tokenValue: result.tokenValue,
@@ -366,7 +378,7 @@ export function usePosCheckout({
       ],
       pfand: totals.pfand,
       discount: totals.discount,
-      rounding: doneRounding({ fresh: freshRounding, open: openRoundingBefore }),
+      rounding,
       time: new Date().toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' }),
     };
 
@@ -389,11 +401,22 @@ export function usePosCheckout({
       const action = payErrorAction(errorReason(error));
       if (action === 'refresh-total' && error instanceof ApiException) {
         // Bar, nichts gebucht: der Betrag der API gilt — das Blatt zeigt ihn.
-        const apiDue = Number(error.params?.due);
-        if (Number.isFinite(apiDue)) {
-          onTotalMismatch?.(dueFromMismatch(apiDue, { tokenValue: result.tokenValue ?? 0, tip: result.tip }));
+        // Der Hinweis nennt dieselben Beträge wie das Blatt (nicht die rohen params).
+        const notice = mismatchNotice(error.params, result);
+        if (notice) {
+          onTotalMismatch?.(notice.due);
+          toast(
+            notice.expected !== null
+              ? tApiErrors('PAYABLE_TOTAL_MISMATCH', {
+                  due: formatPrice(notice.due),
+                  expected: formatPrice(notice.expected),
+                })
+              : apiErrorMessage(error, t('pay.orderFailed')),
+            'danger',
+          );
+        } else {
+          toast(apiErrorMessage(error, t('pay.orderFailed')), 'danger');
         }
-        toast(apiErrorMessage(error, t('pay.orderFailed')), 'danger');
       } else if (action === 'abandon-retry') {
         // Die Karte ist schon für andere Bestellungen gebucht: Hinweis, kein
         // „Erneut speichern“ (das Blatt verwirft den Versuch).
@@ -456,7 +479,6 @@ export function usePosCheckout({
             orderIds: Array.from(new Set([...totals.openOrderIds, created.id])),
           });
           tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
-          responseOrders = batch.data?.orders ?? [];
           if (batch.data?.replayed) fromReplay(batch.data);
         }
       } catch (error) {
@@ -470,7 +492,6 @@ export function usePosCheckout({
       try {
         const batch = await deviceTablesApi.payBatch({ ...payment, orderIds: totals.openOrderIds });
         tseViews.push(...(batch.data?.payments ?? []).map((p) => p.tse));
-        responseOrders = batch.data?.orders ?? [];
         if (batch.data?.replayed) fromReplay(batch.data);
       } catch (error) {
         failed(error);
@@ -488,19 +509,6 @@ export function usePosCheckout({
     return {
       ...snapshot,
       ...settled,
-      // Gebuchte Rundung aus der Antwort (Anlage mit Zahlung bzw. Wiederholung der Sammelzahlung).
-      rounding: doneRounding({
-        fresh: freshRounding,
-        booked: created?.roundingAmount,
-        // Mit Antwort einer Sammelzahlung deren Werte; bei „Anlegen mit Zahlung
-        // plus offene Bestellungen“ bleibt es der Stand vor der Zahlung (Schätzung).
-        open: openRoundingOf({
-          response: responseOrders,
-          local: sentOrders,
-          localIds: totals.openOrderIds,
-          excludeId: created?.id,
-        }),
-      }),
       tse: reportTse(tseViews),
       orderIds,
       orderNumber: single
