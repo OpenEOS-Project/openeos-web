@@ -198,7 +198,7 @@ export function CashbookContainer() {
 
         <section className="app-card cb-actions" aria-labelledby="cb-actions-title">
           <h2 id="cb-actions-title" className="cb-h2">{t('admin.actionsTitle')}</h2>
-          <p className="cb-muted">{isToday ? t('admin.actionsHint') : t('admin.actionsPast')}</p>
+          <p className="cb-muted">{isToday ? t(data.tseActive ? 'admin.actionsHint' : 'admin.actionsHintNoTse') : t('admin.actionsPast')}</p>
           <div className="cb-actions__grid">
             {cashbookActionsFor(data.openingBalanceSuggestion).map((type) => (
               <button

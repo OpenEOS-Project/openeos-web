@@ -855,6 +855,7 @@
       },
       "countryMissing": "Not set yet.",
       "countryLocked": "Only support can change it",
+      "countryLockedSelfHosted": "The operator of this installation can change it",
       "countrySet": "Set it under “Operating mode”"
     },
     "organizationBilling": {
@@ -5505,6 +5506,9 @@
     "ORDER_ITEMS_IN_PRODUCTION": "Something is still being prepared. Complete the order once everything is ready.",
     "OPERATING_MODE_UNCHANGED": "The organization already uses this operating mode.",
     "COUNTRY_ALREADY_SET": "The country of your organization is already set. Only OpenEOS support can change it.",
+    "COUNTRY_CHANGE_OPERATOR_ONLY": "The country of your organization is already set. Only the operator of this installation can change it.",
+    "COUNTRY_CHANGE_REASON_REQUIRED": "Please give a reason for the change (at least 5 characters).",
+    "KASSENMELDUNG_NOT_AVAILABLE": "The automatic tax office notification is only available in the hosted version. Notify your tills yourself in “Mein ELSTER”.",
     "COUNTRY_INVALID": "Please choose a country from the list.",
     "COUNTRY_UNCHANGED": "The organization already has this country.",
     "ORDER_CLOSED_WITHOUT_PAYMENT": "This order was already closed without payment (paid outside OpenEOS). Reload the open orders.",
@@ -6917,6 +6921,7 @@
       "vendor": "Fiscal security",
       "description": "Signs every till transaction under the German KassenSichV – required for cash in Germany.",
       "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects a BSI-certified cloud TSE for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
+      "longDescriptionSelfHosted": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. On a self-hosted installation, the operator connects a TSE for this; your devices then act as terminals of one shared till, and receipts carry the TSE data with a QR code. The Cloud TSE is only available in the hosted version. For your own TSE, see the docs <link>“Hosted or self-hosted”</link>.",
       "screenshots": {
         "status": "Cloud TSE with serial number, signatures and last export",
         "posReceipt": "Receipt at the till with TSE data and QR code",
@@ -6926,18 +6931,25 @@
       "requirements": {
         "country": "An organization in Germany",
         "paidEvent": "An event you unlocked with cloud TSE – the TSE is included in the price",
+        "operatorTse": "A TSE connected by the operator of this installation",
         "internet": "Internet at the tills (during an outage you keep selling, receipts then carry a note)"
       },
       "deactivateEffect": "Without the integration, OpenEOS does not set up a cloud TSE; cash stays blocked in Germany.",
       "deactivateBlocked": "Your cloud TSE is set up. You can only switch the integration off after you have permanently deactivated the TSE in the danger zone below – it then happens automatically.",
       "onlyGermany": "The cloud TSE under the German KassenSichV is only available for organizations in Germany. Notes for your country are in the settings under “Operating mode”.",
       "serverUnavailable": "No cloud TSE is set up on this server. Ask the operator of your installation.",
+      "serverUnavailableSelfHosted": "The Cloud TSE is only available in the hosted version. For your own TSE, see the docs <link>“Hosted or self-hosted”</link>.",
       "comingSoonHint": "The cloud TSE for cash payments in Germany is coming soon. Until then you take card and online payments in “All features”.",
       "hint": {
         "unavailable": {
           "short": "Not set up on this server",
           "title": "Not set up on this server",
           "text": "This installation does not offer a cloud TSE. Ask its operator."
+        },
+        "unavailableSelfHosted": {
+          "short": "Not set up on this server",
+          "title": "Not set up on this server",
+          "text": "The Cloud TSE is only available in the hosted version. For your own TSE, see the docs <link>“Hosted or self-hosted”</link>."
         },
         "comingSoon": {
           "short": "The cloud TSE for cash payments in Germany is coming soon. Until then you take card and online payments in “All features”.",
@@ -7035,12 +7047,15 @@
         "check": {
           "server": "Cloud TSE set up on this server",
           "serverComingSoon": "Cloud TSE available – coming soon",
+          "serverSelfHosted": "TSE connected on this server by the operator",
           "country": "Organization in Germany",
           "countryMissing": "Organization's country set",
           "countryOther": "Organization in Germany (yours: {country})",
           "masterData": "Tax number and address",
           "paidEvent": "Paid event",
           "paidEventNamed": "Paid event: “{name}” from {date}",
+          "eventSelfHosted": "Running or upcoming event",
+          "eventNamedSelfHosted": "Event: “{name}” from {date}",
           "integration": "Integration switched on",
           "setup": "TSE set up",
           "setupFrom": "TSE set up – possible from {date} (month of the event)",
@@ -7775,6 +7790,12 @@
     "action": "Add legal information",
     "template": "Privacy notice template"
   },
+  "shopPaymentWarning": {
+    "title": "No online orders without SumUp",
+    "shop": "In the shop, guests pay online with SumUp. As long as SumUp isn’t switched on and set up, the shop shows the menu with the notice “Online ordering isn’t possible right now” and takes no orders. In test mode, test orders still work.",
+    "tableQr": "Via the table QR codes, guests order in the shop and pay online with SumUp. As long as SumUp isn’t switched on and set up, they only see the menu with the notice “Online ordering isn’t possible right now – please order at the counter or from the staff”.",
+    "action": "Set up SumUp"
+  },
   "countrySelect": {
     "placeholder": "Choose a country",
     "frequent": "Frequent",
@@ -7817,6 +7838,7 @@
       "country": "Country",
       "noCountry": "Not set yet",
       "countryLocked": "Can only be changed by support",
+      "countryLockedSelfHosted": "Can be changed by the operator of this installation",
       "cashBlocked": {
         "title": "Cash comes with the cloud TSE",
         "text": "Your organization uses “All features”, but no cloud TSE is active. In Germany the tills only accept cash with an active TSE – until then you take card and online payments. In test mode you can try the till with “Cash (test)” and “Card (test)”.",
@@ -7902,13 +7924,25 @@
     "setCountry": {
       "title": "Country of your organization",
       "text": "Please set the country of your organization. It decides which till rules apply – in Germany, for example, cash is only available with a TSE. You set the country once yourself; afterwards only our support can change it.",
+      "textSelfHosted": "Please set the country of your organization. It decides which till rules apply – in Germany, for example, cash is only available with a TSE. Afterwards only the operator of this installation (the account from the initial setup) can change it, with a reason.",
       "adminOnly": "An admin of your organization can set the country.",
       "label": "Country",
       "submit": "Set country",
       "confirmTitle": "Set the country?",
       "confirmText": "You are setting {country} as the country of your organization. Afterwards only OpenEOS support can change it.",
+      "confirmTextSelfHosted": "You are setting {country} as the country of your organization. Afterwards only the operator of this installation can change it, with a reason.",
       "confirm": "Set",
       "saved": "Country set: {country}"
+    },
+    "changeCountry": {
+      "button": "Change country",
+      "title": "Change the country?",
+      "text": "The country is currently {country}. It decides the available operating modes (in Germany cash only with a TSE) and the tax rates. The change is recorded with your reason in the history and the log.",
+      "label": "New country",
+      "reason": "Reason (at least 5 characters)",
+      "reasonPlaceholder": "e.g. the club moved to Austria",
+      "confirm": "Change country",
+      "saved": "Country changed: {country}"
     },
     "countryNotice": {
       "noTaxAdvice": "This is not tax advice.",
@@ -8114,6 +8148,7 @@
       "expectedTotal": "Expected cash, whole till",
       "actionsTitle": "Book for the whole till",
       "actionsHint": "Each booking is its own TSE receipt. To book for a single till, use the till itself (menu → Cash book).",
+      "actionsHintNoTse": "To book for a single till, use the till itself (menu → Cash book).",
       "actionsPast": "Bookings always go to the current business day – switch to “Today”.",
       "devices": "Per device",
       "register": "Admin (whole till)",
@@ -8381,7 +8416,9 @@
       "planned": {
         "title": "What will be notified",
         "text": "This is what the notification looks like per establishment. The values come from your settings, your events and the Cloud TSE.",
+        "textSelfHosted": "This is what the notification looks like per establishment. The values come from your settings, your events and the TSE.",
         "empty": "Nothing to notify yet. The first notification is created as soon as your cash register goes live with a Cloud TSE at a paid event.",
+        "emptySelfHosted": "Nothing to notify yet. The first notification is created as soon as your cash register goes live with a TSE.",
         "upToDate": "Submitted",
         "toNotify": "To be notified",
         "toDeregister": "Deregistration",

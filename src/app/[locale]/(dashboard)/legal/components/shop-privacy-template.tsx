@@ -6,6 +6,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleCheck, Info, ShoppingBag, TriangleAlert } from 'lucide-react';
 
 import { DetailPageHead } from '@/components/shared/detail-page-head';
+import { useDeployment } from '@/components/providers/setup-provider';
 import { LegalText } from '@/components/public-legal/legal-text';
 import { Link } from '@/i18n/routing';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
@@ -17,7 +18,7 @@ import {
   fillShopPrivacyTemplate,
   missingTemplateFields,
   organizationTemplateValues,
-  parseShopPrivacyTemplate,
+  shopPrivacyTemplateFor,
   type TemplateField,
 } from '@/lib/shop-privacy-template';
 import { useAuthStore } from '@/stores/auth-store';
@@ -25,7 +26,6 @@ import type { OrganizationSettings } from '@/types/organization';
 
 import '@/styles/legal.css';
 
-const TEMPLATE = parseShopPrivacyTemplate();
 
 /**
  * Vorlage für den Datenschutzhinweis im Shop und auf den Helferseiten.
@@ -38,6 +38,9 @@ const TEMPLATE = parseShopPrivacyTemplate();
  */
 export function ShopPrivacyTemplateView() {
   const t = useTranslations('legal.shop');
+  // Eigene Installation: Abschnitt 3 nennt Hoster statt LUXCODE und dessen Dienstleister.
+  const selfHosted = useDeployment().mode === 'selfhosted';
+  const TEMPLATE = useMemo(() => shopPrivacyTemplateFor(selfHosted), [selfHosted]);
   const apiErrorMessage = useApiErrorMessage();
   const queryClient = useQueryClient();
   const { isAdmin } = usePermissions();
@@ -52,7 +55,7 @@ export function ShopPrivacyTemplateView() {
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const text = useMemo(() => fillShopPrivacyTemplate(TEMPLATE, values), [values]);
+  const text = useMemo(() => fillShopPrivacyTemplate(TEMPLATE, values), [TEMPLATE, values]);
   const missing = missingTemplateFields(TEMPLATE, values);
   const hasExisting = !!(existing.privacyUrl?.trim() || existing.privacyText?.trim());
   const tooLong = text.length > LEGAL_LIMITS.privacyText;

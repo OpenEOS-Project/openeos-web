@@ -186,9 +186,9 @@ test.describe('Cloud-TSE coming soon', () => {
 
     await card.click();
     const dialog = adminPage.getByRole('dialog', { name: 'Cloud-TSE' });
-    await expect(dialog.getByTestId('integration-unavailable-hint')).toContainText(
-      'Auf diesem Server ist keine Cloud-TSE eingerichtet',
-    );
+    const hint = dialog.getByTestId('integration-unavailable-hint');
+    await expect(hint).toContainText('Die Cloud-TSE gibt es nur in der gehosteten Version.');
+    await expect(hint.getByRole('link', { name: /Gehostet oder selbst betreiben/ })).toBeVisible();
     await dialog.getByRole('button', { name: 'Schließen' }).last().click();
 
     await adminPage.goto('/settings?tab=org-mode');

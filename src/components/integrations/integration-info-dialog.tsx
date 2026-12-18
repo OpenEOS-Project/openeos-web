@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import {
@@ -21,7 +22,7 @@ import {
   useSetIntegrationEnabled,
 } from '@/hooks/use-integrations';
 import { Link } from '@/i18n/routing';
-import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
+import { OPERATING_MODE_SETTINGS_HREF, selfHostedTseDocsUrl } from '@/lib/operating-mode';
 
 import { IntegrationGallery } from './integration-gallery';
 import { IntegrationLogo } from './integration-logo';
@@ -56,7 +57,12 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
 
   const titleId = `integration-${integration.id}-title`;
   const docsUrl = integrationDocsUrl(integration, locale);
-  const moreInfoUrl = integrationMoreInfoUrl(integration, locale);
+  // Eigene Installation: Texte ohne Versprechen des gehosteten Angebots,
+  // Links in die Doku zum Selbstbetrieb.
+  const selfHostedTexts = useDeployment().mode === 'selfhosted' ? integration.selfHosted : undefined;
+  const longDescriptionKey = selfHostedTexts?.longDescriptionKey ?? integration.longDescriptionKey;
+  const requirementKeys = selfHostedTexts?.requirementKeys ?? integration.requirementKeys;
+  const moreInfoUrl = selfHostedTexts ? selfHostedTseDocsUrl(locale) : integrationMoreInfoUrl(integration, locale);
   const name = integrationName(integration, t);
   const { CatalogHint } = integration;
 
@@ -107,7 +113,7 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
             <section>
               <h3 className="integration-info__heading">{t('info.whatItDoes')}</h3>
               <p className="integration-info__text">
-                {t.rich(integration.longDescriptionKey, {
+                {t.rich(longDescriptionKey, {
                   link: (chunks) =>
                     moreInfoUrl ? (
                       <a href={moreInfoUrl} target="_blank" rel="noopener noreferrer">
@@ -120,11 +126,11 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
               </p>
             </section>
 
-            {integration.requirementKeys.length > 0 && (
+            {requirementKeys.length > 0 && (
               <section>
                 <h3 className="integration-info__heading">{t('info.requirements')}</h3>
                 <ul className="integration-info__list">
-                  {integration.requirementKeys.map((key) => (
+                  {requirementKeys.map((key) => (
                     <li key={key}>{t(key)}</li>
                   ))}
                 </ul>
@@ -207,7 +213,15 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
                 <p className="integration-info__hint" data-testid="integration-unavailable-hint">
                   {availability === 'country'
                     ? t(integration.countryHintKey ?? 'info.notInCountryHint')
-                    : t(integration.serverUnavailableKey ?? 'info.notOnServerHint')}
+                    : selfHostedTexts?.serverUnavailableKey
+                      ? t.rich(selfHostedTexts.serverUnavailableKey, {
+                          link: (chunks) => (
+                            <a href={selfHostedTseDocsUrl(locale)} target="_blank" rel="noopener noreferrer">
+                              {chunks}
+                            </a>
+                          ),
+                        })
+                      : t(integration.serverUnavailableKey ?? 'info.notOnServerHint')}
                 </p>
                 <button type="button" className="btn btn--ghost" onClick={onClose}>
                   {t('actions.close')}

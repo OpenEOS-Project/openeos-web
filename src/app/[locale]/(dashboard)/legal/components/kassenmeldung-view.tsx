@@ -368,6 +368,8 @@ function PlannedSection({
   const validate = useValidateNotifications(organizationId);
   const [result, setResult] = useState<ValidationResult | null>(null);
   const canCheck = data.mode === 'automatic' && data.available;
+  // Eigene Installation: keine Cloud-TSE und keine bezahlten Veranstaltungen.
+  const selfHosted = useDeployment().mode === 'selfhosted';
 
   return (
     <section
@@ -397,11 +399,11 @@ function PlannedSection({
           </button>
         )}
       </div>
-      <p className="legal-card__text">{t('planned.text')}</p>
+      <p className="legal-card__text">{t(selfHosted ? 'planned.textSelfHosted' : 'planned.text')}</p>
       {data.planned.length === 0 ? (
         <p className="legal-hint">
           <Info aria-hidden="true" />
-          <span>{t('planned.empty')}</span>
+          <span>{t(selfHosted ? 'planned.emptySelfHosted' : 'planned.empty')}</span>
         </p>
       ) : (
         <div className="legal-tse-list">

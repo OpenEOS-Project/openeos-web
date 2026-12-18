@@ -855,6 +855,7 @@
       },
       "countryMissing": "Noch nicht hinterlegt.",
       "countryLocked": "Ändern nur über den Support",
+      "countryLockedSelfHosted": "Ändern kann es der Betreiber dieser Installation",
       "countrySet": "Unter „Betriebsart“ festlegen"
     },
     "organizationBilling": {
@@ -5493,6 +5494,9 @@
     "ORDER_ITEMS_IN_PRODUCTION": "Es ist noch etwas in Zubereitung. Schließe die Bestellung ab, wenn alles fertig ist.",
     "OPERATING_MODE_UNCHANGED": "Die Organisation ist bereits in dieser Betriebsart.",
     "COUNTRY_ALREADY_SET": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der OpenEOS-Support.",
+    "COUNTRY_CHANGE_OPERATOR_ONLY": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der Betreiber dieser Installation.",
+    "COUNTRY_CHANGE_REASON_REQUIRED": "Bitte gib einen Grund für die Änderung an (mindestens 5 Zeichen).",
+    "KASSENMELDUNG_NOT_AVAILABLE": "Die automatische Kassenmeldung gibt es nur in der gehosteten Version. Melde deine Kassen selbst in „Mein ELSTER“.",
     "COUNTRY_INVALID": "Bitte wähle ein Land aus der Liste.",
     "COUNTRY_UNCHANGED": "Die Organisation hat dieses Land schon.",
     "ORDER_CLOSED_WITHOUT_PAYMENT": "Diese Bestellung wurde schon ohne Zahlung abgeschlossen (außerhalb von OpenEOS bezahlt). Lade die offenen Bestellungen neu.",
@@ -6905,6 +6909,7 @@
       "vendor": "Kassensicherung",
       "description": "Signiert jeden Kassenvorgang nach KassenSichV – Voraussetzung für Bargeld in Deutschland.",
       "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür eine nach BSI zertifizierte Cloud-TSE an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
+      "longDescriptionSelfHosted": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. Auf einer eigenen Installation bindet der Betreiber dafür eine TSE an; deine Geräte laufen dann als Terminals einer gemeinsamen Kasse, und Bons und Belege tragen die TSE-Angaben mit QR-Code. Die Cloud-TSE gibt es nur in der gehosteten Version. Für eine eigene TSE siehe Doku <link>„Gehostet oder selbst betreiben“</link>.",
       "screenshots": {
         "status": "Cloud-TSE mit Seriennummer, Signaturen und letztem Export",
         "posReceipt": "Beleg an der Kasse mit TSE-Angaben und QR-Code",
@@ -6914,18 +6919,25 @@
       "requirements": {
         "country": "Eine Organisation in Deutschland",
         "paidEvent": "Eine Veranstaltung, die du mit Cloud-TSE freigeschaltet hast – die TSE ist im Preis enthalten",
+        "operatorTse": "Eine TSE, die der Betreiber dieser Installation angebunden hat",
         "internet": "Internet an den Kassen (bei einem Ausfall kassierst du weiter, die Bons tragen dann einen Vermerk)"
       },
       "deactivateEffect": "Ohne die Integration richtet OpenEOS keine Cloud-TSE ein; Bargeld bleibt in Deutschland gesperrt.",
       "deactivateBlocked": "Deine Cloud-TSE ist eingerichtet. Ausschalten kannst du die Integration erst, wenn du die TSE in der Gefahrenzone unten endgültig deaktiviert hast – danach geschieht es automatisch.",
       "onlyGermany": "Die Cloud-TSE nach KassenSichV gibt es nur für Organisationen in Deutschland. Hinweise für dein Land findest du in den Einstellungen unter „Betriebsart“.",
       "serverUnavailable": "Auf diesem Server ist keine Cloud-TSE eingerichtet. Frag den Betreiber deiner Installation.",
+      "serverUnavailableSelfHosted": "Die Cloud-TSE gibt es nur in der gehosteten Version. Für eine eigene TSE siehe Doku <link>„Gehostet oder selbst betreiben“</link>.",
       "comingSoonHint": "Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.",
       "hint": {
         "unavailable": {
           "short": "Auf diesem Server nicht eingerichtet",
           "title": "Auf diesem Server nicht eingerichtet",
           "text": "Hier bietet niemand eine Cloud-TSE an. Frag den Betreiber deiner Installation."
+        },
+        "unavailableSelfHosted": {
+          "short": "Auf diesem Server nicht eingerichtet",
+          "title": "Auf diesem Server nicht eingerichtet",
+          "text": "Die Cloud-TSE gibt es nur in der gehosteten Version. Für eine eigene TSE siehe Doku <link>„Gehostet oder selbst betreiben“</link>."
         },
         "comingSoon": {
           "short": "Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.",
@@ -7023,12 +7035,15 @@
         "check": {
           "server": "Cloud-TSE auf diesem Server eingerichtet",
           "serverComingSoon": "Cloud-TSE verfügbar – kommt in Kürze",
+          "serverSelfHosted": "TSE vom Betreiber auf diesem Server angebunden",
           "country": "Organisation in Deutschland",
           "countryMissing": "Land der Organisation festgelegt",
           "countryOther": "Organisation in Deutschland (deine: {country})",
           "masterData": "Steuernummer und Anschrift",
           "paidEvent": "Bezahlte Veranstaltung",
           "paidEventNamed": "Bezahlte Veranstaltung: „{name}“ ab {date}",
+          "eventSelfHosted": "Laufende oder anstehende Veranstaltung",
+          "eventNamedSelfHosted": "Veranstaltung: „{name}“ ab {date}",
           "integration": "Integration eingeschaltet",
           "setup": "TSE eingerichtet",
           "setupFrom": "TSE eingerichtet – ab {date} möglich (Monat der Veranstaltung)",
@@ -7763,6 +7778,12 @@
     "action": "Rechtliche Angaben eintragen",
     "template": "Vorlage für den Datenschutzhinweis"
   },
+  "shopPaymentWarning": {
+    "title": "Ohne SumUp keine Online-Bestellungen",
+    "shop": "Im Shop bezahlen Gäste online mit SumUp. Solange SumUp nicht eingeschaltet und eingerichtet ist, zeigt der Shop die Speisekarte mit dem Hinweis „Online-Bestellung ist gerade nicht möglich“ und nimmt keine Bestellungen an. Im Testmodus geht die Testbestellung trotzdem.",
+    "tableQr": "Über die Tisch-QR-Codes bestellen Gäste im Shop und bezahlen online mit SumUp. Solange SumUp nicht eingeschaltet und eingerichtet ist, sehen sie nur die Speisekarte mit dem Hinweis „Online-Bestellung ist gerade nicht möglich – bitte bestell an der Theke oder beim Personal“.",
+    "action": "SumUp einrichten"
+  },
   "countrySelect": {
     "placeholder": "Land wählen",
     "frequent": "Häufig",
@@ -7805,6 +7826,7 @@
       "country": "Land",
       "noCountry": "Noch nicht hinterlegt",
       "countryLocked": "Ändern nur über den Support",
+      "countryLockedSelfHosted": "Ändern kann es der Betreiber dieser Installation",
       "cashBlocked": {
         "title": "Bargeld kommt mit der Cloud-TSE",
         "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
@@ -7890,13 +7912,25 @@
     "setCountry": {
       "title": "Land deiner Organisation",
       "text": "Bitte hinterlege das Land deiner Organisation. Davon hängt ab, welche Kassenregeln gelten – in Deutschland gibt es Bargeld zum Beispiel nur mit TSE. Du legst das Land einmal selbst fest; ändern kann es danach nur unser Support.",
+      "textSelfHosted": "Bitte hinterlege das Land deiner Organisation. Davon hängt ab, welche Kassenregeln gelten – in Deutschland gibt es Bargeld zum Beispiel nur mit TSE. Ändern kann es danach nur der Betreiber dieser Installation (das Konto aus der Ersteinrichtung), mit Begründung.",
       "adminOnly": "Das Land kann ein Admin deiner Organisation festlegen.",
       "label": "Land",
       "submit": "Land festlegen",
       "confirmTitle": "Land festlegen?",
       "confirmText": "Du legst {country} als Land deiner Organisation fest. Ändern kann es danach nur der OpenEOS-Support.",
+      "confirmTextSelfHosted": "Du legst {country} als Land deiner Organisation fest. Ändern kann es danach nur der Betreiber dieser Installation, mit Begründung.",
       "confirm": "Festlegen",
       "saved": "Land festgelegt: {country}"
+    },
+    "changeCountry": {
+      "button": "Land ändern",
+      "title": "Land ändern?",
+      "text": "Aktuell ist {country} hinterlegt. Das Land bestimmt die wählbaren Betriebsarten (in Deutschland Bargeld nur mit TSE) und die Steuersätze. Die Änderung steht mit deinem Grund im Verlauf und im Protokoll.",
+      "label": "Neues Land",
+      "reason": "Grund (mindestens 5 Zeichen)",
+      "reasonPlaceholder": "z. B. Verein ist nach Österreich umgezogen",
+      "confirm": "Land ändern",
+      "saved": "Land geändert: {country}"
     },
     "countryNotice": {
       "noTaxAdvice": "Das ist keine Steuerberatung.",
@@ -8102,6 +8136,7 @@
       "expectedTotal": "Soll-Bestand ganze Kasse",
       "actionsTitle": "Buchen für die ganze Kasse",
       "actionsHint": "Jede Buchung ist ein eigener TSE-Beleg. Für eine einzelne Kasse buchst du direkt an der Kasse (Menü → Kassenbuch).",
+      "actionsHintNoTse": "Für eine einzelne Kasse buchst du direkt an der Kasse (Menü → Kassenbuch).",
       "actionsPast": "Gebucht wird immer für den laufenden Geschäftstag – wechsle auf „Heute“.",
       "devices": "Je Gerät",
       "register": "Verwaltung (ganze Kasse)",
@@ -8369,7 +8404,9 @@
       "planned": {
         "title": "Was gemeldet wird",
         "text": "So sieht die Mitteilung je Betriebsstätte aus. Die Werte kommen aus deinen Einstellungen, deinen Veranstaltungen und der Cloud-TSE.",
+        "textSelfHosted": "So sieht die Mitteilung je Betriebsstätte aus. Die Werte kommen aus deinen Einstellungen, deinen Veranstaltungen und der TSE.",
         "empty": "Noch nichts zu melden. Die erste Mitteilung entsteht, sobald deine Kasse mit Cloud-TSE bei einer bezahlten Veranstaltung in Betrieb geht.",
+        "emptySelfHosted": "Noch nichts zu melden. Die erste Mitteilung entsteht, sobald deine Kasse mit TSE in Betrieb geht.",
         "upToDate": "Übermittelt",
         "toNotify": "Noch zu melden",
         "toDeregister": "Abmeldung",
