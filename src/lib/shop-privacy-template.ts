@@ -106,6 +106,55 @@ export function parseShopPrivacyTemplate(source: string = SHOP_PRIVACY_TEMPLATE_
   return { title, stand, intro, body, fields, guidance };
 }
 
+/** Abschnitt 3 („Wer die Daten für uns verarbeitet“) auf einer eigenen Installation. */
+const SELF_HOSTED_SECTION_3 = `## 3. Wer die Daten für uns verarbeitet
+
+Unser Kassensystem und der Online-Shop laufen auf der Open-Source-Software OpenEOS, die [Name und Anschrift des Betreibers der Installation – euer Verein selbst oder ein Dienstleister] betreibt. Die Server stehen bei [Name und Anschrift deines Hosters, Standort der Server]. Soweit ein Dienstleister Ihre Daten dabei in unserem Auftrag verarbeitet, geschieht das nur nach unseren Weisungen auf Grundlage eines Auftragsverarbeitungsvertrags. E-Mails werden über [Mailserver bzw. E-Mail-Dienstleister mit Anschrift] versandt. Nehmen wir Bargeld an, erfolgt die Signatur der Kassenvorgänge über [Anbieter der TSE, z. B. Hersteller der eingesetzten TSE]. Beim Aufruf des Online-Shops und der Helferseiten speichert der Server technische Zugriffsdaten (IP-Adresse, Zeitpunkt, aufgerufene Adresse, Browser) in Logfiles, um die Sicherheit des Servers zu gewährleisten, und löscht sie nach [Speicherdauer der Logfiles, z. B. 14 Tagen]. Rechtsgrundlage dafür ist Art. 6 Abs. 1 Buchstabe f DSGVO (berechtigtes Interesse an einem sicheren Betrieb).`;
+
+const SELF_HOSTED_INTRO =
+  'Dieses Muster stellt LUXCODE by Lukas Lukic-Spitznagel für Organisationen bereit, die OpenEOS selbst betreiben (eigene Installation). Verantwortlich für die Datenverarbeitung im Shop ist die Organisation. Fülle die Felder in eckigen Klammern aus – vor allem Abschnitt 3 mit deinem Hoster, Mailserver und TSE-Anbieter – und prüfe das Muster auf deine Verhältnisse. Die Felder mit geschweiften Klammern sind die Angaben der Organisation (Name, Anschrift, Kontakt-E-Mail).';
+
+const SELF_HOSTED_GUIDANCE = [
+  'Eigene Installation: Die Speicherfristen in Abschnitt 4 und 7 gelten nur, wenn die automatische Löschung auf dem Server eingeschaltet ist (`RETENTION_ENABLED`, auf eigenen Installationen standardmäßig aus). Sonst passe die Fristen an deine tatsächliche Löschpraxis an.',
+  'Eigene Installation: Läuft der Shop hinter einem weiteren Dienst (z. B. einem CDN oder Proxy eines Anbieters), nenne ihn in Abschnitt 3 mit – einschließlich einer Übermittlung in Drittländer.',
+];
+
+/**
+ * Muster für eine eigene Installation (`DEPLOYMENT_MODE=selfhosted`): Das
+ * gehostete Muster nennt LUXCODE als Auftragsverarbeiter und dessen
+ * Dienstleister (IONOS, Hetzner, Swissbit, Cloudflare) — auf einer eigenen
+ * Installation stimmt davon nichts. Abschnitt 3 wird deshalb durch
+ * Platzhalter für Betreiber, Hoster, Mailserver und TSE ersetzt; die
+ * Einleitung spricht den Betreiber an, die Hinweise bekommen zwei Punkte
+ * dazu. Alles andere (auch SumUp als Zahlungsdienstleister) bleibt wörtlich.
+ */
+export function selfHostedShopPrivacySource(source: string = SHOP_PRIVACY_TEMPLATE_SOURCE): string {
+  const text = source.replace(/\r\n?/g, '\n');
+  const section3 = text.indexOf('\n## 3. ');
+  const section4 = text.indexOf('\n## 4. ');
+  const introStart = text.indexOf('\nDieses Muster stellt ');
+  const introEnd = introStart >= 0 ? text.indexOf('\n', introStart + 1) : -1;
+  if (section3 < 0 || section4 < section3 || introStart < 0 || introEnd < 0) {
+    throw new Error('Muster: Abschnitte für die eigene Installation nicht gefunden');
+  }
+  const guidance = SELF_HOSTED_GUIDANCE.map((line) => `- ${line}`).join('\n');
+  return (
+    text.slice(0, introStart + 1) +
+    SELF_HOSTED_INTRO +
+    text.slice(introEnd, section3 + 1) +
+    SELF_HOSTED_SECTION_3 +
+    '\n' +
+    text.slice(section4).replace(/\n*$/, '\n') +
+    guidance +
+    '\n'
+  );
+}
+
+/** Muster passend zur Betriebsart der Installation. */
+export function shopPrivacyTemplateFor(selfHosted: boolean): ShopPrivacyTemplate {
+  return parseShopPrivacyTemplate(selfHosted ? selfHostedShopPrivacySource() : SHOP_PRIVACY_TEMPLATE_SOURCE);
+}
+
 /** Werte bereinigen: Mehrzeiliges ohne Leerzeilen (sonst bricht der Absatz). */
 function cleanValue(field: TemplateField, value: string): string {
   const trimmed = value.replace(/\r\n?/g, '\n').trim();
