@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { Button, Icon, Input } from '@openeos/ui';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { deviceApi } from '@/lib/api-client';
 import { looksLikeEmail } from '@/lib/receipt';
 import '@/styles/pos-receipt.css';
@@ -67,7 +67,7 @@ export function ReceiptHandout({
   const t = useTranslations('pos.receiptHandout');
   const locale = useLocale();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
   const [ownView, setOwnView] = useState<HandoutView>(autoQr ? 'qr' : 'menu');
   const view = controlledView ?? ownView;
   const setView = (next: HandoutView) => {

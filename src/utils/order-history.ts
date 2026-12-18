@@ -188,3 +188,12 @@ export function isStarted(status: string): boolean {
 }
 
 export const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * Prüfhinweise in der Bestellliste (Filter „Zu prüfen“, Kachel, Markierung):
+ * nur, wenn die API `payment-quote` meldet (`capable`) — eine ältere API
+ * lehnt den Filter `reviewRequired` mit 400 ab — und nicht bei „Nur Bons“.
+ */
+export function orderReviewVisible({ capable, orderOnly }: { capable: boolean; orderOnly: boolean }): boolean {
+  return capable && !orderOnly;
+}

@@ -11,6 +11,7 @@ import {
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useEvents } from '@/hooks/use-events';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { useTokenReport } from '@/hooks/use-token-types';
 import {
   TOKEN_REPORT_FIGURES,
@@ -33,6 +34,7 @@ export function TokensReport({ organizationId }: { organizationId: string }) {
   const t = useTranslations('tokens.report');
   const locale = useLocale();
   const { formatCurrency } = useLocaleFormat();
+  const { currency } = useOrgCurrency();
   const apiErrorMessage = useApiErrorMessage();
   const { data: events = [], isLoading: eventsLoading } = useEvents(organizationId);
   // Standard: alles — „im Umlauf“ ergibt nur über die ganze Zeit den Bestand.
@@ -60,7 +62,7 @@ export function TokensReport({ organizationId }: { organizationId: string }) {
     if (!data) return;
     downloadCsv(
       t('csvFilename'),
-      [t('columns.type'), ...TOKEN_REPORT_FIGURES.flatMap((key) => [`${t(`columns.${key}`)} (${t('csvCount')})`, `${t(`columns.${key}`)} (€)`])],
+      [t('columns.type'), ...TOKEN_REPORT_FIGURES.flatMap((key) => [`${t(`columns.${key}`)} (${t('csvCount')})`, `${t(`columns.${key}`)} (${currency.symbol})`])],
       tokenReportCsvRows(data.types, { name: t('total'), ...data.totals }),
     );
   };

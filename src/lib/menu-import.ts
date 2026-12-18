@@ -1,3 +1,4 @@
+import type { CurrencyDefinition } from '@/lib/money/types';
 import type {
   ApplyMenuImportData,
   ApplyMenuImportProduct,
@@ -20,6 +21,8 @@ import type {
 export const MENU_IMPORT_MAX_FILES = 6;
 export const MENU_IMPORT_MAX_MB = 10;
 export const MENU_IMPORT_MAX_TEXT = 20000;
+/** Pfand im Beispieltext des Textfelds; formatiert in der Währung der Organisation („2,00 €“, „CHF 2.00“). */
+export const MENU_PLACEHOLDER_DEPOSIT = 2;
 export const MENU_IMPORT_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const MENU_IMPORT_PDF_TYPE = 'application/pdf';
 export const MENU_IMPORT_ACCEPT = [...MENU_IMPORT_IMAGE_TYPES, MENU_IMPORT_PDF_TYPE].join(',');
@@ -101,19 +104,24 @@ export function checkMenuFiles(
   return { ok: true, kind: 'images' };
 }
 
-/** „4,50“ oder „4.5“ → 4.5; leer oder unlesbar → null. */
-export function parsePrice(input: string | number): number | null {
+/** „4,50“, „4.5“ oder „4,50 CHF“ → 4.5 (Währungszeichen der Organisation werden ignoriert); leer oder unlesbar → null. */
+export function parsePrice(input: string | number, currency: CurrencyDefinition): number | null {
   if (typeof input === 'number')
     return Number.isFinite(input) ? Math.round(input * 100) / 100 : null;
-  const text = input.trim().replace(/\s|€/g, '').replace(',', '.');
+  let text = input.trim();
+  for (const label of new Set([currency.symbol, currency.short, currency.ascii])) {
+    text = text.split(label).join('');
+  }
+  text = text.replace(/\s/g, '').replace(',', '.');
   if (!text || !/^-?\d*(?:\.\d*)?$/.test(text)) return null;
   const value = Number(text);
   return Number.isFinite(value) ? Math.round(value * 100) / 100 : null;
 }
 
-/** Preis für ein Eingabefeld: immer zwei Nachkommastellen, Punkt als Trenner. */
-export function formatPriceInput(value: number): string {
-  return (Math.round(value * 100) / 100).toFixed(2);
+/** Preis für ein Eingabefeld: Nachkommastellen der Währung, Punkt als Trenner. */
+export function formatPriceInput(value: number, currency: CurrencyDefinition): string {
+  const factor = 10 ** currency.minorUnits;
+  return (Math.round(value * factor) / factor).toFixed(currency.minorUnits);
 }
 
 export interface PreviewCategory {
@@ -208,6 +216,7 @@ export function preselectIcon(suggestions: readonly IconSuggestion[] | undefined
  */
 export function buildPreview(
   suggestion: MenuSuggestion,
+  currency: CurrencyDefinition,
   options: {
     pfandTypes?: readonly PfandTypeLike[];
     existingCategories?: readonly CategoryLike[];
@@ -237,14 +246,14 @@ export function buildPreview(
     name: product.name,
     description: product.description ?? '',
     categoryKey: used.has(product.categoryKey) ? product.categoryKey : fallbackKey,
-    price: formatPriceInput(product.price),
+    price: formatPriceInput(product.price, currency),
     taxRate: product.taxRate,
     pfandTypeId: matchPfandType(product.pfand, pfandTypes),
     pfandSuggested: product.pfand?.suggested === true,
     ...(product.pfand?.amount !== undefined ? { pfandAmount: product.pfand.amount } : {}),
     variants: (product.variants ?? []).map((variant) => ({
       name: variant.name,
-      priceModifier: formatPriceInput(variant.priceModifier),
+      priceModifier: formatPriceInput(variant.priceModifier, currency),
     })),
     icon: preselectIcon(product.iconSuggestions),
     iconSuggestions: product.iconSuggestions ?? [],
@@ -272,7 +281,7 @@ export interface ApplyBuild {
  * Unvollständige Zeilen (ohne Namen, mit unlesbarem Preis) landen in
  * `problems` statt im Körper.
  */
-export function buildApplyPayload(state: PreviewState): ApplyBuild {
+export function buildApplyPayload(state: PreviewState, currency: CurrencyDefinition): ApplyBuild {
   const problems: Record<string, RowProblem> = {};
   const products: ApplyMenuImportProduct[] = [];
   const categoryKeys = new Set<string>();
@@ -283,7 +292,7 @@ export function buildApplyPayload(state: PreviewState): ApplyBuild {
   for (const row of state.rows) {
     if (!row.selected) continue;
     const name = row.name.trim();
-    const price = parsePrice(row.price);
+    const price = parsePrice(row.price, currency);
     if (!name) {
       problems[row.key] = 'name';
       continue;
@@ -300,7 +309,7 @@ export function buildApplyPayload(state: PreviewState): ApplyBuild {
     let variantProblem = false;
     for (const variant of row.variants) {
       const variantName = variant.name.trim();
-      const modifier = parsePrice(variant.priceModifier);
+      const modifier = parsePrice(variant.priceModifier, currency);
       if (!variantName || modifier === null) {
         variantProblem = true;
         break;

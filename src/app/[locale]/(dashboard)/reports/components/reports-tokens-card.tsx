@@ -6,6 +6,7 @@ import { useTokenReport, type TokenReportQuery } from '@/hooks/use-token-types';
 import { Link } from '@/i18n/routing';
 import { formatTokenCount, tokenRowHasMovement } from '@/lib/token-admin';
 import type { TokenFigures } from '@/types/token';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { formatCurrency } from '@/utils/format';
 
 interface ReportsTokensCardProps {
@@ -24,12 +25,13 @@ interface ReportsTokensCardProps {
 export function ReportsTokensCard({ organizationId, query, orderOnly = false }: ReportsTokensCardProps) {
   const t = useTranslations('reports.tokens');
   const locale = useLocale();
+  const { currency, intlLocale } = useOrgCurrency();
   const report = useTokenReport(organizationId, query, !orderOnly);
   const totals = report.data?.totals;
 
   if (orderOnly || !totals || !tokenRowHasMovement(totals)) return null;
 
-  const money = (value: number) => formatCurrency(value, locale);
+  const money = (value: number) => formatCurrency(value, intlLocale, currency.code);
   const pieces = (figures: TokenFigures) => t('pieces', { count: formatTokenCount(figures.count, locale) });
 
   return (

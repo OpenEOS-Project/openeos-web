@@ -10,7 +10,7 @@ import { useIntlLocale } from '@/hooks/use-locale-format';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import { toast } from '@/components/shared/toast';
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { describeEventUnlock, formatUnlockDeadline } from '@/utils/event-unlock';
 import { invoiceCancellationPath, invoiceDisplayStatus, isInvoicePayable } from '@/utils/stripe-invoice';
 import type { Event } from '@/types/event';
@@ -64,7 +64,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
   // Auf Rechnung: offene Stripe-Rechnung, bezahlte Stripe-Rechnung oder Altfall.
   const invoicePath = billing && view && 'via' in view && view.via === 'invoice' ? invoiceCancellationPath(billing) : null;
   const invoiceStatus = billing?.invoice ? invoiceDisplayStatus(billing.invoice.status, billing.invoice.dueAt) : null;
-  const amount = billing ? formatCurrency(billing.priceCharged ?? billing.finalPrice, locale) : '';
+  const amount = billing ? formatPlatformMoney(billing.priceCharged ?? billing.finalPrice, locale) : '';
   const deadlineLabel = (iso: string | null) =>
     iso && billing ? formatUnlockDeadline(iso, locale, billing.cancellation.timezone) : '';
   const dateFormat = new Intl.DateTimeFormat(locale, { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -73,7 +73,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
     setError(null);
     try {
       const result = await cancelUnlock.mutateAsync({ organizationId, id: event.id });
-      const refunded = formatCurrency(result.cancellation.amount, locale);
+      const refunded = formatPlatformMoney(result.cancellation.amount, locale, result.cancellation.currency);
       toast.success(
         result.cancellation.previousBillingStatus === 'paid' ||
           (result.cancellation.previousBillingStatus === 'invoice' && result.cancellation.creditNoteNumber)
@@ -194,7 +194,7 @@ export function EventUnlockDialog({ event, organizationId, onClose }: EventUnloc
                   <div style={{ fontSize: 13, color: 'var(--ink)' }}>
                     {t('lastCancellation', {
                       date: dateFormat.format(new Date(billing.lastCancellation.cancelledAt)),
-                      amount: formatCurrency(billing.lastCancellation.amount, locale),
+                      amount: formatPlatformMoney(billing.lastCancellation.amount, locale, billing.lastCancellation.currency),
                     })}
                     {billing.lastCancellation.creditNoteNumber &&
                       ` ${t('creditNote', { number: billing.lastCancellation.creditNoteNumber })}`}

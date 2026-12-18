@@ -4,6 +4,8 @@ import { getDefaultElements } from '@/app/[locale]/(dashboard)/printers/template
 import { PALETTE_ITEMS } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/palette-items';
 import { renderPreview } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/preview-renderer';
 import { generateTemplate } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/template-generator';
+import { EUR_FALLBACK } from '@/lib/money/currencies';
+import type { CurrencyDefinition } from '@/lib/money/types';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 import type { TemplateElement } from '@/types/print-template';
@@ -11,16 +13,20 @@ import type { TemplateElement } from '@/types/print-template';
 const markers = { feed: (n: number) => `[Vorschub ${n}]`, cut: '[Schnitt]' };
 
 function generate(element: Partial<TemplateElement>): string {
-  return generateTemplate({
-    paperWidth: 80,
-    elements: [{ id: 'el-1', type: 'field', ...element } as TemplateElement],
-  });
+  return generateTemplate(
+    {
+      paperWidth: 80,
+      elements: [{ id: 'el-1', type: 'field', ...element } as TemplateElement],
+    },
+    EUR_FALLBACK,
+  );
 }
 
-function preview(element: Partial<TemplateElement>) {
+function preview(element: Partial<TemplateElement>, currency: CurrencyDefinition = EUR_FALLBACK) {
   return renderPreview(
     { paperWidth: 80, elements: [{ id: 'el-1', type: 'field', ...element } as TemplateElement] },
     markers,
+    currency,
   );
 }
 
@@ -93,11 +99,31 @@ test.describe('Bon-Element „Bedienung“ / „Gerät“', () => {
   });
 
   test('Standard-Küchenbon zeigt die Bedienung, Kassenbon nicht', () => {
-    const kitchen = getDefaultElements('kitchen_ticket').filter((el) => el.field === 'waiter_name');
+    const kitchen = getDefaultElements('kitchen_ticket', EUR_FALLBACK).filter((el) => el.field === 'waiter_name');
     expect(kitchen).toHaveLength(1);
     expect(kitchen[0]).toMatchObject({ label: 'Bedienung: ', condition: 'waiter_name' });
     for (const type of ['receipt', 'order_ticket'] as const) {
-      expect(getDefaultElements(type).some((el) => el.field === 'waiter_name' || el.field === 'device_name')).toBe(false);
+      expect(getDefaultElements(type, EUR_FALLBACK).some((el) => el.field === 'waiter_name' || el.field === 'device_name')).toBe(false);
     }
+  });
+});
+
+test.describe('Bon-Vorschau: Währung', () => {
+  const chf: CurrencyDefinition = {
+    code: 'CHF',
+    minorUnits: 2,
+    symbol: 'CHF',
+    short: 'Fr.',
+    ascii: 'CHF',
+    roundingStep: 0.05,
+    format: { decimalSeparator: '.', groupSeparator: "'", symbolFirst: true },
+  };
+
+  test('Beträge in der ASCII-Form der Währung wie auf dem Bon', () => {
+    const eur = preview({ field: 'total', label: 'GESAMT:' }).map((l) => l.text).join('\n');
+    expect(eur).toMatch(/\d,\d{2} EUR/);
+    const swiss = preview({ field: 'total', label: 'GESAMT:' }, chf).map((l) => l.text).join('\n');
+    expect(swiss).toMatch(/CHF \d+\.\d{2}/);
+    expect(swiss).not.toContain('EUR');
   });
 });

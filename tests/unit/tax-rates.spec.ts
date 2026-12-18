@@ -5,7 +5,7 @@ import {
   defaultPfandVatRateFor,
   pfandVatRateOptions,
   taxRatesFor,
-} from '@/lib/tax-rates';
+} from '@/lib/legacy-tax-rates';
 
 /**
  * Dieselbe Liste steht in openeos-api `src/common/constants/tax-rates.spec.ts`:

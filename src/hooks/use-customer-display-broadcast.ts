@@ -5,6 +5,7 @@ import type { Socket } from 'socket.io-client';
 import { create } from 'zustand';
 import { useCartStore } from '@/stores/cart-store';
 import { stripCartPrices } from '@/lib/operating-mode';
+import { cartDiscount, cartDue, type StepCurrency } from '@/app/[locale]/device/pos/utils/checkout-money';
 
 // Mirrors CartUpdatePayload in openeos-api gateway-events.dto.ts
 export interface CustomerCartItem {
@@ -61,7 +62,8 @@ export function notifyCustomerDisplayOrderCompleted(
   useOrderCompletedSignal.getState().notify(kind, orderNumber);
 }
 
-function buildSnapshot(chargePfand: boolean, hidePrices: boolean): CustomerCartPayload {
+/** Stand des Warenkorbs für die Kundenanzeige; von der Währung zählt nur der Rundungsschritt. */
+export function buildSnapshot(chargePfand: boolean, hidePrices: boolean, currency: StepCurrency): CustomerCartPayload {
   const state = useCartStore.getState();
 
   const items: CustomerCartItem[] = state.items.map((item) => ({
@@ -81,10 +83,12 @@ function buildSnapshot(chargePfand: boolean, hidePrices: boolean): CustomerCartP
   }));
 
   const subtotal = state.getTotal();
-  const discount = state.getDiscount();
+  // Wie die Kasse kassiert: Rabatt gedeckelt wie im Kassieren-Blatt.
+  const discount = cartDiscount(state, currency);
   // Net deposit after offsetting any returned ("verrechnet") deposit.
   const pfand = chargePfand ? state.getNetPfandTotal() : 0;
-  const payable = chargePfand ? state.getPayableTotal() : state.getNetTotal();
+  // Genauer Betrag; nur Bargeld wird beim Kassieren gerundet (CHF 0.05).
+  const payable = cartDue(state, chargePfand, currency);
 
   const snapshot: CustomerCartPayload = {
     status: 'active',
@@ -108,12 +112,19 @@ export function useCustomerDisplayBroadcast(
   socket: Socket | null,
   isConnected: boolean,
   chargePfand: boolean,
-  hidePrices = false,
+  hidePrices: boolean,
+  /**
+   * Rundungsschritt der Gerätewährung. Eine Zahl, kein Objekt: wird die
+   * Geräte-Organisation geladen, bleibt sie für EUR gleich — keine zusätzliche
+   * gleiche Sendung an die Kundenanzeige.
+   */
+  roundingStep: number,
 ) {
   const lastSnapshotRef = useRef<CustomerCartPayload | null>(null);
 
   useEffect(() => {
     if (!socket || !isConnected) return;
+    const currency: StepCurrency = { roundingStep };
 
     let timer: ReturnType<typeof setTimeout> | null = null;
     let lastEmitAt = 0;
@@ -125,7 +136,7 @@ export function useCustomerDisplayBroadcast(
 
     const emitCartThrottled = () => {
       const send = () => {
-        const snapshot = buildSnapshot(chargePfand, hidePrices);
+        const snapshot = buildSnapshot(chargePfand, hidePrices, currency);
         lastSnapshotRef.current = snapshot;
         emit(snapshot);
       };
@@ -145,7 +156,7 @@ export function useCustomerDisplayBroadcast(
     // doesn't stay blank until the next cart mutation.
     const handleSnapshotRequest = () => {
       if (timer) clearTimeout(timer);
-      const snapshot = buildSnapshot(chargePfand, hidePrices);
+      const snapshot = buildSnapshot(chargePfand, hidePrices, currency);
       lastSnapshotRef.current = snapshot;
       emit(snapshot);
     };
@@ -157,7 +168,7 @@ export function useCustomerDisplayBroadcast(
       if (state.seq === prev.seq) return;
       // Send the final cart (signal fires before clearCart) as a completed order
       if (timer) clearTimeout(timer);
-      const fresh = buildSnapshot(chargePfand, hidePrices);
+      const fresh = buildSnapshot(chargePfand, hidePrices, currency);
       const base = fresh.items.length > 0 ? fresh : (lastSnapshotRef.current ?? fresh);
       emit({
         ...base,
@@ -174,5 +185,5 @@ export function useCustomerDisplayBroadcast(
       unsubCart();
       unsubCompleted();
     };
-  }, [socket, isConnected, chargePfand, hidePrices]);
+  }, [socket, isConnected, chargePfand, hidePrices, roundingStep]);
 }

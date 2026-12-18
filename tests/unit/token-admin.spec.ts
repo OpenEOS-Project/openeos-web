@@ -4,10 +4,12 @@ import { summaryRows } from '@/lib/dsfinvk';
 import {
   distinctRates,
   formatRate,
+  singlePurposeStandardRateText,
   formatTokenCount,
   lockedTokenFields,
   multiPurposeTokenNote,
   normalizeTokenApiError,
+  tokenApiErrorFormText,
   restrictedProducts,
   signedTransactionAmount,
   singlePurposeAvailable,
@@ -56,13 +58,33 @@ test.describe('operating mode', () => {
 
 test.describe('kind rules', () => {
   test('single-purpose only with VAT rates > 0, never as small business', () => {
-    expect(singlePurposeRates('DE', false)).toEqual([19, 7]);
-    expect(singlePurposeRates('DE', true)).toEqual([]);
-    expect(singlePurposeRates('DE', undefined)).toEqual([]);
-    expect(singlePurposeAvailable('de', false)).toBe(true);
-    expect(singlePurposeAvailable('AT', false)).toBe(true);
-    expect(singlePurposeRates('CH', false)).toEqual([8.1, 2.6]);
-    expect(singlePurposeAvailable('US', false)).toBe(false);
+    const de = [
+      { rate: 19, labelKey: 'standard' as const },
+      { rate: 7, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    const exempt = [{ rate: 0, labelKey: 'zero' as const }];
+    const ch = [
+      { rate: 8.1, labelKey: 'standard' as const },
+      { rate: 2.6, labelKey: 'reduced' as const },
+      { rate: 3.8, labelKey: 'special' as const },
+      { rate: 0, labelKey: 'exempt' as const },
+    ];
+    expect(singlePurposeRates(de)).toEqual([19, 7]);
+    expect(singlePurposeRates(exempt)).toEqual([]);
+    expect(singlePurposeRates(ch)).toEqual([8.1, 2.6, 3.8]);
+    expect(singlePurposeAvailable(de)).toBe(true);
+    expect(singlePurposeAvailable(exempt)).toBe(false);
+    // Andere Länder (API-Liste, z. B. AT 20 / 10 / 0): Einzweck möglich.
+    const at = [
+      { rate: 20, labelKey: 'standard' as const },
+      { rate: 10, labelKey: 'reduced' as const },
+      { rate: 0, labelKey: 'zeroNotTaxable' as const },
+    ];
+    expect(singlePurposeRates(at)).toEqual([20, 10]);
+    expect(singlePurposeAvailable(at)).toBe(true);
+    // Land ohne hinterlegte Sätze: die API liefert nur 0 % — kein Einzweck.
+    expect(singlePurposeAvailable([{ rate: 0, labelKey: 'zero' as const }])).toBe(false);
   });
 
   test('kind badge', () => {
@@ -71,6 +93,23 @@ test.describe('kind rules', () => {
     expect(formatRate(19, 'de')).toBe('19 %');
     expect(formatRate(5.5, 'de')).toBe('5,5 %');
     expect(formatRate(5.5, 'en')).toBe('5.5 %');
+  });
+
+  test('Swiss organizations write rates the Swiss way (8.1 %), others as before', () => {
+    expect(formatRate(8.1, 'de', 'CH')).toBe('8.1 %');
+    expect(formatRate(8.1, 'en', 'ch')).toBe('8.1 %');
+    expect(formatRate(5.5, 'de', 'DE')).toBe('5,5 %');
+    expect(formatRate(5.5, 'de', null)).toBe('5,5 %');
+  });
+
+  test('CH single-purpose text: {rate} is the standard rate of the loaded rates', () => {
+    const rates = [
+      { rate: 8.1, labelKey: 'standard' as const },
+      { rate: 2.6, labelKey: 'reduced' as const },
+    ];
+    expect(singlePurposeStandardRateText(rates, 'de', 'CH')).toBe('8.1 %');
+    // Ohne Normalsatz (steuerbefreit, Sätze noch nicht da): der Text lässt den Satz weg.
+    expect(singlePurposeStandardRateText([], 'de', 'CH')).toBe('none');
   });
 
   test('locked fields once tokens are in circulation', () => {
@@ -242,6 +281,21 @@ test.describe('API errors', () => {
     expect(normalized).toBeInstanceOf(ApiException);
     expect(normalized.reason).toBe('TOKEN_SINGLE_PURPOSE_MIXED_RATES');
     expect(normalized.params).toEqual({ rates: '19 %, 7 %', rate: 19 });
+  });
+
+  test('mixed rates for a Swiss organization: Swiss formatting and the Leistungsgutschein text', () => {
+    const error = new ApiException('VALIDATION_ERROR', 'x', 400, undefined, 'TOKEN_SINGLE_PURPOSE_MIXED_RATES', {
+      rates: [8.1, 2.6] as unknown as number,
+      rate: 8.1,
+    });
+    const normalized = normalizeTokenApiError(error, 'de', 'CH') as ApiException;
+    expect(normalized.params).toEqual({ rates: '8.1 %, 2.6 %', rate: 8.1 });
+    expect(tokenApiErrorFormText(error, 'de', 'CH')).toEqual({
+      key: 'errorsCh.mixedRates',
+      values: { rate: '8.1 %', rates: '8.1 %, 2.6 %' },
+    });
+    expect(tokenApiErrorFormText(error, 'de', 'DE')).toBeNull();
+    expect(tokenApiErrorFormText(new ApiException('CONFLICT', 'x', 409, undefined, 'TOKEN_TYPE_LOCKED'), 'de', 'CH')).toBeNull();
   });
 
   test('other errors stay untouched', () => {

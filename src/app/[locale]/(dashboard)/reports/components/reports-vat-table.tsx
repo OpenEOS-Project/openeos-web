@@ -1,10 +1,11 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { DataColumn } from '@openeos/ui';
 
 import type { VatReport, VatReportRow } from '@/types/report';
 import { multiPurposeTokenNote, vatHasSinglePurposeTokens } from '@/lib/token-admin';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { formatCurrency } from '@/utils/format';
 import { AdminTable } from '@/components/shared/admin-table';
 import { downloadCsv } from './csv-export';
@@ -34,11 +35,11 @@ interface ReportsVatTableProps {
  */
 export function ReportsVatTable({ data, isLoading, orderOnly = false }: ReportsVatTableProps) {
   const t = useTranslations('reports');
-  const locale = useLocale();
+  const { currency, intlLocale } = useOrgCurrency();
 
   if (orderOnly) return null;
 
-  const money = (value: number) => formatCurrency(value, locale);
+  const money = (value: number) => formatCurrency(value, intlLocale, currency.code);
   const rows = data?.rows ?? [];
   const hasLegacyDeposit = rows.some((r) => r.rate === 0 && (r.deposits !== 0 || r.depositReturns !== 0));
   const employeeTips = data?.employeeTips ?? 0;

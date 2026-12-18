@@ -8,6 +8,9 @@ import {
 } from '@/utils/purchase-master-data';
 import { expect, test } from '@playwright/test';
 
+import de from '@/messages/de.json';
+import en from '@/messages/en.json';
+
 import { currentPostponement, isMonthlyDeactivation, overdueUnits } from '@/lib/tse';
 
 import type {
@@ -95,6 +98,12 @@ test.describe('Pflichtangaben beim Kauf', () => {
       })
     ).toEqual({
       taxNumber: 'taxNumberRequired',
+    });
+    // Schweiz: UID-Format mit MWST/TVA/IVA, die USt-IdNr. genügt (wie andere Länder).
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 MWST' }), { withTse: true, country: 'CH' })).toEqual({});
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789' }), { withTse: true, country: 'CH' })).toEqual({});
+    expect(validatePurchaseMasterData(values({ vatId: 'CHE-123.456.789 VAT' }), { withTse: true, country: 'CH' })).toEqual({
+      vatId: 'vatIdInvalidCh',
     });
     expect(
       validatePurchaseMasterData(values({ taxNumber: '12/345/67890' }), {
@@ -215,4 +224,13 @@ test.describe('Cloud-TSE: Abmeldung zum Monatsende', () => {
       overdueUnits([{ deactivationOverdue: true }, { deactivationOverdue: false }])
     ).toHaveLength(1);
   });
+});
+
+test('every master-data error key has a message in both languages', () => {
+  for (const messages of [de, en]) {
+    const errors = messages.events.checkout.masterData.errors as Record<string, string>;
+    for (const key of ['vatIdInvalid', 'vatIdInvalidCh'] as const) expect(errors[key], key).toBeTruthy();
+    expect(errors.vatIdInvalidCh).toContain('CHE-123.456.789');
+    expect((messages.integrations.tse.masterData as Record<string, string>).vatIdInvalidCh).toContain('CHE-123.456.789');
+  }
 });

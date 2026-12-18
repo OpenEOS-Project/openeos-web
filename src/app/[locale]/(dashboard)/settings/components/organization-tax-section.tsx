@@ -37,6 +37,7 @@ export function OrganizationTaxSection() {
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organization = currentOrganization?.organization;
   const settings = (organization?.settings ?? {}) as OrganizationSettings;
+  const isSwiss = (organization?.country ?? '').toUpperCase() === 'CH';
   const isGermany = (organization?.country ?? '').toUpperCase() === 'DE';
   const save = useUpdateCurrentOrganizationSettings();
   const { isAdmin } = usePermissions();
@@ -67,7 +68,9 @@ export function OrganizationTaxSection() {
 
   const parsedTax = parseGermanTaxNumber(values.taxNumber, values.taxState || null);
   const federal = (taxNumberDigits(values.taxNumber)?.length ?? 0) === 13 && parsedTax.valid;
-  const vatError = !isValidVatId(values.vatId) ? t('vatIdInvalid') : null;
+  const vatError = !isValidVatId(values.vatId, organization.country)
+    ? t(isSwiss ? 'vatIdInvalidCh' : 'vatIdInvalid')
+    : null;
   const taxError = !values.taxNumber.trim()
     ? null
     : isGermany
@@ -85,7 +88,7 @@ export function OrganizationTaxSection() {
     values.taxNumber.trim() !== initial.taxNumber.trim() ||
     values.taxState !== initial.taxState ||
     normalizeWIdNr(values.wIdNr) !== normalizeWIdNr(initial.wIdNr) ||
-    normalizeVatId(values.vatId) !== normalizeVatId(initial.vatId);
+    normalizeVatId(values.vatId, organization.country) !== normalizeVatId(initial.vatId, organization.country);
   const missing = missingMasterData(settings, organization.country);
 
   const submit = (event: FormEvent) => {
@@ -96,7 +99,7 @@ export function OrganizationTaxSection() {
       {
         legalName: values.legalName.trim(),
         taxNumber: values.taxNumber.trim(),
-        vatId: normalizeVatId(values.vatId),
+        vatId: normalizeVatId(values.vatId, organization.country),
         ...(isGermany
           ? {
               taxState: federal ? parsedTax.state : values.taxState || null,
@@ -163,7 +166,7 @@ export function OrganizationTaxSection() {
             {touched && taxError && <span className="auth-field__error" role="alert">{taxError}</span>}
           </div>
           <div className="auth-field">
-            <label className="auth-field__label" htmlFor="tax-vat-id">{t('vatId')}</label>
+            <label className="auth-field__label" htmlFor="tax-vat-id">{t(isSwiss ? 'vatIdCh' : 'vatId')}</label>
             <input
               id="tax-vat-id"
               className={`input${touched && vatError ? ' input--error' : ''}`}
@@ -171,7 +174,7 @@ export function OrganizationTaxSection() {
               maxLength={20}
               autoComplete="off"
               autoCapitalize="characters"
-              placeholder={t('vatIdPlaceholder')}
+              placeholder={t(isSwiss ? 'vatIdPlaceholderCh' : 'vatIdPlaceholder')}
               onChange={set('vatId')}
               onBlur={() => setTouched(true)}
               aria-invalid={touched && !!vatError}

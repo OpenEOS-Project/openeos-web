@@ -9,7 +9,7 @@ import { useIntlLocale } from '@/hooks/use-locale-format';
 import { useInvoices } from '@/hooks/use-invoices';
 import { billingApi } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
-import { formatCurrency } from '@/utils/format';
+import { formatPlatformMoney } from '@/lib/money/platform';
 import { invoiceDisplayStatus, isInvoicePayable } from '@/utils/stripe-invoice';
 import { ListEmpty, ListError, ListLoading } from '@/components/shared/list-states';
 import { AdminTable, CellMain, CellNone, CellText } from '@/components/shared/admin-table';
@@ -138,7 +138,7 @@ export function InvoicesContainer() {
       num: true,
       mobile: 'trailing',
       // Eine Stornorechnung hebt einen Betrag auf — als negativer Wert lesbar.
-      cell: (invoice) => formatCurrency(invoice.kind === 'credit_note' ? -invoice.total : invoice.total, locale),
+      cell: (invoice) => formatPlatformMoney(invoice.kind === 'credit_note' ? -invoice.total : invoice.total, locale, invoice.currency),
     },
     {
       id: 'status',

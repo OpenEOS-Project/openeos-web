@@ -20,6 +20,7 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useAuthStore } from '@/stores/auth-store';
 import { ordersApi, eventsApi } from '@/lib/api-client';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { useOrgServerQuote } from '@/hooks/use-server-quote';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useOperatingMode } from '@/hooks/use-operating-mode';
@@ -28,7 +29,7 @@ import { toast } from '@/components/shared/toast';
 import { saveBlob } from '@/lib/dsfinvk';
 import { getOrderChannel, type Order, type OrderChannel, type OrdersExportVariant } from '@/types/order';
 import type { HistoryPaymentFilter } from '@/types/order-history';
-import { STATUS_FILTERS, paymentIcon, paymentKey } from '@/utils/order-history';
+import { STATUS_FILTERS, orderReviewVisible, paymentIcon, paymentKey } from '@/utils/order-history';
 import { OrderDetailModal, displayStatusBadge } from './order-detail-modal';
 import {
   AdminFilterBar,
@@ -86,6 +87,8 @@ export function OrdersList() {
   // Zeitraum (lokale Kalendertage, die API dehnt auf Tagesbeginn/-ende).
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
+  // Nur Bestellungen mit offenem Prüfhinweis (Karte mit abweichendem Betrag belastet).
+  const [reviewOnly, setReviewOnly] = useState(false);
   const [exporting, setExporting] = useState(false);
   const { hasPermission } = usePermissions();
   // Export wie Storno und Erstattung: Admin oder Recht „Bestellungen“ (die API prüft dasselbe).
@@ -97,6 +100,9 @@ export function OrdersList() {
   // „Nur Bons“: OpenEOS erfasst kein Geld — keine Beträge, keine Zahlungen
   // (wie in der Auswertung).
   const orderOnly = useOperatingMode().ordersOnly;
+  // Prüfhinweise nur mit `payment-quote` (eine ältere API lehnt den Filter ab).
+  // Nur außerhalb des Euro (`useOrgServerQuote`): EUR-Organisationen sehen keinen Prüf-Filter.
+  const showReview = orderReviewVisible({ capable: useOrgServerQuote(), orderOnly });
 
   // Every filter change invalidates the current page — always jump back to page 1.
   const updateFilter = <T,>(setter: (value: T) => void) => (value: T) => {
@@ -141,6 +147,7 @@ export function OrdersList() {
   if (channelFilter !== 'all') Object.assign(filterParams, channelQuery[channelFilter]);
   if (dateFrom) filterParams.dateFrom = dateFrom;
   if (dateTo) filterParams.dateTo = dateTo;
+  if (reviewOnly && showReview) filterParams.reviewRequired = 'true';
 
   const listParams: Record<string, string> = {
     ...filterParams,
@@ -156,7 +163,7 @@ export function OrdersList() {
     isPlaceholderData: isPreviousOrders,
     refetch: refetchOrders,
   } = useQuery({
-    queryKey: ['orders', organizationId, statusFilter, paymentFilter, channelFilter, eventFilter, dateFrom, dateTo, query, page],
+    queryKey: ['orders', organizationId, statusFilter, paymentFilter, channelFilter, eventFilter, dateFrom, dateTo, query, reviewOnly, page],
     queryFn: () => ordersApi.list(organizationId!, listParams as never),
     enabled: !!organizationId,
     refetchInterval: 10000,
@@ -175,7 +182,7 @@ export function OrdersList() {
     isFetching: isFetchingStats,
     refetch: refetchStats,
   } = useQuery({
-    queryKey: ['orders-stats', organizationId, statusFilter, paymentFilter, channelFilter, eventFilter, dateFrom, dateTo, query],
+    queryKey: ['orders-stats', organizationId, statusFilter, paymentFilter, channelFilter, eventFilter, dateFrom, dateTo, query, reviewOnly],
     queryFn: () => ordersApi.stats(organizationId!, filterParams as never),
     enabled: !!organizationId,
     refetchInterval: 10000,
@@ -188,6 +195,7 @@ export function OrdersList() {
     revenue: stats?.revenue ?? 0,
     pfand: stats?.pfand ?? 0,
     average: stats?.avgReceipt ?? 0,
+    reviewRequired: stats?.reviewRequired ?? 0,
   };
 
   const isLoading = isLoadingOrders || isLoadingStats;
@@ -302,6 +310,16 @@ export function OrdersList() {
           <span className="orders-list__status">
             <span className={displayStatusBadge[display]}>{t(`orders.displayStatus.${display}`)}</span>
             {order.isTest && <TestBadge label={t('orders.test')} />}
+            {order.metadata?.reviewRequired === true && showReview && (
+              <span
+                className="badge badge--warning"
+                data-testid="order-review-badge"
+                title={t('orders.detail.review.hint')}
+                aria-label={t('orders.detail.review.hint')}
+              >
+                <Icon name="alert" size={12} />
+              </span>
+            )}
           </span>
         );
       },
@@ -371,6 +389,7 @@ export function OrdersList() {
     !!dateFrom,
     !!dateTo,
     eventFilter !== 'all',
+    reviewOnly && showReview,
   ].filter(Boolean).length;
   const resetFilters = () => {
     setStatusFilter('all');
@@ -379,6 +398,7 @@ export function OrdersList() {
     setDateFrom('');
     setDateTo('');
     setEventFilter('all');
+    setReviewOnly(false);
     eventFilterTouched.current = true;
     setPage(1);
   };
@@ -411,6 +431,9 @@ export function OrdersList() {
             <SummaryTile label={t('orders.summary.revenue')} value={formatCurrency(summary.revenue)} accent />
             <SummaryTile label={t('orders.summary.average')} value={formatCurrency(summary.average)} />
             <SummaryTile label={t('orders.summary.pfand')} value={formatCurrency(summary.pfand)} />
+            {showReview && summary.reviewRequired > 0 && (
+              <SummaryTile label={t('orders.summary.reviewRequired')} value={String(summary.reviewRequired)} warn />
+            )}
           </>
         )}
       </div>
@@ -518,6 +541,19 @@ export function OrdersList() {
           <option value="qr">{t('orders.channel.qr')}</option>
         </Select>
 
+        {showReview && (
+          <button
+            type="button"
+            className={reviewOnly ? 'btn btn--secondary' : 'btn btn--ghost'}
+            aria-pressed={reviewOnly}
+            data-testid="orders-review-filter"
+            onClick={() => updateFilter(setReviewOnly)(!reviewOnly)}
+          >
+            <Icon name="alert" size={16} />
+            {t('orders.filters.reviewRequired')}
+          </button>
+        )}
+
         <Input
           label={phone ? t('orders.filters.dateFrom') : undefined}
           type="date"
@@ -597,7 +633,7 @@ export function TestBadge({ label }: { label: string }) {
   );
 }
 
-function SummaryTile({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
+function SummaryTile({ label, value, accent, warn }: { label: string; value: string; accent?: boolean; warn?: boolean }) {
   return (
     <div
       style={{
@@ -615,7 +651,7 @@ function SummaryTile({ label, value, accent }: { label: string; value: string; a
           fontSize: 20,
           fontWeight: 700,
           fontFamily: 'var(--f-mono)',
-          color: accent ? 'var(--green-ink)' : 'var(--ink)',
+          color: warn ? 'var(--warning, #b07d00)' : accent ? 'var(--green-ink)' : 'var(--ink)',
         }}
       >
         {value}

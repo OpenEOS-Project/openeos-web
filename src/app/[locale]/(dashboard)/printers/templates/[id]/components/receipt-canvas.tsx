@@ -6,6 +6,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { EllipsisVertical, X } from 'lucide-react';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { cx } from '@/utils/cx';
 import type { TemplateElement, PrintTemplateDesign } from '@/types/print-template';
 import { renderPreview } from '../utils/preview-renderer';
@@ -190,6 +191,7 @@ export function ReceiptCanvas({
   onRemoveElement,
 }: ReceiptCanvasProps) {
   const t = useTranslations('printTemplates.designer');
+  const { currency } = useOrgCurrency();
   const cols = design.paperWidth === 80 ? 42 : 32;
 
   const { setNodeRef, isOver } = useDroppable({
@@ -200,7 +202,7 @@ export function ReceiptCanvas({
   const allPreviewLines = renderPreview(design, {
     feed: (lines) => t('previewMarkers.feed', { lines }),
     cut: t('previewMarkers.cut'),
-  });
+  }, currency);
   const elementPreviewMap = new Map<string, typeof allPreviewLines>();
   for (const line of allPreviewLines) {
     const existing = elementPreviewMap.get(line.elementId) || [];

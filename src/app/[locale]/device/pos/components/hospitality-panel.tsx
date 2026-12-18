@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { QRCodeSVG } from 'qrcode.react';
 import { Banner, Button, Icon, Input, Spinner, Textarea } from '@openeos/ui';
 
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceApi } from '@/lib/api-client';
 import { looksLikeEmail } from '@/lib/receipt';
@@ -28,7 +28,7 @@ export function HospitalityPanel({ orderIds, onBack }: HospitalityPanelProps) {
   const locale = useLocale();
   const toast = usePosToast();
   const formatPrice = useFormatPrice();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
 
   const [check, setCheck] = useState<HospitalityCheck | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);

@@ -4,19 +4,23 @@ import { useEffect, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Button, Checkbox, EmptyState, Icon, Spinner } from '@openeos/ui';
-import { useApiErrorMessage } from '@/hooks/use-api-error-message';
+import { useDeviceServerQuote } from '@/hooks/use-server-quote';
+import { useDeviceApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { deviceTablesApi } from '@/lib/device-tables-api';
 import { canCompleteOrder, itemsInProduction } from '@/lib/operating-mode';
 import { testCheckout, type PosCardMode } from '@/utils/pos-card-mode';
 import { errorReason } from '../hooks/use-pos-checkout';
 import { useOpenOrders } from '../hooks/use-open-orders';
+import { cashRounding, chargeTargetIds, isCashPaymentMethod } from '../utils/checkout-money';
 import { remainingOf } from '../utils/tables';
+import type { Order } from '@/types/order';
 import type { DoneInfo } from './done-sheet';
 import { reportTse } from '../hooks/use-pos-tse';
 import type { TseReceiptView } from '@/types/tse';
 import { PaySheet, type PayResult } from './pay-sheet';
-import { batchPaymentFields, cashChangeOf } from '../utils/pay-result';
+import { batchPaymentFields, cashChangeOf, paymentMethodOf } from '../utils/pay-result';
+import { useDeviceCurrency } from '@/hooks/use-device-currency';
 import { PosSheet } from './pos-sheet';
 import { usePosToast } from './pos-toast';
 
@@ -57,10 +61,13 @@ export function OpenOrdersSheet({
   const tPay = useTranslations('pos.pay');
   const tTables = useTranslations('pos.tables');
   const formatPrice = useFormatPrice();
+  const currency = useDeviceCurrency();
   const locale = useLocale();
   const queryClient = useQueryClient();
   const toast = usePosToast();
-  const apiErrorMessage = useApiErrorMessage();
+  const apiErrorMessage = useDeviceApiErrorMessage();
+  // `requestId`/`expectedTotal` nur, wenn die API sie kennt (`payment-quote`).
+  const serverQuote = useDeviceServerQuote();
   const { orders, isLoading } = useOpenOrders(eventId, { kind: 'counter' }, isOpen);
 
   const [excluded, setExcluded] = useState<Set<string>>(new Set());
@@ -167,15 +174,35 @@ export function OpenOrdersSheet({
   }
 
   const pay = async (result: PayResult) => {
-    const paidIds = selected.map((o) => o.id);
+    // „Erneut speichern“ bucht die Bestellungen der Belastung (am Ergebnis
+    // gespeichert), nicht die aktuelle Auswahl: nach einer gebuchten Karte ohne
+    // Antwort sehen sie lokal bezahlt aus und fehlen in der Auswahl.
+    const paidIds = chargeTargetIds(result, selected.map((o) => o.id));
+    // Bargeld: je Bestellung auf den Schritt gerundet (CHF 0.05), sonst genau.
+    // Mit Abfrage (`serverQuote`) steht der kassierte Betrag am Ergebnis.
+    const method = paymentMethodOf(result);
+    const exactRounding = cashRounding(
+      selected.map((o) => remainingOf(o)),
+      Math.round((result.tokenValue ?? 0) * 100),
+      method,
+      currency,
+    );
+    const charged = result.payableDue ?? Math.round((total + exactRounding) * 100) / 100;
+    const roundingCents = Math.round((charged - total) * 100);
+    const rounding =
+      isCashPaymentMethod(method) && Math.abs(roundingCents) * 2 <= Math.round(currency.roundingStep * 100)
+        ? roundingCents / 100
+        : 0;
+    let bookedOrders: Order[] = [];
     let tse: TseReceiptView[] = [];
     try {
       // Alles oder nichts: eine Sammelzahlung statt einer Schleife je Bestellung.
       const batch = await deviceTablesApi.payBatch({
         orderIds: paidIds,
-        ...batchPaymentFields(result),
+        ...batchPaymentFields(result, { serverQuote }),
       });
       tse = reportTse((batch.data?.payments ?? []).map((p) => p.tse));
+      bookedOrders = batch.data?.orders ?? [];
     } catch (error) {
       toast(errorReason(error) === 'ORDER_ALREADY_PAID' ? tTables('alreadyPaidOrders') : apiErrorMessage(error), 'danger');
       invalidate();
@@ -184,15 +211,19 @@ export function OpenOrdersSheet({
     invalidate();
     setPaying(false);
     onClose();
+    // Positionen der gebuchten Bestellungen: lokal, sonst (Wiederholung) aus der Antwort.
+    const local = selected.filter((o) => paidIds.includes(o.id));
+    const paidOrders = local.length === paidIds.length || bookedOrders.length === 0 ? local : bookedOrders;
     onPaid({
       orderIds: paidIds,
-      orderNumber: selected.length === 1 ? selected[0].orderNumber : null,
-      amount: total,
+      orderNumber: paidOrders.length === 1 ? paidOrders[0].orderNumber : null,
+      amount: charged,
       method: result.method,
-      change: cashChangeOf(result, total),
+      change: cashChangeOf(result, charged),
+      rounding,
       tokenValue: result.tokenValue,
       tip: result.tip,
-      lines: selected.flatMap((order) =>
+      lines: paidOrders.flatMap((order) =>
         (order.items ?? [])
           .filter((item) => item.status !== 'cancelled')
           .map((item) => ({
@@ -298,10 +329,12 @@ export function OpenOrdersSheet({
         title={t('title')}
         subtitle={`${selected.length} ${t('orders', { count: selected.length })}`}
         amount={total}
+        cashParts={selected.map((o) => remainingOf(o))}
         card={card}
         onPay={pay}
         disabled={disabled}
         testMode={testCheckout(selected, testMode)}
+        chargeOrderIds={selected.map((o) => o.id)}
       />
     </>
   );

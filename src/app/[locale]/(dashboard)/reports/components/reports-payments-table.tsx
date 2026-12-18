@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { DataColumn } from '@openeos/ui';
 
 import type { PaymentReport } from '@/types/report';
+import { useOrgCurrency } from '@/hooks/use-org-currency';
 import { formatCurrency, formatPercent } from '@/utils/format';
 import { AdminTable } from '@/components/shared/admin-table';
 import { downloadCsv } from './csv-export';
@@ -20,6 +21,7 @@ interface ReportsPaymentsTableProps {
 export function ReportsPaymentsTable({ data, isLoading, orderOnly = false }: ReportsPaymentsTableProps) {
   const t = useTranslations('reports');
   const locale = useLocale();
+  const { currency, intlLocale } = useOrgCurrency();
 
   if (orderOnly) return null;
 
@@ -59,7 +61,7 @@ export function ReportsPaymentsTable({ data, isLoading, orderOnly = false }: Rep
       header: t('payments.columns.total'),
       num: true,
       mobile: 'trailing',
-      cell: (p) => formatCurrency(p.total, locale),
+      cell: (p) => formatCurrency(p.total, intlLocale, currency.code),
     },
     {
       id: 'percentage',

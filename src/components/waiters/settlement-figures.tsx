@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from 'next-intl';
 
 import '@/styles/settlements.css';
-import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { formatTokenCount } from '@/lib/token-admin';
 import type { SettlementCount, SettlementTotals } from '@/types/waiter';
 
@@ -12,6 +11,8 @@ interface SettlementFiguresProps {
   /** Gezählt/Differenz (nur bei Abrechnungen, falls gezählt). */
   cashCounted?: number | null;
   difference?: number | null;
+  /** Betragsformat der Umgebung: Verwaltung = Organisationswaehrung, Kasse = Geraetewaehrung. */
+  money: (value: number) => string;
 }
 
 /**
@@ -20,11 +21,9 @@ interface SettlementFiguresProps {
  * Kellnerbrieftasche nur informativ: das Bargeld liegt in der Schublade
  * der Kasse, an der kassiert wurde.
  */
-export function SettlementFigures({ totals, cashCounted, difference }: SettlementFiguresProps) {
+export function SettlementFigures({ totals, cashCounted, difference, money }: SettlementFiguresProps) {
   const t = useTranslations('waiterSettlement');
   const locale = useLocale();
-  const { formatCurrency } = useLocaleFormat();
-  const money = (value: number) => formatCurrency(value);
   const counted = (label: string, c: SettlementCount, negative = false) => (
     <div className="settle-figs__row">
       <dt>

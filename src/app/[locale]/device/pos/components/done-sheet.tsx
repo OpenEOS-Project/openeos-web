@@ -26,6 +26,8 @@ export interface DoneInfo {
   lines: ReceiptLine[];
   pfand: number;
   discount: number;
+  /** Rundung auf den Währungsschritt (CHF 0.05), vorzeichenbehaftet; fehlt/0 = keine Zeile. */
+  rounding?: number;
   time: string;
   /** Kassenbelege der Cloud-TSE (signiert, Training oder ausgefallen); leer ohne TSE. */
   tse?: TseReceiptView[];
@@ -107,6 +109,7 @@ export function DoneSheet({
     ...(info.pfand > 0 ? [{ qty: '', name: t('pfand'), total: formatPrice(info.pfand) }] : []),
     ...(info.discount > 0 ? [{ qty: '', name: t('discount'), total: `-${formatPrice(info.discount)}` }] : []),
     ...(info.tip > 0 ? [{ qty: '', name: t('tip'), total: formatPrice(info.tip) }] : []),
+    ...((info.rounding ?? 0) !== 0 ? [{ qty: '', name: t('rounding'), total: formatPrice(info.rounding ?? 0) }] : []),
     ...((info.tokenValue ?? 0) > 0
       ? [{ qty: '', name: t('tokensPaid'), total: `-${formatPrice(Math.min(info.tokenValue ?? 0, info.amount + info.tip))}` }]
       : []),

@@ -42,7 +42,7 @@ export interface CartPfandReturnLine {
 }
 
 /** Steuersatz eines Pfand-Snapshots; ohne Angabe der Standard 19 %. */
-const pfandRate = (rate: number | undefined | null) => (rate === undefined || rate === null ? 19 : Number(rate));
+export const pfandRate = (rate: number | undefined | null) => (rate === undefined || rate === null ? 19 : Number(rate));
 
 export interface AppliedVoucher {
   uid: string; // Unique per application instance (a voucher may be applied multiple times)

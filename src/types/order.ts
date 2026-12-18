@@ -55,6 +55,19 @@ export interface OrderItem {
   category?: Category;
 }
 
+/** Metadaten der Bestellung (Prüfhinweis bei abweichend belasteter Karte). */
+export interface OrderMetadata {
+  /** Zahlung gebucht, aber Betrag weicht ab: wartet auf Prüfung. */
+  reviewRequired?: boolean;
+  /** Abweichung: erwartet, fällig, belastet (+ Sammelzahlung). */
+  /** Abweichung einer belasteten Karte; `excess` = Mehrbetrag, nicht gebucht (Prüfung entscheidet). */
+  totalMismatch?: { expected?: number; due?: number; charged?: number; excess?: number; batchId?: string };
+  reviewResolvedAt?: string;
+  reviewResolvedBy?: string;
+  reviewNote?: string;
+  [key: string]: unknown;
+}
+
 // Order
 export interface Order {
   id: string;
@@ -64,6 +77,11 @@ export interface Order {
    * aktive Cloud-TSE.
    */
   tseTransactions?: import('@/types/tse').TseReceiptView[];
+  /**
+   * Nur in der Antwort von POST /device-api/orders mit `payment`: `true`, wenn
+   * die Zahlung schon gebucht war (Wiederholung) und nichts neu gebucht wurde.
+   */
+  paymentReplayed?: boolean;
   organizationId: string;
   eventId: string | null;
   orderNumber: string;
@@ -79,10 +97,13 @@ export interface Order {
   taxTotal: number;
   total: number;
   paidAmount: number;
+  /** Rundung auf den Währungsschritt (CHF 0.05); fehlt = 0. */
+  roundingAmount?: number;
   tipAmount: number;
   discountAmount: number;
   discountReason: string | null;
   pfandTotal: number;
+  metadata?: OrderMetadata | null;
   /** Im Testmodus der Veranstaltung entstanden (kein echter Umsatz). */
   isTest?: boolean;
   notes: string | null;
@@ -153,7 +174,7 @@ export interface CreateOrderData {
    * nichts). Pflicht im Kassiermodus `immediate`; `orderIds` = weitere
    * offene Bestellungen, die mitbezahlt werden (die neue kommt als letzte).
    */
-  payment?: Omit<import('./table').PaymentsBatchData, 'orderIds'> & { orderIds?: string[] };
+  payment?: Omit<import('./table').PaymentsBatchData, 'orderIds' | 'requestId'> & { orderIds?: string[] };
 }
 
 export interface UpdateOrderData {
@@ -202,6 +223,8 @@ export interface QueryOrdersParams {
   paymentMethod?: string;
   /** Nur Testbestellungen (`true`) oder nur echte (`false`). */
   isTest?: boolean;
+  /** Nur Bestellungen mit offenem Prüfhinweis (`true`) bzw. ohne (`false`). */
+  reviewRequired?: boolean;
   includeItems?: boolean;
   page?: number;
   limit?: number;
@@ -222,4 +245,6 @@ export interface OrderStats {
   revenue: number;
   avgReceipt: number;
   pfand: number;
+  /** Bestellungen mit offenem Prüfhinweis (zu den Filtern). */
+  reviewRequired?: number;
 }

@@ -1,4 +1,7 @@
+import type { CurrencyDefinition } from '@/lib/money/types';
 import type { PaletteItem } from '@/types/print-template';
+
+import { currencyAwareReceipt } from './template-generator';
 
 export const PALETTE_ITEMS: PaletteItem[] = [
   // Layout elements
@@ -12,6 +15,8 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { type: 'field', field: 'organization_name', labelKey: 'fields.organization_name', icon: 'building', category: 'organization' },
   { type: 'field', field: 'organization_address', labelKey: 'fields.organization_address', icon: 'marker-pin', category: 'organization' },
   { type: 'field', field: 'organization_phone', labelKey: 'fields.organization_phone', icon: 'phone', category: 'organization' },
+  // MWST-Nummer (Schweiz, Art. 26 MWSTG); druckt nur, wenn die API sie schickt.
+  { type: 'field', field: 'vat_number', labelKey: 'fields.vat_number', icon: 'receipt', category: 'organization' },
   { type: 'field', field: 'event_name', labelKey: 'fields.event_name', icon: 'calendar', category: 'organization' },
 
   // Order fields
@@ -44,6 +49,15 @@ export const PALETTE_ITEMS: PaletteItem[] = [
   { type: 'field', field: 'qr_code', labelKey: 'fields.qr_code', icon: 'qr-code', category: 'other' },
   { type: 'field', field: 'barcode', labelKey: 'fields.barcode', icon: 'barcode', category: 'other' },
 ];
+
+/**
+ * Palette der Organisation: Euro wie bisher (ohne MWST-Nummer, Summe mit
+ * Euro-Symbol); andere Waehrungen mit MWST-Nummer und neutralem Symbol.
+ */
+export function paletteItemsFor(currency: Pick<CurrencyDefinition, 'code'>): PaletteItem[] {
+  if (!currencyAwareReceipt(currency)) return PALETTE_ITEMS.filter((item) => item.field !== 'vat_number');
+  return PALETTE_ITEMS.map((item) => (item.field === 'total' ? { ...item, icon: 'bank-note' } : item));
+}
 
 export const PALETTE_CATEGORIES = [
   { key: 'layout', labelKey: 'layoutElements' },
