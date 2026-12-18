@@ -19,6 +19,7 @@ import { capReduces, cappedPriceOf, showMonthRows } from '@/utils/monthly-cap';
 import { MonthlyCapBreakdown } from './monthly-cap-breakdown';
 import { shopUrlForEvent } from '@/lib/shop-url';
 import { LegalInfoWarning } from '@/components/shared/legal-info-warning';
+import { ShopPaymentWarning } from '@/components/shared/shop-payment-warning';
 import { getShopUrl } from '@/lib/runtime-config';
 import {
   countEventDays,
@@ -839,6 +840,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                         an (auch im Testmodus). Einschalten geht trotzdem;
                         die Warnung fuehrt direkt zu den Angaben. */}
                     <LegalInfoWarning context="shop" />
+                    {/* Online bezahlt wird im Shop nur mit SumUp. */}
+                    <ShopPaymentWarning context="shop" />
                     {event && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                         <code

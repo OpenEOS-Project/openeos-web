@@ -6,6 +6,7 @@ import { Badge, Banner, Button, Card, CardBody, Icon, Select, type DataColumn, t
 
 import { AdminTable } from '@/components/shared/admin-table';
 import { ListEmpty, ListError, ListLoading } from '@/components/shared/list-states';
+import { ShopPaymentWarning } from '@/components/shared/shop-payment-warning';
 import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useAllEvents } from '@/hooks/use-events';
@@ -154,6 +155,7 @@ export function QrCodesContainer() {
       <Banner tone="info" title={t('howTitle')}>
         {t('howText')}
       </Banner>
+      <ShopPaymentWarning context="tableQr" />
 
       <Card>
         <CardBody>
