@@ -1,25 +1,30 @@
 'use client';
 
 import { useState } from 'react';
-import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Checkbox, Icon } from '@openeos/ui';
 
-import { NEWSLETTER_QUERY_KEY } from '@/components/privacy/newsletter-card';
+import { useTranslations } from 'next-intl';
+import { usePathname } from 'next/navigation';
+
+import { Link } from '@/i18n/routing';
+import { Checkbox, Icon } from '@openeos/ui';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+
 import { useLegalReacceptance } from '@/components/legal/legal-reacceptance-dialog';
+import { NEWSLETTER_QUERY_KEY } from '@/components/privacy/newsletter-card';
 import { useDeployment } from '@/components/providers/setup-provider';
 import { toast } from '@/components/shared/toast';
+
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
-import { Link } from '@/i18n/routing';
+
 import { privacyApi } from '@/lib/api-client';
 import {
   NEWSLETTER_TOPICS,
-  promptBody,
-  shouldShowNewsletterPrompt,
   type NewsletterStatus,
   type NewsletterTopic,
+  promptBody,
+  shouldShowNewsletterPrompt,
 } from '@/lib/newsletter';
+
 import { useAuthStore } from '@/stores/auth-store';
 import { useDeviceStore } from '@/stores/device-store';
 
@@ -105,7 +110,11 @@ export function NewsletterPrompt() {
   const busy = save.isPending || dismiss.isPending;
 
   return (
-    <section className="app-card newsletter-prompt" data-testid="newsletter-prompt" aria-labelledby="newsletter-prompt-title">
+    <section
+      className="app-card newsletter-prompt"
+      data-testid="newsletter-prompt"
+      aria-labelledby="newsletter-prompt-title"
+    >
       <div className="app-card__head">
         <div>
           <h2 id="newsletter-prompt-title" className="app-card__title">
@@ -125,42 +134,60 @@ export function NewsletterPrompt() {
         </button>
       </div>
 
-      <div className="newsletter-prompt__topics" role="group" aria-labelledby="newsletter-prompt-title">
-        {NEWSLETTER_TOPICS.map((topic) => (
-          <Checkbox
-            key={topic}
-            name={`newsletter-prompt-${topic}`}
-            checked={selected.includes(topic)}
-            onChange={(e) => toggle(topic, e.target.checked)}
-            disabled={busy}
-          >
-            <span className="newsletter-prompt__label">
-              <b>{t(`topics.${topic}.label`)}</b>
-              <span className="newsletter-prompt__hint">{t(`topics.${topic}.hint`)}</span>
-            </span>
-          </Checkbox>
-        ))}
-      </div>
+      <div className="app-card__body">
+        <div
+          className="newsletter-prompt__topics"
+          role="group"
+          aria-labelledby="newsletter-prompt-title"
+        >
+          {NEWSLETTER_TOPICS.map((topic) => (
+            <Checkbox
+              key={topic}
+              name={`newsletter-prompt-${topic}`}
+              checked={selected.includes(topic)}
+              onChange={(e) => toggle(topic, e.target.checked)}
+              disabled={busy}
+            >
+              <span className="newsletter-prompt__label">
+                <b>{t(`topics.${topic}.label`)}</b>
+                <span className="newsletter-prompt__hint">{t(`topics.${topic}.hint`)}</span>
+              </span>
+            </Checkbox>
+          ))}
+        </div>
 
-      <p className="newsletter-prompt__note">
-        {t('prompt.serviceMails')}{' '}
-        <Link href="/settings?tab=account" className="notice-link">
-          {t('prompt.settingsHint')}
-        </Link>
-      </p>
-      {hint && (
-        <p className="newsletter-prompt__note" role="alert" data-testid="newsletter-prompt-pick">
-          {t('prompt.pickOne')}
+        <p className="newsletter-prompt__note">
+          {t('prompt.serviceMails')}{' '}
+          <Link href="/settings?tab=account" className="notice-link">
+            {t('prompt.settingsHint')}
+          </Link>
         </p>
-      )}
+        {hint && (
+          <p className="newsletter-prompt__note" role="alert" data-testid="newsletter-prompt-pick">
+            {t('prompt.pickOne')}
+          </p>
+        )}
 
-      <div className="newsletter-prompt__actions">
-        <button type="button" className="btn btn--primary btn--sm" onClick={submit} disabled={busy} data-testid="newsletter-prompt-save">
-          {t('prompt.save')}
-        </button>
-        <button type="button" className="btn btn--ghost btn--sm" onClick={notNow} disabled={busy} data-testid="newsletter-prompt-dismiss">
-          {t('prompt.notNow')}
-        </button>
+        <div className="newsletter-prompt__actions">
+          <button
+            type="button"
+            className="btn btn--primary btn--sm"
+            onClick={submit}
+            disabled={busy}
+            data-testid="newsletter-prompt-save"
+          >
+            {t('prompt.save')}
+          </button>
+          <button
+            type="button"
+            className="btn btn--ghost btn--sm"
+            onClick={notNow}
+            disabled={busy}
+            data-testid="newsletter-prompt-dismiss"
+          >
+            {t('prompt.notNow')}
+          </button>
+        </div>
       </div>
     </section>
   );
