@@ -80,6 +80,16 @@ export interface IntegrationDefinition {
   /** Hinweis im Infofenster bei „Bald verfügbar“ (sonst der allgemeine). */
   comingSoonHintKey?: string;
   /**
+   * Andere Texte auf einer eigenen Installation (`DEPLOYMENT_MODE=selfhosted`),
+   * wenn die gehosteten etwas versprechen, das es dort nicht gibt. `<link>`
+   * in Beschreibung und Hinweis zeigt dann auf die Doku zum Selbstbetrieb.
+   */
+  selfHosted?: {
+    longDescriptionKey?: string;
+    requirementKeys?: string[];
+    serverUnavailableKey?: string;
+  };
+  /**
    * Ausschalten gerade nicht möglich (z. B. Cloud-TSE aktiv: erst
    * endgültig deaktivieren). Die Rückfrage erklärt es mit `deactivateBlockedKey`.
    */
@@ -210,6 +220,13 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     countryHintKey: 'tse.onlyGermany',
     serverAvailable: (organization) => organization?.tse?.available !== false,
     serverUnavailableKey: 'tse.serverUnavailable',
+    // Die Cloud-TSE von OpenEOS gibt es nur gehostet; selbst betrieben
+    // bindet der Betreiber eine eigene TSE an.
+    selfHosted: {
+      longDescriptionKey: 'tse.longDescriptionSelfHosted',
+      requirementKeys: ['tse.requirements.country', 'tse.requirements.operatorTse', 'tse.requirements.internet'],
+      serverUnavailableKey: 'tse.serverUnavailableSelfHosted',
+    },
     // Gehostet ohne Swissbit-Vertrag (API `TSE_COMING_SOON`).
     serverComingSoon: (organization) => isTseComingSoon(organization?.tse),
     comingSoonHintKey: 'tse.comingSoonHint',

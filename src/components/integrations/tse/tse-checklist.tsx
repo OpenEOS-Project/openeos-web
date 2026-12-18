@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Icon } from '@openeos/ui';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { countryName } from '@/lib/countries';
 import type { TseRequirement, TseSetupInput, TseSetupStep } from '@/lib/tse';
@@ -26,11 +27,14 @@ export function TseChecklist({ requirements, input, step, variant = 'full' }: Ts
   const locale = useLocale();
   const { formatDate, formatDateTime } = useLocaleFormat();
   const compact = variant === 'compact';
+  // Eigene Installation: keine Cloud-TSE und keine bezahlten Veranstaltungen.
+  const selfHosted = useDeployment().mode === 'selfhosted';
   const event = input.events?.event ?? null;
 
   const label = (requirement: TseRequirement): string => {
     switch (requirement.id) {
       case 'server':
+        if (selfHosted) return t('check.serverSelfHosted');
         return step === 'coming_soon' ? t('check.serverComingSoon') : t('check.server');
       case 'country':
         if (compact) return t('check.country');
@@ -42,6 +46,11 @@ export function TseChecklist({ requirements, input, step, variant = 'full' }: Ts
       case 'masterData':
         return t('check.masterData');
       case 'paidEvent':
+        if (selfHosted) {
+          return event && !compact
+            ? t('check.eventNamedSelfHosted', { name: event.name, date: formatDate(event.startDate) })
+            : t('check.eventSelfHosted');
+        }
         return event && !compact
           ? t('check.paidEventNamed', { name: event.name, date: formatDate(event.startDate) })
           : t('check.paidEvent');

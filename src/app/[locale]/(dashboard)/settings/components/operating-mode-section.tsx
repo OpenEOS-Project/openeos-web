@@ -8,6 +8,7 @@ import { Banner, Icon } from '@openeos/ui';
 import { useDeployment } from '@/components/providers/setup-provider';
 import {
   CashWithoutTseNotice,
+  ChangeCountryButton,
   ConfirmDialog,
   CountryNotice,
   LegacyNotice,
@@ -73,6 +74,10 @@ export function OperatingModeSection() {
   const allowCashWithoutTse = selfHosted && !!deployment.allowCashWithoutTse;
   const refresh = useRefreshCurrentOrganization();
   const currentOrganization = useAuthStore((s) => s.currentOrganization);
+  // Eigene Installation: das Konto aus der Ersteinrichtung (Super-Admin)
+  // ändert ein gesetztes Land selbst — gehostet nur der Support.
+  const isOperator = useAuthStore((s) => !!s.user?.isSuperAdmin);
+  const canChangeCountry = selfHosted && isOperator;
   const organization = currentOrganization?.organization;
   const organizationId = currentOrganization?.organizationId ?? '';
 
@@ -292,7 +297,12 @@ export function OperatingModeSection() {
         <div className="mode-section__current">
           <span className="mode-section__label">{t('section.country')}</span>
           <b className="mode-section__value">{view.country ? countryName(view.country, locale) : t('section.noCountry')}</b>
-          {view.country && <span className="mode-section__since">{t('section.countryLocked')}</span>}
+          {view.country && (
+            <span className="mode-section__since">
+              {t(selfHosted ? 'section.countryLockedSelfHosted' : 'section.countryLocked')}
+            </span>
+          )}
+          {view.country && canChangeCountry && <ChangeCountryButton current={view.country} />}
         </div>
         {countryKind && <CountryNotice kind={countryKind} />}
 

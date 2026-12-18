@@ -516,10 +516,15 @@ export const organizationsApi = {
       { operatingMode },
     ),
 
-  /** Land einmalig festlegen (Admins, nur solange keins hinterlegt ist). */
-  setCountry: (id: string, country: string) =>
+  /**
+   * Land einmalig festlegen (Admins, nur solange keins hinterlegt ist).
+   * Eigene Installation: der Betreiber (Super-Admin) ändert ein gesetztes
+   * Land mit Grund (`reason`, mindestens 5 Zeichen).
+   */
+  setCountry: (id: string, country: string, reason?: string) =>
     apiClient.patch<ApiResponse<import('@/types/organization').OperatingModeState>>(`/organizations/${id}/country`, {
       country,
+      ...(reason ? { reason } : {}),
     }),
 
   /** Herstellerbescheinigung (Deutschland, „Nur Bons“/„Bargeldlos“) als PDF, mit JWT. */

@@ -1,12 +1,13 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Banner, Icon, type IconName } from '@openeos/ui';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { Link } from '@/i18n/routing';
-import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
+import { OPERATING_MODE_SETTINGS_HREF, selfHostedTseDocsUrl } from '@/lib/operating-mode';
 import { tseHint, type TseEventCheck, type TseHint, type TseHintAction, type TseSetupStep } from '@/lib/tse';
 
 import '@/styles/tse.css';
@@ -46,7 +47,17 @@ interface TseStepHintProps {
 export function TseStepHint({ step, eventCheck, unlockEvent, variant, actions = {}, extra, onNavigate }: TseStepHintProps) {
   const t = useTranslations('integrations.tse.hint');
   const { formatDate, formatDateTime } = useLocaleFormat();
-  const hint = tseHint(step, eventCheck?.tooEarlyReason);
+  const locale = useLocale();
+  const selfHosted = useDeployment().mode === 'selfhosted';
+  const base = tseHint(step, eventCheck?.tooEarlyReason);
+  // Eigene Installation ohne TSE: niemand „bietet“ hier etwas an — die
+  // Cloud-TSE gibt es nur gehostet, eine eigene TSE steht in der Doku.
+  const hint = selfHosted && base.key === 'unavailable' ? { ...base, key: 'unavailableSelfHosted' } : base;
+  const docsLink = (chunks: ReactNode) => (
+    <a href={selfHostedTseDocsUrl(locale)} target="_blank" rel="noopener noreferrer" className="notice-link">
+      {chunks}
+    </a>
+  );
 
   const values = {
     // Stornofrist: mit Uhrzeit (sie endet zur Uhrzeit des Beginns).
@@ -109,7 +120,7 @@ export function TseStepHint({ step, eventCheck, unlockEvent, variant, actions = 
           icon={<Icon name={TONE_ICON[hint.tone]} />}
           title={t(`${hint.key}.title`, values)}
         >
-          <span className="tse-hint__text">{t(`${hint.key}.text`, values)}</span>
+          <span className="tse-hint__text">{t.rich(`${hint.key}.text`, { ...values, link: docsLink })}</span>
           {footer}
         </Banner>
       </div>
