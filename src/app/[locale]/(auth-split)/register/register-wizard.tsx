@@ -15,6 +15,7 @@ import { SettingToggle } from '@/components/shared/setting-toggle';
 import { CountrySelect } from '@/components/shared/country-select';
 import { PlatformLegalLinks } from '@/components/legal/platform-legal-links';
 import { countryName } from '@/lib/countries';
+import { NEWSLETTER_TOPICS, type NewsletterTopic } from '@/lib/newsletter';
 import { ApiException } from '@/types/api';
 
 type StepKey = 'account' | 'personal' | 'organization' | 'confirm';
@@ -37,7 +38,8 @@ interface FormState {
      (AGB und AVV) — nur fuer Unternehmer, Koerperschaften und Vereine. */
   confirmBusiness: boolean;
   acceptTerms: boolean;
-  newsletter: boolean;
+  /* Newsletter-Themen, alle ungehakt — Einwilligung nur ausdrücklich. */
+  newsletterTopics: NewsletterTopic[];
 }
 
 const initial: FormState = {
@@ -51,7 +53,7 @@ const initial: FormState = {
   country: '',
   confirmBusiness: false,
   acceptTerms: false,
-  newsletter: false,
+  newsletterTopics: [],
 };
 
 function isEmail(value: string) {
@@ -61,6 +63,7 @@ function isEmail(value: string) {
 export function RegisterWizard() {
   const t = useTranslations('auth.register');
   const tErr = useTranslations('auth.register.errors');
+  const tTopics = useTranslations('newsletter.topics');
   const apiErrorMessage = useApiErrorMessage();
   const searchParams = useSearchParams();
   const locale = useLocale();
@@ -149,9 +152,9 @@ export function RegisterWizard() {
         password: data.mitPasswort ? data.password : undefined,
         organizationName: data.organizationName,
         country: data.country,
-        // Frueher nur abgefragt, aber nie mitgeschickt — die API kannte das
-        // Feld nicht. Gespeichert wird der Zeitpunkt der Einwilligung.
-        newsletterOptIn: data.newsletter,
+        // Je angehaktem Thema speichert die API Zeitpunkt und Herkunft
+        // („registration“) der Einwilligung.
+        newsletterTopics: data.newsletterTopics,
         confirmBusiness: true,
         acceptTerms: true,
       });
@@ -422,14 +425,32 @@ export function RegisterWizard() {
               {locale.startsWith('en') && <> {t('steps.confirm.germanNote')}</>}
             </p>
 
-            <label className="auth-check auth-check--block">
-              <input
-                type="checkbox"
-                checked={data.newsletter}
-                onChange={(e) => update('newsletter', e.target.checked)}
-              />
-              <span>{t('steps.confirm.newsletter')}</span>
-            </label>
+            <fieldset
+              className="wizard__newsletter"
+              data-testid="register-newsletter"
+              style={{ border: 0, padding: 0, margin: 0, minWidth: 0, display: 'grid', gap: 6 }}
+            >
+              <legend className="auth-hint">{t('steps.confirm.newsletterTitle')}</legend>
+              {NEWSLETTER_TOPICS.map((topic) => (
+                <label key={topic} className="auth-check auth-check--block">
+                  <input
+                    type="checkbox"
+                    name={`newsletter-${topic}`}
+                    checked={data.newsletterTopics.includes(topic)}
+                    onChange={(e) =>
+                      update(
+                        'newsletterTopics',
+                        e.target.checked
+                          ? NEWSLETTER_TOPICS.filter((x) => x === topic || data.newsletterTopics.includes(x))
+                          : data.newsletterTopics.filter((x) => x !== topic),
+                      )
+                    }
+                  />
+                  <span>{tTopics(`${topic}.label`)}</span>
+                </label>
+              ))}
+              <p className="auth-hint">{t('steps.confirm.newsletterHint')}</p>
+            </fieldset>
 
             {submitError && (
               <div className="auth-form__error">{submitError}</div>

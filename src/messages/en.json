@@ -167,7 +167,8 @@
           "summaryAccount": "Account",
           "summaryPersonal": "Personal",
           "summaryOrganization": "Organization",
-          "newsletter": "I'd like to receive occasional OpenEOS news by email. You can unsubscribe at any time.",
+          "newsletterTitle": "Newsletter (optional) – what may we write to you about now and then?",
+          "newsletterHint": "You can unsubscribe at any time. Emails about your account, billing and security come regardless.",
           "summaryCountry": "Country",
           "confirmBusiness": "I confirm that I am acting for a company, a public body, an association (registered or not), a foundation or another organization – not as a consumer – and that I am authorized to represent it.",
           "acceptTerms": "I have read and accept the <agb>terms and conditions (AGB)</agb> and the <avv>data processing agreement (AVV)</avv>.",
@@ -1999,7 +2000,8 @@
         "deletion_reminders": "Reminders",
         "fiscal_archive": "Fiscal archive",
         "organization_closure": "Organization deletion",
-        "memberships": "Memberships"
+        "memberships": "Memberships",
+        "newsletter": "Newsletter"
       },
       "table": {
         "when": "Time",
@@ -8516,14 +8518,13 @@
       "cancelled": "Deletion cancelled. Your account is kept."
     },
     "newsletter": {
-      "title": "News by email",
-      "description": "Occasional news about OpenEOS. You can give or withdraw your consent at any time.",
-      "label": "Receive news by email",
-      "hint": "Optional. We store when you consented or withdrew.",
-      "subscribed": "Consent saved",
-      "unsubscribed": "Consent withdrawn",
-      "consentedAt": "Consented on {date}",
-      "withdrawnAt": "Withdrawn on {date}",
+      "title": "Newsletter",
+      "description": "Occasional emails about OpenEOS – you decide per topic. You can give or withdraw your consent at any time.",
+      "hint": "Optional. We store when and where you consented or withdrew.",
+      "subscribed": "Consent for “{topic}” saved",
+      "unsubscribed": "Consent for “{topic}” withdrawn",
+      "consentedAt": "Consented on {date} {source}",
+      "withdrawnAt": "Withdrawn on {date} {source}",
       "unverified": "Please confirm your email address first – we won't send anything before that."
     },
     "accountDeletion": {
@@ -8609,16 +8610,26 @@
       "emptyDescription": "Organizations in their export period and permanently deleted ones show up here."
     },
     "unsubscribe": {
-      "title": "No more news?",
-      "text": "One click withdraws your consent. You won't get OpenEOS news by email anymore; emails about your account continue.",
+      "title": "Unsubscribe from the newsletter",
+      "text": "Choose what you no longer want to receive. Emails about your account, billing and security stay.",
       "confirm": "Unsubscribe",
+      "confirmAll": "Unsubscribe from all",
+      "subscribed": "Subscribed",
+      "notSubscribed": "Not subscribed",
+      "fromLink": "This email came from this topic",
+      "nothingLeft": "You're no longer subscribed to any newsletter topic.",
       "successTitle": "You're unsubscribed",
-      "successMessage": "We won't send you news anymore. You can subscribe again in your account settings at any time.",
-      "toLogin": "Go to sign-in",
-      "errorTitle": "Couldn't unsubscribe",
+      "successTopic": "“{topic}” is unsubscribed. The other topics stay as they are.",
+      "successMessage": "We won't send you any newsletter. Emails about your account stay.",
+      "resubscribeAccount": "You can subscribe again any time in your account settings.",
+      "resubscribeWebsite": "You can subscribe again any time at openeos.de/newsletter.",
+      "more": "Unsubscribe from more topics",
+      "toLogin": "Go to login",
+      "loading": "Loading …",
+      "errorTitle": "Unsubscribing not possible",
       "errorHint": "You can also withdraw your consent in your account settings or email hello@openeos.de.",
       "missingToken": "The link is incomplete.",
-      "error": "The unsubscribe link is invalid."
+      "error": "This unsubscribe link is invalid."
     }
   },
   "waiters": {
@@ -9124,6 +9135,41 @@
       "qrTitle": "QR code for table {label}",
       "empty": "No QR codes yet",
       "emptyHint": "Create QR codes for your tables first."
+    }
+  },
+  "newsletter": {
+    "topics": {
+      "releases": {
+        "label": "New features & releases",
+        "hint": "What's new in OpenEOS – new features and versions."
+      },
+      "tips": {
+        "label": "Tips & guides",
+        "hint": "New guide articles and how-tos about tills and club events."
+      },
+      "seasonal": {
+        "label": "Seasonal reminders",
+        "hint": "Ahead of festival season and at year-end: what to do now."
+      }
+    },
+    "sources": {
+      "registration": "at registration",
+      "settings": "in settings",
+      "prompt": "via the dashboard prompt",
+      "website": "via the website",
+      "unsubscribe_link": "via the unsubscribe link"
+    },
+    "serviceMails": "Mandatory emails about billing, security, TSE, changes to the terms and legal texts, and your account are not a newsletter – you'll always get those.",
+    "prompt": {
+      "title": "Want to hear from us?",
+      "text": "Pick what we may write to you about now and then. Nothing is preselected – without a tick you won't get a newsletter.",
+      "serviceMails": "Emails about billing, security, TSE, legal texts and your account come anyway.",
+      "settingsHint": "You can change this any time under Settings › Account.",
+      "save": "Save",
+      "notNow": "Not now",
+      "close": "Close",
+      "saved": "Saved – thank you!",
+      "pickOne": "Tick at least one topic or choose “Not now”."
     }
   }
 }

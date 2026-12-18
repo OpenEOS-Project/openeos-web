@@ -56,10 +56,8 @@ export interface User {
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;
-  /** Letzte Einwilligung in Neuigkeiten per E-Mail (bleibt nach Widerruf stehen). */
-  newsletterOptInAt?: string | null;
-  /** Letzter Widerruf der Einwilligung. */
-  newsletterOptOutAt?: string | null;
+  /** Abonnierte Newsletter-Themen (nur in der Admin-Ansicht). */
+  newsletterTopics?: import('@/lib/newsletter').NewsletterTopic[];
   userOrganizations: UserOrganization[];
   /**
    * Konto hat ein Passwort. false: Anmeldung nur per Anmeldelink — Passwort
@@ -106,8 +104,10 @@ export interface RegisterData {
   organizationName?: string;
   /** Pflicht: Land der Organisation (ISO 3166-1 alpha-2). */
   country: string;
-  /** Einwilligung in gelegentliche Produkt-Neuigkeiten (Checkbox). */
+  /** Alt: Einwilligung in alle Newsletter-Themen (eine Checkbox). */
   newsletterOptIn?: boolean;
+  /** Angehakte Newsletter-Themen; leer bzw. fehlend = keine Einwilligung. */
+  newsletterTopics?: import('@/lib/newsletter').NewsletterTopic[];
   /** Pflicht: AGB und Auftragsverarbeitungsvertrag angenommen. */
   acceptTerms: true;
   /** Pflicht: handelt als Unternehmer, juristische Person des öffentlichen Rechts oder e. V. */
