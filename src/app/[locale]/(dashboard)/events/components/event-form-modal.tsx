@@ -49,7 +49,6 @@ import { Banner, Checkbox, Icon } from '@openeos/ui';
 import { currentEventPhase, phaseMoment } from '@/lib/event-phase';
 import '@/styles/event-tables.css';
 import '@/styles/event-copy.css';
-import { defaultCopySourceId } from '@/lib/demo-event';
 
 // Als Factory, damit die Meldungen ueber next-intl uebersetzt werden —
 // ausserhalb der Komponente gibt es noch kein t().
@@ -169,13 +168,13 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
 
-  /* Vorlage beim Anlegen: ohne eigene Wahl die Veranstaltung mit dem
-     juengsten Beginn. '' heisst „Nichts übernehmen“. */
+  /* Vorlage beim Anlegen: ohne eigene Wahl „Nichts übernehmen“ ('').
+     Vorgewählt ist nur, was ausdrücklich als Vorlage gewählt wurde
+     („Als Vorlage nutzen“ bei der Demo). */
   const { data: allEvents, isLoading: loadingSources } = useAllEvents(isOpen && !isEditing ? organizationId : '');
   const sourceEvents = useMemo(() => eventsByStart(allEvents ?? []), [allEvents]);
   const [chosenSource, setChosenSource] = useState<string | null>(null);
-  // Ohne eigene Wahl nie die Demo — die gibt es nur ausdrücklich.
-  const copySourceId = chosenSource ?? initialCopySourceId ?? defaultCopySourceId(sourceEvents);
+  const copySourceId = chosenSource ?? initialCopySourceId ?? '';
   const copySource = sourceEvents.find((candidate) => candidate.id === copySourceId);
 
   /* Die Oeffnungstage stehen neben dem Formular, nicht darin: sie haengen am

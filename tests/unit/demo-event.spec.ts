@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
 
 import {
-  defaultCopySourceId,
   demoDaysLeft,
   forgetDemoPins,
   isDemoEvent,
@@ -25,17 +24,6 @@ test.describe('demo event helpers', () => {
     expect(isDemoEvent({ isDemo: false })).toBe(false);
     expect(isDemoEvent({})).toBe(false);
     expect(isDemoEvent(null)).toBe(false);
-  });
-
-  test('never picks the demo as the default template, but keeps it selectable', () => {
-    const events = [
-      { id: 'demo', isDemo: true },
-      { id: 'fest-2026', isDemo: false },
-      { id: 'fest-2025' },
-    ];
-    expect(defaultCopySourceId(events)).toBe('fest-2026');
-    expect(defaultCopySourceId([{ id: 'demo', isDemo: true }])).toBe('');
-    expect(defaultCopySourceId([])).toBe('');
   });
 
   test('keeps waiter PINs per demo in the session store and drops them on delete', () => {
