@@ -80,9 +80,11 @@ export interface EventSettings {
   maxOrdersPerHour?: number;
   /** Tischbetrieb; fehlt → `free` (freie Nummer wie bisher). */
   tables?: EventTablesSettings | null;
-  /** Verkaufsfenster: eigener Vorlauf (Stunden) und Vorverkauf im Shop. */
+  /**
+   * Verkaufsfenster: Vorverkauf im Shop. Der Vorlauf ist fest (12 Stunden);
+   * das frühere `earlyStartHours` ignoriert die API.
+   */
   sales?: {
-    earlyStartHours?: number | null;
     presale?: boolean;
   } | null;
   shop?: {
@@ -157,6 +159,11 @@ export interface CreateEventData {
   settings?: Partial<EventSettings>;
   /** Vorlage: Kategorien, Produkte und Standorte übernehmen; ohne = leer. */
   copyFromEventId?: string;
+  /**
+   * Abweichender Festort; `null` = Anschrift der Organisation. Ohne Angabe
+   * übernimmt eine Vorlage ihren Festort.
+   */
+  venue?: import('./billing').EventVenue | null;
 }
 
 /** Ergebnis einer Übernahme (neu, zusammengeführt, übersprungen). */
