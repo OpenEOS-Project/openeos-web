@@ -64,7 +64,6 @@ function createEventSchema(t: (key: string) => string, tTables: (key: string) =>
       shopTableService: z.boolean().optional(),
       shopServiceFee: z.string().optional(),
       presale: z.boolean().optional(),
-      earlyStartHours: z.string().optional(),
       tablesMode: z.enum(['none', 'free', 'predefined']),
       tablesAllAreas: z.boolean(),
       tablesAreaIds: z.array(z.string()),
@@ -130,7 +129,6 @@ const EMPTY_FORM: EventFormData = {
   shopTableService: true,
   shopServiceFee: '',
   presale: false,
-  earlyStartHours: '',
   // Ohne Angabe erbt die Veranstaltung den Kassiermodus der Organisation.
   orderingMode: undefined,
   // Ohne Angabe gilt freie Tischnummer — wie vor den Tischen.
@@ -157,11 +155,14 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
   const [error, setError] = useState<string | null>(null);
-  // Festort (Betriebsstätte für die Mitteilung ans Finanzamt), nur beim Bearbeiten.
+  // Festort (Betriebsstätte für die Mitteilung ans Finanzamt), beim Anlegen
+  // und Bearbeiten (nur deutsche Organisationen).
   const [venueElsewhere, setVenueElsewhere] = useState(false);
   const [venue, setVenue] = useState<EventVenue>(EMPTY_VENUE);
   const [venueError, setVenueError] = useState(false);
-  const showVenue = isEditing && (currentOrganization?.organization?.country ?? 'DE').toUpperCase() === 'DE';
+  // Beim Anlegen: eigene Wahl, sonst gilt der Festort der Vorlage.
+  const [venueTouched, setVenueTouched] = useState(false);
+  const showVenue = (currentOrganization?.organization?.country ?? 'DE').toUpperCase() === 'DE';
 
   const { data: tableAreas = [] } = useTableAreas(isOpen ? organizationId : '');
   const { data: organization } = useOrganization(isOpen ? organizationId : '');
@@ -176,6 +177,15 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const [chosenSource, setChosenSource] = useState<string | null>(null);
   const copySourceId = chosenSource ?? initialCopySourceId ?? '';
   const copySource = sourceEvents.find((candidate) => candidate.id === copySourceId);
+
+  /* Beim Anlegen mit Vorlage übernimmt die API deren Festort — das Formular
+     zeigt ihn deshalb vorausgefüllt, solange niemand selbst gewählt hat. */
+  const copySourceVenue = copySource?.venue ?? null;
+  useEffect(() => {
+    if (isEditing || venueTouched) return;
+    setVenueElsewhere(!!copySourceVenue);
+    setVenue(copySourceVenue ?? EMPTY_VENUE);
+  }, [isEditing, venueTouched, copySourceVenue]);
 
   /* Die Oeffnungstage stehen neben dem Formular, nicht darin: sie haengen am
      Zeitraum und werden bei jeder Datumsaenderung angeglichen. Ein
@@ -216,7 +226,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const datesLocked = event?.phaseDetails?.datesLocked === true;
   const eventEnded = datesLocked && phase === 'ended';
   const lockedEnd = event?.endDate ? toDayKey(event.endDate) : event?.startDate ? toDayKey(event.startDate) : '';
-  const defaultLead = event?.phaseDetails?.earlyStartHours ?? 12;
+  /* Echter Verkauf ab dem Vorabend: fest 12 Stunden vor dem ersten Tag, nicht
+     einstellbar (die API rechnet ebenso, siehe event-phase.util.ts). */
+  const salesLead = event?.phaseDetails?.earlyStartHours ?? 12;
+  const salesFromHour = (((dayStartHour - salesLead) % 24) + 24) % 24;
 
   const startDate = watch('startDate');
   const tablesMode = watch('tablesMode');
@@ -239,10 +252,6 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
         shopTableService: event.settings?.enableTableService !== false,
         shopServiceFee: typeof fee === 'number' && fee > 0 ? String(fee) : '',
         presale: event.settings?.sales?.presale === true,
-        earlyStartHours:
-          typeof event.settings?.sales?.earlyStartHours === 'number'
-            ? String(event.settings.sales.earlyStartHours)
-            : '',
         // Nur ein an der Veranstaltung gesetzter Wert; ohne ihn gilt der
         // der Organisation (Anzeige siehe Auswahlfeld).
         orderingMode: event.settings?.orderingMode,
@@ -263,6 +272,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
       setScheduleMode('period');
       setReopen(false);
       setWeeklyRows(toWeeklyRows(null));
+      setVenueElsewhere(false);
+      setVenue(EMPTY_VENUE);
+      setVenueError(false);
+      setVenueTouched(false);
     }
   }, [event, reset]);
 
@@ -331,13 +344,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
          Speichern als fester Wert hängen. */
       const orderingMode = data.orderingMode ? { orderingMode: data.orderingMode } : {};
 
-      /* Verkaufsfenster: eigener Vorlauf (leer = Standard des Servers) und
-         Vorverkauf im Shop. */
-      const parsedLead = parseFloat(String(data.earlyStartHours ?? '').replace(',', '.'));
-      const sales = {
-        presale: presaleFor(permanent, data.presale),
-        earlyStartHours: Number.isFinite(parsedLead) ? parsedLead : null,
-      };
+      /* Verkaufsfenster: nur der Vorverkauf im Shop — der Vorlauf ist fest. */
+      const sales = { presale: presaleFor(permanent, data.presale) };
 
       /* Den Zeitraum nur schicken, wenn er sich geaendert hat: nach Beginn
          des Verkaufs ist er gesperrt (Ende nur vorziehen), und eine
@@ -382,7 +390,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
         city: venue.city.trim(),
       };
       const nextVenue = venueElsewhere ? trimmedVenue : null;
-      const venueChanged = JSON.stringify(nextVenue) !== JSON.stringify(event?.venue ?? null);
+      /* Verglichen mit dem, was ohne Angabe gälte: beim Bearbeiten der
+         gespeicherte Festort, beim Anlegen der der Vorlage. */
+      const venueBefore = isEditing ? (event?.venue ?? null) : copySourceVenue;
+      const venueChanged = JSON.stringify(nextVenue) !== JSON.stringify(venueBefore);
       if (showVenue && venueElsewhere && Object.values(trimmedVenue).some((v) => !v)) {
         setVenueError(true);
         return;
@@ -422,6 +433,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
               enableTableService: data.shopTableService !== false,
             },
             ...(copySource ? { copyFromEventId: copySource.id } : {}),
+            // Nur bei Abweichung mitschicken — wie beim Bearbeiten.
+            ...(showVenue && venueChanged ? { venue: nextVenue } : {}),
           },
         });
         if (copySource && created.copySummary) {
@@ -435,6 +448,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
           );
         }
         setChosenSource(null);
+        setVenueTouched(false);
       }
       onClose();
     } catch (err) {
@@ -446,6 +460,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
     reset();
     setError(null);
     setChosenSource(null);
+    setVenueTouched(false);
     onClose();
   };
 
@@ -599,6 +614,18 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                   {days > 0 ? t('form.dayCount', { days }) : t('form.endHint')}
                 </span>
               )}
+              {/* Echter Verkauf: fest am Vorabend, nur zur Information. */}
+              <span className="auth-field__hint" data-testid="event-sales-start-info">
+                {t(salesFromHour > dayStartHour ? 'form.sales.salesStartInfo' : 'form.sales.salesStartInfoSameDay', {
+                  hours: salesLead,
+                  time: `${String(salesFromHour).padStart(2, '0')}:00`,
+                  dayStart: formatDayStartHour(dayStartHour),
+                })}
+                {event?.realSalesFrom && (
+                  <> {t('form.sales.realSalesFrom', phaseMoment(event.realSalesFrom, locale))}</>
+                )}
+                {event?.phaseDetails?.earlyStartLimitedByMonth && <> {t('form.sales.limitedByMonth')}</>}
+              </span>
               {/* Nach Beginn des Verkaufs: Beginn fest, Ende nur vorziehen
                   (verschieben erst wieder ueber den Support). */}
               {datesLocked && (
@@ -697,41 +724,6 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                   <span className="auth-field__hint">
                     {t('form.orderingModeHint')}
                     {!field.value && <> {t('form.orderingModeInherited')}</>}
-                  </span>
-                </label>
-              )}
-            />
-
-            <Controller
-              name="earlyStartHours"
-              control={control}
-              render={({ field }) => (
-                <label className="auth-field">
-                  <span>{t('form.sales.earlyStart')}</span>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                    <input
-                      type="number"
-                      min="0"
-                      max="24"
-                      step="1"
-                      inputMode="numeric"
-                      placeholder={String(defaultLead)}
-                      value={field.value ?? ''}
-                      onChange={(e) => field.onChange(e.target.value)}
-                      disabled={datesLocked}
-                      className="input"
-                      style={{ flex: 1, fontFamily: 'var(--oe-f-mono)' }}
-                    />
-                    <span style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}>
-                      {t('form.sales.earlyStartUnit')}
-                    </span>
-                  </div>
-                  <span className="auth-field__hint">
-                    {t('form.sales.earlyStartHint', { hours: defaultLead })}
-                    {event?.realSalesFrom && (
-                      <> {t('form.sales.realSalesFrom', phaseMoment(event.realSalesFrom, locale))}</>
-                    )}
-                    {event?.phaseDetails?.earlyStartLimitedByMonth && <> {t('form.sales.limitedByMonth')}</>}
                   </span>
                 </label>
               )}
@@ -1078,7 +1070,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                       type="radio"
                       name="event-venue"
                       checked={!venueElsewhere}
-                      onChange={() => setVenueElsewhere(false)}
+                      onChange={() => {
+                        setVenueElsewhere(false);
+                        setVenueTouched(true);
+                      }}
                       data-testid="event-venue-home"
                     />
                     {t('form.venue.home')}
@@ -1088,7 +1083,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                       type="radio"
                       name="event-venue"
                       checked={venueElsewhere}
-                      onChange={() => setVenueElsewhere(true)}
+                      onChange={() => {
+                        setVenueElsewhere(true);
+                        setVenueTouched(true);
+                      }}
                       data-testid="event-venue-elsewhere"
                     />
                     {t('form.venue.elsewhere')}
@@ -1106,7 +1104,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                           className="input"
                           value={venue[key]}
                           maxLength={200}
-                          onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                          onChange={(e) => {
+                            setVenue((prev) => ({ ...prev, [key]: e.target.value }));
+                            setVenueTouched(true);
+                          }}
                           data-testid={`event-venue-${key}`}
                         />
                       </label>
@@ -1122,7 +1123,10 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                             className="input"
                             value={venue[key]}
                             maxLength={key === 'zip' ? 10 : 100}
-                            onChange={(e) => setVenue((prev) => ({ ...prev, [key]: e.target.value }))}
+                            onChange={(e) => {
+                              setVenue((prev) => ({ ...prev, [key]: e.target.value }));
+                              setVenueTouched(true);
+                            }}
                             data-testid={`event-venue-${key}`}
                           />
                         </label>
