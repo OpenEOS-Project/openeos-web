@@ -33,12 +33,8 @@ export function confirmationMatches(expected: string, typed: string): boolean {
 /** Mindestlänge des Anlasses für die sofortige endgültige Löschung (API: 10). */
 export const PURGE_REASON_MIN_LENGTH = 10;
 
-export interface NewsletterStatus {
-  subscribed: boolean;
-  consentedAt: string | null;
-  withdrawnAt: string | null;
-  emailVerified: boolean;
-}
+/** Newsletter-Typen liegen in `@/lib/newsletter`. */
+export type { NewsletterStatus } from '@/lib/newsletter';
 
 export type AccountDeletionBlockReason = 'members' | 'active_events' | 'tse_active';
 

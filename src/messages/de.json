@@ -167,7 +167,8 @@
           "summaryAccount": "Konto",
           "summaryPersonal": "Person",
           "summaryOrganization": "Organisation",
-          "newsletter": "Ich möchte gelegentlich Neuigkeiten zu OpenEOS per E-Mail erhalten. Abbestellen geht jederzeit.",
+          "newsletterTitle": "Newsletter (freiwillig) – worüber dürfen wir dir ab und zu schreiben?",
+          "newsletterHint": "Abbestellen geht jederzeit. Mails zu Konto, Abrechnung und Sicherheit kommen unabhängig davon.",
           "summaryCountry": "Land",
           "confirmBusiness": "Ich bestätige, dass ich für ein Unternehmen, eine Behörde, einen Verein (eingetragen oder nicht), eine Stiftung oder eine sonstige Organisation handle – nicht als Verbraucher – und sie vertreten darf.",
           "acceptTerms": "Ich habe die <agb>AGB</agb> und den <avv>Auftragsverarbeitungsvertrag</avv> gelesen und akzeptiere sie.",
@@ -3556,7 +3557,8 @@
         "deletion_reminders": "Erinnerungen",
         "fiscal_archive": "Steuerarchiv",
         "organization_closure": "Löschung der Organisation",
-        "memberships": "Mitgliedschaften"
+        "memberships": "Mitgliedschaften",
+        "newsletter": "Newsletter"
       },
       "table": {
         "when": "Zeitpunkt",
@@ -8541,14 +8543,13 @@
       "cancelled": "Löschung abgebrochen. Dein Konto bleibt bestehen."
     },
     "newsletter": {
-      "title": "Neuigkeiten per E-Mail",
-      "description": "Gelegentliche Neuigkeiten zu OpenEOS. Du kannst deine Einwilligung jederzeit geben oder widerrufen.",
-      "label": "Neuigkeiten per E-Mail erhalten",
-      "hint": "Freiwillig. Wir speichern, wann du eingewilligt bzw. widerrufen hast.",
-      "subscribed": "Einwilligung gespeichert",
-      "unsubscribed": "Einwilligung widerrufen",
-      "consentedAt": "Eingewilligt am {date}",
-      "withdrawnAt": "Widerrufen am {date}",
+      "title": "Newsletter",
+      "description": "Gelegentliche Mails zu OpenEOS – du entscheidest je Thema. Du kannst deine Einwilligung jederzeit geben oder widerrufen.",
+      "hint": "Freiwillig. Wir speichern, wann und wo du eingewilligt bzw. widerrufen hast.",
+      "subscribed": "Einwilligung für „{topic}“ gespeichert",
+      "unsubscribed": "Einwilligung für „{topic}“ widerrufen",
+      "consentedAt": "Eingewilligt am {date} {source}",
+      "withdrawnAt": "Widerrufen am {date} {source}",
       "unverified": "Bestätige zuerst deine E-Mail-Adresse – vorher schicken wir nichts."
     },
     "accountDeletion": {
@@ -8634,12 +8635,22 @@
       "emptyDescription": "Hier stehen Organisationen in der Exportfrist und endgültig gelöschte."
     },
     "unsubscribe": {
-      "title": "Keine Neuigkeiten mehr?",
-      "text": "Mit einem Klick widerrufst du deine Einwilligung. Du bekommst dann keine Neuigkeiten zu OpenEOS mehr per E-Mail; E-Mails zu deinem Konto bleiben.",
-      "confirm": "Abmelden",
+      "title": "Newsletter abbestellen",
+      "text": "Wähle, was du nicht mehr bekommen möchtest. Mails zu deinem Konto, zur Abrechnung und zur Sicherheit bleiben.",
+      "confirm": "Abbestellen",
+      "confirmAll": "Alle abbestellen",
+      "subscribed": "Abonniert",
+      "notSubscribed": "Nicht abonniert",
+      "fromLink": "Aus diesem Thema kam die Mail",
+      "nothingLeft": "Du hast keine Newsletter-Themen mehr abonniert.",
       "successTitle": "Du bist abgemeldet",
-      "successMessage": "Wir schicken dir keine Neuigkeiten mehr. In den Kontoeinstellungen kannst du dich jederzeit wieder anmelden.",
+      "successTopic": "„{topic}“ ist abbestellt. Die anderen Themen bleiben, wie sie sind.",
+      "successMessage": "Wir schicken dir keinen Newsletter mehr. Mails zu deinem Konto bleiben.",
+      "resubscribeAccount": "In den Kontoeinstellungen kannst du dich jederzeit wieder anmelden.",
+      "resubscribeWebsite": "Auf openeos.de/newsletter kannst du dich jederzeit wieder anmelden.",
+      "more": "Weitere Themen abbestellen",
       "toLogin": "Zur Anmeldung",
+      "loading": "Lädt …",
       "errorTitle": "Abmelden nicht möglich",
       "errorHint": "Du kannst die Einwilligung auch in den Kontoeinstellungen widerrufen oder eine E-Mail an hello@openeos.de schreiben.",
       "missingToken": "Der Link ist unvollständig.",
@@ -9158,6 +9169,41 @@
       "qrTitle": "QR-Code für Tisch {label}",
       "empty": "Noch keine QR-Codes",
       "emptyHint": "Erstelle zuerst QR-Codes für deine Tische."
+    }
+  },
+  "newsletter": {
+    "topics": {
+      "releases": {
+        "label": "Neue Funktionen & Releases",
+        "hint": "Was neu ist in OpenEOS – neue Funktionen und Versionen."
+      },
+      "tips": {
+        "label": "Tipps & Ratgeber",
+        "hint": "Neue Ratgeber-Artikel und Anleitungen rund um Kasse und Vereinsfest."
+      },
+      "seasonal": {
+        "label": "Saison-Erinnerungen",
+        "hint": "Rechtzeitig vor der Festsaison und zum Jahresende: was jetzt zu tun ist."
+      }
+    },
+    "sources": {
+      "registration": "bei der Registrierung",
+      "settings": "in den Einstellungen",
+      "prompt": "über den Hinweis im Dashboard",
+      "website": "über die Website",
+      "unsubscribe_link": "über den Abmeldelink"
+    },
+    "serviceMails": "Pflichtmails zu Abrechnung, Sicherheit, TSE, Änderungen an AGB und Rechtstexten sowie zu deinem Konto sind kein Newsletter – die bekommst du immer.",
+    "prompt": {
+      "title": "Magst du von uns hören?",
+      "text": "Such dir aus, worüber wir dir ab und zu schreiben dürfen. Nichts ist vorausgewählt – ohne Haken bekommst du keinen Newsletter.",
+      "serviceMails": "Mails zu Abrechnung, Sicherheit, TSE, Rechtstexten und deinem Konto kommen sowieso.",
+      "settingsHint": "Ändern kannst du das jederzeit unter Einstellungen › Konto.",
+      "save": "Speichern",
+      "notNow": "Nicht jetzt",
+      "close": "Schließen",
+      "saved": "Gespeichert – danke!",
+      "pickOne": "Hak mindestens ein Thema an oder wähle „Nicht jetzt“."
     }
   }
 }
