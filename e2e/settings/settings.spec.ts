@@ -113,7 +113,7 @@ test.describe('Settings', () => {
   test.describe('Preferences', () => {
     test('can change theme', async ({ adminPage }) => {
       await openSettings(adminPage);
-      await adminPage.getByRole('tab', { name: 'Einstellungen' }).click();
+      await adminPage.getByRole('tab', { name: 'Einstellungen', exact: true }).click();
       const html = adminPage.locator('html');
 
       await adminPage.getByRole('button', { name: 'Dunkel' }).click();
@@ -125,7 +125,7 @@ test.describe('Settings', () => {
 
     test('can change language', async ({ memberPage }) => {
       await openSettings(memberPage);
-      await memberPage.getByRole('tab', { name: 'Einstellungen' }).click();
+      await memberPage.getByRole('tab', { name: 'Einstellungen', exact: true }).click();
 
       await memberPage.getByRole('button', { name: 'English' }).click();
       await expect(memberPage).toHaveURL(/\/en\/settings$/);
@@ -137,6 +137,75 @@ test.describe('Settings', () => {
       await expect(memberPage).toHaveURL(/\/settings$/);
       await expect(memberPage).not.toHaveURL(/\/en\//);
       await expect(memberPage.getByRole('heading', { name: 'Einstellungen', level: 1 })).toBeVisible();
+    });
+  });
+
+  // Alle Mails an einem Ort: Erinnerungen je Admin, Newsletter, Pflichtmails.
+  // Früher verteilt auf Konto (Newsletter), Einstellungen (E-Mail/Push) und
+  // Organisation → Benachrichtigungen.
+  test.describe('Notifications', () => {
+    test('admin switches a single event reminder just for himself', async ({ adminPage }) => {
+      await openSettings(adminPage);
+      await adminPage.getByRole('tab', { name: 'Benachrichtigungen' }).click();
+
+      const reminders = adminPage.getByTestId('event-reminders');
+      await expect(reminders.getByRole('heading', { name: 'Erinnerungen zu Veranstaltungen' })).toBeVisible();
+      const weekBefore = reminders.getByRole('switch', { name: /Eine Woche vorher/ });
+      const dayBefore = reminders.getByRole('switch', { name: /Am Vortag/ });
+      // Der Schalter selbst ist ein verstecktes Eingabefeld; geklickt wird
+      // seine Beschriftung.
+      await expect(reminders.getByRole('switch', { name: /Nach dem Fest/ })).toHaveCount(1);
+      // Eigene Installation ohne Abrechnung: kein „Noch nicht freigeschaltet“.
+      await expect(reminders.getByRole('switch', { name: /Noch nicht freigeschaltet/ })).toHaveCount(0);
+      await expect(weekBefore).toBeChecked();
+
+      const saved = adminPage.waitForResponse(
+        (r) => r.url().includes('/users/me/preferences') && r.request().method() === 'PATCH',
+      );
+      await reminders.getByText(/^Eine Woche vorher/).click();
+      expect((await saved).ok()).toBe(true);
+      await expect(weekBefore).not.toBeChecked();
+
+      await adminPage.reload();
+      await adminPage.getByRole('tab', { name: 'Benachrichtigungen' }).click();
+      await expect(weekBefore).not.toBeChecked();
+      await expect(dayBefore).toBeChecked();
+
+      // Zurücksetzen für die anderen Tests.
+      await reminders.getByText(/^Eine Woche vorher/).click();
+      await expect(weekBefore).toBeChecked();
+
+      await expect(adminPage.getByTestId('newsletter-card')).toBeVisible();
+      await expect(adminPage.getByTestId('service-mails')).toContainText('Pflichtmails');
+    });
+
+    test('newsletter and reminders are gone from Konto, Einstellungen and Organisation', async ({ adminPage }) => {
+      await openSettings(adminPage);
+      await adminPage.getByRole('tab', { name: 'Konto' }).click();
+      await expect(adminPage.getByRole('button', { name: 'Passwort ändern' })).toBeVisible();
+      await expect(adminPage.getByTestId('newsletter-card')).toHaveCount(0);
+
+      await adminPage.getByRole('tab', { name: 'Einstellungen', exact: true }).click();
+      await expect(adminPage.getByRole('button', { name: 'Dunkel' })).toBeVisible();
+      await expect(adminPage.getByRole('switch')).toHaveCount(0);
+
+      await adminPage.getByRole('tab', { name: 'Organisation' }).click();
+      await expect(adminPage.getByRole('tab', { name: 'Zugänge' })).toBeVisible();
+      await expect(adminPage.getByRole('tab', { name: 'Benachrichtigungen' })).toHaveCount(0);
+    });
+
+    test('the old organization tab link lands on the personal notifications', async ({ adminPage }) => {
+      await adminPage.goto('/settings?tab=org-notifications');
+      await expect(adminPage.getByRole('tab', { name: 'Persönlich' })).toHaveAttribute('aria-selected', 'true');
+      await expect(adminPage.getByRole('tab', { name: 'Benachrichtigungen' })).toHaveAttribute('aria-selected', 'true');
+      await expect(adminPage.getByTestId('event-reminders')).toBeVisible();
+    });
+
+    test('members get no event reminders, only the newsletter', async ({ memberPage }) => {
+      await memberPage.goto('/settings?tab=notifications');
+      await expect(memberPage.getByTestId('event-reminders-admins-only')).toBeVisible();
+      await expect(memberPage.getByTestId('event-reminders').getByRole('switch')).toHaveCount(0);
+      await expect(memberPage.getByTestId('newsletter-card')).toBeVisible();
     });
   });
 

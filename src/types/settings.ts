@@ -2,11 +2,26 @@
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type LocalePreference = 'de' | 'en';
 
+/**
+ * Erinnerungen zu Veranstaltungen per E-Mail, je Mail ein Schalter (nur
+ * Admins bekommen sie). Fehlt ein Wert, ist die Mail an.
+ */
+export interface EventReminderPreferences {
+  weekBefore?: boolean;
+  dayBefore?: boolean;
+  afterEvent?: boolean;
+  /** „Noch nicht freigeschaltet“ – nur mit Abrechnung. */
+  notBooked?: boolean;
+}
+
 export interface NotificationPreferences {
-  email: boolean;
-  push: boolean;
-  /** Erinnerungen zu Veranstaltungen (nur Admins); fehlt der Wert, sind sie an. */
+  /** @deprecated Früherer Hauptschalter, steckt jetzt in `reminders`. */
+  email?: boolean;
+  /** @deprecated Ohne Wirkung, wird nicht mehr angezeigt. */
+  push?: boolean;
+  /** @deprecated Steckt jetzt in `reminders`. */
   eventReminders?: boolean;
+  reminders?: EventReminderPreferences;
 }
 
 export interface DashboardPreferences {
@@ -139,7 +154,7 @@ export interface VerifyEmailChangeDto {
 export interface UpdatePreferencesDto {
   theme?: ThemePreference;
   locale?: LocalePreference;
-  notifications?: Partial<NotificationPreferences>;
+  notifications?: { reminders?: Partial<EventReminderPreferences> };
   dashboard?: DashboardPreferences;
   onboarding?: OnboardingPreferences;
 }

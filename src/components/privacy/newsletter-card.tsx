@@ -15,7 +15,8 @@ export const NEWSLETTER_QUERY_KEY = ['users', 'me', 'newsletter'] as const;
 
 /**
  * Newsletter je Thema abonnieren bzw. abbestellen (Datenschutzerklärung
- * 4.5, 13.3). Je Thema bleiben Zeitpunkt und Herkunft von Einwilligung
+ * 4.5, 13.3). Steht unter Einstellungen → Benachrichtigungen; den Hinweis
+ * auf Pflichtmails zeigt dort der Reiter selbst. Je Thema bleiben Zeitpunkt und Herkunft von Einwilligung
  * und Widerruf als Nachweis gespeichert.
  */
 export function NewsletterCard() {
@@ -85,9 +86,6 @@ export function NewsletterCard() {
       })}
       <p className="privacy-muted" style={{ marginTop: 12 }}>
         {t('hint')}
-      </p>
-      <p className="privacy-muted" style={{ marginTop: 8 }} data-testid="newsletter-service-mails">
-        {tN('serviceMails')}
       </p>
       {status?.subscribed && !status.emailVerified && (
         <p className="privacy-muted" style={{ marginTop: 8 }}>{t('unverified')}</p>
