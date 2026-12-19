@@ -36,12 +36,12 @@
 .settle-tips label { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
 .settle-tips p { margin: 0; opacity: .75; font-size: 12px; }
 .live-audit { display: grid; gap: 12px; }
-.live-audit__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 0 20px; font-size: 13px; }
+.live-audit__bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; font-size: 13px; }
 .live-audit__bar > span { flex: 1 1 220px; opacity: .75; }
 .live-audit__drawers { display: grid; gap: 2px; font-size: 12px; }
 .live-audit__drawers span { white-space: nowrap; }
 .live-audit__total .oe-dt__td { font-weight: 700; }
-.live-audit__cards { display: none; list-style: none; margin: 0; padding: 0 20px 16px; }
+.live-audit__cards { display: none; list-style: none; margin: 0; padding: 0; }
 .live-audit__card { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid color-mix(in oklab, currentColor 10%, transparent); }
 .live-audit__card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; margin: 0; font-size: 13px; }
 .live-audit__card dt { opacity: .7; }
@@ -59,3 +59,6 @@
 /* Live-Kassensturz als DataTable: lange Spaltenköpfe dürfen umbrechen,
    damit alle Beträge ab Tablet nebeneinander passen. */
 .landing .live-audit__table .oe-dt__th { white-space: normal; vertical-align: bottom; }
+/* Testmodus/Demo: Trainingszahlen deutlich kennzeichnen. */
+.settle-figs__training-notice { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; margin: 0; padding: 10px 12px; border-radius: 10px; background: color-mix(in oklab, var(--warning, #f59e0b) 14%, transparent); font-size: 13px; line-height: 1.45; }
+.live-audit__training-total .oe-dt__td { font-style: italic; opacity: .85; }

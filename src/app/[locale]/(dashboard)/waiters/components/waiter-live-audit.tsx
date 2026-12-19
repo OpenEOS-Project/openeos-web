@@ -19,8 +19,8 @@ import { WaiterBadge } from './waiter-badge';
 
 import '@/styles/settlements.css';
 
-/** Zeile der Tabelle: eine Bedienung oder die Summe am Ende. */
-type AuditLine = LiveCashAuditRow | 'total';
+/** Zeile der Tabelle: eine Bedienung, die Summe oder die Trainingssumme am Ende. */
+type AuditLine = LiveCashAuditRow | 'total' | 'trainingTotal';
 
 interface WaiterLiveAuditProps {
   organizationId: string;
@@ -37,6 +37,7 @@ interface WaiterLiveAuditProps {
 export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProps) {
   const t = useTranslations('waiterSettlement.live');
   const tTokens = useTranslations('waiterSettlement.tokens');
+  const tFigures = useTranslations('waiterSettlement.trainingFigures');
   const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
   const { formatCurrency, formatDateTime } = useLocaleFormat();
@@ -50,7 +51,7 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
     downloadCsv(
       t('csvFilename'),
       [t('col.waiter'), t('col.cashExpected'), t('col.drawers'), t('col.card'), t('col.tips'), t('col.openTables'), t('col.openCardTips'), t('col.lastSettlement')],
-      liveAuditCsvRows(data, { noDevice: t('noDevice') }),
+      liveAuditCsvRows(data, { noDevice: t('noDevice'), training: (name) => t('trainingCsv', { name }) }),
     );
   };
 
@@ -110,7 +111,13 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
   };
 
   /* Die Summenzeile steht als letzte Zeile in der Tabelle, damit die
-     Beträge unter ihren Spalten stehen. */
+     Beträge unter ihren Spalten stehen. Im Testmodus folgt die Summe der
+     Trainingszeilen (zählt nicht) getrennt darunter. */
+  const trainingTotal = data?.trainingTotal ?? null;
+  const hasTraining = !!data?.rows.some((row) => row.training);
+  const hasReal = !!data?.rows.some((row) => !row.training);
+  const isRow = (line: AuditLine): line is LiveCashAuditRow => typeof line !== 'string';
+  const trainingBadge = <span className="badge badge--warning">{tFigures('badge')}</span>;
   const columns: DataColumn<AuditLine>[] = [
     {
       id: 'waiter',
@@ -119,12 +126,15 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
       cell: (line) =>
         line === 'total' ? (
           t('total')
+        ) : line === 'trainingTotal' ? (
+          t('trainingTotal')
         ) : (
           <CellMain
             media={<WaiterBadge name={line.subject.name} color={line.subject.color} />}
             title={line.subject.name}
             titleText={line.subject.name}
             sub={line.periodFrom ? t('since', { from: formatDateTime(line.periodFrom) }) : undefined}
+            extra={line.training ? trainingBadge : undefined}
           />
         ),
     },
@@ -134,20 +144,31 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
       num: true,
       mobile: 'trailing',
       cell: (line) =>
-        line === 'total' ? formatCurrency(data?.total.cashExpected ?? 0) : <b>{money(line.cashExpected)}</b>,
+        line === 'total' ? (
+          formatCurrency(data?.total.cashExpected ?? 0)
+        ) : line === 'trainingTotal' ? (
+          formatCurrency(trainingTotal?.cashExpected ?? 0)
+        ) : (
+          <b>{money(line.cashExpected)}</b>
+        ),
     },
     {
       id: 'drawers',
       header: t('col.drawers'),
       mobile: 'meta',
-      cell: (line) => (line === 'total' ? null : drawers(line)),
+      cell: (line) => (isRow(line) ? drawers(line) : null),
     },
-    { id: 'card', header: t('col.card'), num: true, cell: (line) => (line === 'total' ? null : money(line.payments?.card.amount)) },
+    { id: 'card', header: t('col.card'), num: true, cell: (line) => (isRow(line) ? money(line.payments?.card.amount) : null) },
     {
       id: 'tips',
       header: t('col.tips'),
       num: true,
-      cell: (line) => (line === 'total' ? formatCurrency(data?.total.tips ?? 0) : money(line.tips)),
+      cell: (line) =>
+        line === 'total'
+          ? formatCurrency(data?.total.tips ?? 0)
+          : line === 'trainingTotal'
+            ? formatCurrency(trainingTotal?.tips ?? 0)
+            : money(line.tips),
     },
     // Wertmarken nur, wenn jemand Marken hat (wie bisher).
     ...(showTokens
@@ -156,18 +177,18 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
             id: 'tokens',
             header: t('col.tokens'),
             num: true,
-            cell: (line: AuditLine) => (line === 'total' ? null : tokensCell(line)),
+            cell: (line: AuditLine) => (isRow(line) ? tokensCell(line) : null),
           } satisfies DataColumn<AuditLine>,
         ]
       : []),
-    { id: 'openTables', header: t('col.openTables'), num: true, cell: (line) => (line === 'total' ? null : line.openTables) },
-    { id: 'openCardTips', header: t('col.openCardTips'), num: true, cell: (line) => (line === 'total' ? null : cardTips(line)) },
+    { id: 'openTables', header: t('col.openTables'), num: true, cell: (line) => (isRow(line) ? line.openTables : null) },
+    { id: 'openCardTips', header: t('col.openCardTips'), num: true, cell: (line) => (isRow(line) ? cardTips(line) : null) },
     {
       id: 'lastSettlement',
       header: t('col.lastSettlement'),
       priority: 2,
       cell: (line) => {
-        if (line === 'total') return null;
+        if (!isRow(line)) return null;
         const text = line.lastSettlement
           ? t('lastSettlement', { number: line.lastSettlement.number ?? '–', at: formatDateTime(line.lastSettlement.createdAt) })
           : t('noSettlement');
@@ -184,13 +205,13 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
   if (audit.isLoading) body = <ListLoading />;
   else if (audit.error || !data)
     body = (
-      <p className="waiters-form__error" style={{ padding: '0 20px 20px' }}>
+      <p className="waiters-form__error">
         {apiErrorMessage(audit.error, t('loadFailed'))}
       </p>
     );
   else if (data.rows.length === 0)
     body = (
-      <p className="waiters-form__hint" style={{ padding: '0 20px 20px' }}>
+      <p className="waiters-form__hint">
         {data.eventId ? t('empty') : t('noEvent')}
       </p>
     );
@@ -200,13 +221,23 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
         {/* Ab Tablet eine Tabelle; auf dem Telefon Karten mit allen Beträgen
             (für die Kassen-Nachschau zählt jeder Wert, die zweizeilige
             Telefon-Ansicht der DataTable würde die meisten ausblenden). */}
-        <div className="live-audit__table" data-testid="live-audit-table">
+        <div className="live-audit__table waiters-section__bleed" data-testid="live-audit-table">
           <AdminTable<AuditLine>
             caption={t('title')}
-            rows={[...data.rows, 'total']}
-            rowKey={(line) => (line === 'total' ? 'total' : line.subject.id)}
+            rows={[
+              ...data.rows,
+              ...(hasReal || !trainingTotal ? (['total'] as const) : []),
+              ...(trainingTotal ? (['trainingTotal'] as const) : []),
+            ]}
+            rowKey={(line) => (isRow(line) ? line.subject.id : line)}
             columns={columns}
-            rowClassName={(line) => (line === 'total' ? 'live-audit__total' : undefined)}
+            rowClassName={(line) =>
+              line === 'total'
+                ? 'live-audit__total'
+                : line === 'trainingTotal'
+                  ? 'live-audit__total live-audit__training-total'
+                  : undefined
+            }
           />
         </div>
         <ul className="live-audit__cards" data-testid="live-audit-cards">
@@ -218,6 +249,7 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
                   <b>{row.subject.name}</b>
                   {row.periodFrom && <small>{t('since', { from: formatDateTime(row.periodFrom) })}</small>}
                 </span>
+                {row.training && trainingBadge}
               </div>
               <dl>
                 <dt>{t('col.cashExpected')}</dt>
@@ -247,25 +279,45 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
               </dl>
             </li>
           ))}
-          <li className="live-audit__card">
-            <dl>
-              <dt>
-                <b>{t('total')}</b>
-              </dt>
-              <dd>
-                <b>{formatCurrency(data.total.cashExpected)}</b>
-              </dd>
-            </dl>
-          </li>
+          {(hasReal || !trainingTotal) && (
+            <li className="live-audit__card">
+              <dl>
+                <dt>
+                  <b>{t('total')}</b>
+                </dt>
+                <dd>
+                  <b>{formatCurrency(data.total.cashExpected)}</b>
+                </dd>
+              </dl>
+            </li>
+          )}
+          {trainingTotal && (
+            <li className="live-audit__card">
+              <dl>
+                <dt>
+                  <b>{t('trainingTotal')}</b>
+                </dt>
+                <dd>
+                  <b>{formatCurrency(trainingTotal.cashExpected)}</b>
+                </dd>
+              </dl>
+            </li>
+          )}
         </ul>
       </>
     );
 
   return (
     <div className="live-audit" data-testid="live-audit">
-      <p className="waiters-form__hint" style={{ padding: '0 20px' }}>
+      <p className="waiters-form__hint">
         {t('hint')}
       </p>
+      {hasTraining && (
+        <p className="settle-figs__training-notice" role="note" data-testid="live-audit-training">
+          {trainingBadge}
+          <span>{t('trainingNotice')}</span>
+        </p>
+      )}
       <div className="live-audit__bar">
         <span data-testid="live-audit-stamp">
           {data
@@ -282,7 +334,7 @@ export function WaiterLiveAudit({ organizationId, eventId }: WaiterLiveAuditProp
         </button>
       </div>
       {body}
-      <p className="waiters-form__hint" style={{ padding: '0 20px 16px' }}>
+      <p className="waiters-form__hint">
         {t('tipsHint')}
       </p>
       {payout?.subject.waiterId && (

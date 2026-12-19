@@ -8950,7 +8950,12 @@
       "totalCash": "Expected cash total",
       "totalTips": "Tips total",
       "posLine": "Card {card} · tips {tips} · {tables, plural, =0 {no open tables} one {# open table} other {# open tables}}",
-      "tipsHint": "Card tips can only be paid out to servers marked “Employee (payroll account)”. For volunteers, tips belong to the club."
+      "tipsHint": "Card tips can only be paid out to servers marked “Employee (payroll account)”. For volunteers, tips belong to the club.",
+      "trainingNotice": "Test mode: rows marked “Training” show test bookings. They do not count and are not in the total.",
+      "trainingTotal": "Training total (does not count)",
+      "trainingCsv": "{name} (training – does not count)",
+      "trainingTotalCash": "Training: expected cash (does not count)",
+      "trainingTotalTips": "Training: tips (does not count)"
     },
     "tipPayout": {
       "title": "Card tips for {name}",
@@ -8975,6 +8980,10 @@
       "checkbox": "Pay out open card tips ({amount}) in cash",
       "checkboxHint": "Separate receipt with signature line, only for employees (payroll account). The cash comes from the drawer.",
       "confirm": "Pay out {amount} in cash to {name}? The receipt comes from the receipt printer."
+    },
+    "trainingFigures": {
+      "badge": "Training – does not count",
+      "notice": "Test mode: these figures come from test bookings (training) and do not count – no settlement number, not in the cash book, reports, DSFinV-K or on the TSE."
     }
   },
   "publicA11y": {
