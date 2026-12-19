@@ -262,7 +262,8 @@ test.describe('Support tickets', () => {
 
   test('/admin/support sends members back instead of polling', async ({ memberPage: page }) => {
     let adminRequests = 0;
-    await page.route(/\/admin\/support\//, (route) => {
+    // API calls only (the page's JS chunk lives under …/admin/support/ too).
+    await page.route(/\/api\/admin\/support\//, (route) => {
       adminRequests += 1;
       return route.fallback();
     });
