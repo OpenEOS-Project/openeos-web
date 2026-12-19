@@ -1,4 +1,4 @@
-/* Cloud-TSE: Integrationsseite (components/integrations/tse-*.tsx), der
+/* Cloud-TSE: Seite „Cloud-TSE“ (/tse, components/integrations/tse-*.tsx), der
    TSE-Block auf Bon-Vorschau und Bestellung (components/tse/). */
 
 .tse-page {
@@ -129,14 +129,6 @@
 .oe-banner .tse-hint__action {
   margin-top: 10px;
 }
-.tse-hint__switch {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
 /* Einrichtung */
 .tse-setup {
   display: flex;

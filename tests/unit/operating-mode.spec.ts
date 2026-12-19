@@ -352,8 +352,14 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
       expect(om.cashWithoutTse.text).toContain('ALLOW_CASH_WITHOUT_TSE');
       expect(om.legacy.de.operatorSelfHosted).toContain('ALLOW_CASH_WITHOUT_TSE');
     }
-    // Gehosteter Text unverändert (Cloud-TSE unter Integrationen).
-    expect(de.operatingMode.legacy.de.text).toContain('Cloud-TSE unter Integrationen');
+    // Gehostet: die Cloud-TSE kommt mit dem Kauf und hat einen eigenen
+    // Eintrag in der Seitenleiste — nicht mehr „unter Integrationen“.
+    expect(de.operatingMode.legacy.de.text).toContain('Cloud-TSE, die du beim Kauf einer Veranstaltung dazunimmst');
+    expect(de.operatingMode.countryNotice.de.text).toContain('(Seitenleiste → „Cloud-TSE“)');
+    for (const messages of [de, en]) {
+      expect(messages.operatingMode.legacy.de.text).not.toMatch(/Integrationen|Integrations/);
+      expect(messages.operatingMode.countryNotice.de.text).not.toMatch(/Integrationen|Integrations/);
+    }
     expect(de.operatingMode.cashWithoutTse.noTaxAdvice).toBe('Das ist keine Steuerberatung.');
   });
 });

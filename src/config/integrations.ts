@@ -1,8 +1,7 @@
 import dynamic from 'next/dynamic';
 import type { ComponentType, FC } from 'react';
-import { CreditCard, ShieldCheck } from 'lucide-react';
+import { CreditCard } from 'lucide-react';
 
-import { isTseComingSoon } from '@/lib/tse';
 import type { IntegrationId, Organization, OrganizationSettings } from '@/types/organization';
 
 export interface IntegrationScreenshot {
@@ -55,11 +54,6 @@ export interface IntegrationDefinition {
   /** Inhalt der Konfigurationsseite /integrations/<id>. */
   ConfigComponent?: ComponentType;
   /**
-   * Seite auch ausgeschaltet erreichbar (aus dem Katalog verlinkt, nicht in
-   * der Seitenleiste) — die Cloud-TSE zeigt dort ihre Voraussetzungen.
-   */
-  pageWhenDisabled?: boolean;
-  /**
    * Nur in diesen Ländern einschaltbar (ISO 3166-1 alpha-2). Andere
    * Organisationen sehen die Karte mit dem Hinweis `countryHintKey`.
    */
@@ -72,48 +66,6 @@ export interface IntegrationDefinition {
    */
   serverAvailable?: (organization: Partial<Organization> | null | undefined) => boolean;
   serverUnavailableKey?: string;
-  /**
-   * Bietet der Server sie (noch) nicht an, hat sie aber angekündigt? Dann
-   * „Bald verfügbar“ mit `comingSoonHintKey` statt „Nicht verfügbar“.
-   */
-  serverComingSoon?: (organization: Partial<Organization> | null | undefined) => boolean;
-  /** Hinweis im Infofenster bei „Bald verfügbar“ (sonst der allgemeine). */
-  comingSoonHintKey?: string;
-  /**
-   * Andere Texte auf einer eigenen Installation (`DEPLOYMENT_MODE=selfhosted`),
-   * wenn die gehosteten etwas versprechen, das es dort nicht gibt. `<link>`
-   * in Beschreibung und Hinweis zeigt dann auf die Doku zum Selbstbetrieb.
-   */
-  selfHosted?: {
-    longDescriptionKey?: string;
-    requirementKeys?: string[];
-    serverUnavailableKey?: string;
-  };
-  /**
-   * Ausschalten gerade nicht möglich (z. B. Cloud-TSE aktiv: erst
-   * endgültig deaktivieren). Die Rückfrage erklärt es mit `deactivateBlockedKey`.
-   */
-  deactivateBlocked?: (organization: Partial<Organization> | null | undefined) => boolean;
-  deactivateBlockedKey?: string;
-  /**
-   * Eingeschaltet heißt nicht eingerichtet (Cloud-TSE: erst mit der
-   * Anlage bei Swissbit). Ohne Angabe gilt eingeschaltet als fertig.
-   */
-  setupState?: (organization: Partial<Organization> | null | undefined) => IntegrationSetupState;
-  /**
-   * Konkreter Grund mit Aktion, warum die Integration (noch) nicht läuft —
-   * unten auf der Karte im Katalog und im Infofenster.
-   */
-  CatalogHint?: ComponentType<IntegrationCatalogHintProps>;
-}
-
-export type IntegrationSetupState = 'done' | 'creating' | 'pending';
-
-export interface IntegrationCatalogHintProps {
-  /** Karte im Katalog oder Infofenster (dort stehen Schalter und Land unten). */
-  placement: 'card' | 'dialog';
-  /** Vor dem Wechsel auf eine andere Seite, z. B. um das Infofenster zu schließen. */
-  onNavigate?: () => void;
 }
 
 /**
@@ -124,6 +76,10 @@ export interface IntegrationCatalogHintProps {
  * Liste. Die Konfigurationskomponente wird erst auf ihrer Seite geladen,
  * damit die Seitenleiste — die den Katalog ebenfalls braucht — nicht den
  * Code jeder Integration mitschleppt.
+ *
+ * Die Cloud-TSE steht seit 2026-12-19 nicht mehr hier: sie kommt mit dem
+ * Kauf einer Veranstaltung und hat eine eigene Seite (lib/tse.ts,
+ * `TSE_PAGE_HREF`). `settings.integrations.tse` bleibt der Schalter der API.
  */
 export const INTEGRATIONS: IntegrationDefinition[] = [
   {
@@ -174,78 +130,6 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     requirementKeys: ['stripe.requirements.account'],
     screenshots: [],
     navIcon: CreditCard,
-  },
-  {
-    // Name ohne Anbieter („Cloud-TSE“); Swissbit steht nur in der langen
-    // Beschreibung, wie SumUp bei der Kartenzahlung.
-    id: 'tse',
-    name: 'Cloud-TSE',
-    nameKey: 'tse.name',
-    vendorKey: 'tse.vendor',
-    color: '#475569',
-    available: true,
-    shortDescriptionKey: 'tse.description',
-    longDescriptionKey: 'tse.longDescription',
-    requirementKeys: ['tse.requirements.country', 'tse.requirements.paidEvent', 'tse.requirements.internet'],
-    deactivateEffectKey: 'tse.deactivateEffect',
-    docsUrl: {
-      de: 'https://docs.openeos.de/integrationen/cloud-tse',
-      en: 'https://docs.openeos.de/en/integrationen/cloud-tse',
-    },
-    moreInfoUrl: {
-      de: 'https://openeos.de/faq#tse',
-      en: 'https://openeos.de/en/faq#tse',
-    },
-    screenshots: [
-      {
-        src: '/integrations/screenshots/tse/{locale}/01-status.png',
-        altKey: 'tse.screenshots.status',
-      },
-      {
-        src: '/integrations/screenshots/tse/{locale}/02-kasse-beleg.png',
-        altKey: 'tse.screenshots.posReceipt',
-      },
-      {
-        // Der Bon wird immer auf Deutsch gedruckt — beide Sprachen zeigen dasselbe Bild.
-        src: '/integrations/screenshots/tse/{locale}/03-gedruckter-bon.png',
-        altKey: 'tse.screenshots.printedReceipt',
-      },
-      {
-        src: '/integrations/screenshots/tse/{locale}/04-kassen-nachschau.png',
-        altKey: 'tse.screenshots.inspection',
-      },
-    ],
-    navIcon: ShieldCheck,
-    countries: ['DE'],
-    countryHintKey: 'tse.onlyGermany',
-    serverAvailable: (organization) => organization?.tse?.available !== false,
-    serverUnavailableKey: 'tse.serverUnavailable',
-    // Die Cloud-TSE von OpenEOS gibt es nur gehostet; selbst betrieben
-    // bindet der Betreiber eine eigene TSE an.
-    selfHosted: {
-      longDescriptionKey: 'tse.longDescriptionSelfHosted',
-      requirementKeys: ['tse.requirements.country', 'tse.requirements.operatorTse', 'tse.requirements.internet'],
-      serverUnavailableKey: 'tse.serverUnavailableSelfHosted',
-    },
-    // Gehostet ohne Swissbit-Vertrag (API `TSE_COMING_SOON`).
-    serverComingSoon: (organization) => isTseComingSoon(organization?.tse),
-    comingSoonHintKey: 'tse.comingSoonHint',
-    deactivateBlocked: (organization) =>
-      organization?.tse?.state === 'active' || organization?.tse?.state === 'creating',
-    deactivateBlockedKey: 'tse.deactivateBlocked',
-    setupState: (organization) => {
-      const state = organization?.tse?.state;
-      if (state === 'active') return 'done';
-      if (state === 'creating') return 'creating';
-      return 'pending';
-    },
-    pageWhenDisabled: true,
-    CatalogHint: dynamic(() =>
-      import('@/components/integrations/tse/tse-catalog-hint').then((m) => m.TseCatalogHint),
-    ),
-    ConfigComponent: dynamic(() =>
-      import('@/components/integrations/tse-integration').then((m) => m.TseIntegration),
-    ),
   },
 ];
 
@@ -303,12 +187,7 @@ export function integrationAvailability(
 ): IntegrationAvailability {
   if (!integration.available) return 'comingSoon';
   const country = (organization?.country ?? '').trim().toUpperCase();
-  if (integration.serverAvailable && !integration.serverAvailable(organization)) {
-    if (!integration.serverComingSoon?.(organization)) return 'server';
-    // Angekündigt: nur dort „Bald verfügbar“, wo sie dann auch geht.
-    if (country && integration.countries && !integration.countries.includes(country)) return 'country';
-    return 'comingSoon';
-  }
+  if (integration.serverAvailable && !integration.serverAvailable(organization)) return 'server';
   if (integration.countries) {
     if (!country) return 'countryMissing';
     if (!integration.countries.includes(country)) return 'country';

@@ -42,6 +42,12 @@ export type NavItemType = {
     /** Nur, wenn die Organisation Bargeld annehmen darf (z. B. Kassenbuch). */
     cashOnly?: boolean;
     /**
+     * Nur, wo es die Cloud-TSE gibt oder gab (isTseMenuVisible in
+     * lib/tse.ts): Deutschland in „Alle Funktionen“, gehostet bzw. mit
+     * angebundener TSE — oder es gab schon eine TSE (Exporte).
+     */
+    tseOnly?: boolean;
+    /**
      * Weitere Pfade, unter denen der Eintrag als aktiv gilt — etwa
      * /categories, das als Reiter unter "Produkte" liegt.
      */

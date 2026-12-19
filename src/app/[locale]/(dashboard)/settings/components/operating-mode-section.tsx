@@ -41,7 +41,7 @@ import {
 } from '@/lib/operating-mode';
 import { useAuthStore } from '@/stores/auth-store';
 import type { OrganizationTseSummary } from '@/types/tse';
-import { isTseComingSoon } from '@/lib/tse';
+import { isTseComingSoon, TSE_PAGE_HREF } from '@/lib/tse';
 import type { OperatingModeState } from '@/types/organization';
 import { TseChecklist } from '@/components/integrations/tse/tse-checklist';
 import { useTseSetup } from '@/hooks/use-tse';
@@ -416,7 +416,7 @@ function TseModeBadge({
       </span>
       {isAdmin && (
         <Link
-          href="/integrations/tse"
+          href={TSE_PAGE_HREF}
           className="notice-link"
           onClick={(event) => event.stopPropagation()}
         >

@@ -33,6 +33,7 @@ import {
 
 import type { NavItemType, NavSectionType } from '@/components/app-navigation/config';
 import { getEnabledIntegrations, integrationHref } from '@/config/integrations';
+import { TSE_PAGE_HREF } from '@/lib/tse';
 import type { OrganizationSettings } from '@/types/organization';
 
 // Super-Admin navigation items (can see everything across all organizations)
@@ -130,10 +131,11 @@ export function docsUrl(locale: string): string {
  * - die gewählte Veranstaltung (Überschrift = ihr Name): was nur für sie gilt
  * - Kasse & Geräte: Hardware und Personal, für alle Veranstaltungen
  * - Bezahlen: entfällt in „Nur Bons“ ganz, dort kassiert niemand in OpenEOS
- * - Organisation: Mitglieder, Abrechnung, Integrationen, Einstellungen
+ * - Organisation: Mitglieder, Abrechnung, Integrationen, Einstellungen,
+ *   Rechtliches, Cloud-TSE
  * - unten Hilfe & Support
  *
- * Die Flags je Eintrag (requiredPermission, adminOnly, cashOnly, saasOnly)
+ * Die Flags je Eintrag (requiredPermission, adminOnly, cashOnly, saasOnly, tseOnly)
  * gelten unverändert; leere Gruppen blendet die Seitenleiste aus.
  */
 export const dashboardNavSections: NavSectionType[] = [
@@ -309,6 +311,16 @@ export const dashboardNavSections: NavSectionType[] = [
         labelKey: 'legal',
         href: '/legal',
         icon: Scale,
+      },
+      {
+        // Cloud-TSE: Status, Kassen-Nachschau, Exporte, Gefahrenzone. Kein
+        // Katalogeintrag mehr — sie kommt mit dem Kauf einer Veranstaltung.
+        // Nur Admins, wie zuvor die Integrationsseite.
+        labelKey: 'tse',
+        href: TSE_PAGE_HREF,
+        icon: ShieldCheck,
+        adminOnly: true,
+        tseOnly: true,
       },
     ],
   },
