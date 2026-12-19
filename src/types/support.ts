@@ -36,6 +36,19 @@ export interface SupportTicketSummary {
   lastActivityAt: string;
   createdByName: string | null;
   own: boolean;
+  /**
+   * The support team wrote last and the ticket is still new/open — shown as
+   * "Answered". Missing on older API versions.
+   */
+  answered?: boolean;
+  /** A support reply the user has not opened yet. Missing on older APIs. */
+  unread?: boolean;
+}
+
+/** Requests with an unread support reply (badge in the navigation). */
+export interface SupportUnread {
+  count: number;
+  ticketIds: string[];
 }
 
 export interface SupportTicketAttachment {
@@ -77,6 +90,13 @@ export interface CreateSupportTicketInput {
   body: string;
   pageUrl?: string;
   appVersion?: string;
+  /** Up to 3 files (see lib/support-attachments.ts); sent as multipart. */
+  files?: File[];
+}
+
+export interface ReplySupportTicketInput {
+  body: string;
+  files?: File[];
 }
 
 /** Super-admin view of the ticket mapping. */

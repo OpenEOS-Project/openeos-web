@@ -3396,7 +3396,8 @@
         "new": "Received",
         "open": "In progress",
         "pending": "Awaiting reply",
-        "closed": "Done"
+        "closed": "Done",
+        "answered": "Answered"
       },
       "delivery": {
         "pending": "Being delivered",
@@ -3438,7 +3439,20 @@
         "reopenHint": "This request is done. Replying reopens it.",
         "attachmentFailed": "The attachment could not be loaded.",
         "organization": "Your organization"
-      }
+      },
+      "unread": "New reply",
+      "files": {
+        "add": "Attach file",
+        "hint": "Up to 3 files, max. 5 MB each: images, PDF, text and office files.",
+        "remove": "Remove {name}",
+        "tooMany": "At most {max} files per message.",
+        "tooLarge": "{filename} is larger than {maxMb} MB.",
+        "type": "{filename}: this file type is not allowed. Images, PDF, text and office files work.",
+        "empty": "{filename} is empty.",
+        "rejected": "The attachment was rejected: {message}",
+        "tooLargeAny": "A file is larger than {maxMb} MB."
+      },
+      "navUnread": "{count, plural, one {# new reply} other {# new replies}}"
     }
   },
   "members": {

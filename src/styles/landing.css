@@ -4184,6 +4184,69 @@ body:has(.landing) {
 .landing .support-new__message { min-height: 160px; resize: vertical; }
 .landing .support-new__hint { line-height: 1.5; }
 .landing .support-new__actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.landing .support-files { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.landing .support-files__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.landing .support-files__hint { font-size: 12px; }
+.landing .support-files__list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.landing .support-file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 8px;
+  border: 1px solid color-mix(in oklab, var(--ink) 12%, transparent);
+  border-radius: 8px;
+  background: var(--paper);
+  font-size: 13px;
+}
+.landing .support-file__thumb { display: block; width: 36px; height: 36px; object-fit: cover; border-radius: 4px; flex-shrink: 0; }
+.landing .support-file__icon { flex-shrink: 0; color: var(--mute); }
+.landing .support-file__name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.landing .support-file__remove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mute);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.landing .support-file__remove:hover { background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink); }
+.landing .support-files__error { margin: 0; font-size: 13px; color: var(--danger); }
+.landing .support-files__add--icon { padding-inline: 10px; }
+.landing .support-files .sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.landing .support-reply__files { padding: 10px 20px 0; }
+.landing .support-reply__files:empty { display: none; }
+.landing .support-unread-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 999px;
+  background: var(--green-ink);
+  vertical-align: 1px;
+}
+.landing .support-nav-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--green-ink);
+  color: var(--paper);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+}
 
 @media (max-width: 900px) {
   .landing .support-back { display: inline-flex; }

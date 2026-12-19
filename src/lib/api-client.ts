@@ -692,6 +692,22 @@ export const waitersApi = {
     authorizedDownload(`/organizations/${orgId}/waiters/${waiterId}/export?format=csv`),
 };
 
+/** POST mit Textfeldern und Dateien (Feld `files`) als multipart/form-data. */
+async function supportMultipart<T>(
+  path: string,
+  fields: Record<string, string | undefined>,
+  files: File[],
+): Promise<ApiResponse<T>> {
+  const formData = new FormData();
+  for (const [key, value] of Object.entries(fields)) {
+    if (value !== undefined) formData.append(key, value);
+  }
+  for (const file of files) formData.append('files', file, file.name);
+  const response = await apiClient.authorizedFetch(path, { method: 'POST', body: formData });
+  if (!response.ok) throw await apiExceptionFromResponse(response);
+  return (await response.json()) as ApiResponse<T>;
+}
+
 export const supportApi = {
   get: (orgId: string) =>
     apiClient.get<ApiResponse<import('@/types/support').OrganizationSupportThread>>(`/organizations/${orgId}/support`),
@@ -708,17 +724,43 @@ export const supportApi = {
       `/organizations/${orgId}/support/tickets/${ticketId}`,
     ),
 
-  createTicket: (orgId: string, input: import('@/types/support').CreateSupportTicketInput) =>
-    apiClient.post<ApiResponse<import('@/types/support').SupportTicketSummary>>(
+  /**
+   * Neue Anfrage. Mit Dateien als multipart (Feld `files`), sonst JSON wie
+   * bisher.
+   */
+  createTicket: async (orgId: string, input: import('@/types/support').CreateSupportTicketInput) => {
+    const { files, ...fields } = input;
+    if (!files?.length) {
+      return apiClient.post<ApiResponse<import('@/types/support').SupportTicketSummary>>(
+        `/organizations/${orgId}/support/tickets`,
+        fields,
+      );
+    }
+    return supportMultipart<import('@/types/support').SupportTicketSummary>(
       `/organizations/${orgId}/support/tickets`,
-      input,
-    ),
+      fields,
+      files,
+    );
+  },
 
-  replyToTicket: (orgId: string, ticketId: string, body: string) =>
-    apiClient.post<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+  replyToTicket: async (orgId: string, ticketId: string, input: import('@/types/support').ReplySupportTicketInput) => {
+    const { files, ...fields } = input;
+    if (!files?.length) {
+      return apiClient.post<ApiResponse<import('@/types/support').SupportTicketDetail>>(
+        `/organizations/${orgId}/support/tickets/${ticketId}/replies`,
+        fields,
+      );
+    }
+    return supportMultipart<import('@/types/support').SupportTicketDetail>(
       `/organizations/${orgId}/support/tickets/${ticketId}/replies`,
-      { body },
-    ),
+      fields,
+      files,
+    );
+  },
+
+  /** Anfragen mit ungelesener Antwort des Support-Teams. */
+  unread: (orgId: string) =>
+    apiClient.get<ApiResponse<import('@/types/support').SupportUnread>>(`/organizations/${orgId}/support/unread`),
 
   /** Anhang (auch Bilder im Text) mit Zugangstoken als Blob. */
   ticketAttachment: (orgId: string, ticketId: string, articleId: string, attachmentId: number) =>
