@@ -253,6 +253,26 @@ test.describe('Kellnerabrechnung: TSE, Live-Kassensturz, Kartentrinkgeld', () =>
     ]);
   });
 
+  test('CSV rows mark training (test mode) rows', () => {
+    const labels = { noDevice: 'ohne Gerät', training: (name: string) => `${name} (Training – zählt nicht)` };
+    expect(liveAuditCsvRows({ rows: [row({ training: true }), row({ training: false })] }, labels).map((r) => r[0])).toEqual([
+      'Anna (Training – zählt nicht)',
+      'Anna',
+    ]);
+  });
+
+  test('training texts exist in both languages', () => {
+    for (const messages of [de, en]) {
+      expect(messages.waiterSettlement.trainingFigures.badge).toBeTruthy();
+      expect(messages.waiterSettlement.trainingFigures.notice).toBeTruthy();
+      expect(messages.waiterSettlement.live.trainingNotice).toBeTruthy();
+      expect(messages.waiterSettlement.live.trainingTotal).toBeTruthy();
+      expect(messages.waiterSettlement.live.trainingTotalCash).toBeTruthy();
+      expect(messages.waiterSettlement.live.trainingTotalTips).toBeTruthy();
+      expect(messages.waiterSettlement.live.trainingCsv).toContain('{name}');
+    }
+  });
+
   test('texts exist in both languages', () => {
     expect(de.waiterSettlement.list.electronicOnly).toBe('Kellnerabrechnungen werden ausschließlich elektronisch erzeugt und aufbewahrt.');
     expect(de.waiterSettlement.live.hint).toBe('Für eine Kassen-Nachschau: das Soll jeder Bedienung seit ihrer letzten Abrechnung.');

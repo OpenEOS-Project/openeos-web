@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Icon, Segment, type DataColumn } from '@openeos/ui';
 
+import { SettingsSectionHead } from '@/app/[locale]/(dashboard)/settings/components/settings-section-head';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ListError, ListLoading } from '@/components/shared/list-states';
 import { AdminTable, CellMain, CellNone, CellText } from '@/components/shared/admin-table';
@@ -135,13 +136,11 @@ export function WaiterSettlementsSection({ organizationId, eventId, highlight, o
   else if (list.error) body = <ListError />;
   else if (settlements.length === 0)
     body = (
-      <p className="waiters-form__hint" style={{ padding: '0 20px 20px' }}>
-        {t('list.empty')}
-      </p>
+      <p className="waiters-form__hint">{t('list.empty')}</p>
     );
   else
     body = (
-      <div data-testid="waiter-settlements-table">
+      <div className="waiters-section__bleed waiters-section__bleed--end" data-testid="waiter-settlements-table">
         <AdminTable
           caption={t('list.title')}
           rows={settlements}
@@ -162,26 +161,24 @@ export function WaiterSettlementsSection({ organizationId, eventId, highlight, o
     );
 
   return (
-    <section className="app-card app-card--flat" aria-labelledby="waiter-settlements-title" data-testid="waiter-settlements">
-      <div className="app-card__head" style={{ flexWrap: 'wrap', gap: 12 }}>
-        <div>
-          <h2 id="waiter-settlements-title" className="waiters-settings__title">
-            {t('list.title')}
-          </h2>
-          <p className="waiters-form__hint">
-            {view === 'live' ? t('live.description') : t('list.description')} {t('list.electronicOnly')}
-          </p>
-        </div>
-        <Segment<'settlements' | 'live'>
-          aria-label={t('list.views')}
-          value={view}
-          onChange={setView}
-          options={[
-            { id: 'settlements', label: t('list.tabSettlements') },
-            { id: 'live', label: t('list.tabLive') },
-          ]}
-        />
-      </div>
+    <section className="app-card waiters-section" aria-labelledby="waiter-settlements-title" data-testid="waiter-settlements">
+      <SettingsSectionHead
+        icon="receipt-text"
+        titleId="waiter-settlements-title"
+        title={t('list.title')}
+        description={`${view === 'live' ? t('live.description') : t('list.description')} ${t('list.electronicOnly')}`}
+        actions={
+          <Segment<'settlements' | 'live'>
+            aria-label={t('list.views')}
+            value={view}
+            onChange={setView}
+            options={[
+              { id: 'settlements', label: t('list.tabSettlements') },
+              { id: 'live', label: t('list.tabLive') },
+            ]}
+          />
+        }
+      />
       {view === 'live' ? <WaiterLiveAudit organizationId={organizationId} eventId={eventId} /> : body}
       {shown && <SettlementDetailModal organizationId={organizationId} settlement={shown} onClose={close} />}
     </section>

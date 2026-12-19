@@ -10,6 +10,7 @@ import { ListLoading, ListError, ListEmpty } from '@/components/shared/list-stat
 import { AdminTable, CellMain, CellNone, CellText, ListCount, ListHead } from '@/components/shared/admin-table';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import type { AdminUser } from '@/types/admin';
+import { initials } from '@/lib/initials';
 import '@/styles/admin-table-wave4.css';
 
 export function UsersList() {
@@ -78,8 +79,7 @@ export function UsersList() {
         <CellMain
           media={
             <span className="wave4-initials wave4-initials--round" aria-hidden>
-              {(user.firstName?.[0] || '').toUpperCase()}
-              {(user.lastName?.[0] || '').toUpperCase()}
+              {initials(fullName(user))}
             </span>
           }
           title={fullName(user)}

@@ -8962,7 +8962,12 @@
       "totalCash": "Soll bar gesamt",
       "totalTips": "Trinkgeld gesamt",
       "posLine": "Karte {card} · Trinkgeld {tips} · {tables, plural, =0 {keine offenen Tische} one {# offener Tisch} other {# offene Tische}}",
-      "tipsHint": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein."
+      "tipsHint": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein.",
+      "trainingNotice": "Testmodus: Mit „Training“ markierte Zeilen zeigen Testbuchungen. Sie zählen nicht und stehen nicht in der Summe.",
+      "trainingTotal": "Summe Training (zählt nicht)",
+      "trainingCsv": "{name} (Training – zählt nicht)",
+      "trainingTotalCash": "Training: Soll bar (zählt nicht)",
+      "trainingTotalTips": "Training: Trinkgeld (zählt nicht)"
     },
     "tipPayout": {
       "title": "Kartentrinkgeld für {name}",
@@ -8987,6 +8992,10 @@
       "checkbox": "Offenes Kartentrinkgeld ({amount}) bar auszahlen",
       "checkboxHint": "Eigener Beleg mit Quittung, nur für Arbeitnehmer (Lohnkonto). Das Bargeld kommt aus der Schublade.",
       "confirm": "{amount} bar an {name} auszahlen? Die Quittung kommt aus dem Bondrucker."
+    },
+    "trainingFigures": {
+      "badge": "Training – zählt nicht",
+      "notice": "Testmodus: Diese Zahlen stammen aus Testbuchungen (Training) und zählen nicht – keine Abrechnungsnummer, nicht im Kassenbuch, nicht in Berichten, in der DSFinV-K oder auf der TSE."
     }
   },
   "publicA11y": {
