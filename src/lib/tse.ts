@@ -1,7 +1,8 @@
 /**
- * Cloud-TSE: reine Hilfen für die Integrationsseite, die Kasse und die
+ * Cloud-TSE: reine Hilfen für die Seite „Cloud-TSE“, die Kasse und die
  * Bestellansicht (Vertrag: tse-swissbit-plan.md §8).
  */
+import { getOperatingMode, normalizedCountry, type OperatingModeOrg } from '@/lib/operating-mode';
 import type {
   TseAvailability,
   TseEligibility,
@@ -15,6 +16,42 @@ import type {
   TseUnit,
   TseUnitState,
 } from '@/types/tse';
+
+/**
+ * Seite der Cloud-TSE (eigener Eintrag in der Seitenleiste). Bis
+ * 2026-12-19 lag sie im Katalog unter /integrations/tse — die alte Adresse
+ * leitet next.config.ts hierher um.
+ */
+export const TSE_PAGE_HREF = '/tse';
+
+/** Was die Sichtbarkeit der Seite „Cloud-TSE“ braucht. */
+export type TseMenuOrg = OperatingModeOrg & {
+  tse?: { available?: boolean; state?: TseUnitState | null } | null;
+};
+
+/**
+ * Eintrag „Cloud-TSE“ in der Seitenleiste (und Zugang zur Seite):
+ * - Organisation in Deutschland in „Alle Funktionen“ (auch im Bestand) —
+ *   nur dort gibt es die Cloud-TSE beim Kauf einer Veranstaltung,
+ * - auf einer eigenen Installation nur, wenn der Betreiber eine TSE
+ *   angebunden hat (`tse.available`); die Cloud-TSE von OpenEOS gibt es
+ *   nur gehostet,
+ * - und immer, wenn es schon einmal eine TSE gab (auch deaktiviert oder
+ *   gescheitert): Exporte und Archiv müssen zehn Jahre erreichbar bleiben,
+ *   auch nach einem Wechsel der Betriebsart.
+ * Wer die Seite sehen darf (Admins), regelt die Seitenleiste wie bisher.
+ */
+export function isTseMenuVisible(
+  org: TseMenuOrg | null | undefined,
+  options: { selfHosted: boolean }
+): boolean {
+  if (!org) return false;
+  if (org.tse?.state) return true;
+  if (normalizedCountry(org) !== 'DE') return false;
+  if (getOperatingMode(org) !== 'full') return false;
+  if (options.selfHosted) return org.tse?.available === true;
+  return true;
+}
 
 /**
  * Cloud-TSE angekündigt, aber noch nicht da („Bald verfügbar“)? Nur, wenn
@@ -261,7 +298,7 @@ export function tseSetupStepFrom(input: TseSetupInput): TseSetupStep | null {
   return 'ready';
 }
 
-/** Schritt aus GET …/tse allein (Seite /integrations/tse ohne Veranstaltungsliste). */
+/** Schritt aus GET …/tse allein (Seite „Cloud-TSE“ ohne Veranstaltungsliste). */
 export function tseSetupStep(status: TseStatus | null | undefined): TseSetupStep {
   if (!status) return 'unavailable';
   return (

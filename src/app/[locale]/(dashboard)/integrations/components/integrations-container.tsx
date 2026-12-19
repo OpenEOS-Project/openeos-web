@@ -18,11 +18,11 @@ import { useIntegrationOrganization } from '@/hooks/use-integrations';
 /**
  * Katalog der Integrationen.
  *
- * Hier wird nur ein- und ausgeschaltet (die Cloud-TSE zeigt zusätzlich,
- * woran es gerade hängt, mit der passenden Aktion). Die Einrichtung saß früher
+ * Hier wird nur ein- und ausgeschaltet. Die Einrichtung saß früher
  * aufgeklappt in der Karte; jetzt bekommt jede aktive Integration eine eigene
  * Seite mit Eintrag in der Seitenleiste — die Karte öffnet nur noch das
- * Infofenster mit Beschreibung, Bildern und Schalter.
+ * Infofenster mit Beschreibung, Bildern und Schalter. Die Cloud-TSE steht
+ * seit 2026-12-19 nicht mehr im Katalog (eigener Eintrag „Cloud-TSE“).
  */
 export function IntegrationsContainer() {
   const t = useTranslations('integrations');
@@ -35,11 +35,7 @@ export function IntegrationsContainer() {
       <div className="integration-grid">
         {INTEGRATIONS.map((integration) => {
           const enabled = isIntegrationEnabled(settings, integration.id);
-          const { CatalogHint } = integration;
           return (
-            // Die Karte ist ein Rahmen mit zwei Teilen: oben der Knopf fürs
-            // Infofenster, unten (falls vorhanden) der konkrete Grund mit
-            // eigener Aktion — Links und Schalter dürfen nicht im <button> stecken.
             <div key={integration.id} className="integration-card integration-card--framed">
               <button
                 type="button"
@@ -60,12 +56,10 @@ export function IntegrationsContainer() {
                   <IntegrationStatusBadge
                     availability={integrationAvailability(integration, organization)}
                     enabled={enabled}
-                    setupState={integration.setupState?.(organization)}
                   />
                 </span>
                 <span className="integration-card__desc">{t(integration.shortDescriptionKey)}</span>
               </button>
-              {CatalogHint && integration.available && <CatalogHint placement="card" />}
             </div>
           );
         })}

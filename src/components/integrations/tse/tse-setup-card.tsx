@@ -9,7 +9,6 @@ import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { usePermissions } from '@/hooks/use-permissions';
-import { ToggleSwitch } from '@/components/shared/toggle-switch';
 import { useIntegrationErrorMessage, useSetIntegrationEnabled } from '@/hooks/use-integrations';
 import { useCreateTse, type useTseSetup } from '@/hooks/use-tse';
 import { ApiException } from '@/types/api';
@@ -80,23 +79,29 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
           ? t('createFrom', { date: formatDate(eventCheck.availableFrom) })
           : null;
 
-  const enableSwitch = (
-    <label className="tse-hint__switch">
-      <ToggleSwitch
-        checked={setup.input.integrationEnabled}
-        disabled={toggle.isPending}
-        onChange={(checked) =>
-          toggle.mutate(
-            { id: 'tse', enabled: checked },
-            {
-              onError: (error) =>
-                toast.error(integrationErrorMessage(error, tIntegrations('errors.toggleFailed'))),
-            },
-          )
-        }
-      />
-      <span>{tIntegrations('tse.hint.integrationDisabled.action')}</span>
-    </label>
+  // Kein Katalogschalter mehr: die Cloud-TSE kommt mit dem Kauf. Dieser
+  // Schritt erscheint nur, wenn eine mit Cloud-TSE gekaufte Veranstaltung
+  // ansteht, die TSE aber ausgeschaltet ist (z. B. nach dem Deaktivieren) —
+  // dann lässt sie sich hier wieder einschalten.
+  const enableButton = (
+    <button
+      type="button"
+      className="btn btn--primary btn--sm"
+      disabled={toggle.isPending}
+      onClick={() =>
+        toggle.mutate(
+          { id: 'tse', enabled: true },
+          {
+            onError: (error) =>
+              toast.error(integrationErrorMessage(error, tIntegrations('errors.toggleFailed'))),
+          },
+        )
+      }
+      data-testid="tse-enable"
+    >
+      <Icon name="shield" size={14} />
+      {tIntegrations('tse.hint.integrationDisabled.action')}
+    </button>
   );
 
   const start = (override = false) => {
@@ -190,7 +195,7 @@ export function TseSetupCard({ organizationId, status, setup }: TseSetupCardProp
             unlockEvent={setup.unlockEvent}
             variant="banner"
             // „Jetzt einrichten“ und die Stammdaten stehen unten.
-            actions={{ enable: enableSwitch, master_data: null, setup: null, retry: null }}
+            actions={{ enable: enableButton, master_data: null, setup: null, retry: null }}
           />
         )}
 

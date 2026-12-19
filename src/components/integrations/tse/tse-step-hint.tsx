@@ -8,7 +8,7 @@ import { useDeployment } from '@/components/providers/setup-provider';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { Link } from '@/i18n/routing';
 import { OPERATING_MODE_SETTINGS_HREF, selfHostedTseDocsUrl } from '@/lib/operating-mode';
-import { tseHint, type TseEventCheck, type TseHint, type TseHintAction, type TseSetupStep } from '@/lib/tse';
+import { TSE_PAGE_HREF, tseHint, type TseEventCheck, type TseHint, type TseHintAction, type TseSetupStep } from '@/lib/tse';
 
 import '@/styles/tse.css';
 
@@ -26,7 +26,7 @@ interface TseStepHintProps {
   eventCheck?: TseEventCheck;
   /** Nächste Veranstaltung, die sich freischalten lässt (sonst: neue anlegen). */
   unlockEvent?: { id: string; name: string } | null;
-  /** `card`: eine Zeile unten auf der Katalogkarte; `banner`: Seite und Infofenster. */
+  /** `card`: eine kompakte Zeile; `banner`: auf der Seite „Cloud-TSE“. */
   variant: 'card' | 'banner';
   /**
    * Aktionen je Grund. Land und Veranstaltung verlinkt der Hinweis selbst;
@@ -34,7 +34,7 @@ interface TseStepHintProps {
    * Ort anders aussehen. `null` blendet eine Aktion aus.
    */
   actions?: Partial<Record<Exclude<TseHintAction, null>, ReactNode | null>>;
-  /** Weitere Links hinter der Aktion (Katalog: „Alle Voraussetzungen“). */
+  /** Weitere Links hinter der Aktion. */
   extra?: ReactNode;
   onNavigate?: () => void;
 }
@@ -80,7 +80,7 @@ export function TseStepHint({ step, eventCheck, unlockEvent, variant, actions = 
       </Link>
     ),
     master_data: (
-      <Link href="/integrations/tse" className={linkClass} onClick={onNavigate} data-testid="tse-hint-master-data">
+      <Link href={TSE_PAGE_HREF} className={linkClass} onClick={onNavigate} data-testid="tse-hint-master-data">
         <Icon name="edit" size={14} />
         {t('masterData.action')}
       </Link>

@@ -629,7 +629,8 @@
     "legalKassenmeldung": "Tax office notification",
     "adminKassenmeldung": "Tax office notifications",
     "tableQrCodes": "QR codes",
-    "tableQrPrint": "Print sheet"
+    "tableQrPrint": "Print sheet",
+    "tse": "Cloud TSE"
   },
   "settings": {
     "title": "Settings",
@@ -5543,7 +5544,7 @@
     "TSE_NOT_ACTIVE": "The cloud TSE is not active.",
     "TSE_DEACTIVATION_CONFIRM_REQUIRED": "Deactivating the TSE is permanent – please confirm it explicitly.",
     "TSE_DEACTIVATION_EVENT_RUNNING": "An event with Cloud TSE is running right now – confirm explicitly that your registers stop accepting cash immediately.",
-    "TSE_ACTIVE_DEACTIVATE_FIRST": "Your cloud TSE is set up. Deactivate it first on the “Cloud TSE” page in the danger zone – the integration is then switched off automatically.",
+    "TSE_ACTIVE_DEACTIVATE_FIRST": "Your cloud TSE is set up. Deactivate it first on the “Cloud TSE” page in the danger zone – it is then switched off automatically.",
     "TSE_PROVIDER_ERROR": "The TSE service is not responding right now. Please try again in a moment.",
     "TSE_EXPORT_NOT_FOUND": "This export does not exist (anymore).",
     "TSE_EXPORT_NOT_READY": "The export is not ready yet. Please try again in a moment.",
@@ -6854,7 +6855,6 @@
       "deactivate": "Deactivate",
       "activating": "Activating …",
       "deactivating": "Deactivating …",
-      "toDangerZone": "Go to danger zone",
       "setCountry": "Set country"
     },
     "status": {
@@ -6863,9 +6863,7 @@
       "comingSoon": "Coming soon",
       "notInCountry": "Germany only",
       "notOnServer": "Not available",
-      "countryMissing": "Country missing",
-      "settingUp": "Setting up",
-      "notSetUp": "Not set up"
+      "countryMissing": "Country missing"
     },
     "info": {
       "whatItDoes": "What it does",
@@ -6919,28 +6917,7 @@
     },
     "tse": {
       "name": "Cloud TSE",
-      "vendor": "Fiscal security",
-      "description": "Signs every till transaction under the German KassenSichV – required for cash in Germany.",
-      "longDescription": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. OpenEOS connects a BSI-certified cloud TSE for this: one TSE per organization, your devices act as terminals of one shared till. As soon as a paid event is coming up, the TSE is set up automatically; receipts then carry the TSE data with a QR code, and the data is exported and archived every night. With an active TSE you can choose the operating mode “All features” with cash. The TSE runs for the month of your event and is deactivated automatically at the end of the month. More in the <link>FAQ on openeos.de</link>.",
-      "longDescriptionSelfHosted": "In Germany, a till that accepts cash needs a certified technical security device (TSE) that signs every transaction. On a self-hosted installation, the operator connects a TSE for this; your devices then act as terminals of one shared till, and receipts carry the TSE data with a QR code. The Cloud TSE is only available in the hosted version. For your own TSE, see the docs <link>“Hosted or self-hosted”</link>.",
-      "screenshots": {
-        "status": "Cloud TSE with serial number, signatures and last export",
-        "posReceipt": "Receipt at the till with TSE data and QR code",
-        "printedReceipt": "Printed receipt with TSE block and QR code",
-        "inspection": "Transactions and exports for a cash register inspection (Kassen-Nachschau)"
-      },
-      "requirements": {
-        "country": "An organization in Germany",
-        "paidEvent": "An event you unlocked with cloud TSE – the TSE is included in the price",
-        "operatorTse": "A TSE connected by the operator of this installation",
-        "internet": "Internet at the tills (during an outage you keep selling, receipts then carry a note)"
-      },
-      "deactivateEffect": "Without the integration, OpenEOS does not set up a cloud TSE; cash stays blocked in Germany.",
-      "deactivateBlocked": "Your cloud TSE is set up. You can only switch the integration off after you have permanently deactivated the TSE in the danger zone below – it then happens automatically.",
-      "onlyGermany": "The cloud TSE under the German KassenSichV is only available for organizations in Germany. Notes for your country are in the settings under “Operating mode”.",
-      "serverUnavailable": "No cloud TSE is set up on this server. Ask the operator of your installation.",
-      "serverUnavailableSelfHosted": "The Cloud TSE is only available in the hosted version. For your own TSE, see the docs <link>“Hosted or self-hosted”</link>.",
-      "comingSoonHint": "The cloud TSE for cash payments in Germany is coming soon. Until then you take card and online payments in “All features”.",
+      "pageSubtitle": "Signs every till transaction according to KassenSichV – required for cash in Germany. The cloud TSE comes with buying an event (“Mit Cloud-TSE”).",
       "hint": {
         "unavailable": {
           "short": "Not set up on this server",
@@ -6976,10 +6953,10 @@
           "actionCreate": "Create event"
         },
         "integrationDisabled": {
-          "short": "Switched off – switch it on and the TSE gets set up",
-          "title": "Integration is switched off",
-          "text": "Switch on the cloud TSE and the TSE gets set up – automatically 12 hours before sales start, or earlier by you.",
-          "action": "Switch on cloud TSE"
+          "short": "Switched off – switch it back on and the TSE gets set up",
+          "title": "Cloud TSE is switched off",
+          "text": "You unlocked an event with the cloud TSE, but the cloud TSE is switched off (for example after deactivating it). Switch it back on and the TSE gets set up – automatically 12 hours before sales start, or earlier by you.",
+          "action": "Switch cloud TSE back on"
         },
         "masterData": {
           "short": "Add your tax number and address",
@@ -7018,8 +6995,7 @@
           "short": "Cloud TSE active",
           "title": "Cloud TSE active",
           "text": "All of your organization's tills sign through this TSE."
-        },
-        "details": "All requirements"
+        }
       },
       "loading": "Loading cloud TSE …",
       "loadFailed": "The cloud TSE status could not be loaded.",
@@ -7057,7 +7033,7 @@
           "paidEventNamed": "Paid event: “{name}” from {date}",
           "eventSelfHosted": "Running or upcoming event",
           "eventNamedSelfHosted": "Event: “{name}” from {date}",
-          "integration": "Integration switched on",
+          "integration": "Cloud TSE switched on",
           "setup": "TSE set up",
           "setupFrom": "TSE set up – possible from {date} (month of the event)",
           "setupFromCancellation": "TSE set up – possible from {date} (after the free cancellation period)",
@@ -7219,7 +7195,7 @@
             "permanent": "The TSE can never sign again – this cannot be undone.",
             "export": "The remaining data is exported and archived automatically (final export).",
             "cash": "In Germany your tills stop accepting cash immediately.",
-            "integration": "The “Cloud TSE” integration is switched off.",
+            "integration": "The cloud TSE is switched off for your organization.",
             "new": "For a later event you set up a new TSE with a new serial number."
           },
           "warning": "Only deactivate when no event is running. Receipts and exports of the old TSE remain available for ten years.",
@@ -7228,7 +7204,7 @@
           "check": "I understand that the TSE will be deactivated permanently.",
           "running": {
             "title": "An event with Cloud TSE is running right now",
-            "text": "{names} is running right now. If you deactivate the TSE now, your registers stop accepting cash immediately – in the middle of the event. You only set up a new TSE once you switch the integration on again.",
+            "text": "{names} is running right now. If you deactivate the TSE now, your registers stop accepting cash immediately – in the middle of the event. You only get a new TSE once you switch the cloud TSE back on on this page.",
             "check": "I understand that cash is blocked immediately.",
             "unknownEvent": "An event"
           },
@@ -7907,7 +7883,7 @@
     "legacy": {
       "de": {
         "title": "Cash requires a TSE in Germany – please choose your operating mode",
-        "text": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. Please choose “All features” (card and online right away, cash with the cloud TSE under Integrations), “Cashless” (card and online) or “Orders only” (no prices and payments). Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
+        "text": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. Please choose “All features” (card and online right away, cash with the cloud TSE you add when buying an event), “Cashless” (card and online) or “Orders only” (no prices and payments). Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
         "textComingSoon": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. The OpenEOS cloud TSE is coming soon. Choose “All features” (card and online right away, cash with the cloud TSE), “Cashless” (card and online) or “Orders only” (no prices or payments). Until you choose, everything stays as it is – OpenEOS doesn't switch anything automatically.",
         "noCountry": "Set the country of your organization first.",
         "textSelfHosted": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE (§ 146a AO) – your club is responsible for that. The OpenEOS cloud TSE is only available in the hosted offering. So choose “Cashless” (card and online) or “Orders only” (no prices and payments) – or have your own TSE set up on your server and then choose “All features”. Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
@@ -7951,7 +7927,7 @@
       "faqLink": "FAQ",
       "de": {
         "title": "Till rules in Germany",
-        "text": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That is why cash in “All features” is only available with an active cloud TSE (Integrations → Cloud TSE); without a TSE you take card and online payments there. As long as OpenEOS cannot record cash (“Orders only”, “Cashless” or “All features” without a TSE), you get a manufacturer certificate for your records.",
+        "text": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That is why cash in “All features” is only available with an active cloud TSE (sidebar → “Cloud TSE”); without a TSE you take card and online payments there. As long as OpenEOS cannot record cash (“Orders only”, “Cashless” or “All features” without a TSE), you get a manufacturer certificate for your records.",
         "textComingSoon": "In Germany a till that can record cash needs a certified TSE (KassenSichV). That's why cash in “All features” is only available with an active cloud TSE – which is coming soon. Until then you take card and online payments in “All features”. As long as OpenEOS cannot record cash, you get a manufacturer's certificate for your records.",
         "textSelfHosted": "In Germany a till that can record cash needs a certified TSE (§ 146a AO, KassenSichV). That is why cash in “All features” is only available with an active TSE; without a TSE you take card and online payments there. The OpenEOS cloud TSE is only available in the hosted offering – on your own installation the operator sets up a TSE themselves, otherwise use “Cashless” or “Orders only”. Your club is responsible."
       },
