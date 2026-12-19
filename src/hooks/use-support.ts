@@ -3,13 +3,21 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi, deviceApi, supportApi } from '@/lib/api-client';
-import type { CreateSupportTicketInput } from '@/types/support';
+import { ApiException } from '@/types/api';
+import type { CreateSupportTicketInput, ReplySupportTicketInput } from '@/types/support';
 
 const POLL_INTERVAL = 5000;
 /** Ticket list: the API caches Zammad states for 30 s anyway. */
 const TICKET_LIST_POLL = 30_000;
 /** Open conversation: replies should show up reasonably soon. */
 const TICKET_DETAIL_POLL = 15_000;
+/** Unread badge in the navigation: reads only the database, cheap. */
+const UNREAD_POLL = 60_000;
+
+/** No permission does not get better by asking again (super-admin views). */
+const isForbidden = (error: unknown) =>
+  error instanceof ApiException && (error.status === 403 || error.status === 401);
+const retryUnlessForbidden = (count: number, error: unknown) => !isForbidden(error) && count < 2;
 
 const keys = {
   org: (organizationId: string | undefined) => ['organizations', organizationId, 'support'] as const,
@@ -18,6 +26,7 @@ const keys = {
   adminMessages: (organizationId: string | undefined) => ['admin', 'support', organizationId, 'messages'] as const,
   adminTickets: () => ['admin', 'support', 'tickets'] as const,
   tickets: (organizationId: string | undefined) => ['organizations', organizationId, 'support', 'tickets'] as const,
+  unread: (organizationId: string | undefined) => ['organizations', organizationId, 'support', 'unread'] as const,
   ticket: (organizationId: string | undefined, ticketId: string | undefined) =>
     ['organizations', organizationId, 'support', 'tickets', ticketId] as const,
 };
@@ -54,14 +63,36 @@ export function useSupportTickets(organizationId: string | undefined, enabled = 
 }
 
 export function useSupportTicket(organizationId: string | undefined, ticketId: string | undefined) {
+  const queryClient = useQueryClient();
   return useQuery({
     queryKey: keys.ticket(organizationId, ticketId),
     queryFn: async () => {
       if (!organizationId || !ticketId) throw new Error('Ticket required');
-      return (await supportApi.ticket(organizationId, ticketId)).data;
+      const detail = (await supportApi.ticket(organizationId, ticketId)).data;
+      // Opening the conversation marks it as read: refresh the badge.
+      queryClient.invalidateQueries({ queryKey: keys.unread(organizationId) });
+      return detail;
     },
     enabled: !!organizationId && !!ticketId,
     refetchInterval: TICKET_DETAIL_POLL,
+  });
+}
+
+/**
+ * Requests with an unread support reply (badge at "Support" in the
+ * navigation). Errors (older API, no ticket system) just hide the badge.
+ */
+export function useSupportUnread(organizationId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: keys.unread(organizationId),
+    queryFn: async () => {
+      if (!organizationId) throw new Error('Organization ID required');
+      return (await supportApi.unread(organizationId)).data;
+    },
+    enabled: !!organizationId && enabled,
+    refetchInterval: UNREAD_POLL,
+    staleTime: 30_000,
+    retry: false,
   });
 }
 
@@ -81,9 +112,9 @@ export function useCreateSupportTicket(organizationId: string | undefined) {
 export function useReplySupportTicket(organizationId: string | undefined, ticketId: string | undefined) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (body: string) => {
+    mutationFn: async (input: ReplySupportTicketInput) => {
       if (!organizationId || !ticketId) throw new Error('Ticket required');
-      return (await supportApi.replyToTicket(organizationId, ticketId, body)).data;
+      return (await supportApi.replyToTicket(organizationId, ticketId, input)).data;
     },
     onSuccess: (detail) => {
       queryClient.setQueryData(keys.ticket(organizationId, ticketId), detail);
@@ -98,7 +129,7 @@ export function useAdminSupportTickets(enabled = true) {
     queryKey: keys.adminTickets(),
     queryFn: async () => (await adminApi.getSupportTickets()).data,
     enabled,
-    refetchInterval: TICKET_LIST_POLL,
+    refetchInterval: (query) => (isForbidden(query.state.error) ? false : TICKET_LIST_POLL),
     retry: false,
   });
 }
@@ -150,14 +181,17 @@ export function useSendSupportMessage(organizationId: string | undefined) {
 }
 
 /** Super-Admin view: all organization threads, sorted by the API. */
-export function useAdminSupportThreads() {
+export function useAdminSupportThreads(enabled = true) {
   return useQuery({
     queryKey: keys.adminThreads(),
     queryFn: async () => {
       const response = await adminApi.getSupportThreads();
       return response.data;
     },
-    refetchInterval: POLL_INTERVAL,
+    enabled,
+    // Without permission (403) the page stops asking instead of polling forever.
+    refetchInterval: (query) => (isForbidden(query.state.error) ? false : POLL_INTERVAL),
+    retry: retryUnlessForbidden,
   });
 }
 
@@ -170,7 +204,8 @@ export function useAdminSupportMessages(organizationId: string | undefined) {
       return response.data;
     },
     enabled: !!organizationId,
-    refetchInterval: POLL_INTERVAL,
+    refetchInterval: (query) => (isForbidden(query.state.error) ? false : POLL_INTERVAL),
+    retry: retryUnlessForbidden,
   });
 }
 

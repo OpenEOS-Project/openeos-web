@@ -2813,7 +2813,8 @@
         "new": "Eingegangen",
         "open": "In Bearbeitung",
         "pending": "Wartet auf Rückmeldung",
-        "closed": "Erledigt"
+        "closed": "Erledigt",
+        "answered": "Beantwortet"
       },
       "delivery": {
         "pending": "Wird zugestellt",
@@ -2855,7 +2856,20 @@
         "reopenHint": "Diese Anfrage ist erledigt. Mit deiner Antwort öffnest du sie wieder.",
         "attachmentFailed": "Der Anhang konnte nicht geladen werden.",
         "organization": "Deine Organisation"
-      }
+      },
+      "unread": "Neue Antwort",
+      "files": {
+        "add": "Datei anhängen",
+        "hint": "Bis zu 3 Dateien, je höchstens 5 MB: Bilder, PDF, Text- und Office-Dateien.",
+        "remove": "{name} entfernen",
+        "tooMany": "Höchstens {max} Dateien je Nachricht.",
+        "tooLarge": "{filename} ist größer als {maxMb} MB.",
+        "type": "{filename}: Dieser Dateityp geht nicht. Erlaubt sind Bilder, PDF, Text- und Office-Dateien.",
+        "empty": "{filename} ist leer.",
+        "rejected": "Der Anhang wurde abgelehnt: {message}",
+        "tooLargeAny": "Eine Datei ist größer als {maxMb} MB."
+      },
+      "navUnread": "{count, plural, one {# neue Antwort} other {# neue Antworten}}"
     }
   },
   "members": {

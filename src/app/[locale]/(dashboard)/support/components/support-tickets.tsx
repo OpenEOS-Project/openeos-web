@@ -109,10 +109,23 @@ export function SupportTickets({
       data-testid="ticket-row"
     >
       <span className="support-thread__name">
+        {ticket.unread && (
+          <span
+            className="support-unread-dot"
+            role="img"
+            aria-label={tTickets('unread')}
+            title={tTickets('unread')}
+            data-testid="ticket-unread"
+          />
+        )}
         {displayTicketTitle(ticket.title, organizationName)}
       </span>
       <span className="support-thread__meta support-ticket__meta">
-        <TicketStatusBadge status={ticket.status} delivery={ticket.delivery} />
+        <TicketStatusBadge
+          status={ticket.status}
+          delivery={ticket.delivery}
+          answered={ticket.answered}
+        />
         <span>
           {ticket.number ? <span className="support-number">#{ticket.number}</span> : null}
           {ticket.number ? ' · ' : null}

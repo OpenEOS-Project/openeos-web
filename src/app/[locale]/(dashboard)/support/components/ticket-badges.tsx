@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
-import { Clock, Mail } from 'lucide-react';
+import { Clock, Mail, MessageSquareReply } from 'lucide-react';
 
 import type { SupportTicketDelivery, SupportTicketStatus } from '@/types/support';
 
@@ -17,9 +17,12 @@ const STATUS_CLASS: Record<SupportTicketStatus, string> = {
 export function TicketStatusBadge({
   status,
   delivery,
+  answered,
 }: {
   status: SupportTicketStatus | null;
   delivery: SupportTicketDelivery;
+  /** Support wrote last (Zammad keeps the ticket new/open meanwhile). */
+  answered?: boolean;
 }) {
   const t = useTranslations('support.tickets');
   if (delivery === 'pending') {
@@ -35,6 +38,14 @@ export function TicketStatusBadge({
       <span className="badge badge--neutral support-badge">
         <Mail size={12} aria-hidden />
         {t('delivery.mailed')}
+      </span>
+    );
+  }
+  if (answered && (status === 'new' || status === 'open')) {
+    return (
+      <span className="badge badge--success support-badge" data-testid="ticket-status-answered">
+        <MessageSquareReply size={12} aria-hidden />
+        {t('status.answered')}
       </span>
     );
   }

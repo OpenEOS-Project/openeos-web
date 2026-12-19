@@ -14,21 +14,17 @@ import { useReplySupportTicket, useSupportTicket } from '@/hooks/use-support';
 
 import { supportApi } from '@/lib/api-client';
 import { saveBlob } from '@/lib/dsfinvk';
+import { formatFileSize, type SupportFileProblem } from '@/lib/support-attachments';
 
 import { useAuthStore } from '@/stores/auth-store';
 
 import type { SupportTicketAttachment, SupportTicketMessage } from '@/types/support';
 
 import { ArticleHtml } from './article-html';
+import { attachmentError } from './new-ticket-form';
+import { SupportFilePicker } from './support-file-picker';
 import { TicketStatusBadge } from './ticket-badges';
 import { classes, displayTicketTitle } from './ticket-title';
-
-function formatSize(bytes: number | null): string {
-  if (!bytes) return '';
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
-}
 
 export function TicketConversation({
   organizationId,
@@ -46,6 +42,8 @@ export function TicketConversation({
   const { data: ticket, isLoading, isError, refetch } = useSupportTicket(organizationId, ticketId);
   const reply = useReplySupportTicket(organizationId, ticketId);
   const [draft, setDraft] = useState('');
+  const [files, setFiles] = useState<File[]>([]);
+  const [fileProblem, setFileProblem] = useState<SupportFileProblem | null>(null);
   const messagesRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -68,10 +66,12 @@ export function TicketConversation({
     const body = draft.trim();
     if (!body || reply.isPending) return;
     try {
-      await reply.mutateAsync(body);
+      await reply.mutateAsync({ body, files });
       setDraft('');
-    } catch {
-      toast.error(tCommon('saveFailed'));
+      setFiles([]);
+      setFileProblem(null);
+    } catch (error) {
+      toast.error(attachmentError(error, t) ?? tCommon('saveFailed'));
     }
   };
 
@@ -113,7 +113,11 @@ export function TicketConversation({
         <div className="support-conversation__title">
           <h2>{displayTicketTitle(ticket.title, organizationName)}</h2>
           <div className="support-conversation__meta">
-            <TicketStatusBadge status={ticket.status} delivery={ticket.delivery} />
+            <TicketStatusBadge
+              status={ticket.status}
+              delivery={ticket.delivery}
+              answered={ticket.answered}
+            />
             {ticket.number && <span className="support-number">#{ticket.number}</span>}
             {ticket.createdByName && !ticket.own && (
               <span className="support-muted">
@@ -159,7 +163,7 @@ export function TicketConversation({
                       <Paperclip size={12} aria-hidden />
                       <span className="support-attachment__name">{attachment.filename}</span>
                       {attachment.size ? (
-                        <span className="support-muted">{formatSize(attachment.size)}</span>
+                        <span className="support-muted">{formatFileSize(attachment.size)}</span>
                       ) : null}
                     </button>
                   ))}
@@ -175,6 +179,16 @@ export function TicketConversation({
         {ticket.status === 'closed' && (
           <p className="support-reply__hint">{t('conversation.reopenHint')}</p>
         )}
+        <div className="support-reply__files">
+          <SupportFilePicker
+            files={files}
+            onChange={setFiles}
+            problem={fileProblem}
+            onProblem={setFileProblem}
+            disabled={reply.isPending}
+            compact
+          />
+        </div>
         <div className="chat-input-row">
           <textarea
             ref={textareaRef}

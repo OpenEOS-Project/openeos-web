@@ -44,6 +44,7 @@ import {
   withIntegrationNavItems,
 } from '@/config/navigation';
 import { useMyInvitations } from '@/hooks/use-members';
+import { useSupportUnread } from '@/hooks/use-support';
 import { useActiveEvent } from '@/hooks/use-events';
 import { phaseMoment, useEventPhase } from '@/lib/event-phase';
 import { useIntlLocale } from '@/hooks/use-locale-format';
@@ -165,6 +166,14 @@ export function AppSidebar() {
   const currentRole = currentOrganization?.role;
   const currentPermissions = currentOrganization?.permissions;
   const deployment = useDeployment();
+
+  /* Neue Antworten des Support-Teams: Zahl an „Support“. Nur in der
+     Verwaltung einer Organisation (nicht in der Betreiber-Navigation). */
+  const supportUnread = useSupportUnread(
+    orgIdForEvent || undefined,
+    !(user?.isSuperAdmin && deployment.multiTenant),
+  ).data?.count ?? 0;
+  const tSupport = useTranslations('support.tickets');
   /* Hoechstzahl an Organisationen je Benutzer: die wirksame Schranke
      kommt mit /auth/me, gezaehlt wird die Liste im Store (sie waechst beim
      Anlegen sofort). Super-Admins sind ausgenommen. */
@@ -336,8 +345,19 @@ export function AppSidebar() {
         >
           {Icon && <Icon className="" />}
           <span className="app-sidebar__item-label">{text}</span>
-          {item.badge && !iconOnly && (
-            <span className="app-sidebar__item-badge">{item.badge}</span>
+          {item.href === '/support' && supportUnread > 0 && !iconOnly ? (
+            <span className="app-sidebar__item-badge" data-testid="nav-support-unread">
+              <span
+                className="support-nav-badge"
+                aria-label={tSupport('navUnread', { count: supportUnread })}
+                title={tSupport('navUnread', { count: supportUnread })}
+              >
+                {supportUnread}
+              </span>
+            </span>
+          ) : (
+            item.badge &&
+            !iconOnly && <span className="app-sidebar__item-badge">{item.badge}</span>
           )}
         </Link>
         {!iconOnly && subItems.length > 0 && isActiveBranch && (
