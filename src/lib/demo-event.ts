@@ -9,15 +9,6 @@ export function isDemoEvent(event: Pick<Event, 'isDemo'> | null | undefined): bo
   return event?.isDemo === true;
 }
 
-/**
- * Vorlage beim Anlegen einer eigenen Veranstaltung: die mit dem jüngsten
- * Beginn — aber nie ungefragt die Demo. Sonst bekäme das erste echte Fest
- * still die Beispielkarte; wer sie will, wählt sie aus („Als Vorlage nutzen“).
- */
-export function defaultCopySourceId<T extends Pick<Event, 'id' | 'isDemo'>>(eventsByStart: T[]): string {
-  return eventsByStart.find((event) => !isDemoEvent(event))?.id ?? '';
-}
-
 /** Eine Demo-Bedienung mit PIN (nur direkt nach dem Anlegen bekannt). */
 export interface DemoWaiterPin {
   name: string;

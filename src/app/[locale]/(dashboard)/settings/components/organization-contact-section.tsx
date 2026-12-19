@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { useDeployment } from '@/components/providers/setup-provider';
 import { Link } from '@/i18n/routing';
 import { countryName } from '@/lib/countries';
 import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
@@ -29,6 +30,7 @@ function createContactSchema(t: (key: string) => string) {
 type ContactFormData = z.infer<ReturnType<typeof createContactSchema>>;
 
 export function OrganizationContactSection() {
+  const selfHosted = useDeployment().mode === 'selfhosted';
   const t = useTranslations('settings.organizationContact');
   const contactSchema = useMemo(() => createContactSchema(t), [t]);
   const { currentOrganization, setCurrentOrganization } = useAuthStore();
@@ -104,7 +106,7 @@ export function OrganizationContactSection() {
           <p style={{ margin: 0, fontSize: 14 }} data-testid="contact-country">
             {country ? countryName(country, locale) : t('countryMissing')}{' '}
             <Link href={OPERATING_MODE_SETTINGS_HREF} className="notice-link" style={{ fontSize: 12 }}>
-              {country ? t('countryLocked') : t('countrySet')}
+              {country ? t(selfHosted ? 'countryLockedSelfHosted' : 'countryLocked') : t('countrySet')}
             </Link>
           </p>
         </div>

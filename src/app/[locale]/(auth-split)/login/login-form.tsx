@@ -34,8 +34,11 @@ export function LoginForm() {
      ein Mailserver nicht vorausgesetzt. Dort startet die Maske deshalb
      beim Passwort. */
   const deployment = useDeployment();
+  // Ohne Mailversand (`EMAIL_ENABLED=false`) kein Anmeldelink und kein
+  // „Passwort vergessen?“; ältere Server melden es nicht (dann wie bisher).
+  const emailEnabled = deployment.emailEnabled !== false;
   const [modus, setModus] = useState<'password' | 'link'>(
-    deployment.multiTenant ? 'link' : 'password',
+    deployment.multiTenant && emailEnabled ? 'link' : 'password',
   );
   const [linkStatus, setLinkStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 
@@ -245,9 +248,11 @@ export function LoginForm() {
             />
             <span>{t('rememberMe')}</span>
           </label>
-          <Link href="/forgot-password" className="auth-form__forgot">
-            {t('forgotPassword')}
-          </Link>
+          {emailEnabled && (
+            <Link href="/forgot-password" className="auth-form__forgot">
+              {t('forgotPassword')}
+            </Link>
+          )}
         </div>
 
         <button
@@ -259,16 +264,18 @@ export function LoginForm() {
           <ArrowRight />
         </button>
 
-        <button
-          type="button"
-          className="auth-form__forgot auth-form__link-btn"
-          onClick={() => {
-            setModus('link');
-            setError(null);
-          }}
-        >
-          {t('magicLink.useLink')}
-        </button>
+        {emailEnabled && (
+          <button
+            type="button"
+            className="auth-form__forgot auth-form__link-btn"
+            onClick={() => {
+              setModus('link');
+              setError(null);
+            }}
+          >
+            {t('magicLink.useLink')}
+          </button>
+        )}
       </form>
       )}
 

@@ -233,9 +233,10 @@ export function CashWithoutTseNotice({ action }: { action?: ReactNode }) {
 /** Bitte um das Land mit Formular (Admins) — einmal selbst, danach nur der Support. */
 export function SetCountryNotice({ isAdmin, action }: { isAdmin: boolean; action?: ReactNode }) {
   const t = useTranslations('operatingMode.setCountry');
+  const selfHosted = useDeployment().mode === 'selfhosted';
   return (
     <NoticeBanner tone="warn" title={t('title')} testId="set-country-notice">
-      <p className="mode-notice__p">{t('text')}</p>
+      <p className="mode-notice__p">{t(selfHosted ? 'textSelfHosted' : 'text')}</p>
       {isAdmin ? <SetCountryForm /> : <p className="mode-notice__p mode-notice__muted">{t('adminOnly')}</p>}
       {action ? <p className="mode-notice__p">{action}</p> : null}
     </NoticeBanner>
@@ -249,6 +250,7 @@ function SetCountryForm() {
   const apiErrorMessage = useApiErrorMessage();
   const refresh = useRefreshCurrentOrganization();
   const organizationId = useAuthStore((s) => s.currentOrganization?.organizationId ?? '');
+  const selfHosted = useDeployment().mode === 'selfhosted';
   const [country, setCountry] = useState('');
   const [confirming, setConfirming] = useState(false);
   const [pending, setPending] = useState(false);
@@ -285,10 +287,91 @@ function SetCountryForm() {
           onConfirm={() => void save()}
           onCancel={() => setConfirming(false)}
         >
-          <p>{t('confirmText', { country: countryName(country, locale) })}</p>
+          <p>{t(selfHosted ? 'confirmTextSelfHosted' : 'confirmText', { country: countryName(country, locale) })}</p>
         </ConfirmDialog>
       )}
     </div>
+  );
+}
+
+/** Mindestlänge des Grunds beim Ändern des Landes (wie die API). */
+export const COUNTRY_CHANGE_REASON_MIN = 5;
+
+/**
+ * Eigene Installation: der Betreiber (Super-Admin, das Konto aus der
+ * Ersteinrichtung) ändert ein schon gesetztes Land — mit Grund, der im
+ * Verlauf und im Admin-Protokoll steht. Gehostet macht das der Support.
+ */
+export function ChangeCountryButton({ current }: { current: string }) {
+  const t = useTranslations('operatingMode.changeCountry');
+  const tCommon = useTranslations('common');
+  const locale = useLocale();
+  const apiErrorMessage = useApiErrorMessage();
+  const refresh = useRefreshCurrentOrganization();
+  const queryClient = useQueryClient();
+  const organizationId = useAuthStore((s) => s.currentOrganization?.organizationId ?? '');
+  const [open, setOpen] = useState(false);
+  const [country, setCountry] = useState('');
+  const [reason, setReason] = useState('');
+  const [pending, setPending] = useState(false);
+  const ready = !!country && country !== current && reason.trim().length >= COUNTRY_CHANGE_REASON_MIN;
+
+  const close = () => {
+    setOpen(false);
+    setCountry('');
+    setReason('');
+  };
+
+  const save = async () => {
+    setPending(true);
+    try {
+      await organizationsApi.setCountry(organizationId, country, reason.trim());
+      await refresh();
+      void queryClient.invalidateQueries({ queryKey: ['operating-mode', organizationId] });
+      toast.success(t('saved', { country: countryName(country, locale) }));
+      close();
+    } catch (error) {
+      toast.error(apiErrorMessage(error, tCommon('error')));
+    } finally {
+      setPending(false);
+    }
+  };
+
+  return (
+    <>
+      <button type="button" className="btn btn--ghost btn--sm" onClick={() => setOpen(true)} data-testid="change-country">
+        {t('button')}
+      </button>
+      {open && (
+        <ConfirmDialog
+          id="change-country-dialog"
+          title={t('title')}
+          confirmLabel={t('confirm')}
+          pending={pending}
+          confirmDisabled={!ready}
+          onConfirm={() => void save()}
+          onCancel={close}
+        >
+          <p>{t('text', { country: countryName(current, locale) })}</p>
+          <label className="auth-field">
+            <span>{t('label')}</span>
+            <CountrySelect value={country} onChange={setCountry} />
+          </label>
+          <label className="auth-field">
+            <span>{t('reason')}</span>
+            <textarea
+              className="textarea"
+              rows={3}
+              maxLength={500}
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              placeholder={t('reasonPlaceholder')}
+              data-testid="change-country-reason"
+            />
+          </label>
+        </ConfirmDialog>
+      )}
+    </>
   );
 }
 

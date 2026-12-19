@@ -17,6 +17,8 @@ import {
   organizationTemplateValues,
   parseShopPrivacyTemplate,
   PUBLISH_START,
+  selfHostedShopPrivacySource,
+  shopPrivacyTemplateFor,
   unfilledTemplatePlaceholders,
 } from '@/lib/shop-privacy-template';
 
@@ -153,5 +155,41 @@ test.describe('legal versions', () => {
     expect(formatLegalVersion('2026-11-04', 'en')).toBe('4 November 2026');
     expect(formatLegalVersion(null, 'de')).toBe('');
     expect(subprocessorsUrl('https://openeos.de/avv')).toBe('https://openeos.de/avv#anhang-b');
+  });
+});
+
+test.describe('shop privacy template, self-hosted', () => {
+  const selfHosted = shopPrivacyTemplateFor(true);
+
+  test('hosted template is unchanged', () => {
+    expect(shopPrivacyTemplateFor(false)).toEqual(template);
+    expect(template.body).toContain('LUXCODE by Lukas Lukic-Spitznagel, Brunnenstraße 6');
+  });
+
+  test('publishable part names no hosted-service providers', () => {
+    for (const name of ['LUXCODE', 'IONOS', 'Hetzner', 'Swissbit', 'Cloudflare', 'openeos.de']) {
+      expect(selfHosted.body).not.toContain(name);
+    }
+    expect(selfHosted.body).toContain('## 3. Wer die Daten für uns verarbeitet');
+    expect(selfHosted.body).toContain('[Name und Anschrift deines Hosters, Standort der Server]');
+    // Zahlung über SumUp bleibt.
+    expect(selfHosted.body).toContain('Zahlungsdienstleister SumUp');
+  });
+
+  test('keeps every other section and adds the hosting fields', () => {
+    for (const heading of ['## 1.', '## 2.', '## 4.', '## 5.', '## 6.', '## 7.', '## 8.']) {
+      expect(selfHosted.body).toContain(heading);
+    }
+    const labels = selfHosted.fields.map((f) => f.label);
+    expect(labels).toContain('Name und Anschrift deines Hosters, Standort der Server');
+    expect(labels).toContain('Mailserver bzw. E-Mail-Dienstleister mit Anschrift');
+    expect(selfHosted.intro.join(' ')).toContain('selbst betreiben');
+    expect(selfHosted.guidance.some((g) => g.includes('RETENTION_ENABLED'))).toBe(true);
+    expect(selfHosted.guidance.length).toBe(template.guidance.length + 2);
+  });
+
+  test('unfilled self-hosted placeholders are found', () => {
+    const open = unfilledTemplatePlaceholders(selfHostedShopPrivacySource(), selfHosted);
+    expect(open).toContain('[Name und Anschrift deines Hosters, Standort der Server]');
   });
 });

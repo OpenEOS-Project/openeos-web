@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { useDeployment } from '@/components/providers/setup-provider';
 import { useLegalVersions } from '@/hooks/use-legal';
 import { useReleaseVersion } from '@/hooks/use-release-version';
 import { APP_VERSION } from '@/lib/version';
@@ -14,7 +15,11 @@ import { APP_VERSION } from '@/lib/version';
  */
 export function PosFooter() {
   const t = useTranslations('legal.links');
-  const { versions, pageUrl } = useLegalVersions();
+  const { versions, pageUrl, isLoaded } = useLegalVersions();
+  // Eigene Installation: nur Links, die die API ausdrücklich nennt — nicht
+  // den Rückfall auf openeos.de (solange die Antwort fehlt oder scheitert).
+  const selfHosted = useDeployment().mode === 'selfhosted';
+  const showLinks = versions.enabled && (isLoaded || !selfHosted);
   // Wie die Seitenleiste: Release-Nummer, sonst die Build-Nummer.
   const version = useReleaseVersion() ?? APP_VERSION;
   const versionLabel = /^\d/.test(version) ? `v${version}` : version;
@@ -25,7 +30,7 @@ export function PosFooter() {
         <span>&copy; {new Date().getFullYear()} LUXCODE by Lukas Lukic-Spitznagel</span>
         <span title={`Build ${APP_VERSION}`}>OpenEOS {versionLabel}</span>
       </span>
-      {versions.enabled && (
+      {showLinks && (
         <nav className="pos-foot__group" aria-label={t('label')}>
           <a href={pageUrl('imprint')} target="_blank" rel="noopener noreferrer">
             {t('imprint')}

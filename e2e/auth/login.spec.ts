@@ -1,3 +1,5 @@
+import type { Page } from '@playwright/test';
+
 import { test, expect } from '../fixtures/test';
 import { LoginPage } from '../pages/login.page';
 import { TEST_ADMIN } from '../fixtures/test-data';
@@ -7,6 +9,16 @@ import { TEST_ADMIN } from '../fixtures/test-data';
    Text des Servers statt ihres eigenen. Beide sagen dasselbe; der Test
    haelt beide aus, damit er die Behebung in der API nicht bricht. */
 const UNGUELTIGE_ANMELDUNG = /Ungültige (Anmeldedaten|E-Mail oder Passwort)/;
+
+async function withEmailEnabled(page: Page, emailEnabled: boolean) {
+  await page.route(/\/setup\/status$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    const json = await response.json();
+    json.data = { ...json.data, deployment: { ...json.data?.deployment, emailEnabled } };
+    await route.fulfill({ response, json });
+  });
+}
 
 test.describe('Login', () => {
   let loginPage: LoginPage;
@@ -62,9 +74,21 @@ test.describe('Login', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  // Ob die Maske Mail-Wege anbietet, haengt an emailEnabled aus
+  // /setup/status. Die API der CI laeuft ohne Mailserver; beide Faelle
+  // werden deshalb ausdruecklich vorgegeben statt vom Testaufbau geerbt.
   test('forgot password link navigates to forgot password page', async ({ page }) => {
+    await withEmailEnabled(page, true);
+    await loginPage.goto();
     await loginPage.forgotPasswordLink.click();
     await expect(page).toHaveURL(/\/forgot-password$/);
+  });
+
+  test('hides mail-based sign-in without a mail server', async ({ page }) => {
+    await withEmailEnabled(page, false);
+    await loginPage.goto();
+    await expect(loginPage.passwordInput).toBeVisible();
+    await expect(loginPage.forgotPasswordLink).toHaveCount(0);
   });
 
   // Ersetzt den frueheren Test "register link navigates to register page":

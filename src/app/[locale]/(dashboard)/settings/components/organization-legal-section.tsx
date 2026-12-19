@@ -7,7 +7,8 @@ import { ExternalLink, FileText } from 'lucide-react';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { Link } from '@/i18n/routing';
-import { unfilledTemplatePlaceholders } from '@/lib/shop-privacy-template';
+import { shopPrivacyTemplateFor, unfilledTemplatePlaceholders } from '@/lib/shop-privacy-template';
+import { useDeployment } from '@/components/providers/setup-provider';
 import { organizationsApi } from '@/lib/api-client';
 import { LegalText } from '@/components/public-legal/legal-text';
 import { SettingToggle } from '@/components/shared/setting-toggle';
@@ -84,6 +85,7 @@ function toPayload(form: FormState): OrganizationLegalSettings {
  * oder ein Text, den OpenEOS selbst anzeigt.
  */
 export function OrganizationLegalSection() {
+  const selfHosted = useDeployment().mode === 'selfhosted';
   const t = useTranslations('settings.organizationLegal');
   const locale = useLocale();
   const apiErrorMessage = useApiErrorMessage();
@@ -115,7 +117,7 @@ export function OrganizationLegalSection() {
         if (n.text.trim().length > max) next[`${kind}Text`] = t('errors.textTooLong', { max });
         // Aus der Vorlage uebernommen, aber nicht fertig ausgefuellt.
         else if (n.text.trim()) {
-          const open = unfilledTemplatePlaceholders(n.text);
+          const open = unfilledTemplatePlaceholders(n.text, shopPrivacyTemplateFor(selfHosted));
           if (open.length) next[`${kind}Text`] = t('errors.placeholders', { placeholders: open.join(', ') });
         }
       }

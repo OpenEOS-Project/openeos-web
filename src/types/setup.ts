@@ -23,6 +23,11 @@ export interface DeploymentInfo {
   permanentEvents?: boolean;
   /** Tageswechsel der Geschäftstage (`BUSINESS_DAY_START_HOUR`, Standard 6). */
   businessDayStartHour?: number;
+  /**
+   * Mailversand eingerichtet (`EMAIL_ENABLED`)? `false`: Anmeldelink und
+   * „Passwort vergessen?“ ausblenden. Fehlt bei älteren Servern (dann: ja).
+   */
+  emailEnabled?: boolean;
   /** Standard-Schranken dieser Installation (0 = unbegrenzt); fehlt bei aelteren Servern. */
   limits?: {
     organizationsPerUser: number;
