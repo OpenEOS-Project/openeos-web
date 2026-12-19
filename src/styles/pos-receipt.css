@@ -23,6 +23,9 @@
 .receipt-public__head h1 { margin: 0; font: 800 22px var(--oe-f-display, inherit); letter-spacing: -.02em; }
 .receipt-public__paper { width: 100%; max-width: 440px; background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,.08); padding: 20px 18px; }
 .receipt-public__paper + .receipt-public__paper { margin-top: 4px; }
+.receipt-public__attribution { margin: 14px 0 0; font-size: 11px; line-height: 1.4; text-align: center; color: #8a8f86; }
+.receipt-public__attribution a { color: inherit; text-decoration: none; }
+.receipt-public__attribution a:hover { text-decoration: underline; }
 .receipt-public__fine { max-width: 440px; margin: 0; font-size: 13px; color: #5b6057; text-align: center; }
 .receipt-public__state { max-width: 440px; text-align: center; padding: 48px 12px; }
 .rb { display: grid; gap: 2px; font-size: 14px; line-height: 1.45; }

@@ -44,7 +44,9 @@ export interface OrganizationSettings {
   receipt?: {
     headerText?: string;
     footerText?: string;
-    showTaxDetails: boolean;
+    showTaxDetails?: boolean;
+    /** OpenEOS-Hinweis auf gedruckten Bons (fehlt: an). */
+    printAttribution?: boolean;
   };
   /** Weist die Organisation Umsatzsteuer aus? Vereine und Kleinunternehmer nicht. */
   vatExempt?: boolean;

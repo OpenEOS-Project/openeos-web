@@ -7,6 +7,7 @@ import { Download } from 'lucide-react';
 
 import { PublicLegalFooter } from '@/components/public-legal/public-legal-footer';
 import { ReceiptBlocks } from '@/components/receipts/receipt-blocks';
+import { OpenEosAttribution } from '@/components/shared/openeos-attribution';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { publicReceiptsApi } from '@/lib/api-client';
 
@@ -58,6 +59,7 @@ export default function PublicReceiptPage() {
                 aria-label={t('receiptLabel', { number: receipt.orderNumber })}
               >
                 <ReceiptBlocks blocks={receipt.blocks} />
+                <OpenEosAttribution utmSource="receipt" className="receipt-public__attribution" />
               </article>
             ))}
             <p className="receipt-public__fine">{t('validUntil', { date: until })}</p>

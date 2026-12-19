@@ -6332,7 +6332,9 @@
           "payment_received": "On payment",
           "order_completed": "On order completion",
           "manual": "Manual"
-        }
+        },
+        "printAttribution": "Print OpenEOS note on the receipt",
+        "printAttributionHint": "Prints a small “Kasse: OpenEOS - openeos.de” at the very bottom of receipts for guests (receipt, refund, deposit, token and hospitality receipts). Digital receipts always show the note."
       }
     },
     "subtitle": "Printers, receipt templates and where each ticket is printed"
@@ -6485,7 +6487,8 @@
       "previewMarkers": {
         "feed": "[Feed: {lines, plural, =1 {# line} other {# lines}}]",
         "cut": "--- Cut ---"
-      }
+      },
+      "attributionPreview": "Added automatically. Switch it off under Print Workflows → Receipt."
     }
   },
   "reports": {
@@ -9200,5 +9203,9 @@
       "saved": "Saved – thank you!",
       "pickOne": "Tick at least one topic or choose “Not now”."
     }
+  },
+  "openeosAttribution": {
+    "line": "POS: OpenEOS · openeos.de",
+    "title": "OpenEOS – the till system for club festivals"
   }
 }
