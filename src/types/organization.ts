@@ -176,13 +176,12 @@ export interface Organization {
   memberCount?: number;
   /**
    * Land (ISO 3166-1 alpha-2), einzige Quelle — `settings.address.country`
-   * ist nur eine Kopie. Bei Bestandsorganisationen evtl. noch leer.
+   * ist nur eine Kopie. Bei älteren Organisationen evtl. noch leer (dann
+   * fragt der Dialog „Land festlegen“ die Admins danach).
    */
   country?: string | null;
   /** Betriebsart (siehe src/lib/operating-mode.ts). */
   operatingMode?: import('@/lib/operating-mode').OperatingMode;
-  /** Bestand: läuft als „Alle Funktionen“ ohne TSE, bis eine Betriebsart gewählt ist. */
-  operatingModeLegacy?: boolean;
   /** Letzter Wechsel der Betriebsart (ISO). */
   operatingModeSince?: string | null;
   /** Cloud-TSE aktiv (Integration an und TSE `active`). */
@@ -256,7 +255,6 @@ export interface OperatingModeChange {
 export interface OperatingModeState {
   country: string | null;
   operatingMode: import('@/lib/operating-mode').OperatingMode;
-  operatingModeLegacy: boolean;
   operatingModeSince: string | null;
   tseActive: boolean;
   cashAllowed: boolean;

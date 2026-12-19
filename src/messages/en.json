@@ -1105,7 +1105,24 @@
       },
       "savedOn": "Assistant features are on.",
       "savedOff": "Assistant features are off.",
-      "loadError": "The status could not be loaded."
+      "loadError": "The status could not be loaded.",
+      "enablePrompt": {
+        "label": "Turn on assistant features",
+        "button": "Turn on",
+        "enabling": "Turning on …",
+        "askAdmin": "Ask an admin of your organization to turn on the assistant features.",
+        "privacy": "The content (menus, product names) is sent to the provider of the language model – details in the <link>privacy policy</link>.",
+        "products": {
+          "text": "Import a menu? With the assistant features, a photo, PDF or text becomes a suggestion for categories and products."
+        },
+        "import": {
+          "title": "Import a menu with the assistant",
+          "text": "From photos, a PDF or the text of your menu, OpenEOS suggests categories, products, prices and deposits – you check everything before it is created. This needs the assistant features to be turned on."
+        },
+        "icons": {
+          "text": "The assistant features suggest matching icons for the product name."
+        }
+      }
     },
     "organizationAccess": {
       "tab": "Access",
@@ -2798,8 +2815,6 @@
     },
     "menuImport": {
       "trigger": "Import from menu",
-      "hint": "Want to import a menu? Switch on the assistant features first.",
-      "hintAction": "Go to settings",
       "title": "Import from menu",
       "source": {
         "files": "Photos or PDF",
@@ -7818,7 +7833,6 @@
     "fullDeHint": "In Germany cash comes with the cloud TSE. Without a TSE you take card and online payments, in test mode “Cash (test)” and “Card (test)”.",
     "availability": {
       "current": "Active",
-      "legacy": "Active (existing)",
       "available": "Available",
       "country_required": "Set the country first",
       "unavailable": "Not available"
@@ -7831,7 +7845,6 @@
       "choose": "Choose operating mode",
       "switchButton": "Switch to “{mode}”",
       "switchButtonEmpty": "Switch operating mode",
-      "confirmLegacyButton": "Confirm “All features”",
       "adminOnly": "Only admins of your organization can change the operating mode.",
       "saved": "The operating mode is now “{mode}”. The tills switch right away.",
       "docsLink": "More about operating modes",
@@ -7857,8 +7870,6 @@
         "cashless": "Switch to “Cashless”?",
         "full": "Switch to “All features”?"
       },
-      "titleLegacy": "Confirm “All features”?",
-      "legacyText": "Your organization keeps working with all features. This ends the “existing” status.",
       "intro": "This then applies to your organization:",
       "effects": {
         "orders_only": {
@@ -7884,13 +7895,8 @@
           "countryOther": "Cash is subject to the till rules of your country – check them yourself. This is not tax advice."
         }
       },
-      "oneWay": "Note: in Germany OpenEOS can only record cash again with an active cloud TSE.",
-      "oneWayLegacy": "Note: the “existing” status cannot be restored. In Germany OpenEOS then only accepts cash again with an active cloud TSE – also in “All features”. Card and online payments keep working.",
-      "oneWayCheck": "I understand that cash only works again with a cloud TSE.",
       "logged": "The tills switch right away. The change is saved in the history with time and your name.",
-      "button": "Switch",
-      "buttonOneWay": "Switch for good",
-      "buttonLegacy": "Confirm"
+      "button": "Switch"
     },
     "certificate": {
       "title": "Manufacturer certificate",
@@ -7903,24 +7909,6 @@
       "title": "History",
       "entry": "{from} → {to}"
     },
-    "legacy": {
-      "de": {
-        "title": "Cash requires a TSE in Germany – please choose your operating mode",
-        "text": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. Please choose “All features” (card and online right away, cash with the cloud TSE under Integrations), “Cashless” (card and online) or “Orders only” (no prices and payments). Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
-        "textComingSoon": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE. The OpenEOS cloud TSE is coming soon. Choose “All features” (card and online right away, cash with the cloud TSE), “Cashless” (card and online) or “Orders only” (no prices or payments). Until you choose, everything stays as it is – OpenEOS doesn't switch anything automatically.",
-        "noCountry": "Set the country of your organization first.",
-        "textSelfHosted": "Your organization still runs as “All features (existing)”: with cash, but without a TSE. In Germany a till that can record cash needs a certified TSE (§ 146a AO) – your club is responsible for that. The OpenEOS cloud TSE is only available in the hosted offering. So choose “Cashless” (card and online) or “Orders only” (no prices and payments) – or have your own TSE set up on your server and then choose “All features”. Until you choose, everything stays as it is – OpenEOS switches nothing automatically.",
-        "operatorSelfHosted": "After you choose, cash without a TSE only works if the server operator deliberately allows it with ALLOW_CASH_WITHOUT_TSE=true – which violates § 146a AO in Germany."
-      },
-      "confirm": {
-        "title": "Please confirm your operating mode",
-        "text": "Your organization still runs as “All features (existing)”. Confirm “All features” or choose another operating mode – until then everything stays as it is."
-      },
-      "adminOnly": "An admin of your organization can choose.",
-      "noTaxAdvice": "This is not tax advice.",
-      "faqLink": "More in the FAQ",
-      "docsLink": "More in the docs"
-    },
     "setCountry": {
       "title": "Country of your organization",
       "text": "Please set the country of your organization. It decides which till rules apply – in Germany, for example, cash is only available with a TSE. You set the country once yourself; afterwards only our support can change it.",
@@ -7932,6 +7920,18 @@
       "confirmText": "You are setting {country} as the country of your organization. Afterwards only OpenEOS support can change it.",
       "confirmTextSelfHosted": "You are setting {country} as the country of your organization. Afterwards only the operator of this installation can change it, with a reason.",
       "confirm": "Set",
+      "saved": "Country set: {country}"
+    },
+    "countryDialog": {
+      "title": "Which country is your organization in?",
+      "text": "No country is set for “{name}” yet. Please set it once now – it only takes a moment.",
+      "why": "It decides which till rules apply: in Germany, for example, you only take cash with a Cloud-TSE; card and online always work.",
+      "label": "Country",
+      "once": "You set the country once yourself; afterwards only OpenEOS support can change it.",
+      "onceSelfHosted": "You set the country once yourself; afterwards only the operator of this installation can change it (with a reason).",
+      "submit": "Set country",
+      "submitCountry": "Set {country}",
+      "logout": "Sign out",
       "saved": "Country set: {country}"
     },
     "changeCountry": {

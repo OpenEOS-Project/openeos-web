@@ -1870,7 +1870,6 @@ export const deviceApi = {
         settings: import('@/types/organization').OrganizationSettings;
         country?: string | null;
         operatingMode?: import('@/lib/operating-mode').OperatingMode;
-        operatingModeLegacy?: boolean;
         operatingModeSince?: string | null;
         tseActive?: boolean;
         tse?: import('@/types/tse').OrganizationTseSummary | null;

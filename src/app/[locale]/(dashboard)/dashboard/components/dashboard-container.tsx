@@ -317,7 +317,7 @@ export function DashboardContainer() {
           <DemoEventGuide event={activeEvent} organizationId={organizationId} compact />
         )}
 
-        {/* Land und Bestand: bis ein Admin Land bzw. Betriebsart festgelegt hat. */}
+        {/* Bargeld ohne TSE auf Freigabe des Betreibers (eigene Installation). */}
         <OperatingModeHint />
 
         {/* Kleinunternehmer nahe an oder über der Umsatzgrenze (§ 19 UStG). */}

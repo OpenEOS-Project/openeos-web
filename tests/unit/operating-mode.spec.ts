@@ -7,12 +7,12 @@ import {
   canSwitchTo,
   certificateAvailable,
   countryNoticeKind,
+  countryRequired,
   customerDisplayShowsPrices,
   dashboardNoticeKind,
   effectiveOrderingMode,
   getOperatingMode,
   itemsInProduction,
-  legacyNoticeKind,
   operatingModeDocsUrl,
   operatingModeLabelValue,
   operatingModeOption,
@@ -22,7 +22,6 @@ import {
   resolveOperatingMode,
   selfHostedTseDocsUrl,
   stripCartPrices,
-  switchIsOneWay,
   tableCloseState,
   type OperatingMode,
   type OperatingModeOrg,
@@ -34,7 +33,7 @@ import en from '@/messages/en.json';
 /*
  * Betriebsarten „Nur Bons“ (orders_only), „Bargeldlos“ (cashless) und
  * „Alle Funktionen“ (full): Regeln wie in der API, Matrix über Land,
- * Betriebsart, Bestand und TSE; dazu Kasse („Abgeholt“, „Tisch
+ * Betriebsart und TSE (den Bestand gibt es seit 2026-12-19 nicht mehr); dazu Kasse („Abgeholt“, „Tisch
  * abschließen“), Kundenanzeige ohne Preise und die Auswertung.
  */
 
@@ -48,67 +47,54 @@ const item = (status: Status, productionStationId: string | null = null, quantit
 const COUNTRIES = ['DE', 'AT', 'CH', 'FR'] as const;
 const MODES: OperatingMode[] = ['orders_only', 'cashless', 'full'];
 
-/** Erwartung wie in der API (contract): Bargeld nur in `full`, in DE nur mit Bestand oder TSE. */
-function expectedCash(country: string, mode: OperatingMode, legacy: boolean, tse: boolean): boolean {
-  return mode === 'full' && (country !== 'DE' || legacy || tse);
+/** Erwartung wie in der API (contract): Bargeld nur in `full`, in DE nur mit TSE. */
+function expectedCash(country: string, mode: OperatingMode, tse: boolean): boolean {
+  return mode === 'full' && (country !== 'DE' || tse);
 }
 
-test.describe('operating mode matrix (country × mode × legacy × TSE)', () => {
+test.describe('operating mode matrix (country × mode × TSE)', () => {
   for (const country of COUNTRIES) {
     for (const mode of MODES) {
-      for (const legacy of [false, true]) {
-        for (const tseActive of [false, true]) {
-          // Bestand gibt es nur als `full`.
-          if (legacy && mode !== 'full') continue;
-          test(`${country} ${mode}${legacy ? ' legacy' : ''}${tseActive ? ' TSE' : ''}`, () => {
-            const org: OperatingModeOrg = { country, operatingMode: mode, operatingModeLegacy: legacy, tseActive };
-            const view = resolveOperatingMode(org);
-            const cash = expectedCash(country, mode, legacy, tseActive);
+      for (const tseActive of [false, true]) {
+        test(`${country} ${mode}${tseActive ? ' TSE' : ''}`, () => {
+          const org: OperatingModeOrg = { country, operatingMode: mode, tseActive };
+          const view = resolveOperatingMode(org);
+          const cash = expectedCash(country, mode, tseActive);
 
-            expect(view.mode).toBe(mode);
-            expect(view.cashAllowed).toBe(cash);
-            expect(view.pricesVisible).toBe(mode !== 'orders_only');
-            expect(view.paymentsEnabled).toBe(mode !== 'orders_only');
-            expect(view.ordersOnly).toBe(mode === 'orders_only');
-            expect(view.cashBlockedWithoutTse).toBe(mode === 'full' && !cash);
+          expect(view.mode).toBe(mode);
+          expect(view.cashAllowed).toBe(cash);
+          expect(view.pricesVisible).toBe(mode !== 'orders_only');
+          expect(view.paymentsEnabled).toBe(mode !== 'orders_only');
+          expect(view.ordersOnly).toBe(mode === 'orders_only');
+          expect(view.cashBlockedWithoutTse).toBe(mode === 'full' && !cash);
 
-            // Wählbar: alle drei, seit 2026-11-19 auch `full` in DE ohne TSE.
-            const fullSelectable = true;
-            expect(operatingModeOption(org, 'orders_only').available).toBe(true);
-            expect(operatingModeOption(org, 'cashless').available).toBe(true);
-            expect(operatingModeOption(org, 'full')).toEqual({
-              mode: 'full',
-              available: fullSelectable,
-              unavailableReason: null,
-            });
-
-            // Wechsel: auf eine andere wählbare Betriebsart; `full` noch einmal nur im Bestand.
-            for (const target of MODES) {
-              const available = target !== 'full' || fullSelectable;
-              const expected = available && (target !== mode || legacy);
-              expect(canSwitchTo(org, target)).toBe(expected);
-            }
-
-            // Unwiederbringlich ist nur der Bestand in DE ohne TSE (Bargeld ohne TSE).
-            expect(switchIsOneWay(org)).toBe(country === 'DE' && !tseActive && mode === 'full' && legacy);
-
-            // Bescheinigung in DE, solange kein Bargeld möglich ist.
-            expect(certificateAvailable(org)).toBe(country === 'DE' && !cash);
-            // Bestand in Deutschland: Hinweis nur ohne aktive TSE.
-            expect(legacyNoticeKind(org)).toBe(
-              legacy ? (country === 'DE' ? (tseActive ? null : 'de') : 'confirm') : null,
-            );
-            expect(dashboardNoticeKind(org)).toBe(legacy && country === 'DE' && !tseActive ? 'legacy_de' : null);
-            expect(operatingModeLabelValue(org)).toBe(legacy ? 'full_legacy' : mode);
+          // Wählbar: alle drei, seit 2026-11-19 auch `full` in DE ohne TSE.
+          expect(operatingModeOption(org, 'orders_only').available).toBe(true);
+          expect(operatingModeOption(org, 'cashless').available).toBe(true);
+          expect(operatingModeOption(org, 'full')).toEqual({
+            mode: 'full',
+            available: true,
+            unavailableReason: null,
           });
-        }
+
+          // Wechsel: nur auf eine andere Betriebsart (kein Bestand mehr zu bestätigen).
+          for (const target of MODES) {
+            expect(canSwitchTo(org, target)).toBe(target !== mode);
+          }
+
+          // Bescheinigung in DE, solange kein Bargeld möglich ist.
+          expect(certificateAvailable(org)).toBe(country === 'DE' && !cash);
+          expect(dashboardNoticeKind(org)).toBeNull();
+          expect(countryRequired(org)).toBe(false);
+          expect(operatingModeLabelValue(org)).toBe(mode);
+        });
       }
     }
   }
 });
 
 test.describe('operating mode', () => {
-  test('without a valid value the legacy behaviour applies (full)', () => {
+  test('without a valid value full applies', () => {
     expect(getOperatingMode(undefined)).toBe('full');
     expect(getOperatingMode({})).toBe('full');
     expect(getOperatingMode({ operatingMode: 'order_only' })).toBe('full');
@@ -117,7 +103,7 @@ test.describe('operating mode', () => {
   });
 
   test('values from the API win over the fallback rule', () => {
-    const org: OperatingModeOrg = { country: 'DE', operatingMode: 'full', operatingModeLegacy: false };
+    const org: OperatingModeOrg = { country: 'DE', operatingMode: 'full' };
     expect(resolveOperatingMode(org).cashAllowed).toBe(false);
     expect(resolveOperatingMode({ ...org, cashAllowed: true }).cashAllowed).toBe(true);
     expect(resolveOperatingMode({ ...org, pricesVisible: false }).pricesVisible).toBe(false);
@@ -131,19 +117,29 @@ test.describe('operating mode', () => {
     expect(dashboardNoticeKind(undefined)).toBeNull();
   });
 
-  test('without a country nothing can be chosen and the dashboard asks for it', () => {
-    const legacy: OperatingModeOrg = { country: null, operatingMode: 'full', operatingModeLegacy: true };
-    expect(operatingModeOptions(legacy).map((o) => o.unavailableReason)).toEqual([
+  test('without a country nothing can be chosen and admins are asked for it', () => {
+    const noCountry: OperatingModeOrg = { country: null, operatingMode: 'full' };
+    expect(operatingModeOptions(noCountry).map((o) => o.unavailableReason)).toEqual([
       'country_required',
       'country_required',
       'country_required',
     ]);
-    expect(canSwitchTo(legacy, 'cashless')).toBe(false);
-    expect(dashboardNoticeKind(legacy)).toBe('set_country');
-    // Bestand ohne Land wird wie Deutschland behandelt: deutlicher Hinweis.
-    expect(legacyNoticeKind(legacy)).toBe('de');
-    expect(resolveOperatingMode(legacy).cashAllowed).toBe(true);
-    expect(countryNoticeKind(legacy)).toBeNull();
+    expect(canSwitchTo(noCountry, 'cashless')).toBe(false);
+    // Der Dialog „Land festlegen“ fragt, das Dashboard zeigt keinen Hinweis mehr.
+    expect(countryRequired(noCountry)).toBe(true);
+    expect(countryRequired({ ...noCountry, country: '  ' })).toBe(true);
+    expect(countryRequired(undefined)).toBe(false);
+    expect(dashboardNoticeKind(noCountry)).toBeNull();
+    // Bis dahin wie im Ausland (wie die API).
+    expect(resolveOperatingMode(noCountry).cashAllowed).toBe(true);
+    expect(countryNoticeKind(noCountry)).toBeNull();
+  });
+
+  test('a leftover legacy flag from an older API changes nothing', () => {
+    const org = { country: 'DE', operatingMode: 'full', operatingModeLegacy: true } as OperatingModeOrg;
+    expect(resolveOperatingMode(org).cashAllowed).toBe(false);
+    expect(operatingModeLabelValue(org)).toBe('full');
+    expect(canSwitchTo(org, 'full')).toBe(false);
   });
 
   test('options from the API are used in fixed order', () => {
@@ -202,7 +198,7 @@ test.describe('"Picked up" and "Close table"', () => {
 });
 
 test.describe('switch by support', () => {
-  const de: OperatingModeOrg = { country: 'DE', operatingMode: 'cashless', operatingModeLegacy: false };
+  const de: OperatingModeOrg = { country: 'DE', operatingMode: 'cashless' };
 
   test('needs another selectable mode and a reason of at least 5 characters', () => {
     expect(operatingModeSwitchError(de, 'cashless', 'Antrag vom 01.11.')).toBe('unchanged');
@@ -215,10 +211,9 @@ test.describe('switch by support', () => {
     expect(operatingModeSwitchError(de, 'orders_only', 'Antrag per E-Mail')).toBeNull();
   });
 
-  test('legacy outside Germany can confirm "All features"', () => {
-    const at: OperatingModeOrg = { country: 'AT', operatingMode: 'full', operatingModeLegacy: true };
-    expect(operatingModeSwitchError(at, 'full', 'Bestätigt am Telefon')).toBeNull();
-    expect(operatingModeSwitchError({ ...at, operatingModeLegacy: false }, 'full', 'Bestätigt')).toBe('unchanged');
+  test('"All features" again is unchanged (no legacy status to confirm)', () => {
+    const at: OperatingModeOrg = { country: 'AT', operatingMode: 'full' };
+    expect(operatingModeSwitchError(at, 'full', 'Bestätigt am Telefon')).toBe('unchanged');
   });
 });
 
@@ -283,7 +278,10 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
       for (const reason of reasons) expect(labels[reason], reason).toBeTruthy();
       for (const gone of ['tse_required', 'tse_coming_soon', 'paid_event_required']) expect(labels[gone]).toBeUndefined();
       expect(messages.operatingMode.tseBadge.comingSoon).toBeTruthy();
-      expect(messages.operatingMode.legacy.de.textComingSoon).toBeTruthy();
+      // „Alle Funktionen (Bestand)“ ist weg; nur der Verlauf kennt den Namen noch.
+      expect((messages.operatingMode as Record<string, unknown>).legacy).toBeUndefined();
+      expect(messages.operatingMode.names.full_legacy).toBeTruthy();
+      expect(messages.operatingMode.countryDialog.title).toBeTruthy();
       expect(messages.operatingMode.countryNotice.de.textComingSoon).toBeTruthy();
     }
   });
@@ -291,7 +289,7 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
   test('full is selectable without TSE, cash stays blocked and the certificate stays', () => {
     const org: OperatingModeOrg = { country: 'DE', operatingMode: 'cashless', tseActive: false };
     expect(canSwitchTo(org, 'full')).toBe(true);
-    const full: OperatingModeOrg = { ...org, operatingMode: 'full', operatingModeLegacy: false };
+    const full: OperatingModeOrg = { ...org, operatingMode: 'full' };
     const view = resolveOperatingMode(full);
     expect(view.cashAllowed).toBe(false);
     expect(view.cashBlockedWithoutTse).toBe(true);
@@ -306,7 +304,6 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
     const org: OperatingModeOrg = {
       country: 'DE',
       operatingMode: 'full',
-      operatingModeLegacy: false,
       tseActive: false,
       cashAllowed: true,
       cashWithoutTseByOperator: true,
@@ -323,9 +320,8 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
     expect(dashboardNoticeKind(blocked)).toBeNull();
     // Ältere API ohne das Feld: kein Warnhinweis.
     expect(resolveOperatingMode({ country: 'DE', operatingMode: 'full' }).cashWithoutTseByOperator).toBe(false);
-    // Bestand und fehlendes Land gehen vor.
-    expect(dashboardNoticeKind({ ...org, operatingModeLegacy: true })).toBe('legacy_de');
-    expect(dashboardNoticeKind({ ...org, country: null })).toBe('set_country');
+    // Ohne Land fragt der Dialog, nicht das Dashboard.
+    expect(dashboardNoticeKind({ ...org, country: null })).toBeNull();
   });
 
   test('self-hosted docs link and wording without the OpenEOS cloud TSE upsell', () => {
@@ -338,8 +334,7 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
     for (const messages of [de, en]) {
       const om = messages.operatingMode;
       for (const text of [
-        om.legacy.de.textSelfHosted,
-        om.legacy.de.operatorSelfHosted,
+        om.countryDialog.onceSelfHosted,
         om.countryNotice.de.textSelfHosted,
         om.section.cashBlocked.textSelfHosted,
         om.fullDeHintSelfHosted,
@@ -350,10 +345,7 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
       }
       expect(om.cashWithoutTse.text).toContain('§ 146a AO');
       expect(om.cashWithoutTse.text).toContain('ALLOW_CASH_WITHOUT_TSE');
-      expect(om.legacy.de.operatorSelfHosted).toContain('ALLOW_CASH_WITHOUT_TSE');
     }
-    // Gehosteter Text unverändert (Cloud-TSE unter Integrationen).
-    expect(de.operatingMode.legacy.de.text).toContain('Cloud-TSE unter Integrationen');
     expect(de.operatingMode.cashWithoutTse.noTaxAdvice).toBe('Das ist keine Steuerberatung.');
   });
 });

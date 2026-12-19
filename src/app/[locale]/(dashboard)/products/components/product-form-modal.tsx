@@ -28,6 +28,7 @@ import type { Product, ProductOptionGroup } from '@/types/product';
 import { CategoryFormModal } from '@/components/shared/category-form-modal';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { AiSuggestionLabel } from '@/components/shared/ai-suggestion-label';
+import { AssistantEnablePrompt } from '@/components/shared/assistant-enable-prompt';
 import { hasModelSuggestion } from '@/lib/assistant';
 import { PriceInput } from '@/components/shared/price-input';
 import { useOrganization } from '@/hooks/use-organizations';
@@ -380,6 +381,8 @@ export function ProductFormModal({ isOpen, eventId, product, onClose }: ProductF
                       </Button>
                     )}
                   </div>
+                  {/* Icon-Vorschläge: Assistent hier einschalten (nur Admins). */}
+                  {!assistantUsable && <AssistantEnablePrompt place="icons" />}
                   {suggestedFor && !iconSuggestions.isPending && (
                     <div className="icon-suggest" role="group" aria-label={t('form.iconSuggest.title', { name: suggestedFor })}>
                       <span>{suggested.length > 0 ? t('form.iconSuggest.title', { name: suggestedFor }) : t('form.iconSuggest.none')}</span>

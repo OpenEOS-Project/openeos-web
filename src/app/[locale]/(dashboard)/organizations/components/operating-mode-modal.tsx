@@ -66,7 +66,7 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
     setMode(null);
     setModeReason('');
     setTouched(false);
-  }, [organizationId, current, state?.operatingModeLegacy]);
+  }, [organizationId, current]);
 
   useEffect(() => {
     setCountry(state?.country ?? organization?.country ?? '');
@@ -146,7 +146,7 @@ export function OperatingModeModal({ organization, onClose }: OperatingModeModal
             >
               {options.map((option) => {
                 const isCurrent = option.mode === current;
-                const disabled = !option.available || (isCurrent && !org?.operatingModeLegacy);
+                const disabled = !option.available || isCurrent;
                 return (
                   <label
                     key={option.mode}

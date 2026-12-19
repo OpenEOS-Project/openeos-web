@@ -11,7 +11,7 @@ import { useAssistantStatus } from '@/hooks/use-assistant';
 import { useDeleteProduct } from '@/hooks/use-products';
 import { useActiveEvent } from '@/hooks/use-events';
 import { usePermissions } from '@/hooks/use-permissions';
-import { assistantUsable } from '@/lib/assistant';
+import { assistantEnableOffer, assistantUsable } from '@/lib/assistant';
 import { saveBlob } from '@/lib/dsfinvk';
 import { productsApi } from '@/lib/api-client';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
@@ -46,13 +46,13 @@ export function ProductsContainer() {
 
   const { data: activeEvent, isLoading: isLoadingActive } = useActiveEvent(organizationId);
   const deleteProduct = useDeleteProduct();
-  /* Der Reiter „Speisekarte“ im Import-Dialog nur mit eingeschalteten
-     Assistent-Funktionen; Admins sehen sonst einen Hinweis auf die
-     Einstellung — aber nur, wenn der Server die Funktionen überhaupt anbietet. */
+  /* Der Reiter „Speisekarte“ im Import-Dialog: mit eingeschalteten
+     Assistent-Funktionen der Import, sonst (Server mit Anbieter) der
+     Hinweis zum Einschalten an Ort und Stelle. */
   const { data: assistant } = useAssistantStatus(organizationId || undefined);
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const menuImportAvailable = assistantUsable(assistant);
-  const menuImportHint = !!assistant?.available && !assistant.enabled && isAdmin;
+  const menuImportOffer = assistantEnableOffer(assistant);
 
   const eventId = activeEvent?.id ?? '';
 
@@ -151,7 +151,6 @@ export function ProductsContainer() {
         onCopyClick={hasPermission('products') ? () => setIsCopyOpen(true) : undefined}
         onExportClick={handleExport}
         exporting={isExporting}
-        menuImportHint={menuImportHint}
         onManageCategoriesClick={() => setIsCategoriesModalOpen(true)}
         onEditClick={handleEditClick}
         onDeleteClick={handleDeleteClick}
@@ -175,6 +174,7 @@ export function ProductsContainer() {
         <ImportDialog
           eventId={eventId}
           menuAvailable={menuImportAvailable}
+          menuEnableOffer={menuImportOffer}
           onClose={() => setIsImportOpen(false)}
         />
       )}

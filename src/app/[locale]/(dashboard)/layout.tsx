@@ -3,6 +3,7 @@ import { AuthGuard } from '@/components/providers/auth-guard';
 import { TourHost } from '@/components/onboarding/tour-host';
 import { ChangelogDialog } from '@/components/onboarding/changelog-dialog';
 import { LegalReacceptanceDialog } from '@/components/legal/legal-reacceptance-dialog';
+import { CountryRequiredDialog } from '@/components/shared/country-required-dialog';
 import { DemoEventCreatedHost } from '@/components/demo-event/demo-event-created-host';
 
 import '@/styles/landing.css';
@@ -27,6 +28,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <DemoEventCreatedHost />
         {/* Liegt ueber allem anderen, auch ueber den Neuerungen. */}
         <LegalReacceptanceDialog />
+        {/* Organisation ohne Land: Admins legen es einmal fest (nach den AGB). */}
+        <CountryRequiredDialog />
         {children}
       </AppShell>
     </AuthGuard>

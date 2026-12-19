@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { usePreferences, useUpdatePreferences } from '@/hooks/use-user-settings';
 import { useLegalReacceptance } from '@/components/legal/legal-reacceptance-dialog';
+import { useCountryRequired } from '@/components/shared/country-required-dialog';
 import { WelcomeTour } from './welcome-tour';
 import { TOUR_VERSION } from './tour-steps';
 
@@ -27,6 +28,8 @@ export function TourHost() {
   const [laeuft, setLaeuft] = useState(false);
   // Erst die neuen AGB annehmen, dann die Tour.
   const { open: legalPending } = useLegalReacceptance();
+  // … und das Land festlegen (Organisation ohne Land).
+  const countryPending = useCountryRequired();
 
   /* Die Version, die diese Komponente selbst gerade geschrieben hat.
      Nach dem Beenden haelt die Abfrage kurz noch den alten Wert — ohne
@@ -49,7 +52,7 @@ export function TourHost() {
     if (gesehen < TOUR_VERSION) setLaeuft(true);
   }, [aufDashboard, isLoading, preferences]);
 
-  if (!laeuft || legalPending) return null;
+  if (!laeuft || legalPending || countryPending) return null;
 
   return (
     <WelcomeTour

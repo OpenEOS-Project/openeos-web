@@ -56,7 +56,6 @@ async function pretend(page: Page, availability: Availability, { hosted }: { hos
       ...data,
       country: 'DE',
       operatingMode: 'cashless',
-      operatingModeLegacy: false,
       tseActive: false,
       cashAllowed: false,
       tse: tseSummary(availability),
@@ -67,7 +66,6 @@ async function pretend(page: Page, availability: Availability, { hosted }: { hos
       ...data,
       country: 'DE',
       operatingMode: 'cashless',
-      operatingModeLegacy: false,
       tseActive: false,
       cashAllowed: false,
       options: [
@@ -139,7 +137,7 @@ test.describe('Cloud-TSE coming soon', () => {
     await events.createEvent({ name: eventName, startDate: todayKey() });
 
     await pretend(adminPage, 'coming_soon', { hosted: true });
-    // Bestand in Deutschland: mit verfügbarer TSE käme hier die Frage.
+    // „Alle Funktionen“ in Deutschland: mit verfügbarer TSE käme hier die Frage.
     await adminPage.route(/\/events\/[^/]+\/billing$/, (route) =>
       route.fulfill({
         json: {
