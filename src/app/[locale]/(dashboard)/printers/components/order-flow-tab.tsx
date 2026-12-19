@@ -9,6 +9,8 @@ import { usePrinters } from '@/hooks/use-printers';
 import { selectablePrinters } from '@/utils/printer-connection';
 import { usePrintTemplates } from '@/hooks/use-print-templates';
 import { ToggleSwitch } from '@/components/shared/toggle-switch';
+import { SettingToggle } from '@/components/shared/setting-toggle';
+import { printsAttribution } from '@/lib/openeos-attribution';
 import { toast } from '@/components/shared/toast';
 import type { OrganizationSettings } from '@/types/organization';
 
@@ -89,6 +91,8 @@ export function OrderFlowTab() {
   const [receiptTrigger, setReceiptTrigger] = useState<ReceiptTrigger>(receipt.trigger ?? 'payment_received');
   const [receiptPrinterId, setReceiptPrinterId] = useState(receipt.printerId ?? '');
   const [receiptTemplateId, setReceiptTemplateId] = useState(receipt.templateId ?? '');
+  // OpenEOS-Hinweis auf gedruckten Belegen (settings.receipt, Standard an).
+  const [printAttribution, setPrintAttribution] = useState(printsAttribution(settings));
 
   // Shared data: printers + templates
   const { data: printersList } = usePrinters(orgId);
@@ -172,7 +176,11 @@ export function OrderFlowTab() {
           templateId: receiptTemplateId || null,
         },
       });
-      const res = await organizationsApi.update(orgId, { settings: merged });
+      // `receipt` wird als Ganzes ersetzt: vorhandene Werte mitschicken.
+      const currentReceipt = currentOrganization?.organization?.settings?.receipt ?? {};
+      const res = await organizationsApi.update(orgId, {
+        settings: { ...merged, receipt: { ...currentReceipt, printAttribution } } as OrganizationSettings,
+      });
       return res.data;
     },
     onSuccess: (org) => {
@@ -394,6 +402,13 @@ export function OrderFlowTab() {
               ))}
             </select>
           </FieldRow>
+
+          <SettingToggle
+            label={tf('receipt.printAttribution')}
+            hint={tf('receipt.printAttributionHint')}
+            checked={printAttribution}
+            onChange={setPrintAttribution}
+          />
 
           <div style={{ display: 'flex', justifyContent: 'flex-end', alignItems: 'center', gap: 10 }}>
             <SaveStatus isPending={receiptMutation.isPending} />

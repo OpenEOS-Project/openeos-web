@@ -11,6 +11,7 @@ import { useDisplayAppearance } from '@/hooks/use-display-appearance';
 import { deviceApi } from '@/lib/api-client';
 import { useFormatPrice } from '@/hooks/use-format-price';
 import { customerDisplayShowsPrices } from '@/lib/operating-mode';
+import { OpenEosAttribution } from '@/components/shared/openeos-attribution';
 import type { CustomerCartPayload } from '@/hooks/use-customer-display-broadcast';
 
 interface PosCartUpdatedEvent extends CustomerCartPayload {
@@ -297,6 +298,9 @@ export default function DeviceCustomerDisplayPage() {
           )}
         </div>
       )}
+
+      {/* Kleiner Hinweis auf OpenEOS, unten rechts, in jeder Ansicht. */}
+      <OpenEosAttribution className="shrink-0 px-6 pb-2 pt-1 text-right text-xs text-quaternary" />
     </div>
   );
 }

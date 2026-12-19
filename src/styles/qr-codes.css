@@ -67,6 +67,7 @@
 }
 
 .qr-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -122,6 +123,17 @@
   font-size: 11px;
   color: #555;
 }
+/* Kleiner Hinweis auf OpenEOS, ganz unten auf der Karte. */
+/* Absolut, damit der Inhalt der Karte mittig bleibt. */
+.qr-card__brand {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 3.5%;
+  margin: 0;
+  font-size: 9px;
+  color: #8a8a8a;
+}
 
 @media print {
   @page {
@@ -175,5 +187,8 @@
   }
   .qr-card__hint {
     font-size: 8.5pt;
+  }
+  .qr-card__brand {
+    font-size: 6.5pt;
   }
 }
