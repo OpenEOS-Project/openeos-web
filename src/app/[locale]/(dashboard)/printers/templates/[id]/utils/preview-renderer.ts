@@ -242,3 +242,16 @@ function renderItemsList(el: TemplateElement, cols: number): PreviewLine[] {
 function formatCurrency(value: number): string {
   return value.toFixed(2).replace('.', ',') + ' EUR';
 }
+
+/**
+ * Index, ab dem nur noch Vorschub und Schnitt folgen. Davor haengt die API
+ * beim Drucken ihre Bloecke an (TSE-Angaben, OpenEOS-Hinweis) — die
+ * Vorschau setzt den Hinweis deshalb an dieselbe Stelle.
+ */
+export function trailingControlStart(elements: Pick<TemplateElement, 'type'>[]): number {
+  let start = elements.length;
+  while (start > 0 && (elements[start - 1].type === 'feed' || elements[start - 1].type === 'cut')) {
+    start--;
+  }
+  return start;
+}

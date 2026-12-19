@@ -6306,7 +6306,9 @@
           "payment_received": "Bei Zahlung",
           "order_completed": "Bei Bestellungsabschluss",
           "manual": "Manuell"
-        }
+        },
+        "printAttribution": "OpenEOS-Hinweis auf dem Bon drucken",
+        "printAttributionHint": "Druckt ganz unten klein „Kasse: OpenEOS - openeos.de“ auf Belege an Gäste (Kassenbon, Gegenbeleg, Pfand-, Wertmarken- und Bewirtungsbeleg). Digitale Belege zeigen den Hinweis immer."
       }
     },
     "subtitle": "Drucker, Bon-Vorlagen und wohin welcher Bon gedruckt wird"
@@ -6459,7 +6461,8 @@
       "previewMarkers": {
         "feed": "[Vorschub: {lines, plural, =1 {# Zeile} other {# Zeilen}}]",
         "cut": "--- Schnitt ---"
-      }
+      },
+      "attributionPreview": "Wird automatisch angehängt. Abschalten unter Bon-Workflows → Kassenbon."
     }
   },
   "reports": {
@@ -9174,5 +9177,9 @@
       "saved": "Gespeichert – danke!",
       "pickOne": "Hak mindestens ein Thema an oder wähle „Nicht jetzt“."
     }
+  },
+  "openeosAttribution": {
+    "line": "Kasse: OpenEOS · openeos.de",
+    "title": "OpenEOS – die Kasse für Vereinsfeste"
   }
 }

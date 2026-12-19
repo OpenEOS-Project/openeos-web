@@ -30,6 +30,8 @@ import { getDefaultElements } from '../templates/[id]/utils/default-templates';
 import { ElementPalette } from '../templates/[id]/components/element-palette';
 import { ReceiptCanvas } from '../templates/[id]/components/receipt-canvas';
 import { PropertyPanel } from '../templates/[id]/components/property-panel';
+import { useAuthStore } from '@/stores/auth-store';
+import { PRINT_ATTRIBUTION_TEXT, printsAttribution } from '@/lib/openeos-attribution';
 
 interface InlineTemplateDesignerProps {
   organizationId: string;
@@ -80,6 +82,11 @@ export function InlineTemplateDesigner({
 }: InlineTemplateDesignerProps) {
   const t = useTranslations('printTemplates.designer');
   const createTemplate = useCreatePrintTemplate(organizationId);
+  // Den OpenEOS-Hinweis haengt die API an Kassenbons an (abschaltbar unter
+  // Bon-Workflows → Kassenbon); die Vorschau zeigt ihn deshalb mit.
+  const orgSettings = useAuthStore((s) => s.currentOrganization?.organization?.settings);
+  const attributionLine =
+    templateType === 'receipt' && printsAttribution(orgSettings) ? PRINT_ATTRIBUTION_TEXT : null;
   const updateTemplate = useUpdatePrintTemplate(organizationId);
 
   const [templateId, setTemplateId] = useState<string | null>(existingTemplate?.id || null);
@@ -293,6 +300,7 @@ export function InlineTemplateDesigner({
               selectedElementId={selectedElementId}
               onSelectElement={setSelectedElementId}
               onRemoveElement={handleRemoveElement}
+              attributionLine={attributionLine}
             />
           </div>
 

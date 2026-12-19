@@ -10,6 +10,7 @@ import { ListEmpty, ListLoading } from '@/components/shared/list-states';
 import { useAllEvents } from '@/hooks/use-events';
 import { useQrCodes } from '@/hooks/use-qr-codes';
 import { useTableAreas } from '@/hooks/use-tables';
+import { OpenEosAttribution } from '@/components/shared/openeos-attribution';
 import { Link } from '@/i18n/routing';
 import { useAuthStore } from '@/stores/auth-store';
 
@@ -80,6 +81,7 @@ export function QrPrintSheet() {
               <QRCodeSVG value={card.url} level="Q" marginSize={0} className="qr-card__qr" title={t('qrTitle', { label: card.label })} />
               <p className="qr-card__steps">{t('steps')}</p>
               <p className="qr-card__hint">{t('hint')}</p>
+              <OpenEosAttribution className="qr-card__brand" />
             </article>
           ))}
         </div>
