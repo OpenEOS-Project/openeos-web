@@ -5,8 +5,6 @@ on:
     branches:
       - main
       - dev
-    tags:
-      - 'v*'
   # Auch Pull Requests gegen dev pruefen. Veroeffentlicht wird dabei nichts:
   # der Push ins Registry haengt an `github.event_name != 'pull_request'`,
   # und die Deploy-Jobs verlangen ohnehin ein `push`-Ereignis. Ein PR baut
@@ -28,6 +26,9 @@ on:
         default: false
         type: boolean
 
+permissions:
+  contents: read
+
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: ${{ github.repository }}
@@ -38,15 +39,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up pnpm
-        uses: pnpm/action-setup@v6
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
         with:
           version: 10.16.0
 
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
           cache: 'pnpm'
@@ -92,10 +93,10 @@ jobs:
       contents: read
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Generate CycloneDX SBOM
-        uses: anchore/sbom-action@v0
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
         with:
           path: .
           format: cyclonedx-json
@@ -109,40 +110,65 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      digest: ${{ steps.build.outputs.digest }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Log in to Container Registry
         if: github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.push_image)
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
         with:
           registry: ${{ env.REGISTRY }}
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Version: auf main das Datums-Tag vJJJJ.MM.TT[.N], das der
+      # Promote-Workflow (openeos-api, promote.yml) vor dem Push auf diesen
+      # Commit setzt; ohne Tag, etwa bei einem Hotfix von Hand,
+      # JJJJ.MM.TT-<sha>. Auf dev und in PRs bleibt es bei 1.0.<Laufnummer>.
+      - name: Release version
+        id: version
+        env:
+          REF: ${{ github.ref }}
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          if [ "$REF" = refs/heads/main ]; then
+            tag=$(git ls-remote --tags "https://github.com/${GITHUB_REPOSITORY}.git" 'refs/tags/v20*' \
+              | awk -v sha="$GITHUB_SHA" '$1 == sha { t = $2; sub(/^refs\/tags\/v/, "", t); sub(/\^\{\}$/, "", t); print t }' \
+              | sort -uV | tail -n1)
+            version="${tag:-$(TZ=Europe/Berlin date +%Y.%m.%d)-${GITHUB_SHA::7}}"
+            app="$version"
+          else
+            version=""
+            app="1.0.${RUN_NUMBER}"
+          fi
+          echo "Version: ${version:-–} (App: $app)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "app=$app" >> "$GITHUB_OUTPUT"
+
       - name: Extract metadata (tags, labels)
         id: meta
-        uses: docker/metadata-action@v6
+        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
           tags: |
             type=ref,event=branch
             type=ref,event=pr
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=semver,pattern={{major}}
             type=sha,prefix=
             type=raw,value=latest,enable={{is_default_branch}}
-            # Auto-incrementing build version (one per workflow run)
-            type=raw,value=1.0.${{ github.run_number }},enable={{is_default_branch}}
+            # Datumsversion fuer Selbstbetreiber (nur main), z. B. 2026.12.21
+            type=raw,value=${{ steps.version.outputs.version || 'none' }},enable=${{ steps.version.outputs.version != '' }}
 
       - name: Build and push Docker image
-        uses: docker/build-push-action@v7
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           push: ${{ github.event_name != 'pull_request' && (github.event_name != 'workflow_dispatch' || inputs.push_image) }}
@@ -151,12 +177,50 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
           build-args: |
-            NEXT_PUBLIC_APP_VERSION=1.0.${{ github.run_number }}
+            NEXT_PUBLIC_APP_VERSION=${{ steps.version.outputs.app }}
             NEXT_PUBLIC_API_URL=${{ github.ref == 'refs/heads/dev' && 'https://api.staging.openeos.de' || (vars.NEXT_PUBLIC_API_URL || 'https://api.openeos.de') }}
             NEXT_PUBLIC_SHOP_URL=${{ github.ref == 'refs/heads/dev' && 'https://shop.staging.openeos.de' || (vars.NEXT_PUBLIC_SHOP_URL || 'https://shop.openeos.de') }}
             SENTRY_ORG=${{ vars.SENTRY_ORG }}
             SENTRY_PROJECT=${{ vars.SENTRY_PROJECT }}
             SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
+
+  # Das eben veroeffentlichte Abbild auf bekannte Luecken (hoch/kritisch,
+  # behebbar). Berichtet nach Security → Code scanning, blockiert nichts;
+  # den Wochenlauf ueber :dev und :latest macht security.yml.
+  scan-image:
+    name: Image scan (Trivy)
+    needs: build
+    if: github.event_name == 'push' && needs.build.outputs.digest != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Trivy
+        env:
+          DIGEST: ${{ needs.build.outputs.digest }}
+          TRIVY_IMAGE: aquasec/trivy:0.77.0@sha256:6c905f47039ccead7e05e9c452b9a880e02d5a410d7eb6b70fa71fd9f7f54a36
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}@${DIGEST}"
+          docker run --rm -v "$PWD:/out" "$TRIVY_IMAGE" image --quiet \
+            --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed \
+            --format sarif --output /out/trivy.sarif "$image"
+          {
+            echo "### Trivy ${image}"
+            jq -r '[.runs[0].results[] | .level] | group_by(.) | map("- \(.[0]): \(length)") | .[]' trivy.sarif
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload Trivy results
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: trivy.sarif
+          category: trivy-build-${{ github.ref_name }}
 
   deploy:
     name: Deploy to production
@@ -173,7 +237,7 @@ jobs:
       # Kein Ausrollen, solange eine Veranstaltung verkauft (echte Bestellungen
       # in den letzten 30 min): alle 5 min neu fragen, nach 90 min abbrechen.
       - name: Deploy guard
-        uses: OpenEOS-Project/.github/actions/deploy-guard@main
+        uses: OpenEOS-Project/.github/actions/deploy-guard@edf1fb77121ca9a1c0168a272e8b9b9365485fee # main 2026-12
         with:
           token: ${{ secrets.DEPLOY_GUARD_TOKEN }}
           url: ${{ vars.DEPLOY_GUARD_URL }}
@@ -187,18 +251,24 @@ jobs:
 
       # pull -> docker rollout (ohne Ausfallzeit), siehe README.
       - name: Update production via SSH
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+          DEPLOY_SERVICE: ${{ vars.DEPLOY_SERVICE }}
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: ${{ steps.ssh-port.outputs.port }}
           command_timeout: 20m
+          envs: REPO_NAME,DEPLOY_PATH,DEPLOY_SERVICE,RELEASE_VERSION
           script: |
-            cd ${{ vars.DEPLOY_PATH || format('/srv/docker/{0}', github.event.repository.name) }}
             set -eu
-            SERVICE="${{ vars.DEPLOY_SERVICE }}"
-            IMAGE_PREFIX="ghcr.io/openeos-project/${{ github.event.repository.name }}"
+            cd "${DEPLOY_PATH:-/srv/docker/$REPO_NAME}"
+            SERVICE="${DEPLOY_SERVICE:-}"
+            IMAGE_PREFIX="ghcr.io/openeos-project/$REPO_NAME"
             config_json() { docker compose config --format json; }
 
             # Ohne DEPLOY_SERVICE: der Dienst, der das Image dieses Repos nutzt.
@@ -234,6 +304,17 @@ jobs:
                 docker tag "$PREVIOUS_IMAGE" "$IMAGE_REF"
               fi
             }
+
+            # Ruecksprungpunkt: der bisher laufende Stand bleibt als
+            # :pre-<Version> stehen (die letzten drei), siehe Rollback in
+            # server-ops/RELEASE-ROLLING.md.
+            if [ -n "$PREVIOUS_IMAGE" ] && [ -n "${RELEASE_VERSION:-}" ]; then
+              IMAGE_REPO="${IMAGE_REF%:*}"
+              docker tag "$PREVIOUS_IMAGE" "$IMAGE_REPO:pre-$RELEASE_VERSION"
+              echo "Ruecksprung: $IMAGE_REPO:pre-$RELEASE_VERSION"
+              docker image ls --format '{{.Tag}}' "$IMAGE_REPO" | grep '^pre-' | sort -rV | tail -n +4 \
+                | while read -r t; do docker rmi "$IMAGE_REPO:$t" >/dev/null || true; done
+            fi
 
             docker compose pull "$SERVICE"
             NEW_IMAGE=$(docker image inspect -f '{{.Id}}' "$IMAGE_REF")
@@ -290,6 +371,22 @@ jobs:
 
             docker image prune -f
 
+      - name: Rollback hint
+        if: always()
+        env:
+          RELEASE_VERSION: ${{ needs.build.outputs.version }}
+          REPO_NAME: ${{ github.event.repository.name }}
+        run: |
+          {
+            echo "### Produktion: ${REPO_NAME} ${RELEASE_VERSION:-(ohne Version)}"
+            echo
+            echo "Zurueck auf den vorherigen Stand (auf dem Server, im Compose-Verzeichnis):"
+            echo '```'
+            echo "docker tag ghcr.io/openeos-project/${REPO_NAME}:pre-${RELEASE_VERSION} ghcr.io/openeos-project/${REPO_NAME}:latest"
+            echo "openeos-rollout /srv/docker/${REPO_NAME} <dienst>   # bzw. docker compose up -d <dienst>"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
   deploy-staging:
     name: Deploy to staging
     runs-on: ubuntu-latest
@@ -306,18 +403,23 @@ jobs:
           DEPLOY_PORT: ${{ secrets.DEPLOY_PORT }}
 
       - name: Update staging via SSH
-        uses: appleboy/ssh-action@v1
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        env:
+          REPO_NAME: ${{ github.event.repository.name }}
+          DEPLOY_PATH: ${{ vars.STAGING_DEPLOY_PATH }}
+          DEPLOY_SERVICE: ${{ vars.DEPLOY_SERVICE }}
         with:
           host: ${{ secrets.DEPLOY_HOST }}
           username: ${{ secrets.DEPLOY_USER }}
           key: ${{ secrets.DEPLOY_SSH_KEY }}
           port: ${{ steps.ssh-port.outputs.port }}
           command_timeout: 20m
+          envs: REPO_NAME,DEPLOY_PATH,DEPLOY_SERVICE
           script: |
-            cd ${{ vars.STAGING_DEPLOY_PATH || format('/srv/docker/staging/{0}', github.event.repository.name) }}
             set -eu
-            SERVICE="${{ vars.DEPLOY_SERVICE }}"
-            IMAGE_PREFIX="ghcr.io/openeos-project/${{ github.event.repository.name }}"
+            cd "${DEPLOY_PATH:-/srv/docker/staging/$REPO_NAME}"
+            SERVICE="${DEPLOY_SERVICE:-}"
+            IMAGE_PREFIX="ghcr.io/openeos-project/$REPO_NAME"
             config_json() { docker compose config --format json; }
 
             # Ohne DEPLOY_SERVICE: der Dienst, der das Image dieses Repos nutzt.
