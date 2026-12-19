@@ -52,7 +52,24 @@ jobs:
         with:
           persist-credentials: false
 
+      # Braucht den Dependency Graph (Settings → Code security). Ist er aus,
+      # nur warnen statt jeden PR rot zu machen.
+      - name: Dependency graph enabled?
+        id: graph
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          if gh api "repos/${GITHUB_REPOSITORY}/dependency-graph/compare/${BASE}...${HEAD}" --silent 2>/dev/null; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning title=Dependency review::Dependency Graph ist fuer dieses Repository aus – Settings → Code security → Dependency graph einschalten."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Dependency review
+        if: steps.graph.outputs.enabled == 'true'
         uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
         with:
           fail-on-severity: high
