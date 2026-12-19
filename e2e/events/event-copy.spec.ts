@@ -70,9 +70,8 @@ test('create: takes the catalog over from the chosen event', async ({ adminPage 
   await eventsPage.createButton.click();
   const line = eventsPage.modal.getByTestId('event-copy-source');
   const select = eventsPage.modal.getByLabel('Übernehmen aus');
-  // Vorausgewählt ist die Veranstaltung mit dem jüngsten Beginn.
-  await expect(select).not.toHaveValue('');
-  await select.selectOption('');
+  // Ohne eigene Wahl wird nichts übernommen.
+  await expect(select).toHaveValue('');
   await expect(line).toContainText('ohne Karte');
   await select.selectOption(sourceId);
   await expect(line).toContainText(`Karte, Kategorien und Standorte werden aus „${sourceName}“ übernommen.`);
