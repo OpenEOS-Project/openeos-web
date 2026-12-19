@@ -7,6 +7,7 @@ import { ProfileSection } from './profile-section';
 import { AccountSection } from './account-section';
 import { SecuritySection } from './security-section';
 import { PreferencesSection } from './preferences-section';
+import { NotificationsSection } from './notifications-section';
 import { OrganizationGeneralSection } from './organization-general-section';
 import { OrganizationContactSection } from './organization-contact-section';
 import { OrganizationTaxSection } from './organization-tax-section';
@@ -15,11 +16,16 @@ import { OperatingModeSection } from './operating-mode-section';
 import { OrganizationAssistantSection } from './organization-assistant-section';
 import { OrganizationAccessSection } from './organization-access-section';
 import { OrganizationWebhooksSection } from './organization-webhooks-section';
-import { OrganizationNotificationsSection } from './organization-notifications-section';
 import { PlatformNotificationsSection } from './platform-notifications-section';
 import { AboutSection } from './about-section';
 import { OrganizationDeleteCard } from '@/components/privacy/organization-delete-card';
 import { useAuthStore } from '@/stores/auth-store';
+
+/** Frühere Reiter-IDs und wo ihr Inhalt heute steht. */
+const LEGACY_TABS: Record<string, string> = {
+  'org-payments': 'org-mode',
+  'org-notifications': 'notifications',
+};
 
 interface SettingsTab {
   id: string;
@@ -60,15 +66,17 @@ export function SettingsContainer() {
   /* ?tab=org-legal (und die anderen Reiter-IDs) oeffnet direkt den Reiter —
      die Warnungen an Shop und Schichtplan verlinken so auf die rechtlichen
      Angaben. */
-  // Alter Reiter „Zahlungen“ (org-payments): steckt jetzt in „Betriebsart“.
+  // Alte Reiter: „Zahlungen“ (org-payments) steckt jetzt in „Betriebsart“,
+  // „Organisation → Benachrichtigungen“ (org-notifications) in den
+  // persönlichen Benachrichtigungen — ältere Mails verlinken noch dorthin.
   const rawTab = useSearchParams().get('tab');
-  const requestedTab = rawTab === 'org-payments' ? 'org-mode' : rawTab;
-  const orgTabIds = ['org-general', 'org-contact', 'org-tax', 'org-mode', 'org-assistant', 'org-access', 'org-webhooks', 'org-notifications', 'org-legal'];
+  const requestedTab = rawTab ? (LEGACY_TABS[rawTab] ?? rawTab) : rawTab;
+  const orgTabIds = ['org-general', 'org-contact', 'org-tax', 'org-mode', 'org-assistant', 'org-access', 'org-webhooks', 'org-legal'];
   const [activeMain, setActiveMain] = useState<'personal' | 'organization' | 'platform'>(
     requestedTab && orgTabIds.includes(requestedTab) ? 'organization' : 'personal',
   );
-  // ?tab=account öffnet Konto (Newsletter, Konto löschen) direkt.
-  const personalTabIds = ['profile', 'account', 'security', 'preferences', 'about'];
+  // ?tab=notifications öffnet Benachrichtigungen (Erinnerungen, Newsletter) direkt.
+  const personalTabIds = ['profile', 'account', 'security', 'notifications', 'preferences', 'about'];
   const [activePersonal, setActivePersonal] = useState(
     requestedTab && personalTabIds.includes(requestedTab) ? requestedTab : 'profile',
   );
@@ -107,6 +115,7 @@ export function SettingsContainer() {
     { id: 'profile', label: t('profile.title'), children: <ProfileSection /> },
     { id: 'account', label: t('account.title'), children: <AccountSection /> },
     { id: 'security', label: t('security.title'), children: <SecuritySection /> },
+    { id: 'notifications', label: t('notifications.tab'), children: <NotificationsSection /> },
     { id: 'preferences', label: t('preferences.title'), children: <PreferencesSection /> },
     { id: 'about', label: t('about.title'), children: <AboutSection /> },
   ];
@@ -132,7 +141,6 @@ export function SettingsContainer() {
       children: <OrganizationAccessSection onShowWebhooks={() => setActiveOrg('org-webhooks')} />,
     },
     { id: 'org-webhooks', label: t('organizationWebhooks.tab'), children: <OrganizationWebhooksSection /> },
-    { id: 'org-notifications', label: t('organizationNotifications.tab'), children: <OrganizationNotificationsSection /> },
     { id: 'org-legal', label: t('organizationLegal.tab'), children: <OrganizationLegalSection /> },
   ];
 

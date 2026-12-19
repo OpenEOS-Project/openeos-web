@@ -10,7 +10,6 @@ import { useRequestEmailChange, useChangePassword } from '@/hooks/use-user-setti
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { toast } from '@/components/shared/toast';
 import { AccountDeletionCard } from '@/components/privacy/account-deletion-card';
-import { NewsletterCard } from '@/components/privacy/newsletter-card';
 import { SettingsSectionHead } from './settings-section-head';
 
 /* Dieselbe Regel wie in der API (ChangePasswordDto) und bei der
@@ -201,7 +200,6 @@ export function AccountSection() {
         </form>
       </div>
 
-      <NewsletterCard />
       <AccountDeletionCard />
     </div>
   );

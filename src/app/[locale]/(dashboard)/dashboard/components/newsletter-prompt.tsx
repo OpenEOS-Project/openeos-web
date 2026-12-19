@@ -158,7 +158,7 @@ export function NewsletterPrompt() {
 
         <p className="newsletter-prompt__note">
           {t('prompt.serviceMails')}{' '}
-          <Link href="/settings?tab=account" className="notice-link">
+          <Link href="/settings?tab=notifications" className="notice-link">
             {t('prompt.settingsHint')}
           </Link>
         </p>

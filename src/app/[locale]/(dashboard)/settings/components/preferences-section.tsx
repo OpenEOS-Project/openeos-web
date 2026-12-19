@@ -5,7 +5,6 @@ import { useTheme } from 'next-themes';
 import { Icon } from '@openeos/ui';
 import { useRouter, usePathname } from '@/i18n/routing';
 import { usePreferences, useUpdatePreferences } from '@/hooks/use-user-settings';
-import { SettingToggle } from '@/components/shared/setting-toggle';
 import { ListLoading } from '@/components/shared/list-states';
 import { SettingsSectionHead } from './settings-section-head';
 
@@ -16,7 +15,7 @@ export function PreferencesSection() {
   const router = useRouter();
   const pathname = usePathname();
 
-  const { data: preferences, isLoading } = usePreferences();
+  const { isLoading } = usePreferences();
   const updatePreferences = useUpdatePreferences();
 
   const themes = [
@@ -42,10 +41,6 @@ export function PreferencesSection() {
        Sprachpraefix aus — das Deutsche hat aber keines ("as-needed"), und
        aus /settings wurde /en, also das Dashboard. */
     router.replace(pathname, { locale: newLocale as 'de' | 'en' });
-  };
-
-  const handleNotificationChange = async (type: 'email' | 'push' | 'eventReminders', enabled: boolean) => {
-    await updatePreferences.mutateAsync({ notifications: { [type]: enabled } });
   };
 
   if (isLoading) {
@@ -113,31 +108,6 @@ export function PreferencesSection() {
                   {lang.label}
                 </span>
               </button>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Notifications */}
-      <div className="app-card">
-        <SettingsSectionHead icon="bell" title={t('notifications.title')} description={t('notifications.description')} />
-
-        <div className="oe-setting-list">
-          {/* Erinnerungen zu Veranstaltungen gehen per E-Mail: ist E-Mail
-              aus, kommen sie auch nicht (API prüft beides). */}
-          {(['email', 'eventReminders', 'push'] as const).map((type) => {
-            const isChecked = type === 'push'
-              ? (preferences?.notifications?.push ?? false)
-              : (preferences?.notifications?.[type] ?? true);
-            return (
-              <SettingToggle
-                key={type}
-                flush
-                label={t(`notifications.${type}`)}
-                hint={t(`notifications.${type}Description`)}
-                checked={isChecked}
-                onChange={(value) => handleNotificationChange(type, value)}
-              />
             );
           })}
         </div>

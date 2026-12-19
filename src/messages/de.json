@@ -762,6 +762,34 @@
         "unknownOs": "unbekanntem Betriebssystem"
       }
     },
+    "notifications": {
+      "tab": "Benachrichtigungen",
+      "saved": "Gespeichert",
+      "reminders": {
+        "title": "Erinnerungen zu Veranstaltungen",
+        "description": "Mails rund um deine Feste. Gelten nur für dich – die anderen Admins entscheiden selbst.",
+        "adminsOnly": "Diese Mails bekommen nur Admins einer Organisation.",
+        "weekBefore": {
+          "label": "Eine Woche vorher: „Dein Fest rückt näher“",
+          "hint": "Checkliste aus deinen Daten: Kassen, Drucker, Bedienungen, Produkte, Rechtstexte, Betriebsart"
+        },
+        "dayBefore": {
+          "label": "Am Vortag: „Morgen geht's los“",
+          "hint": "Verkaufsstart, Löschen der Testbestellungen, Notfall-Support"
+        },
+        "afterEvent": {
+          "label": "Nach dem Fest: „Danke! So lief dein Fest“",
+          "hint": "Bestellungen, Umsatz, meistverkaufte Produkte und Links zu Berichten und Export"
+        },
+        "notBooked": {
+          "label": "Noch nicht freigeschaltet",
+          "hint": "10 Tage vorher, wenn die Veranstaltung noch im Testmodus ist – so kannst du nach dem Buchen noch kostenlos stornieren"
+        }
+      },
+      "serviceMails": {
+        "title": "Pflichtmails kommen immer"
+      }
+    },
     "preferences": {
       "title": "Einstellungen",
       "description": "Passe deine App-Erfahrung an",
@@ -777,16 +805,6 @@
         "description": "Die Sprache der Oberfläche.",
         "de": "Deutsch",
         "en": "English"
-      },
-      "notifications": {
-        "title": "Benachrichtigungen",
-        "description": "Worüber und auf welchem Weg wir dich informieren.",
-        "email": "E-Mail-Benachrichtigungen",
-        "emailDescription": "Wichtige Updates per E-Mail erhalten",
-        "push": "Push-Benachrichtigungen",
-        "pushDescription": "Browser-Benachrichtigungen erhalten",
-        "eventReminders": "Erinnerungen zu Veranstaltungen",
-        "eventRemindersDescription": "Nur für Admins: Checkliste eine Woche vorher, Erinnerung am Vortag und Rückblick nach dem Fest"
       },
       "saved": "Einstellungen gespeichert",
       "tour": {
@@ -941,30 +959,6 @@
         "title": "Testmodus",
         "activeTitle": "Testmodus aktiv – keine SumUp-Kartenzahlungen",
         "text": "Solange eine Veranstaltung im Testmodus ist, löst die Kasse keine echten SumUp-Kartenzahlungen aus, und Zahlungen am Lesegerät lehnt der Server ab. Testbestellungen kassierst du an der Kasse mit „Bar (Test)“ oder „Karte (Test)“ – dabei fließt kein echtes Geld. Erstattungen von Testbestellungen werden nur gebucht."
-      }
-    },
-    "organizationNotifications": {
-      "tab": "Benachrichtigungen",
-      "title": "Erinnerungen zu Veranstaltungen",
-      "description": "Diese Mails gehen an alle Admins deiner Organisation.",
-      "saved": "Gespeichert",
-      "personalHint": "Nur für dich abschalten kannst du sie unter Persönlich → Einstellungen.",
-      "adminOnly": "Nur Admins können diese Einstellungen ändern.",
-      "weekBefore": {
-        "label": "Eine Woche vorher: „Dein Fest rückt näher“",
-        "hint": "Checkliste aus deinen Daten: Kassen, Drucker, Bedienungen, Produkte, Rechtstexte, Betriebsart"
-      },
-      "dayBefore": {
-        "label": "Am Vortag: „Morgen geht's los“",
-        "hint": "Verkaufsstart, Löschen der Testbestellungen, Notfall-Support"
-      },
-      "afterEvent": {
-        "label": "Nach dem Fest: „Danke! So lief dein Fest“",
-        "hint": "Bestellungen, Umsatz, meistverkaufte Produkte und Links zu Berichten und Export"
-      },
-      "notBooked": {
-        "label": "Noch nicht freigeschaltet",
-        "hint": "10 Tage vorher, wenn die Veranstaltung noch im Testmodus ist – so kannst du nach dem Buchen noch kostenlos stornieren"
       }
     },
     "organizationBranding": {
@@ -9173,7 +9167,7 @@
       "title": "Magst du von uns hören?",
       "text": "Such dir aus, worüber wir dir ab und zu schreiben dürfen. Nichts ist vorausgewählt – ohne Haken bekommst du keinen Newsletter.",
       "serviceMails": "Mails zu Abrechnung, Sicherheit, TSE, Rechtstexten und deinem Konto kommen sowieso.",
-      "settingsHint": "Ändern kannst du das jederzeit unter Einstellungen › Konto.",
+      "settingsHint": "Ändern kannst du das jederzeit unter Einstellungen › Benachrichtigungen.",
       "save": "Speichern",
       "notNow": "Nicht jetzt",
       "close": "Schließen",
