@@ -129,6 +129,19 @@
 .oe-banner .tse-hint__action {
   margin-top: 10px;
 }
+/* Banner von @openeos/ui: die Textspalte darf schrumpfen und der Knopf
+   umbrechen — sonst schiebt ein langer Knopftext („„Fest“ freischalten“)
+   Titel, Text und Knopf auf 390 px über den Rand. */
+[data-testid='tse-hint'] .oe-banner > div {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.oe-banner .tse-hint__action .btn {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
 /* Einrichtung */
 .tse-setup {
   display: flex;
@@ -705,4 +718,175 @@
 .nachschau__tip > :last-child {
   flex: 0 0 auto;
   width: auto;
+}
+
+/* Nachschau-Mappe (oben auf der Seite, auch fuer das Tablet der Pruefer) */
+.mappe {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mappe__register {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--oe-r-sm);
+  background: var(--oe-paper-2);
+  border: 1px solid var(--oe-line);
+}
+.mappe__register-label {
+  font-size: 12px;
+  color: var(--oe-mute);
+}
+.mappe__register-id {
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--oe-ink);
+}
+.mappe-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  margin: 0;
+}
+.mappe-fact {
+  min-width: 0;
+}
+.mappe-fact--wide {
+  grid-column: 1 / -1;
+}
+.mappe-fact dt {
+  font-size: 12px;
+  color: var(--oe-mute);
+  margin-bottom: 3px;
+}
+.mappe-fact dd {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mappe-tse {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mappe-tse__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.mappe-tse__line .tse-mono {
+  font-size: 13px;
+}
+.mappe__more {
+  margin-top: 6px;
+  font-size: 13px;
+}
+.mappe__more summary {
+  cursor: pointer;
+  color: var(--oe-mute);
+}
+.mappe-list {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mappe-warn {
+  color: var(--oe-danger-ink);
+  font-weight: 600;
+}
+.mappe__section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mappe__h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--oe-ink);
+}
+.mappe__section .tse-muted {
+  margin: 0;
+}
+.mappe-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--oe-line);
+  border-radius: var(--oe-r-sm);
+}
+.mappe-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px 16px;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.mappe-row + .mappe-row {
+  border-top: 1px solid var(--oe-line);
+}
+.mappe-row__main {
+  flex: 1 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.mappe-row__side {
+  flex: 0 1 260px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mappe-row__sub {
+  flex-basis: 100%;
+  font-size: 12px;
+  color: var(--oe-mute);
+  overflow-wrap: anywhere;
+}
+.mappe-row__action {
+  align-self: center;
+}
+.mappe__download {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid var(--oe-line);
+}
+.mappe__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mappe__docs {
+  align-self: flex-start;
+  font-size: 13px;
+}
+.mappe-hint .nachschau__actions {
+  margin-top: 4px;
+}
+@media (max-width: 640px) {
+  .mappe-facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mappe__register-id {
+    font-size: 21px;
+  }
+  .mappe-row__side {
+    flex-basis: 100%;
+  }
+  .mappe-row__action {
+    align-self: flex-start;
+  }
 }

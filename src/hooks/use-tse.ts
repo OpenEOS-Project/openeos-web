@@ -29,6 +29,7 @@ export const tseKeys = {
     ['tse', organizationId, 'transactions', status, page] as const,
   outages: (organizationId: string) => ['tse', organizationId, 'outages'] as const,
   exports: (organizationId: string) => ['tse', organizationId, 'exports'] as const,
+  nachschau: (organizationId: string) => ['tse', organizationId, 'nachschau'] as const,
   order: (organizationId: string, orderId: string) => ['tse', organizationId, 'order', orderId] as const,
 };
 
@@ -184,4 +185,14 @@ export function useTseSetup(organizationId: string | undefined) {
       selfHosted,
     };
   }, [status, organization, events.data, selfHosted]);
+}
+
+/** Nachschau-Mappe: Übersicht für eine Kassen-Nachschau. */
+export function useNachschau(organizationId: string | undefined, enabled = true) {
+  return useQuery({
+    queryKey: tseKeys.nachschau(organizationId ?? ''),
+    queryFn: async () => (await tseApi.nachschau(organizationId!)).data,
+    enabled: !!organizationId && enabled,
+    staleTime: 60_000,
+  });
 }

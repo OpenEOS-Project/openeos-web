@@ -13,6 +13,7 @@ import { useAuthStore } from '@/stores/auth-store';
 import { TseAutoNote } from './tse/tse-auto-note';
 import { TseDangerZone } from './tse/tse-danger-zone';
 import { TseExportsCard } from './tse/tse-exports-card';
+import { TseMappeCard, TseMappeHint } from './tse/tse-mappe-card';
 import { TseClosingsCard, TseNachschauCard } from './tse/tse-nachschau-card';
 import { TseOutagesCard } from './tse/tse-outages-card';
 import { TseSetupCard } from './tse/tse-setup-card';
@@ -23,7 +24,8 @@ import '@/styles/tse.css';
 
 /**
  * Inhalt der Seite „Cloud-TSE“ (/tse, eigener Eintrag in der Seitenleiste):
- * Einrichtung (Grund + Checkliste der Voraussetzungen, Stammdaten, Anlage,
+ * Nachschau-Mappe (sobald es eine TSE gibt oder gab), Einrichtung (Grund +
+ * Checkliste der Voraussetzungen, Stammdaten, Anlage,
  * Fortschritt) — auch bei ausgeschalteter TSE —, danach Zustand, Kassen-Nachschau, Kassenabschlüsse,
  * Ausfallprotokoll, Vorgänge, Exporte und Gefahrenzone.
  * Vertrag: tse-swissbit-plan.md §8.
@@ -78,6 +80,9 @@ export function TseIntegration() {
 
   return (
     <div className="tse-page" data-testid="tse-integration" data-step={step}>
+      {/* Nachschau-Mappe ganz oben: bei einer Kassen-Nachschau das Erste,
+          was die Prüferin sehen will. Nur mit (früherer) TSE. */}
+      {hasData && <TseMappeCard organizationId={organizationId} />}
       {data.integrationEnabledAuto && <TseAutoNote auto={data.integrationEnabledAuto} />}
       {step === 'active' && unit ? <TseStatusCard status={data} /> : <TseSetupCard organizationId={organizationId} status={data} setup={{ ...setup, step }} />}
 
@@ -92,6 +97,8 @@ export function TseIntegration() {
           <TseExportsCard organizationId={organizationId} active={step === 'active'} />
         </>
       )}
+
+      {!hasData && <TseMappeHint organizationId={organizationId} />}
 
       {step === 'active' && unit && <TseDangerZone organizationId={organizationId} unit={unit} />}
     </div>
