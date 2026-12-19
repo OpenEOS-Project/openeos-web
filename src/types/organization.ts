@@ -1,4 +1,8 @@
-/** Alle Integrationen, die der Katalog kennt (src/config/integrations.ts). */
+/**
+ * Schalter in `settings.integrations` — die Integrationen des Katalogs
+ * (src/config/integrations.ts) und `tse`: die Cloud-TSE, die nicht mehr im
+ * Katalog steht, sondern mit dem Kauf einer Veranstaltung kommt (Seite /tse).
+ */
 export type IntegrationId = 'sumup' | 'stripe' | 'tse';
 
 export interface IntegrationState {

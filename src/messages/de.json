@@ -167,7 +167,8 @@
           "summaryAccount": "Konto",
           "summaryPersonal": "Person",
           "summaryOrganization": "Organisation",
-          "newsletter": "Ich möchte gelegentlich Neuigkeiten zu OpenEOS per E-Mail erhalten. Abbestellen geht jederzeit.",
+          "newsletterTitle": "Newsletter (freiwillig) – worüber dürfen wir dir ab und zu schreiben?",
+          "newsletterHint": "Abbestellen geht jederzeit. Mails zu Konto, Abrechnung und Sicherheit kommen unabhängig davon.",
           "summaryCountry": "Land",
           "confirmBusiness": "Ich bestätige, dass ich für ein Unternehmen, eine Behörde, einen Verein (eingetragen oder nicht), eine Stiftung oder eine sonstige Organisation handle – nicht als Verbraucher – und sie vertreten darf.",
           "acceptTerms": "Ich habe die <agb>AGB</agb> und den <avv>Auftragsverarbeitungsvertrag</avv> gelesen und akzeptiere sie.",
@@ -628,7 +629,8 @@
     "legalKassenmeldung": "Kassenmeldung",
     "adminKassenmeldung": "Kassenmeldungen",
     "tableQrCodes": "QR-Codes",
-    "tableQrPrint": "Druckbogen"
+    "tableQrPrint": "Druckbogen",
+    "tse": "Cloud-TSE"
   },
   "settings": {
     "title": "Einstellungen",
@@ -1622,9 +1624,8 @@
       "priceTse": "+ {amount} Cloud-TSE je Veranstaltung",
       "priceTseOptional": "Optional: + {amount} Cloud-TSE je Veranstaltung",
       "sales": {
-        "earlyStart": "Echter Verkauf beginnt vorher",
-        "earlyStartUnit": "Stunden vor dem ersten Tag (6 Uhr)",
-        "earlyStartHint": "Leer lassen für den Standard ({hours} Stunden – Verkaufsstart am Vorabend). Bis dahin läuft die Kasse im Testbetrieb, die Testbestellungen werden zum Verkaufsstart gelöscht.",
+        "salesStartInfo": "Echter Verkauf beginnt am Vorabend um {time} Uhr – fest {hours} Stunden vor dem ersten Tag ({dayStart} Uhr). Bis dahin läuft die Kasse im Testbetrieb, die Testbestellungen werden zum Verkaufsstart gelöscht.",
+        "salesStartInfoSameDay": "Echter Verkauf beginnt um {time} Uhr – fest {hours} Stunden vor dem ersten Tag ({dayStart} Uhr). Bis dahin läuft die Kasse im Testbetrieb, die Testbestellungen werden zum Verkaufsstart gelöscht.",
         "realSalesFrom": "Verkaufsstart: {date} um {time} Uhr.",
         "limitedByMonth": "Mit Cloud-TSE beginnt der Verkauf frühestens am Monatsersten um 0 Uhr.",
         "presale": "Vorverkauf im Shop",
@@ -1937,7 +1938,7 @@
       "suffix": "Kopie",
       "intro": "Aus „{name}“ kommt mit:",
       "itemCatalog": "Kategorien, Produkte und Standorte",
-      "itemSettings": "Einstellungen: Kassiermodus, Tische, Vorlauf, Shop samt Öffnungstagen",
+      "itemSettings": "Einstellungen: Kassiermodus, Tische, Vorverkauf, Shop samt Öffnungstagen",
       "itemShifts": "Schichtpläne als Entwurf, ohne Anmeldungen – Daten passend verschoben",
       "itemStaff": "Bedienungen und Wertmarken, die nur für diese Veranstaltung gelten – Bedienungen bekommen neue PINs",
       "never": "Freischaltung, TSE, Bestellungen und Abrechnungen bleiben bei der alten Veranstaltung.",
@@ -3571,7 +3572,8 @@
         "deletion_reminders": "Erinnerungen",
         "fiscal_archive": "Steuerarchiv",
         "organization_closure": "Löschung der Organisation",
-        "memberships": "Mitgliedschaften"
+        "memberships": "Mitgliedschaften",
+        "newsletter": "Newsletter"
       },
       "table": {
         "when": "Zeitpunkt",
@@ -5545,7 +5547,7 @@
     "TSE_NOT_ACTIVE": "Die Cloud-TSE ist nicht aktiv.",
     "TSE_DEACTIVATION_CONFIRM_REQUIRED": "Das Deaktivieren der TSE ist endgültig – bitte bestätige es ausdrücklich.",
     "TSE_DEACTIVATION_EVENT_RUNNING": "Gerade läuft eine Veranstaltung mit Cloud-TSE – bestätige ausdrücklich, dass deine Kassen ab sofort kein Bargeld mehr annehmen.",
-    "TSE_ACTIVE_DEACTIVATE_FIRST": "Deine Cloud-TSE ist eingerichtet. Deaktiviere sie zuerst auf der Seite „Cloud-TSE“ in der Gefahrenzone – danach wird die Integration automatisch ausgeschaltet.",
+    "TSE_ACTIVE_DEACTIVATE_FIRST": "Deine Cloud-TSE ist eingerichtet. Deaktiviere sie zuerst auf der Seite „Cloud-TSE“ in der Gefahrenzone – danach wird sie automatisch ausgeschaltet.",
     "TSE_PROVIDER_ERROR": "Der TSE-Dienst antwortet gerade nicht. Bitte versuche es gleich noch einmal.",
     "TSE_EXPORT_NOT_FOUND": "Diesen Export gibt es nicht (mehr).",
     "TSE_EXPORT_NOT_READY": "Der Export ist noch nicht fertig. Bitte versuche es gleich noch einmal.",
@@ -5577,9 +5579,9 @@
     "ACCOUNT_DELETION_NOT_SCHEDULED": "Für dein Konto ist keine Löschung geplant.",
     "ORGANIZATION_NOT_CLOSED": "Die Organisation ist nicht gelöscht.",
     "EVENT_ENDED": "Die Veranstaltung ist beendet – neue Bestellungen sind nicht mehr möglich. Offene Bestellungen kannst du weiter kassieren, Tische schließen und erstatten.",
-    "EVENT_DATES_LOCKED": "Der Verkauf dieser Veranstaltung hat begonnen – Beginn und Vorlauf lassen sich nicht mehr verschieben. Das Ende kannst du nur noch vorziehen.",
+    "EVENT_DATES_LOCKED": "Der Verkauf dieser Veranstaltung hat begonnen – der Beginn lässt sich nicht mehr verschieben. Das Ende kannst du nur noch vorziehen.",
     "EVENT_DATES_OVERRIDE_REASON_REQUIRED": "Bitte gib einen Grund für das Verschieben an.",
-    "EVENT_EARLY_START_INVALID": "Der Vorlauf muss zwischen 0 und {max} Stunden liegen.",
+    "EVENT_EARLY_START_INVALID": "Die Verkaufseinstellungen sind ungültig.",
     "SHOP_PRESALE_DISABLED": "Der Shop nimmt noch keine Bestellungen an – der Verkauf startet mit der Veranstaltung.",
     "PLANNED_TEST_LIMIT_REACHED": "Test-Limit im Testbetrieb erreicht ({maxOrders} Testbestellungen). Echte Verkäufe starten mit dem Verkaufsstart der Veranstaltung.",
     "WEBHOOK_NOT_FOUND": "Diesen Webhook gibt es nicht (mehr).",
@@ -6856,7 +6858,6 @@
       "deactivate": "Deaktivieren",
       "activating": "Wird aktiviert …",
       "deactivating": "Wird deaktiviert …",
-      "toDangerZone": "Zur Gefahrenzone",
       "setCountry": "Land festlegen"
     },
     "status": {
@@ -6865,9 +6866,7 @@
       "comingSoon": "Bald verfügbar",
       "notInCountry": "Nur für Deutschland",
       "notOnServer": "Nicht verfügbar",
-      "countryMissing": "Land fehlt",
-      "settingUp": "Wird eingerichtet",
-      "notSetUp": "Nicht eingerichtet"
+      "countryMissing": "Land fehlt"
     },
     "info": {
       "whatItDoes": "Was die Integration leistet",
@@ -6921,28 +6920,7 @@
     },
     "tse": {
       "name": "Cloud-TSE",
-      "vendor": "Kassensicherung",
-      "description": "Signiert jeden Kassenvorgang nach KassenSichV – Voraussetzung für Bargeld in Deutschland.",
-      "longDescription": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. OpenEOS bindet dafür eine nach BSI zertifizierte Cloud-TSE an: eine TSE je Organisation, deine Geräte laufen als Terminals einer gemeinsamen Kasse. Sobald eine bezahlte Veranstaltung ansteht, wird die TSE automatisch eingerichtet; Bons und Belege tragen dann die TSE-Angaben mit QR-Code, die Daten werden jede Nacht exportiert und archiviert. Mit aktiver TSE kannst du die Betriebsart „Alle Funktionen“ mit Bargeld wählen. Die TSE läuft für den Monat deiner Veranstaltung und wird zum Monatsende automatisch abgemeldet. Mehr dazu in den <link>FAQ auf openeos.de</link>.",
-      "longDescriptionSelfHosted": "Eine Kasse, mit der du Bargeld annimmst, braucht in Deutschland eine zertifizierte technische Sicherheitseinrichtung (TSE), die jeden Vorgang signiert. Auf einer eigenen Installation bindet der Betreiber dafür eine TSE an; deine Geräte laufen dann als Terminals einer gemeinsamen Kasse, und Bons und Belege tragen die TSE-Angaben mit QR-Code. Die Cloud-TSE gibt es nur in der gehosteten Version. Für eine eigene TSE siehe Doku <link>„Gehostet oder selbst betreiben“</link>.",
-      "screenshots": {
-        "status": "Cloud-TSE mit Seriennummer, Signaturen und letztem Export",
-        "posReceipt": "Beleg an der Kasse mit TSE-Angaben und QR-Code",
-        "printedReceipt": "Gedruckter Bon mit TSE-Block und QR-Code",
-        "inspection": "Vorgänge und Exporte für die Kassen-Nachschau"
-      },
-      "requirements": {
-        "country": "Eine Organisation in Deutschland",
-        "paidEvent": "Eine Veranstaltung, die du mit Cloud-TSE freigeschaltet hast – die TSE ist im Preis enthalten",
-        "operatorTse": "Eine TSE, die der Betreiber dieser Installation angebunden hat",
-        "internet": "Internet an den Kassen (bei einem Ausfall kassierst du weiter, die Bons tragen dann einen Vermerk)"
-      },
-      "deactivateEffect": "Ohne die Integration richtet OpenEOS keine Cloud-TSE ein; Bargeld bleibt in Deutschland gesperrt.",
-      "deactivateBlocked": "Deine Cloud-TSE ist eingerichtet. Ausschalten kannst du die Integration erst, wenn du die TSE in der Gefahrenzone unten endgültig deaktiviert hast – danach geschieht es automatisch.",
-      "onlyGermany": "Die Cloud-TSE nach KassenSichV gibt es nur für Organisationen in Deutschland. Hinweise für dein Land findest du in den Einstellungen unter „Betriebsart“.",
-      "serverUnavailable": "Auf diesem Server ist keine Cloud-TSE eingerichtet. Frag den Betreiber deiner Installation.",
-      "serverUnavailableSelfHosted": "Die Cloud-TSE gibt es nur in der gehosteten Version. Für eine eigene TSE siehe Doku <link>„Gehostet oder selbst betreiben“</link>.",
-      "comingSoonHint": "Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.",
+      "pageSubtitle": "Signiert jeden Kassenvorgang nach KassenSichV – Voraussetzung für Bargeld in Deutschland. Die Cloud-TSE kommt mit dem Kauf einer Veranstaltung („Mit Cloud-TSE“).",
       "hint": {
         "unavailable": {
           "short": "Auf diesem Server nicht eingerichtet",
@@ -6978,10 +6956,10 @@
           "actionCreate": "Veranstaltung anlegen"
         },
         "integrationDisabled": {
-          "short": "Ausgeschaltet – einschalten, dann wird die TSE eingerichtet",
-          "title": "Integration ist ausgeschaltet",
-          "text": "Schalte die Cloud-TSE ein, dann wird die TSE eingerichtet – automatisch 12 Stunden vor Verkaufsbeginn oder vorher von dir.",
-          "action": "Cloud-TSE einschalten"
+          "short": "Ausgeschaltet – wieder einschalten, dann wird die TSE eingerichtet",
+          "title": "Cloud-TSE ist ausgeschaltet",
+          "text": "Du hast eine Veranstaltung mit Cloud-TSE freigeschaltet, die Cloud-TSE ist aber ausgeschaltet (zum Beispiel nach dem Deaktivieren). Schalte sie wieder ein, dann wird die TSE eingerichtet – automatisch 12 Stunden vor Verkaufsbeginn oder vorher von dir.",
+          "action": "Cloud-TSE wieder einschalten"
         },
         "masterData": {
           "short": "Ergänze Steuernummer und Anschrift",
@@ -7020,8 +6998,7 @@
           "short": "Cloud-TSE aktiv",
           "title": "Cloud-TSE aktiv",
           "text": "Alle Kassen deiner Organisation signieren über diese TSE."
-        },
-        "details": "Alle Voraussetzungen"
+        }
       },
       "loading": "Cloud-TSE wird geladen …",
       "loadFailed": "Der Zustand der Cloud-TSE konnte nicht geladen werden.",
@@ -7059,7 +7036,7 @@
           "paidEventNamed": "Bezahlte Veranstaltung: „{name}“ ab {date}",
           "eventSelfHosted": "Laufende oder anstehende Veranstaltung",
           "eventNamedSelfHosted": "Veranstaltung: „{name}“ ab {date}",
-          "integration": "Integration eingeschaltet",
+          "integration": "Cloud-TSE eingeschaltet",
           "setup": "TSE eingerichtet",
           "setupFrom": "TSE eingerichtet – ab {date} möglich (Monat der Veranstaltung)",
           "setupFromCancellation": "TSE eingerichtet – ab {date} möglich (nach der kostenlosen Stornofrist)",
@@ -7221,7 +7198,7 @@
             "permanent": "Die TSE kann danach nie wieder signieren – das lässt sich nicht rückgängig machen.",
             "export": "Die restlichen Daten werden automatisch exportiert und archiviert (Abschlussexport).",
             "cash": "In Deutschland nehmen deine Kassen sofort kein Bargeld mehr an.",
-            "integration": "Die Integration „Cloud-TSE“ wird ausgeschaltet.",
+            "integration": "Die Cloud-TSE wird für deine Organisation ausgeschaltet.",
             "new": "Für eine spätere Veranstaltung richtest du eine neue TSE mit neuer Seriennummer ein."
           },
           "warning": "Nur deaktivieren, wenn gerade keine Veranstaltung läuft. Bons und Exporte der alten TSE bleiben zehn Jahre abrufbar.",
@@ -7230,7 +7207,7 @@
           "check": "Ich habe verstanden, dass die TSE endgültig deaktiviert wird.",
           "running": {
             "title": "Gerade läuft eine Veranstaltung mit Cloud-TSE",
-            "text": "{names} läuft gerade. Deaktivierst du die TSE jetzt, nehmen deine Kassen sofort kein Bargeld mehr an – mitten in der Veranstaltung. Eine neue TSE richtest du dann erst wieder ein, wenn du die Integration einschaltest.",
+            "text": "{names} läuft gerade. Deaktivierst du die TSE jetzt, nehmen deine Kassen sofort kein Bargeld mehr an – mitten in der Veranstaltung. Eine neue TSE gibt es dann erst wieder, wenn du die Cloud-TSE auf dieser Seite wieder einschaltest.",
             "check": "Mir ist klar, dass Bargeld sofort gesperrt wird.",
             "unknownEvent": "Eine Veranstaltung"
           },
@@ -7938,7 +7915,7 @@
       "faqLink": "FAQ",
       "de": {
         "title": "Kassenregeln in Deutschland",
-        "text": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE (Integrationen → Cloud-TSE); ohne TSE kassierst du dort mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann („Nur Bons“, „Bargeldlos“ oder „Alle Funktionen“ ohne TSE), bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
+        "text": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE (Seitenleiste → „Cloud-TSE“); ohne TSE kassierst du dort mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann („Nur Bons“, „Bargeldlos“ oder „Alle Funktionen“ ohne TSE), bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
         "textComingSoon": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver Cloud-TSE – die kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online. Solange OpenEOS kein Bargeld erfassen kann, bekommst du eine Herstellerbescheinigung für deine Unterlagen.",
         "textSelfHosted": "In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO, KassenSichV). Deshalb gibt es Bargeld in „Alle Funktionen“ nur mit aktiver TSE; ohne TSE kassierst du dort mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot – auf einer eigenen Installation richtet der Betreiber eine TSE selbst ein, sonst nutzt du „Bargeldlos“ oder „Nur Bons“. Verantwortlich ist dein Verein."
       },
@@ -8541,14 +8518,13 @@
       "cancelled": "Löschung abgebrochen. Dein Konto bleibt bestehen."
     },
     "newsletter": {
-      "title": "Neuigkeiten per E-Mail",
-      "description": "Gelegentliche Neuigkeiten zu OpenEOS. Du kannst deine Einwilligung jederzeit geben oder widerrufen.",
-      "label": "Neuigkeiten per E-Mail erhalten",
-      "hint": "Freiwillig. Wir speichern, wann du eingewilligt bzw. widerrufen hast.",
-      "subscribed": "Einwilligung gespeichert",
-      "unsubscribed": "Einwilligung widerrufen",
-      "consentedAt": "Eingewilligt am {date}",
-      "withdrawnAt": "Widerrufen am {date}",
+      "title": "Newsletter",
+      "description": "Gelegentliche Mails zu OpenEOS – du entscheidest je Thema. Du kannst deine Einwilligung jederzeit geben oder widerrufen.",
+      "hint": "Freiwillig. Wir speichern, wann und wo du eingewilligt bzw. widerrufen hast.",
+      "subscribed": "Einwilligung für „{topic}“ gespeichert",
+      "unsubscribed": "Einwilligung für „{topic}“ widerrufen",
+      "consentedAt": "Eingewilligt am {date} {source}",
+      "withdrawnAt": "Widerrufen am {date} {source}",
       "unverified": "Bestätige zuerst deine E-Mail-Adresse – vorher schicken wir nichts."
     },
     "accountDeletion": {
@@ -8634,12 +8610,22 @@
       "emptyDescription": "Hier stehen Organisationen in der Exportfrist und endgültig gelöschte."
     },
     "unsubscribe": {
-      "title": "Keine Neuigkeiten mehr?",
-      "text": "Mit einem Klick widerrufst du deine Einwilligung. Du bekommst dann keine Neuigkeiten zu OpenEOS mehr per E-Mail; E-Mails zu deinem Konto bleiben.",
-      "confirm": "Abmelden",
+      "title": "Newsletter abbestellen",
+      "text": "Wähle, was du nicht mehr bekommen möchtest. Mails zu deinem Konto, zur Abrechnung und zur Sicherheit bleiben.",
+      "confirm": "Abbestellen",
+      "confirmAll": "Alle abbestellen",
+      "subscribed": "Abonniert",
+      "notSubscribed": "Nicht abonniert",
+      "fromLink": "Aus diesem Thema kam die Mail",
+      "nothingLeft": "Du hast keine Newsletter-Themen mehr abonniert.",
       "successTitle": "Du bist abgemeldet",
-      "successMessage": "Wir schicken dir keine Neuigkeiten mehr. In den Kontoeinstellungen kannst du dich jederzeit wieder anmelden.",
+      "successTopic": "„{topic}“ ist abbestellt. Die anderen Themen bleiben, wie sie sind.",
+      "successMessage": "Wir schicken dir keinen Newsletter mehr. Mails zu deinem Konto bleiben.",
+      "resubscribeAccount": "In den Kontoeinstellungen kannst du dich jederzeit wieder anmelden.",
+      "resubscribeWebsite": "Auf openeos.de/newsletter kannst du dich jederzeit wieder anmelden.",
+      "more": "Weitere Themen abbestellen",
       "toLogin": "Zur Anmeldung",
+      "loading": "Lädt …",
       "errorTitle": "Abmelden nicht möglich",
       "errorHint": "Du kannst die Einwilligung auch in den Kontoeinstellungen widerrufen oder eine E-Mail an hello@openeos.de schreiben.",
       "missingToken": "Der Link ist unvollständig.",
@@ -8962,7 +8948,12 @@
       "totalCash": "Soll bar gesamt",
       "totalTips": "Trinkgeld gesamt",
       "posLine": "Karte {card} · Trinkgeld {tips} · {tables, plural, =0 {keine offenen Tische} one {# offener Tisch} other {# offene Tische}}",
-      "tipsHint": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein."
+      "tipsHint": "Kartentrinkgeld auszahlen geht nur für Bedienungen mit „Arbeitnehmer (Lohnkonto)“. Bei Ehrenamtlichen gehört das Trinkgeld dem Verein.",
+      "trainingNotice": "Testmodus: Mit „Training“ markierte Zeilen zeigen Testbuchungen. Sie zählen nicht und stehen nicht in der Summe.",
+      "trainingTotal": "Summe Training (zählt nicht)",
+      "trainingCsv": "{name} (Training – zählt nicht)",
+      "trainingTotalCash": "Training: Soll bar (zählt nicht)",
+      "trainingTotalTips": "Training: Trinkgeld (zählt nicht)"
     },
     "tipPayout": {
       "title": "Kartentrinkgeld für {name}",
@@ -8987,6 +8978,10 @@
       "checkbox": "Offenes Kartentrinkgeld ({amount}) bar auszahlen",
       "checkboxHint": "Eigener Beleg mit Quittung, nur für Arbeitnehmer (Lohnkonto). Das Bargeld kommt aus der Schublade.",
       "confirm": "{amount} bar an {name} auszahlen? Die Quittung kommt aus dem Bondrucker."
+    },
+    "trainingFigures": {
+      "badge": "Training – zählt nicht",
+      "notice": "Testmodus: Diese Zahlen stammen aus Testbuchungen (Training) und zählen nicht – keine Abrechnungsnummer, nicht im Kassenbuch, nicht in Berichten, in der DSFinV-K oder auf der TSE."
     }
   },
   "publicA11y": {
@@ -9149,6 +9144,41 @@
       "qrTitle": "QR-Code für Tisch {label}",
       "empty": "Noch keine QR-Codes",
       "emptyHint": "Erstelle zuerst QR-Codes für deine Tische."
+    }
+  },
+  "newsletter": {
+    "topics": {
+      "releases": {
+        "label": "Neue Funktionen & Releases",
+        "hint": "Was neu ist in OpenEOS – neue Funktionen und Versionen."
+      },
+      "tips": {
+        "label": "Tipps & Ratgeber",
+        "hint": "Neue Ratgeber-Artikel und Anleitungen rund um Kasse und Vereinsfest."
+      },
+      "seasonal": {
+        "label": "Saison-Erinnerungen",
+        "hint": "Rechtzeitig vor der Festsaison und zum Jahresende: was jetzt zu tun ist."
+      }
+    },
+    "sources": {
+      "registration": "bei der Registrierung",
+      "settings": "in den Einstellungen",
+      "prompt": "über den Hinweis im Dashboard",
+      "website": "über die Website",
+      "unsubscribe_link": "über den Abmeldelink"
+    },
+    "serviceMails": "Pflichtmails zu Abrechnung, Sicherheit, TSE, Änderungen an AGB und Rechtstexten sowie zu deinem Konto sind kein Newsletter – die bekommst du immer.",
+    "prompt": {
+      "title": "Magst du von uns hören?",
+      "text": "Such dir aus, worüber wir dir ab und zu schreiben dürfen. Nichts ist vorausgewählt – ohne Haken bekommst du keinen Newsletter.",
+      "serviceMails": "Mails zu Abrechnung, Sicherheit, TSE, Rechtstexten und deinem Konto kommen sowieso.",
+      "settingsHint": "Ändern kannst du das jederzeit unter Einstellungen › Konto.",
+      "save": "Speichern",
+      "notNow": "Nicht jetzt",
+      "close": "Schließen",
+      "saved": "Gespeichert – danke!",
+      "pickOne": "Hak mindestens ein Thema an oder wähle „Nicht jetzt“."
     }
   }
 }

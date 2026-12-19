@@ -31,6 +31,7 @@ interface WaiterLiveAuditSheetProps {
  */
 export function WaiterLiveAuditSheet({ open, onClose, disabled = false }: WaiterLiveAuditSheetProps) {
   const t = useTranslations('waiterSettlement.live');
+  const tFigures = useTranslations('waiterSettlement.trainingFigures');
   const tTip = useTranslations('waiterSettlement.tipPayout');
   const toast = usePosToast();
   const apiErrorMessage = useApiErrorMessage();
@@ -82,6 +83,12 @@ export function WaiterLiveAuditSheet({ open, onClose, disabled = false }: Waiter
     body = (
       <div className="pos-settle" data-testid="pos-live-audit">
         <p className="pos-hint">{t('hint')}</p>
+        {data.rows.some((row) => row.training) && (
+          <p className="settle-figs__training-notice" role="note" data-testid="pos-live-audit-training">
+            <span className="badge badge--warning">{tFigures('badge')}</span>
+            <span>{t('trainingNotice')}</span>
+          </p>
+        )}
         <p className="settle-period" data-testid="pos-live-audit-stamp">
           {t('stamp', { at: formatDateTime(data.generatedAt), event: data.eventName ?? t('noEventName') })}
         </p>
@@ -103,6 +110,11 @@ export function WaiterLiveAuditSheet({ open, onClose, disabled = false }: Waiter
                   </span>
                   <span className="pos-list__main">
                     <b>{row.subject.name}</b>
+                    {row.training && (
+                      <span>
+                        <span className="badge badge--warning">{tFigures('badge')}</span>
+                      </span>
+                    )}
                     <small>
                       {t('posLine', {
                         card: formatPrice(row.payments?.card.amount ?? 0),
@@ -160,7 +172,7 @@ export function WaiterLiveAuditSheet({ open, onClose, disabled = false }: Waiter
             })}
           </ul>
         )}
-        {data.rows.length > 0 && (
+        {data.rows.some((row) => !row.training) && (
           <dl className="pos-sums">
             <div>
               <dt>{t('totalCash')}</dt>
@@ -169,6 +181,18 @@ export function WaiterLiveAuditSheet({ open, onClose, disabled = false }: Waiter
             <div>
               <dt>{t('totalTips')}</dt>
               <dd>{formatPrice(data.total.tips)}</dd>
+            </div>
+          </dl>
+        )}
+        {data.trainingTotal && (
+          <dl className="pos-sums" data-testid="pos-live-audit-training-total">
+            <div>
+              <dt>{t('trainingTotalCash')}</dt>
+              <dd>{formatPrice(data.trainingTotal.cashExpected)}</dd>
+            </div>
+            <div>
+              <dt>{t('trainingTotalTips')}</dt>
+              <dd>{formatPrice(data.trainingTotal.tips)}</dd>
             </div>
           </dl>
         )}

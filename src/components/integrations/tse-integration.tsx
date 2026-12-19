@@ -22,9 +22,9 @@ import { TseTransactionsCard } from './tse/tse-transactions-card';
 import '@/styles/tse.css';
 
 /**
- * Seite /integrations/tse: Einrichtung (Grund + Checkliste der
- * Voraussetzungen, Stammdaten, Anlage, Fortschritt) — auch bei
- * ausgeschalteter Integration —, danach Zustand, Kassen-Nachschau, Kassenabschlüsse,
+ * Inhalt der Seite „Cloud-TSE“ (/tse, eigener Eintrag in der Seitenleiste):
+ * Einrichtung (Grund + Checkliste der Voraussetzungen, Stammdaten, Anlage,
+ * Fortschritt) — auch bei ausgeschalteter TSE —, danach Zustand, Kassen-Nachschau, Kassenabschlüsse,
  * Ausfallprotokoll, Vorgänge, Exporte und Gefahrenzone.
  * Vertrag: tse-swissbit-plan.md §8.
  */

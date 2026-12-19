@@ -29,8 +29,14 @@
 .waiters-reveal__name { flex: 1; font-size: 14px; }
 .waiters-reveal__pin { font-size: 20px; font-weight: 700; letter-spacing: .12em; }
 
-.waiters-settings__title { margin: 0; font-size: 15px; }
-.waiters-settings__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; padding: 0 20px 20px; }
+.waiters-settings__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+
+/* Karten „Abrechnungen“ und „Einstellungen für Bedienungen“: gepolsterte
+   .app-card mit SettingsSectionHead wie die Einstellungskarten. Tabellen
+   laufen randlos bis an die Kartenkante (wie die Liste der Bedienungen);
+   steht die Tabelle am Kartenende, schließt sie bündig ab. */
+.waiters-section__bleed { margin: 0 -20px; border-top: 1px solid var(--oe-line); }
+.waiters-section__bleed--end { margin-bottom: -20px; }
 
 /* PIN-Zettel: nur beim Drucken sichtbar (A4, zehn Karten, Schnittlinien). */
 .waiter-pin-sheet { display: none; }

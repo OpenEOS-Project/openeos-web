@@ -1,5 +1,6 @@
 import { generateTemplate } from '@/app/[locale]/(dashboard)/printers/templates/[id]/utils/template-generator';
 import { INTEGRATIONS, integrationAvailability } from '@/config/integrations';
+import { dashboardNavSections, withIntegrationNavItems } from '@/config/navigation';
 import de from '@/messages/de.json';
 import en from '@/messages/en.json';
 import { expect, test } from '@playwright/test';
@@ -9,6 +10,8 @@ import {
   type TseSetupStep,
   formatBytes,
   isTseComingSoon,
+  isTseMenuVisible,
+  TSE_PAGE_HREF,
   isV0QrPayload,
   lateSignatureOf,
   outageFromViews,
@@ -535,7 +538,7 @@ test.describe('Cloud-TSE reason → message', () => {
       'Die Cloud-TSE wird für eine Veranstaltung eingerichtet, die du mit Cloud-TSE freischaltest'
     );
     expect(hints.integrationDisabled.short).toBe(
-      'Ausgeschaltet – einschalten, dann wird die TSE eingerichtet'
+      'Ausgeschaltet – wieder einschalten, dann wird die TSE eingerichtet'
     );
     expect(hints.tooEarly.title).toBe('Ab {date} möglich (Monat der Veranstaltung)');
     expect(hints.tooEarly.text).toContain('{name}');
@@ -688,75 +691,69 @@ test.describe('Cloud-TSE helpers', () => {
   });
 });
 
-test.describe('integration availability', () => {
-  const tse = INTEGRATIONS.find((i) => i.id === 'tse')!;
+test.describe('Cloud-TSE menu item', () => {
+  const german = (extra: Record<string, unknown> = {}) => ({
+    country: 'DE',
+    operatingMode: 'full',
+    tse: null,
+    ...extra,
+  });
+  const summary = (state: TseUnit['state'] | null, available = true) => ({ available, state });
 
-  test('Cloud-TSE only for German organizations on servers that offer it', () => {
-    expect(integrationAvailability(tse, { country: 'DE', tse: null })).toBe('available');
-    expect(integrationAvailability(tse, { country: 'at' })).toBe('country');
-    expect(integrationAvailability(tse, { country: null })).toBe('countryMissing');
-    expect(
-      integrationAvailability(tse, {
-        country: 'DE',
-        tse: {
-          available: false,
-          integrationEnabled: false,
-          active: false,
-          state: null,
-          serialNumber: null,
-          clientId: null,
-        },
-      })
-    ).toBe('server');
+  test('only German organizations in „Alle Funktionen“ when hosted', () => {
+    expect(isTseMenuVisible(german(), { selfHosted: false })).toBe(true);
+    expect(isTseMenuVisible(german({ country: ' de ' }), { selfHosted: false })).toBe(true);
+    // Ohne gültigen Wert gilt „Alle Funktionen“.
+    expect(isTseMenuVisible(german({ operatingMode: undefined }), { selfHosted: false })).toBe(true);
+    expect(isTseMenuVisible(german({ operatingMode: 'cashless' }), { selfHosted: false })).toBe(false);
+    expect(isTseMenuVisible(german({ operatingMode: 'orders_only' }), { selfHosted: false })).toBe(false);
+    expect(isTseMenuVisible(german({ country: 'AT' }), { selfHosted: false })).toBe(false);
+    expect(isTseMenuVisible(german({ country: null }), { selfHosted: false })).toBe(false);
+    expect(isTseMenuVisible(null, { selfHosted: false })).toBe(false);
+    // Angekündigt („Bald verfügbar“): die Seite erklärt es.
+    expect(isTseMenuVisible(german({ tse: summary(null, false) }), { selfHosted: false })).toBe(true);
   });
 
-  test('coming soon (hosted, TSE_COMING_SOON): „Bald verfügbar“ instead of „not on this server“', () => {
-    const soon = {
-      available: false,
-      availability: 'coming_soon' as const,
-      integrationEnabled: false,
-      active: false,
-      state: null,
-      serialNumber: null,
-      clientId: null,
-    };
-    expect(integrationAvailability(tse, { country: 'DE', tse: soon })).toBe('comingSoon');
-    expect(integrationAvailability(tse, { country: null, tse: soon })).toBe('comingSoon');
-    // Außerhalb Deutschlands kommt sie auch dann nicht.
-    expect(integrationAvailability(tse, { country: 'AT', tse: soon })).toBe('country');
-    // Eigene Installation ohne Provider (kein coming_soon): unverändert.
-    expect(
-      integrationAvailability(tse, {
-        country: 'DE',
-        tse: { ...soon, availability: 'not_configured' },
-      })
-    ).toBe('server');
-    expect(isTseComingSoon(soon)).toBe(true);
+  test('self-hosted: only when the operator connected a TSE', () => {
+    expect(isTseMenuVisible(german(), { selfHosted: true })).toBe(false);
+    expect(isTseMenuVisible(german({ tse: summary(null, false) }), { selfHosted: true })).toBe(false);
+    expect(isTseMenuVisible(german({ tse: summary(null, true) }), { selfHosted: true })).toBe(true);
+  });
+
+  test('stays visible wherever a TSE existed, so exports remain reachable', () => {
+    for (const state of ['deactivated', 'failed', 'active', 'creating'] as const) {
+      expect(isTseMenuVisible(german({ operatingMode: 'cashless', tse: summary(state) }), { selfHosted: false })).toBe(true);
+      expect(isTseMenuVisible(german({ country: 'AT', tse: summary(state) }), { selfHosted: true })).toBe(true);
+    }
+  });
+
+  test('sits next to „Rechtliches“, admins only, and the catalog no longer lists the Cloud-TSE', () => {
+    const organization = dashboardNavSections.find((section) => section.id === 'organization')!;
+    const hrefs = organization.items.map((item) => item.href);
+    expect(hrefs.indexOf(TSE_PAGE_HREF)).toBe(hrefs.indexOf('/legal') + 1);
+    const item = organization.items.find((entry) => entry.href === TSE_PAGE_HREF)!;
+    expect(item).toMatchObject({ labelKey: 'tse', adminOnly: true, tseOnly: true });
+    expect(TSE_PAGE_HREF).toBe('/tse');
+    expect(de.navigation.tse).toBe('Cloud-TSE');
+    expect(en.navigation.tse).toBe('Cloud TSE');
+
+    expect(INTEGRATIONS.map((integration) => integration.id)).not.toContain('tse');
+    // Auch eine eingeschaltete Cloud-TSE bekommt keinen Untereintrag unter „Integrationen“ mehr.
+    const sections = withIntegrationNavItems(dashboardNavSections, {
+      integrations: { tse: { enabled: true }, sumup: { enabled: true } },
+    });
+    const nested = sections.flatMap((section) => section.items).filter((entry) => entry.nested);
+    expect(nested.map((entry) => entry.href)).toEqual(['/integrations/sumup']);
+  });
+
+  test('coming soon (hosted, TSE_COMING_SOON) is still recognized', () => {
+    expect(isTseComingSoon({ availability: 'coming_soon' })).toBe(true);
     expect(isTseComingSoon({ availability: 'available' })).toBe(false);
     expect(isTseComingSoon(null)).toBe(false);
     for (const messages of [de, en]) {
-      expect(messages.integrations.tse.comingSoonHint).toBeTruthy();
+      expect(messages.integrations.tse.hint.comingSoon.text).toBeTruthy();
       expect(messages.integrations.tse.setup.check.serverComingSoon).toBeTruthy();
     }
-    expect(de.integrations.tse.comingSoonHint).toContain('„Alle Funktionen“ mit Karte und online');
-  });
-
-  test('switching off is blocked while a TSE is set up', () => {
-    const summary = {
-      available: true,
-      integrationEnabled: true,
-      active: true,
-      state: 'active' as const,
-      serialNumber: 'x',
-      clientId: 'y',
-    };
-    expect(tse.deactivateBlocked?.({ tse: summary })).toBe(true);
-    expect(tse.deactivateBlocked?.({ tse: { ...summary, state: 'creating', active: false } })).toBe(
-      true
-    );
-    expect(
-      tse.deactivateBlocked?.({ tse: { ...summary, state: 'deactivated', active: false } })
-    ).toBe(false);
   });
 
   test('SumUp stays available everywhere', () => {

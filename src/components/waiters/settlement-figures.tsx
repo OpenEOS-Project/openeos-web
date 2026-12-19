@@ -41,6 +41,13 @@ export function SettlementFigures({ totals, cashCounted, difference }: Settlemen
 
   return (
     <div className="settle-figs" data-testid="settlement-figures">
+      {/* Testmodus/Demo: die Beträge sind Training und zählen nicht. */}
+      {totals.trainingFigures && (
+        <p className="settle-figs__training-notice" role="note" data-testid="settlement-training-figures">
+          <span className="badge badge--warning">{t('trainingFigures.badge')}</span>
+          <span>{t('trainingFigures.notice')}</span>
+        </p>
+      )}
       {totals.payments && (
         <section>
           <h3>{t('sections.collected')}</h3>
@@ -164,7 +171,7 @@ export function SettlementFigures({ totals, cashCounted, difference }: Settlemen
 
       {totals.operatingMode === 'orders_only' && <p className="settle-figs__hint">{t('ordersOnlyHint')}</p>}
 
-      {hasTraining && (
+      {hasTraining && !totals.trainingFigures && (
         <p className="settle-figs__training" data-testid="settlement-training">
           {t('training', { orders: training.orders, payments: training.payments })}
         </p>

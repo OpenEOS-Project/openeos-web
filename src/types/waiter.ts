@@ -155,6 +155,11 @@ export interface SettlementTotals {
   cashExpected?: number;
   cashByDevice?: Array<{ deviceId: string | null; deviceName: string | null; amount: number }>;
   training: { orders: number; payments: number; amount?: number };
+  /**
+   * Testmodus/Demo: nur Testbuchungen im Zeitraum — die Beträge oben sind
+   * deren Zahlen („Training – zählt nicht“), nie eine echte Abrechnung.
+   */
+  trainingFigures?: boolean;
 }
 
 export interface SettlementOpenTable {
@@ -270,6 +275,8 @@ export interface LiveCashAuditRow {
   /** Nur Arbeitnehmer (Lohnkonto): noch nicht ausgezahltes Kartentrinkgeld; sonst null. */
   openCardTips: number | null;
   lastSettlement: { id: string; number: number | null; createdAt: string } | null;
+  /** Nur Testbuchungen (Testmodus, Demo): Training, zählt nicht (fehlt bei älteren APIs). */
+  training?: boolean;
 }
 
 /** GET …/waiter-settlements/live bzw. /device-api/waiter/live-cash-audit */
@@ -278,7 +285,10 @@ export interface LiveCashAudit {
   eventId: string | null;
   eventName: string | null;
   rows: LiveCashAuditRow[];
+  /** Summe der echten Zeilen (ohne Training). */
   total: { cashExpected: number; payments: number; tips: number };
+  /** Summe der Trainingszeilen; null/fehlend ohne Training. */
+  trainingTotal?: { cashExpected: number; payments: number; tips: number } | null;
 }
 
 // ------------------------------------------- Kartentrinkgeld auszahlen

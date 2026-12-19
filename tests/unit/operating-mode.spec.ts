@@ -346,6 +346,12 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
       expect(om.cashWithoutTse.text).toContain('§ 146a AO');
       expect(om.cashWithoutTse.text).toContain('ALLOW_CASH_WITHOUT_TSE');
     }
+    // Gehostet: die Cloud-TSE kommt mit dem Kauf und hat einen eigenen
+    // Eintrag in der Seitenleiste — nicht mehr „unter Integrationen“.
+    expect(de.operatingMode.countryNotice.de.text).toContain('(Seitenleiste → „Cloud-TSE“)');
+    for (const messages of [de, en]) {
+      expect(messages.operatingMode.countryNotice.de.text).not.toMatch(/Integrationen|Integrations/);
+    }
     expect(de.operatingMode.cashWithoutTse.noTaxAdvice).toBe('Das ist keine Steuerberatung.');
   });
 });

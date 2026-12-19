@@ -67,6 +67,56 @@ test.describe('Events', () => {
       await expect(eventsPage.modal.getByText('3 Veranstaltungstage')).toBeVisible();
       await expect(eventsPage.modal.getByText(/Freischalten kostet/)).toHaveCount(0);
     });
+
+    // Der Vorlauf ist fest (12 Stunden) — kein Eingabefeld mehr, nur der Hinweis.
+    test('shows the fixed sales start instead of a lead time field', async ({ adminPage }) => {
+      const eventsPage = new EventsPage(adminPage);
+      await eventsPage.goto();
+
+      await eventsPage.createButton.click();
+      await expect(eventsPage.modal.getByText('Echter Verkauf beginnt vorher')).toHaveCount(0);
+      await expect(eventsPage.modal.getByRole('spinbutton', { name: /Echter Verkauf/ })).toHaveCount(0);
+      await expect(eventsPage.modal.getByTestId('event-sales-start-info')).toContainText(
+        'Echter Verkauf beginnt am Vorabend um 18:00 Uhr – fest 12 Stunden vor dem ersten Tag',
+      );
+    });
+
+    // Den Festort (Betriebsstätte für die Mitteilung ans Finanzamt) gibt es
+    // schon beim Anlegen, wie beim Bearbeiten.
+    test('asks for the venue when creating and keeps it for editing', async ({ adminPage }) => {
+      const eventsPage = new EventsPage(adminPage);
+      await eventsPage.goto();
+
+      const eventName = unique('Seefest');
+      await eventsPage.createButton.click();
+      const modal = eventsPage.modal;
+      await modal.getByRole('textbox', { name: 'Name' }).fill(eventName);
+      await modal.getByLabel('Startdatum').fill('2026-03-01');
+      const source = modal.getByLabel('Übernehmen aus');
+      if (await source.isVisible()) await source.selectOption('');
+
+      const venue = modal.getByTestId('event-venue');
+      await expect(venue).toContainText('Findet das Fest an der Vereinsanschrift statt?');
+      await expect(modal.getByTestId('event-venue-home')).toBeChecked();
+      await modal.getByTestId('event-venue-elsewhere').check();
+      const submit = modal.getByRole('button', { name: 'Erstellen' });
+      await expect(submit).toBeEnabled();
+      await submit.click();
+      await expect(modal.getByText('Bitte gib Name, Straße, PLZ und Ort des Festorts an.')).toBeVisible();
+
+      await modal.getByTestId('event-venue-name').fill('Festplatz am See');
+      await modal.getByTestId('event-venue-street').fill('Seeweg 3');
+      await modal.getByTestId('event-venue-zip').fill('12345');
+      await modal.getByTestId('event-venue-city').fill('Musterstadt');
+      await submit.click();
+      await expect(modal).toHaveCount(0);
+      await expect(eventsPage.row(eventName)).toBeVisible();
+
+      await eventsPage.rowAction(eventName, 'Bearbeiten');
+      await expect(modal.getByTestId('event-venue-elsewhere')).toBeChecked();
+      await expect(modal.getByTestId('event-venue-name')).toHaveValue('Festplatz am See');
+      await expect(modal.getByTestId('event-venue-city')).toHaveValue('Musterstadt');
+    });
   });
 
   test.describe('Event Activation', () => {

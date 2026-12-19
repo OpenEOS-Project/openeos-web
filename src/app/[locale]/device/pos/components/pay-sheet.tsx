@@ -377,6 +377,53 @@ export function PaySheet({
     setManualValue('');
   };
 
+  // Trinkgeld: Karte über SumUp und „Karte (Test)“ (Testmodus, Demo —
+  // zählt wie jede Testzahlung nicht).
+  const tipPicker = (
+    <div className="pos-group">
+      <span className="oe-label">{t('tip')}</span>
+      <Chips>
+        <Chip active={customTip === null && tip === 0} onClick={() => { setCustomTip(null); setTip(0); }}>
+          {t('tipNone')}
+        </Chip>
+        {roundUpTip > 0 && (
+          <Chip
+            active={customTip === null && tip === roundUpTip}
+            onClick={() => { setCustomTip(null); setTip(roundUpTip); }}
+          >
+            {t('tipRoundUp', { amount: formatPrice(moneyDue + roundUpTip) })}
+          </Chip>
+        )}
+        {TIP_PRESETS.map((preset) => (
+          <Chip
+            key={preset}
+            active={customTip === null && tip === preset}
+            onClick={() => { setCustomTip(null); setTip(preset); }}
+          >
+            {`+${formatPrice(preset)}`}
+          </Chip>
+        ))}
+        <Chip active={customTip !== null} onClick={() => setCustomTip(customTip ?? '')}>
+          {t('tipCustom')}
+        </Chip>
+      </Chips>
+      {customTip !== null && (
+        <input
+          className="oe-input pos-tipinput"
+          inputMode="decimal"
+          aria-label={t('tipCustomLabel')}
+          placeholder={t('tipCustomLabel')}
+          value={customTip}
+          onChange={(e) => {
+            setCustomTip(e.target.value);
+            const parsed = parseFloat(e.target.value.replace(',', '.'));
+            setTip(Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0);
+          }}
+        />
+      )}
+    </div>
+  );
+
   // ── Fuß ────────────────────────────────────────────────────────────
   let primary: React.ReactNode;
   if (unsaved) {
@@ -458,10 +505,10 @@ export function PaySheet({
         className="oe-grow"
         loading={busy}
         disabled={disabled}
-        onClick={() => run({ method: 'test_card', tip: 0 })}
+        onClick={() => run({ method: 'test_card', tip })}
       >
         {!busy && <Icon name="check" />}
-        {t('testCardBook', { amount: formatPrice(moneyDue) })}
+        {t('testCardBook', { amount: formatPrice(moneyDue + tip) })}
       </Button>
     );
   } else if (method === 'card' && card === 'manual') {
@@ -633,15 +680,18 @@ export function PaySheet({
     );
   } else if (method === 'test_card') {
     right = (
-      <Prompt
-        icon="card"
-        title={t('testCardTitle')}
-        text={
-          demo
-            ? t('testCardDemoText', { amount: formatPrice(moneyDue) })
-            : t('testCardText', { amount: formatPrice(moneyDue) })
-        }
-      />
+      <>
+        {tipPicker}
+        <Prompt
+          icon="card"
+          title={t('testCardTitle')}
+          text={
+            demo
+              ? t('testCardDemoText', { amount: formatPrice(moneyDue + tip) })
+              : t('testCardText', { amount: formatPrice(moneyDue + tip) })
+          }
+        />
+      </>
     );
   } else if (method === 'card' && card === 'manual') {
     right = <Prompt icon="card" title={t('cardManualTitle')} text={t('cardManualText', { amount: formatPrice(moneyDue) })} />;
@@ -668,48 +718,7 @@ export function PaySheet({
               {sumup.state === 'failed' ? sumup.error : t('cardCancelled')}
             </Banner>
           )}
-          <div className="pos-group">
-            <span className="oe-label">{t('tip')}</span>
-            <Chips>
-              <Chip active={customTip === null && tip === 0} onClick={() => { setCustomTip(null); setTip(0); }}>
-                {t('tipNone')}
-              </Chip>
-              {roundUpTip > 0 && (
-                <Chip
-                  active={customTip === null && tip === roundUpTip}
-                  onClick={() => { setCustomTip(null); setTip(roundUpTip); }}
-                >
-                  {t('tipRoundUp', { amount: formatPrice(moneyDue + roundUpTip) })}
-                </Chip>
-              )}
-              {TIP_PRESETS.map((preset) => (
-                <Chip
-                  key={preset}
-                  active={customTip === null && tip === preset}
-                  onClick={() => { setCustomTip(null); setTip(preset); }}
-                >
-                  {`+${formatPrice(preset)}`}
-                </Chip>
-              ))}
-              <Chip active={customTip !== null} onClick={() => setCustomTip(customTip ?? '')}>
-                {t('tipCustom')}
-              </Chip>
-            </Chips>
-            {customTip !== null && (
-              <input
-                className="oe-input pos-tipinput"
-                inputMode="decimal"
-                aria-label={t('tipCustomLabel')}
-                placeholder={t('tipCustomLabel')}
-                value={customTip}
-                onChange={(e) => {
-                  setCustomTip(e.target.value);
-                  const parsed = parseFloat(e.target.value.replace(',', '.'));
-                  setTip(Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed * 100) / 100 : 0);
-                }}
-              />
-            )}
-          </div>
+          {tipPicker}
           <Prompt
             icon="contactless"
             title={t('cardReadyTitle')}

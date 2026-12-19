@@ -1393,16 +1393,28 @@ export const privacyApi = {
     apiClient.post<ApiResponse<{ cancelled: boolean; runId: string }>>('/users/me/deletion/cancel'),
 
   newsletter: () =>
-    apiClient.get<ApiResponse<import('@/lib/privacy').NewsletterStatus>>('/users/me/newsletter'),
+    apiClient.get<ApiResponse<import('@/lib/newsletter').NewsletterStatus>>('/users/me/newsletter'),
 
-  setNewsletter: (subscribed: boolean) =>
-    apiClient.put<ApiResponse<import('@/lib/privacy').NewsletterStatus>>('/users/me/newsletter', { subscribed }),
+  /** Themen einzeln oder (alt) alle auf einmal; `source: 'prompt'` beantwortet den Hinweis. */
+  setNewsletter: (body: import('@/lib/newsletter').UpdateNewsletterBody) =>
+    apiClient.put<ApiResponse<import('@/lib/newsletter').NewsletterStatus>>('/users/me/newsletter', body),
 
-  /** Abmeldelink aus Mails – ohne Anmeldung. */
-  unsubscribeNewsletter: (token: string) =>
-    apiClient.post<ApiResponse<{ unsubscribed: boolean }>>(
+  /** „Nicht jetzt“ beim einmaligen Hinweis – er kommt nicht wieder. */
+  dismissNewsletterPrompt: () =>
+    apiClient.post<ApiResponse<import('@/lib/newsletter').NewsletterStatus>>('/users/me/newsletter/prompt/dismiss'),
+
+  /** Stand hinter einem Abmeldelink – ohne Anmeldung. */
+  newsletterSubscription: (token: string) =>
+    apiClient.get<ApiResponse<import('@/lib/newsletter').NewsletterSubscription>>(
+      `/public/newsletter/subscription?token=${encodeURIComponent(token)}`,
+      { skipAuth: true },
+    ),
+
+  /** Abmeldelink aus Mails – ohne Anmeldung. Ohne Themen: alle abbestellen. */
+  unsubscribeNewsletter: (token: string, topics?: import('@/lib/newsletter').NewsletterTopic[]) =>
+    apiClient.post<ApiResponse<import('@/lib/newsletter').NewsletterUnsubscribeResult>>(
       '/public/newsletter/unsubscribe',
-      { token },
+      topics && topics.length > 0 ? { token, topics } : { token },
       { skipAuth: true },
     ),
 };
