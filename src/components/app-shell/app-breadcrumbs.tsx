@@ -47,6 +47,7 @@ const SEG_TO_NAV_KEY: Record<string, string> = {
   invoices: 'invoices',
   support: 'support',
   legal: 'legal',
+  tse: 'tse',
 };
 
 // Unter /admin heissen manche Seiten anders als ihr Gegenstueck in der

@@ -4,7 +4,6 @@ import { useEffect, useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ExternalLink } from 'lucide-react';
 
-import { useDeployment } from '@/components/providers/setup-provider';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 import {
@@ -22,7 +21,7 @@ import {
   useSetIntegrationEnabled,
 } from '@/hooks/use-integrations';
 import { Link } from '@/i18n/routing';
-import { OPERATING_MODE_SETTINGS_HREF, selfHostedTseDocsUrl } from '@/lib/operating-mode';
+import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
 
 import { IntegrationGallery } from './integration-gallery';
 import { IntegrationLogo } from './integration-logo';
@@ -46,7 +45,6 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
   const settings = organization?.settings;
   const enabled = isIntegrationEnabled(settings, integration.id);
   const availability = integrationAvailability(integration, organization);
-  const deactivateBlocked = enabled && !!integration.deactivateBlocked?.(organization);
   const toggle = useSetIntegrationEnabled();
   const errorMessage = useIntegrationErrorMessage();
   const panelRef = useRef<HTMLDivElement>(null);
@@ -57,14 +55,9 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
 
   const titleId = `integration-${integration.id}-title`;
   const docsUrl = integrationDocsUrl(integration, locale);
-  // Eigene Installation: Texte ohne Versprechen des gehosteten Angebots,
-  // Links in die Doku zum Selbstbetrieb.
-  const selfHostedTexts = useDeployment().mode === 'selfhosted' ? integration.selfHosted : undefined;
-  const longDescriptionKey = selfHostedTexts?.longDescriptionKey ?? integration.longDescriptionKey;
-  const requirementKeys = selfHostedTexts?.requirementKeys ?? integration.requirementKeys;
-  const moreInfoUrl = selfHostedTexts ? selfHostedTseDocsUrl(locale) : integrationMoreInfoUrl(integration, locale);
+  const { longDescriptionKey, requirementKeys } = integration;
+  const moreInfoUrl = integrationMoreInfoUrl(integration, locale);
   const name = integrationName(integration, t);
-  const { CatalogHint } = integration;
 
   // Escape schließt; der Fokus wandert ins Fenster und beim Schließen zurück
   // auf die Karte, von der aus es geöffnet wurde.
@@ -99,15 +92,12 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
               <IntegrationStatusBadge
                 availability={availability}
                 enabled={enabled}
-                setupState={integration.setupState?.(organization)}
               />
             </div>
             <DialogCloseButton onClick={onClose} />
           </div>
 
           <div className="modal__body integration-info__body">
-            {CatalogHint && availability !== 'comingSoon' && <CatalogHint placement="dialog" onNavigate={onClose} />}
-
             <IntegrationGallery screenshots={integration.screenshots} />
 
             <section>
@@ -160,7 +150,7 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
             {availability === 'comingSoon' ? (
               <>
                 <p className="integration-info__hint" data-testid="integration-coming-soon-hint">
-                  {t(integration.comingSoonHintKey ?? 'info.comingSoonHint')}
+                  {t('info.comingSoonHint')}
                 </p>
                 <button type="button" className="btn btn--ghost" onClick={onClose}>
                   {t('actions.close')}
@@ -168,21 +158,15 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
               </>
             ) : enabled ? (
               <>
-                <p className="integration-info__hint">
-                  {deactivateBlocked && integration.deactivateBlockedKey
-                    ? t(integration.deactivateBlockedKey)
-                    : t('info.settingsKept')}
-                </p>
-                {!deactivateBlocked && (
-                  <button
-                    type="button"
-                    className="btn btn--ghost"
-                    onClick={() => toggle.mutate({ id: integration.id, enabled: false })}
-                    disabled={toggle.isPending}
-                  >
-                    {toggle.isPending ? t('actions.deactivating') : t('actions.deactivate')}
-                  </button>
-                )}
+                <p className="integration-info__hint">{t('info.settingsKept')}</p>
+                <button
+                  type="button"
+                  className="btn btn--ghost"
+                  onClick={() => toggle.mutate({ id: integration.id, enabled: false })}
+                  disabled={toggle.isPending}
+                >
+                  {toggle.isPending ? t('actions.deactivating') : t('actions.deactivate')}
+                </button>
                 <Link
                   href={integrationHref(integration.id) as never}
                   className="btn btn--primary"
@@ -213,15 +197,7 @@ export function IntegrationInfoDialog({ integration, onClose }: IntegrationInfoD
                 <p className="integration-info__hint" data-testid="integration-unavailable-hint">
                   {availability === 'country'
                     ? t(integration.countryHintKey ?? 'info.notInCountryHint')
-                    : selfHostedTexts?.serverUnavailableKey
-                      ? t.rich(selfHostedTexts.serverUnavailableKey, {
-                          link: (chunks) => (
-                            <a href={selfHostedTseDocsUrl(locale)} target="_blank" rel="noopener noreferrer">
-                              {chunks}
-                            </a>
-                          ),
-                        })
-                      : t(integration.serverUnavailableKey ?? 'info.notOnServerHint')}
+                    : t(integration.serverUnavailableKey ?? 'info.notOnServerHint')}
                 </p>
                 <button type="button" className="btn btn--ghost" onClick={onClose}>
                   {t('actions.close')}

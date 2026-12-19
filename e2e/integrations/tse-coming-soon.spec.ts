@@ -17,6 +17,7 @@ import { EventsPage } from '../pages/events.page';
 
 type Availability = 'coming_soon' | 'not_configured';
 
+const AUTH_ME = /\/auth\/me$/;
 const ORG_DETAIL = /\/organizations\/[0-9a-f-]{36}$/;
 const ORG_TSE = /\/organizations\/[0-9a-f-]{36}\/tse$/;
 const ORG_MODE = /\/organizations\/[0-9a-f-]{36}\/operating-mode$/;
@@ -41,8 +42,19 @@ function tseSummary(availability: Availability) {
   };
 }
 
-/** Deutschland, „Bargeldlos“, ohne TSE — „Alle Funktionen“ ist trotzdem wählbar (Bargeld erst mit TSE). */
-async function pretend(page: Page, availability: Availability, { hosted }: { hosted: boolean }) {
+type Mode = 'cashless' | 'full';
+
+/**
+ * Deutschland ohne TSE, standardmäßig „Bargeldlos“ — „Alle Funktionen“ ist
+ * trotzdem wählbar (Bargeld erst mit TSE). Mit `mode: 'full'` gibt es den
+ * Eintrag „Cloud-TSE“ in der Seitenleiste (die liest die Organisation aus
+ * /auth/me).
+ */
+async function pretend(
+  page: Page,
+  availability: Availability,
+  { hosted, mode = 'cashless' }: { hosted: boolean; mode?: Mode },
+) {
   if (hosted) {
     await page.route(/\/setup\/status$/, (route) =>
       patchJson(route, (data) => ({
@@ -51,22 +63,35 @@ async function pretend(page: Page, availability: Availability, { hosted }: { hos
       })),
     );
   }
-  await page.route(ORG_DETAIL, (route) =>
-    patchJson(route, (data) => ({
-      ...data,
-      country: 'DE',
-      operatingMode: 'cashless',
-      operatingModeLegacy: false,
-      tseActive: false,
-      cashAllowed: false,
-      tse: tseSummary(availability),
-    })),
+  const fields = {
+    country: 'DE',
+    operatingMode: mode,
+    operatingModeLegacy: false,
+    tseActive: false,
+    cashAllowed: false,
+    tse: tseSummary(availability),
+  };
+  await page.route(AUTH_ME, (route) =>
+    patchJson(route, (data) => {
+      const user = (data.user ?? {}) as { userOrganizations?: Array<{ organization?: Record<string, unknown> }> };
+      return {
+        ...data,
+        user: {
+          ...user,
+          userOrganizations: (user.userOrganizations ?? []).map((membership) => ({
+            ...membership,
+            organization: { ...(membership.organization ?? {}), ...fields },
+          })),
+        },
+      };
+    }),
   );
+  await page.route(ORG_DETAIL, (route) => patchJson(route, (data) => ({ ...data, ...fields })));
   await page.route(ORG_MODE, (route) =>
     patchJson(route, (data) => ({
       ...data,
       country: 'DE',
-      operatingMode: 'cashless',
+      operatingMode: mode,
       operatingModeLegacy: false,
       tseActive: false,
       cashAllowed: false,
@@ -95,32 +120,24 @@ const SOON_TEXT =
   'Die Cloud-TSE für Barzahlungen in Deutschland kommt in Kürze. Bis dahin kassierst du in „Alle Funktionen“ mit Karte und online.';
 
 test.describe('Cloud-TSE coming soon', () => {
-  test('hosted without provider: catalog, info dialog, TSE page and operating modes say „Bald verfügbar“', async ({
-    adminPage,
-  }) => {
-    await pretend(adminPage, 'coming_soon', { hosted: true });
+  test('hosted without provider: the Cloud-TSE page says „Bald verfügbar“', async ({ adminPage }) => {
+    await pretend(adminPage, 'coming_soon', { hosted: true, mode: 'full' });
 
+    // Nicht mehr im Katalog, sondern mit eigenem Eintrag in der Seitenleiste.
     await adminPage.goto('/integrations');
-    const card = adminPage.getByRole('button', { name: /^Cloud-TSE/ });
-    await expect(card).toBeVisible();
-    await expect(card.getByText('Bald verfügbar', { exact: true })).toBeVisible();
-    await expect(card.getByText('Nicht verfügbar')).toHaveCount(0);
-    const hint = adminPage.getByTestId('tse-hint');
-    await expect(hint).toHaveAttribute('data-step', 'coming_soon');
-    await expect(hint).toContainText(SOON_TEXT);
+    await expect(adminPage.getByRole('button', { name: /^Cloud-TSE/ })).toHaveCount(0);
 
-    await card.click();
-    const dialog = adminPage.getByRole('dialog', { name: 'Cloud-TSE' });
-    await expect(dialog.getByTestId('integration-coming-soon-hint')).toHaveText(SOON_TEXT);
-    await expect(dialog.getByRole('button', { name: 'Aktivieren', exact: true })).toHaveCount(0);
-    await dialog.getByRole('button', { name: 'Schließen' }).last().click();
-
-    await adminPage.goto('/integrations/tse');
+    await adminPage.goto('/tse');
     const page = adminPage.getByTestId('tse-integration');
     await expect(page).toHaveAttribute('data-step', 'coming_soon');
     await expect(page.getByText('Bald verfügbar', { exact: true }).first()).toBeVisible();
+    await expect(adminPage.getByTestId('tse-hint')).toContainText(SOON_TEXT);
     await expect(page.getByText('Auf diesem Server nicht eingerichtet')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Jetzt einrichten' })).toHaveCount(0);
+  });
+
+  test('hosted without provider: operating modes say „Bald verfügbar“', async ({ adminPage }) => {
+    await pretend(adminPage, 'coming_soon', { hosted: true });
 
     await adminPage.goto('/settings?tab=org-mode');
     const full = adminPage.getByTestId('operating-mode-option-full');
@@ -179,17 +196,9 @@ test.describe('Cloud-TSE coming soon', () => {
   test('self-hosted without provider keeps „Nicht verfügbar“', async ({ adminPage }) => {
     await pretend(adminPage, 'not_configured', { hosted: false });
 
+    // Weder Katalogkarte noch Eintrag in der Seitenleiste (siehe tse-menu.spec.ts).
     await adminPage.goto('/integrations');
-    const card = adminPage.getByRole('button', { name: /^Cloud-TSE/ });
-    await expect(card.getByText('Nicht verfügbar', { exact: true })).toBeVisible();
-    await expect(card.getByText('Bald verfügbar')).toHaveCount(0);
-
-    await card.click();
-    const dialog = adminPage.getByRole('dialog', { name: 'Cloud-TSE' });
-    const hint = dialog.getByTestId('integration-unavailable-hint');
-    await expect(hint).toContainText('Die Cloud-TSE gibt es nur in der gehosteten Version.');
-    await expect(hint.getByRole('link', { name: /Gehostet oder selbst betreiben/ })).toBeVisible();
-    await dialog.getByRole('button', { name: 'Schließen' }).last().click();
+    await expect(adminPage.getByRole('button', { name: /^Cloud-TSE/ })).toHaveCount(0);
 
     await adminPage.goto('/settings?tab=org-mode');
     const full = adminPage.getByTestId('operating-mode-option-full');

@@ -28,6 +28,15 @@ const nextConfig: NextConfig = {
       bodySizeLimit: '2mb',
     },
   },
+  // Die Cloud-TSE hat seit 2026-12-19 eine eigene Seite (/tse) statt der
+  // Konfigurationsseite im Integrationskatalog. Alte Links aus Mails,
+  // Doku und Lesezeichen fuehren dorthin (mit Sprachpraefix, Anker bleibt).
+  async redirects() {
+    return [
+      { source: '/integrations/tse', destination: '/tse', permanent: true },
+      { source: '/:locale(de|en)/integrations/tse', destination: '/:locale/tse', permanent: true },
+    ];
+  },
   async headers() {
     return [
       {
