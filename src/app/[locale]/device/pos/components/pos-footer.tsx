@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useDeployment } from '@/components/providers/setup-provider';
 import { useLegalVersions } from '@/hooks/use-legal';
 import { useReleaseVersion } from '@/hooks/use-release-version';
+import { shownVersion, versionTag } from '@/lib/release';
 import { APP_VERSION } from '@/lib/version';
 
 /**
@@ -20,9 +21,9 @@ export function PosFooter() {
   // den Rückfall auf openeos.de (solange die Antwort fehlt oder scheitert).
   const selfHosted = useDeployment().mode === 'selfhosted';
   const showLinks = versions.enabled && (isLoaded || !selfHosted);
-  // Wie die Seitenleiste: Release-Nummer, sonst die Build-Nummer.
-  const version = useReleaseVersion() ?? APP_VERSION;
-  const versionLabel = /^\d/.test(version) ? `v${version}` : version;
+  // Wie die Seitenleiste: Datumskennung des Builds, sonst der neueste
+  // Stand aus dem Changelog, sonst die Build-Nummer.
+  const versionLabel = versionTag(shownVersion(APP_VERSION, useReleaseVersion()));
 
   return (
     <footer className="pos-foot">

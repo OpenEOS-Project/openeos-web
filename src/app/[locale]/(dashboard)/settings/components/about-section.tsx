@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 
 import { SourceCodeLink } from '@/components/shared/source-code-link';
 import { useReleaseVersion } from '@/hooks/use-release-version';
+import { shownVersion } from '@/lib/release';
 import { APP_VERSION } from '@/lib/version';
 
 import { SettingsSectionHead } from './settings-section-head';
@@ -11,7 +12,7 @@ import { SettingsSectionHead } from './settings-section-head';
 /** Version, Lizenz und Quellcode-Link (AGPL-3.0 § 13). */
 export function AboutSection() {
   const t = useTranslations('settings.about');
-  const releaseVersion = useReleaseVersion();
+  const version = shownVersion(APP_VERSION, useReleaseVersion());
 
   return (
     <div className="app-card">
@@ -20,7 +21,7 @@ export function AboutSection() {
         <div>
           <h3 style={{ fontSize: 14, fontWeight: 600 }}>{t('version')}</h3>
           <p style={{ fontSize: 14, fontFamily: 'var(--oe-f-mono)', marginTop: 4 }}>
-            {releaseVersion ? `${releaseVersion} (Build ${APP_VERSION})` : APP_VERSION}
+            {version === APP_VERSION ? version : `${version} (Build ${APP_VERSION})`}
           </p>
         </div>
 
