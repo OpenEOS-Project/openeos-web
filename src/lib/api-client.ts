@@ -2765,6 +2765,20 @@ export const tseApi = {
   outages: (organizationId: string) =>
     apiClient.get<ApiResponse<import('@/types/tse').TseOutage[]>>(`/organizations/${organizationId}/tse/outages`),
 
+  /** Nachschau-Mappe: Übersicht für eine Kassen-Nachschau (§ 146b AO). */
+  nachschau: (organizationId: string) =>
+    apiClient.get<ApiResponse<import('@/types/tse').NachschauOverview>>(`/organizations/${organizationId}/tse/nachschau`),
+
+  /** Verfahrensdokumentation als vorausgefüllte PDF-Vorlage. */
+  downloadVerfahrensdokumentation: (organizationId: string) =>
+    authorizedDownload(`/organizations/${organizationId}/tse/nachschau/verfahrensdokumentation.pdf`),
+
+  /** Nachschau-Mappe als ZIP für die Geschäftstage `from`–`to`. */
+  downloadMappe: (organizationId: string, range: { from: string; to: string }) =>
+    authorizedDownload(
+      `/organizations/${organizationId}/tse/nachschau/mappe.zip?${new URLSearchParams({ from: range.from, to: range.to })}`,
+    ),
+
   /** Alle TSE-Vorgänge einer Bestellung (Bestellung, Kassenbelege, Gegenbelege). */
   forOrder: (organizationId: string, orderId: string) =>
     apiClient.get<ApiResponse<import('@/types/tse').TseReceiptView[]>>(

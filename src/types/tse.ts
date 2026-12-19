@@ -378,3 +378,83 @@ export interface TseStatusChangedEvent {
   outage: TseOutageSummary | null;
   reason?: string | null;
 }
+
+/** GET /organizations/:id/tse/nachschau — Nachschau-Mappe (Kassen-Nachschau). */
+export interface NachschauTse {
+  serialNumber: string | null;
+  /** Hersteller laut TSE-Zertifikat. */
+  manufacturer: string | null;
+  model: string;
+  certificationId: string | null;
+  certificateExpiresAt: string | null;
+  state: TseUnitState;
+  activatedAt: string | null;
+  deactivatedAt: string | null;
+}
+
+export interface NachschauEstablishment {
+  kind: 'organization' | 'venue';
+  name: string;
+  address: string;
+  from: string | null;
+  to: string | null;
+  events: { name: string; startDate: string | null; endDate: string | null }[];
+}
+
+export interface NachschauNotification {
+  id: string;
+  /** `registration` | `change` | `deregistration` */
+  kind: string;
+  /** `submitted` | `pending` | `blocked` | `submitting` | `failed` */
+  status: string;
+  establishmentAddress: string;
+  dueAt: string | null;
+  submittedAt: string | null;
+  transferTicket: string | null;
+  testMode: boolean | null;
+  receiptAvailable: boolean;
+}
+
+export interface NachschauOverview {
+  hasTse: boolean;
+  generatedAt: string;
+  organization: {
+    name: string;
+    legalName: string;
+    addressLines: string[];
+    taxNumber: string | null;
+    vatId: string | null;
+    wIdNr: string | null;
+    country: string | null;
+  };
+  register: { clientId: string; software: string; version: string; operator: string };
+  tse: { current: NachschauTse | null; units: NachschauTse[]; firstActivatedAt: string | null };
+  establishments: NachschauEstablishment[];
+  taxOffice: {
+    mode: 'automatic' | 'manual';
+    mandate: string;
+    notifications: NachschauNotification[];
+  };
+  operatingMode: {
+    mode: string;
+    since: string | null;
+    history: { at: string; fromMode: string; toMode: string; bySupport: boolean }[];
+  };
+  outages: {
+    total: number;
+    open: number;
+    durationMinutes: number;
+    failedTransactions: number;
+    byYear: { year: number; count: number; durationMinutes: number; topReason: string | null }[];
+    recent: {
+      startedAt: string;
+      endedAt: string | null;
+      reason: string;
+      failedCount: number;
+      serialNumber: string | null;
+    }[];
+  };
+  contact: { email: string | null; phone: string | null; admins: { name: string; email: string }[] };
+  certificateAvailable: boolean;
+  defaultPeriod: { from: string; to: string };
+}
