@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 
+import { SettingsSectionHead } from '@/app/[locale]/(dashboard)/settings/components/settings-section-head';
 import { toast } from '@/components/shared/toast';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useUpdateCurrentOrganizationSettings } from '@/hooks/use-organizations';
@@ -31,15 +32,13 @@ export function WaiterSettingsCard() {
     );
 
   return (
-    <section className="app-card app-card--flat waiters-settings" aria-labelledby="waiter-settings-title">
-      <div className="app-card__head">
-        <div>
-          <h2 id="waiter-settings-title" className="waiters-settings__title">
-            {t('title')}
-          </h2>
-          <p className="waiters-form__hint">{t('description')}</p>
-        </div>
-      </div>
+    <section className="app-card waiters-settings" aria-labelledby="waiter-settings-title">
+      <SettingsSectionHead
+        icon="sliders-horizontal"
+        titleId="waiter-settings-title"
+        title={t('title')}
+        description={t('description')}
+      />
       <div className="waiters-settings__grid">
         <label className="auth-field">
           <span>{t('pinLength')}</span>
