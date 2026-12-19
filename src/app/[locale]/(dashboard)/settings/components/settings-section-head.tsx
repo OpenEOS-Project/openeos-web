@@ -84,6 +84,8 @@ interface SettingsSectionHeadProps {
   actions?: ReactNode;
   /** `danger` faerbt die Kachel rot (Gefahrenzone, Loeschen). */
   tone?: 'default' | 'danger';
+  /** id der Ueberschrift, z. B. fuer `aria-labelledby` der Karte. */
+  titleId?: string;
 }
 
 /**
@@ -93,7 +95,7 @@ interface SettingsSectionHeadProps {
  * `.app-card` (Standardpolsterung 20 px); der Abstand zum Inhalt kommt
  * vom Kopf selbst.
  */
-export function SettingsSectionHead({ icon, title, description, actions, tone = 'default' }: SettingsSectionHeadProps) {
+export function SettingsSectionHead({ icon, title, description, actions, tone = 'default', titleId }: SettingsSectionHeadProps) {
   const IconComponent = SECTION_ICONS[icon];
   return (
     <div className={`settings-head${tone === 'danger' ? ' settings-head--danger' : ''}`}>
@@ -102,7 +104,9 @@ export function SettingsSectionHead({ icon, title, description, actions, tone = 
           <IconComponent strokeWidth={ICON_STROKE_WIDTH} />
         </span>
         <div className="settings-head__text">
-          <h2 className="settings-head__title">{title}</h2>
+          <h2 id={titleId} className="settings-head__title">
+            {title}
+          </h2>
           {description && <p className="settings-head__sub">{description}</p>}
         </div>
       </div>

@@ -1,3 +1,4 @@
+import { initials } from './initials';
 import type {
   LiveCashAudit,
   LiveCashAuditRow,
@@ -133,12 +134,9 @@ export function waiterLabel(waiter: { name: string; shortName?: string | null })
   return waiter.shortName?.trim() || waiter.name.trim().split(/\s+/)[0]?.slice(0, 12) || waiter.name;
 }
 
-/** Initialen (höchstens zwei Buchstaben). */
+/** Initialen (höchstens zwei Buchstaben, ohne Satzzeichen; siehe lib/initials). */
 export function waiterInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const first = words[0]?.[0] ?? '';
-  const last = words.length > 1 ? (words[words.length - 1]?.[0] ?? '') : '';
-  return `${first}${last}`.toUpperCase();
+  return initials(name);
 }
 
 /** Schwarz oder weiß auf der Farbe (WCAG-Kontrast). */
@@ -276,10 +274,11 @@ export function liveAuditDrawers(
  */
 export function liveAuditCsvRows(
   audit: Pick<LiveCashAudit, 'rows'>,
-  labels: { noDevice: string },
+  labels: { noDevice: string; training?: (name: string) => string },
 ): Array<Array<string | number>> {
   return audit.rows.map((row) => [
-    row.subject.name,
+    // Training (Testmodus) bleibt auch in der Datei erkennbar.
+    row.training && labels.training ? labels.training(row.subject.name) : row.subject.name,
     row.cashExpected ?? '',
     liveAuditDrawers(row)
       .map((d) => `${d.deviceName ?? labels.noDevice}: ${d.amount.toFixed(2)}`)
