@@ -1101,7 +1101,24 @@
       },
       "savedOn": "Assistent-Funktionen sind an.",
       "savedOff": "Assistent-Funktionen sind aus.",
-      "loadError": "Der Status konnte nicht geladen werden."
+      "loadError": "Der Status konnte nicht geladen werden.",
+      "enablePrompt": {
+        "label": "Assistent-Funktionen einschalten",
+        "button": "Einschalten",
+        "enabling": "Wird eingeschaltet …",
+        "askAdmin": "Frag eine Admin-Person deiner Organisation, ob sie die Assistent-Funktionen einschaltet.",
+        "privacy": "Dabei gehen die Inhalte (Speisekarten, Produktnamen) an den Anbieter des Sprachmodells – Details in der <link>Datenschutzerklärung</link>.",
+        "products": {
+          "text": "Speisekarte importieren? Mit den Assistent-Funktionen wird aus Foto, PDF oder Text ein Vorschlag für Kategorien und Produkte."
+        },
+        "import": {
+          "title": "Speisekarte mit dem Assistenten importieren",
+          "text": "Aus Fotos, einer PDF oder dem Text deiner Speisekarte schlägt OpenEOS Kategorien, Produkte, Preise und Pfand vor – du prüfst alles vor dem Anlegen. Dafür müssen die Assistent-Funktionen eingeschaltet sein."
+        },
+        "icons": {
+          "text": "Passende Icons zum Produktnamen schlagen die Assistent-Funktionen vor."
+        }
+      }
     },
     "organizationAccess": {
       "tab": "Zugänge",
@@ -2211,8 +2228,6 @@
     },
     "menuImport": {
       "trigger": "Aus Speisekarte importieren",
-      "hint": "Speisekarte importieren? Schalte dafür die Assistent-Funktionen ein.",
-      "hintAction": "Zu den Einstellungen",
       "title": "Aus Speisekarte importieren",
       "source": {
         "files": "Fotos oder PDF",
@@ -7777,7 +7792,6 @@
     "fullDeHint": "In Deutschland kommt Bargeld mit der Cloud-TSE. Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
     "availability": {
       "current": "Aktiv",
-      "legacy": "Aktiv (Bestand)",
       "available": "Verfügbar",
       "country_required": "Lege zuerst das Land fest",
       "unavailable": "Nicht wählbar"
@@ -7790,7 +7804,6 @@
       "choose": "Betriebsart wählen",
       "switchButton": "Zu „{mode}“ wechseln",
       "switchButtonEmpty": "Betriebsart wechseln",
-      "confirmLegacyButton": "„Alle Funktionen“ bestätigen",
       "adminOnly": "Die Betriebsart können nur Admins deiner Organisation ändern.",
       "saved": "Betriebsart ist jetzt „{mode}“. Die Kassen stellen sich sofort um.",
       "docsLink": "Mehr zu den Betriebsarten",
@@ -7816,8 +7829,6 @@
         "cashless": "Zu „Bargeldlos“ wechseln?",
         "full": "Zu „Alle Funktionen“ wechseln?"
       },
-      "titleLegacy": "„Alle Funktionen“ bestätigen?",
-      "legacyText": "Deine Organisation arbeitet weiter mit allen Funktionen. Der Bestand-Status endet damit.",
       "intro": "Das gilt dann für deine Organisation:",
       "effects": {
         "orders_only": {
@@ -7843,13 +7854,8 @@
           "countryOther": "Für Bargeld gelten die Kassenregeln deines Landes – prüfe sie selbst. Das ist keine Steuerberatung."
         }
       },
-      "oneWay": "Achtung: Bargeld kann OpenEOS in Deutschland danach erst wieder mit aktiver Cloud-TSE erfassen.",
-      "oneWayLegacy": "Achtung: Den Bestand kannst du nicht wiederherstellen. Bargeld nimmt OpenEOS in Deutschland danach erst wieder mit aktiver Cloud-TSE an – auch in „Alle Funktionen“. Karte und Online-Zahlung gehen weiter.",
-      "oneWayCheck": "Ich habe verstanden, dass Bargeld danach erst mit Cloud-TSE wieder geht.",
       "logged": "Die Kassen stellen sich sofort um. Der Wechsel wird mit Zeitpunkt und deinem Namen im Verlauf gespeichert.",
-      "button": "Wechseln",
-      "buttonOneWay": "Verbindlich wechseln",
-      "buttonLegacy": "Bestätigen"
+      "button": "Wechseln"
     },
     "certificate": {
       "title": "Herstellerbescheinigung",
@@ -7862,24 +7868,6 @@
       "title": "Verlauf",
       "entry": "{from} → {to}"
     },
-    "legacy": {
-      "de": {
-        "title": "Bargeld braucht in Deutschland eine TSE – bitte wähle deine Betriebsart",
-        "text": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Wähle deshalb „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE, die du beim Kauf einer Veranstaltung dazunimmst), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
-        "textComingSoon": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE. Die Cloud-TSE von OpenEOS kommt in Kürze. Wähle „Alle Funktionen“ (Karte und online sofort, Bargeld mit der Cloud-TSE), „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen). Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
-        "noCountry": "Lege dafür zuerst das Land deiner Organisation fest.",
-        "textSelfHosted": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“: mit Bargeld, aber ohne TSE. In Deutschland braucht eine Kasse, mit der sich Bargeld erfassen lässt, eine zertifizierte TSE (§ 146a AO) – verantwortlich dafür ist dein Verein. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot. Wähle deshalb „Bargeldlos“ (Karte und online) oder „Nur Bons“ (ohne Preise und Zahlungen) – oder lass auf deinem Server eine eigene TSE einrichten und wähle dann „Alle Funktionen“. Bis du wählst, bleibt alles wie bisher – OpenEOS stellt nichts automatisch um.",
-        "operatorSelfHosted": "Nach deiner Wahl geht Bargeld ohne TSE nur noch, wenn der Betreiber des Servers es mit ALLOW_CASH_WITHOUT_TSE=true bewusst freigibt – das verstößt in Deutschland gegen § 146a AO."
-      },
-      "confirm": {
-        "title": "Bitte bestätige deine Betriebsart",
-        "text": "Deine Organisation läuft noch als „Alle Funktionen (Bestand)“. Bestätige „Alle Funktionen“ oder wähle eine andere Betriebsart – bis dahin bleibt alles wie bisher."
-      },
-      "adminOnly": "Wählen kann ein Admin deiner Organisation.",
-      "noTaxAdvice": "Das ist keine Steuerberatung.",
-      "faqLink": "Mehr dazu in den FAQ",
-      "docsLink": "Mehr dazu in der Doku"
-    },
     "setCountry": {
       "title": "Land deiner Organisation",
       "text": "Bitte hinterlege das Land deiner Organisation. Davon hängt ab, welche Kassenregeln gelten – in Deutschland gibt es Bargeld zum Beispiel nur mit TSE. Du legst das Land einmal selbst fest; ändern kann es danach nur unser Support.",
@@ -7891,6 +7879,18 @@
       "confirmText": "Du legst {country} als Land deiner Organisation fest. Ändern kann es danach nur der OpenEOS-Support.",
       "confirmTextSelfHosted": "Du legst {country} als Land deiner Organisation fest. Ändern kann es danach nur der Betreiber dieser Installation, mit Begründung.",
       "confirm": "Festlegen",
+      "saved": "Land festgelegt: {country}"
+    },
+    "countryDialog": {
+      "title": "In welchem Land ist deine Organisation?",
+      "text": "Für „{name}“ ist noch kein Land hinterlegt. Bitte leg es jetzt einmal fest – das dauert nur einen Moment.",
+      "why": "Davon hängt ab, welche Kassenregeln gelten: In Deutschland nimmst du Bargeld zum Beispiel nur mit Cloud-TSE an, Karte und online gehen immer.",
+      "label": "Land",
+      "once": "Du legst das Land einmal selbst fest; ändern kann es danach nur der OpenEOS-Support.",
+      "onceSelfHosted": "Du legst das Land einmal selbst fest; ändern kann es danach nur der Betreiber dieser Installation (mit Begründung).",
+      "submit": "Land festlegen",
+      "submitCountry": "{country} festlegen",
+      "logout": "Abmelden",
       "saved": "Land festgelegt: {country}"
     },
     "changeCountry": {

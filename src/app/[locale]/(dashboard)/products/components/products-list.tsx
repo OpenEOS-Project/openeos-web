@@ -4,9 +4,9 @@ import { useTranslations } from 'next-intl';
 import '@/styles/products.css';
 import { Icon, IconButton, useMediaQuery, type DataColumn, type RowAction } from '@openeos/ui';
 import { CopyPlus, Download, ShoppingBag, Upload } from 'lucide-react';
-import Link from 'next/link';
 
 import { useLocaleFormat } from '@/hooks/use-locale-format';
+import { AssistantEnablePrompt } from '@/components/shared/assistant-enable-prompt';
 import { ProductImage } from '@/components/shared/product-image';
 import { useProducts, useUpdateProduct } from '@/hooks/use-products';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
@@ -33,8 +33,6 @@ interface ProductsListProps {
   onCopyClick?: () => void;
   onExportClick: () => void;
   exporting?: boolean;
-  /** Admin-Hinweis auf die Einstellung, solange der Assistent aus ist. */
-  menuImportHint?: boolean;
   onManageCategoriesClick: () => void;
   onEditClick: (product: Product) => void;
   onDeleteClick: (product: Product) => void;
@@ -51,7 +49,6 @@ export function ProductsList({
   onCopyClick,
   onExportClick,
   exporting = false,
-  menuImportHint = false,
   onManageCategoriesClick,
   onEditClick,
   onDeleteClick,
@@ -107,28 +104,32 @@ export function ProductsList({
 
   if (!products || products.length === 0) {
     return (
-      <ListEmpty
-        title={t('empty.title')}
-        description={t('empty.description')}
-        icon={
-          <ShoppingBag size={28} />
-        }
-        action={
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
-            <button className="btn btn--primary" onClick={onCreateClick}>
-              {t('create')}
-            </button>
-            <button className="btn btn--ghost" onClick={onImportClick}>
-              {t('import.trigger')}
-            </button>
-            {onCopyClick && (
-              <button className="btn btn--ghost" onClick={onCopyClick}>
-                {t('copyFrom.trigger')}
+      <>
+        <ListEmpty
+          title={t('empty.title')}
+          description={t('empty.description')}
+          icon={
+            <ShoppingBag size={28} />
+          }
+          action={
+            <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', justifyContent: 'center' }}>
+              <button className="btn btn--primary" onClick={onCreateClick}>
+                {t('create')}
               </button>
-            )}
-          </div>
-        }
-      />
+              <button className="btn btn--ghost" onClick={onImportClick}>
+                {t('import.trigger')}
+              </button>
+              {onCopyClick && (
+                <button className="btn btn--ghost" onClick={onCopyClick}>
+                  {t('copyFrom.trigger')}
+                </button>
+              )}
+            </div>
+          }
+        />
+        {/* Speisekarte importieren: Assistent hier einschalten (nur Admins). */}
+        <AssistantEnablePrompt place="products" />
+      </>
     );
   }
 
@@ -261,14 +262,8 @@ export function ProductsList({
             </button>
           </p>
         )}
-        {menuImportHint && (
-          <p className="products-list__hint">
-            {t('menuImport.hint')}{' '}
-            <Link href="/settings?tab=org-assistant" className="notice-link">
-              {t('menuImport.hintAction')}
-            </Link>
-          </p>
-        )}
+        {/* Speisekarte importieren: Assistent hier einschalten (nur Admins). */}
+        <AssistantEnablePrompt place="products" />
       </ListHead>
 
       <AdminTable

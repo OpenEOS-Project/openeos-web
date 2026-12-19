@@ -23,7 +23,6 @@ const ORG_TSE = /\/organizations\/[0-9a-f-]{36}\/tse$/;
 type OrgPatch = {
   country: string;
   operatingMode: 'orders_only' | 'cashless' | 'full';
-  operatingModeLegacy?: boolean;
   tseState?: 'deactivated' | null;
 };
 
@@ -39,7 +38,6 @@ function organizationFields(org: OrgPatch, hosted: boolean) {
   return {
     country: org.country,
     operatingMode: org.operatingMode,
-    operatingModeLegacy: org.operatingModeLegacy ?? false,
     tseActive: false,
     cashAllowed: false,
     tse: {
@@ -136,12 +134,6 @@ test.describe('Cloud-TSE menu item', () => {
     await adminPage.goto('/en/integrations/tse');
     await expect.poll(() => pathOf(adminPage)).toBe('/en/tse');
     await expect(adminPage.getByRole('heading', { name: 'Cloud TSE', level: 1 })).toBeVisible();
-  });
-
-  test('legacy „Alle Funktionen (Bestand)“ in Germany also gets the entry', async ({ adminPage }) => {
-    await pretend(adminPage, { country: 'DE', operatingMode: 'full', operatingModeLegacy: true }, { hosted: true });
-    await adminPage.goto('/dashboard');
-    await expect(new DashboardPage(adminPage).navLink('Cloud-TSE')).toBeVisible();
   });
 
   for (const [title, org] of [

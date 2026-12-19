@@ -42,6 +42,58 @@
   color: var(--oe-mute);
 }
 
+/* Assistent an Ort und Stelle einschalten (AssistantEnablePrompt):
+   Produktliste, Reiter „Speisekarte“ im Import-Dialog, Produktformular. */
+.assistant-enable {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--oe-mute);
+}
+.assistant-enable__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.assistant-enable__text {
+  margin: 0;
+}
+.assistant-enable__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.assistant-enable--products {
+  margin-top: 8px;
+}
+.assistant-enable--icons {
+  flex-basis: 100%;
+}
+.assistant-enable--import {
+  margin: 4px 0 8px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in oklab, var(--oe-ink) 10%, transparent);
+  background: color-mix(in oklab, var(--oe-ink) 3%, transparent);
+  font-size: 13px;
+  color: color-mix(in oklab, var(--oe-ink) 75%, transparent);
+}
+.assistant-enable__icon {
+  display: inline-flex;
+  margin-top: 2px;
+  color: var(--oe-ink);
+}
+.assistant-enable__title {
+  font-size: 14px;
+  color: var(--oe-ink);
+}
+.assistant-enable__muted {
+  color: var(--oe-mute);
+}
+
 /* Icon-Vorschlag im Produktformular */
 .icon-suggest {
   flex-basis: 100%;

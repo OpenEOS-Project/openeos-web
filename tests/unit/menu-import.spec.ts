@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-import { assistantUsable, privacyUrl, quotaLine } from '@/lib/assistant';
+import de from '@/messages/de.json';
+import en from '@/messages/en.json';
+import { assistantEnableOffer, assistantUsable, privacyUrl, quotaLine } from '@/lib/assistant';
 import {
   EMPTY_MENU_SUGGESTION,
   MENU_IMPORT_ACCEPT,
@@ -412,6 +414,33 @@ test.describe('assistant status', () => {
       false
     );
     expect(assistantUsable(undefined)).toBe(false);
+  });
+
+  test('enable prompt only when the server has a provider and the organization has it off', () => {
+    const quotas = {
+      menuImports: { limit: 5, used: 0, remaining: 5, resetAt: '2026-10-30T00:00:00+01:00' },
+      classifications: { limit: 500, used: 0, remaining: 500, resetAt: '2026-10-30T00:00:00+01:00' },
+    };
+    expect(assistantEnableOffer({ enabled: false, available: true, pdfSupported: true, quotas })).toBe(true);
+    // Schon an: der Import selbst erscheint.
+    expect(assistantEnableOffer({ enabled: true, available: true, pdfSupported: true, quotas })).toBe(false);
+    // Eigene Installation ohne Anbieter: nichts anbieten.
+    expect(assistantEnableOffer({ enabled: false, available: false, pdfSupported: false, quotas })).toBe(false);
+    expect(assistantEnableOffer(undefined)).toBe(false);
+    expect(assistantEnableOffer(null)).toBe(false);
+  });
+
+  test('enable prompt texts exist in both languages, with the privacy link and the admin note', () => {
+    for (const messages of [de, en]) {
+      const prompt = messages.settings.organizationAssistant.enablePrompt;
+      for (const place of ['products', 'import', 'icons'] as const) expect(prompt[place].text).toBeTruthy();
+      expect(prompt.privacy).toContain('<link>');
+      expect(prompt.button).toBeTruthy();
+      expect(prompt.askAdmin).toBeTruthy();
+    }
+    expect(de.settings.organizationAssistant.enablePrompt.askAdmin).toContain('Frag eine Admin-Person');
+    // Der alte Verweis auf die Einstellungen ist weg.
+    expect((de.products.menuImport as Record<string, unknown>).hint).toBeUndefined();
   });
 
   test('quota line: remaining, exhausted or nothing', () => {

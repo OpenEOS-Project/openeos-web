@@ -46,3 +46,13 @@ export function quotaLine(quota: AssistantQuota | null | undefined): QuotaLine {
 export function hasModelSuggestion(suggestions: readonly { source?: string }[] | null | undefined): boolean {
   return !!suggestions?.some((suggestion) => suggestion.source === 'model');
 }
+
+/**
+ * Lohnt der Hinweis „Assistent einschalten“? Nur, wenn der Server einen
+ * Anbieter hat (`available`) und die Organisation die Funktionen noch nicht
+ * eingeschaltet hat. Ohne Anbieter (eigene Installation ohne AI_PROVIDER)
+ * oder ohne Status (Fehler, ältere API): nichts anzeigen.
+ */
+export function assistantEnableOffer(status: AssistantStatus | null | undefined): boolean {
+  return status?.available === true && status.enabled === false;
+}

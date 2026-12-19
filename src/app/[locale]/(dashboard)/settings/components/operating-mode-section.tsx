@@ -11,7 +11,6 @@ import {
   ChangeCountryButton,
   ConfirmDialog,
   CountryNotice,
-  LegacyNotice,
   SetCountryNotice,
   useRefreshCurrentOrganization,
 } from '@/components/shared/operating-mode-notices';
@@ -29,12 +28,10 @@ import {
   certificateAvailable,
   countryNoticeKind,
   getOperatingMode,
-  legacyNoticeKind,
   operatingModeDocsUrl,
   operatingModeLabelValue,
   operatingModeOptions,
   resolveOperatingMode,
-  switchIsOneWay,
   type OperatingMode,
   type OperatingModeOption,
   type OperatingModeOrg,
@@ -58,8 +55,8 @@ const EFFECTS: Record<OperatingMode, string[]> = {
  * Einstellungen → Organisation → Betriebsart: die eine Einstellung, wie die
  * Organisation mit Geld umgeht („Nur Bons“, „Bargeldlos“, „Alle
  * Funktionen“). Aktuelle Betriebsart mit Datum, drei Auswahlkarten (was
- * wählbar ist, sagt die API), Rückfrage mit den Folgen je Ziel, Bestand-
- * und Länderhinweise, Bescheinigung (Deutschland) und Verlauf. Wechseln
+ * wählbar ist, sagt die API), Rückfrage mit den Folgen je Ziel,
+ * Länderhinweise, Bescheinigung (Deutschland) und Verlauf. Wechseln
  * dürfen nur Admins; die Kassen stellen sich per Socket sofort um.
  */
 export function OperatingModeSection() {
@@ -71,7 +68,6 @@ export function OperatingModeSection() {
   const { isAdmin } = usePermissions();
   const deployment = useDeployment();
   const selfHosted = deployment.mode === 'selfhosted';
-  const allowCashWithoutTse = selfHosted && !!deployment.allowCashWithoutTse;
   const refresh = useRefreshCurrentOrganization();
   const currentOrganization = useAuthStore((s) => s.currentOrganization);
   // Eigene Installation: das Konto aus der Ersteinrichtung (Super-Admin)
@@ -100,23 +96,16 @@ export function OperatingModeSection() {
 
   const [selected, setSelected] = useState<OperatingMode | null>(null);
   const [confirming, setConfirming] = useState<OperatingMode | null>(null);
-  const [understood, setUnderstood] = useState(false);
   const [pending, setPending] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
   // Nach einem Wechsel (auch von einem anderen Gerät) die Auswahl zurücksetzen.
   useEffect(() => {
     setSelected(null);
-  }, [current, view.legacy]);
-  useEffect(() => {
-    if (!confirming) setUnderstood(false);
-  }, [confirming]);
+  }, [current]);
 
   if (!organization) return null;
 
-  // Bestand: auch auf einer eigenen Installation der Hinweis (dort mit
-  // eigenem Text, siehe LegacyNotice).
-  const legacyKind = legacyNoticeKind(org);
   const countryKind = countryNoticeKind(org);
   const showCertificate = !selfHosted && (state.data?.certificateAvailable ?? certificateAvailable(org));
   const sumupEnabled = isIntegrationEnabled(organization.settings, 'sumup');
@@ -158,16 +147,13 @@ export function OperatingModeSection() {
   };
 
   const availability = (option: OperatingModeOption) => {
-    if (option.mode === current) return view.legacy ? t('availability.legacy') : t('availability.current');
+    if (option.mode === current) return t('availability.current');
     if (option.available) return t('availability.available');
     // Ältere API-Antworten können noch frühere Gründe liefern.
     const key = `availability.${option.unavailableReason ?? 'country_required'}`;
     return t.has(key) ? t(key) : t('availability.unavailable');
   };
 
-  // Mit ALLOW_CASH_WITHOUT_TSE geht Bargeld nach dem Wechsel weiter.
-  const oneWay = confirming ? switchIsOneWay(org) && !allowCashWithoutTse : false;
-  const confirmsLegacy = confirming !== null && confirming === current && view.legacy;
 
   return (
     <div className="app-card" data-testid="operating-mode-section">
@@ -175,7 +161,6 @@ export function OperatingModeSection() {
 
       <div className="mode-section">
         {!view.country && <SetCountryNotice isAdmin={isAdmin} />}
-        {legacyKind && <LegacyNotice kind={legacyKind} hasCountry={!!view.country} isAdmin={isAdmin} />}
 
         <div className="mode-section__current">
           <span className="mode-section__label">{t('section.current')}</span>
@@ -222,7 +207,7 @@ export function OperatingModeSection() {
                   value={option.mode}
                   checked={checked}
                   disabled={!selectable && !isCurrent}
-                  onChange={() => setSelected(isCurrent && !view.legacy ? null : option.mode)}
+                  onChange={() => setSelected(isCurrent ? null : option.mode)}
                 />
                 <span className="mode-card__body">
                   <span className="mode-card__head">
@@ -271,11 +256,7 @@ export function OperatingModeSection() {
               onClick={() => target && setConfirming(target)}
               data-testid="operating-mode-switch"
             >
-              {!target
-                ? t('section.switchButtonEmpty')
-                : target === current && view.legacy
-                  ? t('section.confirmLegacyButton')
-                  : t('section.switchButton', { mode: t(`names.${target}`) })}
+              {!target ? t('section.switchButtonEmpty') : t('section.switchButton', { mode: t(`names.${target}`) })}
             </button>
             <a href={operatingModeDocsUrl(locale)} target="_blank" rel="noopener noreferrer" className="notice-link">
               {t('section.docsLink')}
@@ -343,15 +324,12 @@ export function OperatingModeSection() {
       {confirming && (
         <ConfirmDialog
           id="operating-mode-dialog"
-          title={confirmsLegacy ? t('confirm.titleLegacy') : t(`confirm.title.${confirming}`)}
-          confirmLabel={confirmsLegacy ? t('confirm.buttonLegacy') : oneWay ? t('confirm.buttonOneWay') : t('confirm.button')}
-          danger={oneWay}
+          title={t(`confirm.title.${confirming}`)}
+          confirmLabel={t('confirm.button')}
           pending={pending}
-          confirmDisabled={oneWay && !understood}
           onConfirm={() => void save(confirming)}
           onCancel={() => setConfirming(null)}
         >
-          {confirmsLegacy && <p>{t('confirm.legacyText')}</p>}
           <p>{t('confirm.intro')}</p>
           <ul className="mode-dialog__effects">
             {EFFECTS[confirming].map((key) => (
@@ -366,17 +344,6 @@ export function OperatingModeSection() {
               </li>
             )}
           </ul>
-          {oneWay && (
-            <>
-              <Banner tone="warn" icon={<Icon name="alert" />}>
-                {view.legacy ? t('confirm.oneWayLegacy') : t('confirm.oneWay')}
-              </Banner>
-              <label className="mode-dialog__check">
-                <input type="checkbox" checked={understood} onChange={(e) => setUnderstood(e.target.checked)} />
-                <span>{t('confirm.oneWayCheck')}</span>
-              </label>
-            </>
-          )}
           <p className="mode-dialog__muted">{t('confirm.logged')}</p>
         </ConfirmDialog>
       )}

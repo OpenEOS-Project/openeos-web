@@ -1,6 +1,6 @@
 import type { Page, Route } from '@playwright/test';
 
-import { test, expect } from '../fixtures/test';
+import { test, expect, fillUiCountry } from '../fixtures/test';
 import { loginAs } from '../fixtures/auth.fixture';
 import { TEST_ADMIN } from '../fixtures/test-data';
 import {
@@ -81,6 +81,7 @@ async function ordersOnly(page: Page) {
         });
       }
     }
+    fillUiCountry(json.data);
     await route.fulfill({ response, json });
   };
   await page.route('**/api/auth/login', flag);

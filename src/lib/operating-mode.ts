@@ -8,15 +8,15 @@
  *   Online-Vorkasse; Bargeld gibt es in OpenEOS nicht.
  * - `full` („Alle Funktionen“): Bargeld, Karte und online. Auch in
  *   Deutschland jederzeit wählbar (Standard für neue Organisationen); dort
- *   gibt es Bargeld – außer im Bestand – erst mit aktiver Cloud-TSE, bis
- *   dahin kassiert die Kasse mit Karte und online.
+ *   gibt es Bargeld erst mit aktiver Cloud-TSE, bis dahin kassiert die
+ *   Kasse mit Karte und online.
  *
  * Im Testmodus bietet die Kasse in jeder Betriebsart außer „Nur Bons“
  * simulierte Testzahlungen an („Bar (Test)“, „Karte (Test)“, siehe
  * `testCheckout` in utils/pos-card-mode.ts).
  *
- * Bestandsorganisationen (`operatingModeLegacy`) laufen als `full` ohne TSE
- * weiter, bis sie eine Betriebsart wählen („Alle Funktionen (Bestand)“).
+ * „Alle Funktionen (Bestand)“ gibt es seit 2026-12-19 nicht mehr; nur der
+ * Verlauf kennt den Wert `full_legacy` noch.
  *
  * Der Server entscheidet und liefert die abgeleiteten Werte (`cashAllowed`,
  * `pricesVisible`, `tseActive`, Optionen) mit; die Berechnung hier ist nur
@@ -25,7 +25,7 @@
 import type { OrderItem } from '@/types/order';
 
 export type OperatingMode = 'orders_only' | 'cashless' | 'full';
-/** Werte im Verlauf: `full_legacy` = „Alle Funktionen (Bestand)“. */
+/** Werte im Verlauf: `full_legacy` = „Alle Funktionen (Bestand)“ (bis 2026-12-19). */
 export type OperatingModeHistoryValue = OperatingMode | 'full_legacy';
 /** Seit 2026-11-19 nur noch ohne Land: `full` ist auch in DE ohne TSE wählbar. */
 export type OperatingModeUnavailableReason = 'country_required';
@@ -37,7 +37,6 @@ export const OPERATING_MODES: readonly OperatingMode[] = ['orders_only', 'cashle
 export interface OperatingModeOrg {
   country?: string | null;
   operatingMode?: unknown;
-  operatingModeLegacy?: boolean | null;
   operatingModeSince?: string | null;
   tseActive?: boolean | null;
   cashAllowed?: boolean | null;
@@ -59,7 +58,6 @@ export interface OperatingModeOption {
 /** Abgeleiteter Zustand, wie ihn Verwaltung und Kasse brauchen. */
 export interface OperatingModeView {
   mode: OperatingMode;
-  legacy: boolean;
   since: string | null;
   /** Land in Großbuchstaben, `null` = noch nicht hinterlegt. */
   country: string | null;
@@ -68,7 +66,7 @@ export interface OperatingModeView {
   cashAllowed: boolean;
   /**
    * Wertmarken verkaufen/annehmen: nur „Alle Funktionen“, in Deutschland
-   * immer mit aktiver Cloud-TSE (auch im Bestand).
+   * immer mit aktiver Cloud-TSE.
    */
   tokensAllowed: boolean;
   /** Preise und Beträge anzeigen (alles außer „Nur Bons“). */
@@ -92,7 +90,7 @@ export function isOperatingMode(value: unknown): value is OperatingMode {
   return value === 'orders_only' || value === 'cashless' || value === 'full';
 }
 
-/** Ohne gültigen Wert gilt `full` – so verhalten sich alle Bestandsorganisationen. */
+/** Ohne gültigen Wert gilt `full` (Standard der API). */
 export function getOperatingMode(org: OperatingModeOrg | null | undefined): OperatingMode {
   const value = org?.operatingMode;
   return isOperatingMode(value) ? value : 'full';
@@ -108,7 +106,7 @@ export function isCashAllowed(org: OperatingModeOrg | null | undefined): boolean
   if (!org) return false;
   if (typeof org.cashAllowed === 'boolean') return org.cashAllowed;
   if (getOperatingMode(org) !== 'full') return false;
-  return normalizedCountry(org) !== 'DE' || !!org.operatingModeLegacy || !!org.tseActive;
+  return normalizedCountry(org) !== 'DE' || !!org.tseActive;
 }
 
 /** Wertmarken erlaubt? Wert der API, sonst dieselbe Regel wie dort. */
@@ -134,7 +132,6 @@ export function resolveOperatingMode(org: OperatingModeOrg | null | undefined): 
   const cashAllowed = isCashAllowed(org);
   return {
     mode,
-    legacy: !!org?.operatingModeLegacy,
     since: org?.operatingModeSince ?? null,
     country: normalizedCountry(org),
     tseActive: !!org?.tseActive,
@@ -166,11 +163,7 @@ export function operatingModeOptions(
   return OPERATING_MODES.map((mode) => fromApi?.find((o) => o.mode === mode) ?? operatingModeOption(org, mode));
 }
 
-/**
- * Kann auf `target` gewechselt werden? Dieselbe Betriebsart noch einmal
- * gibt es nur im Bestand (`full` bestätigen, außerhalb Deutschlands): das
- * beendet den Bestand-Status.
- */
+/** Kann auf `target` gewechselt werden? Nur auf eine andere, wählbare Betriebsart. */
 export function canSwitchTo(
   org: OperatingModeOrg | null | undefined,
   target: OperatingMode,
@@ -178,21 +171,7 @@ export function canSwitchTo(
 ): boolean {
   const option = operatingModeOptions(org, options).find((o) => o.mode === target);
   if (!option?.available) return false;
-  if (target !== getOperatingMode(org)) return true;
-  return !!org?.operatingModeLegacy;
-}
-
-/**
- * Geht mit dem Wechsel etwas verloren, das sich nicht zurückholen lässt?
- * Nur der Bestand in Deutschland ohne TSE: Bargeld ohne TSE endet mit jeder
- * Wahl (auch beim Bestätigen von „Alle Funktionen“) — die Rückfrage
- * verlangt dann eine ausdrückliche Bestätigung. „Alle Funktionen“ selbst
- * ist jederzeit wieder wählbar.
- */
-export function switchIsOneWay(org: OperatingModeOrg | null | undefined): boolean {
-  return (
-    normalizedCountry(org) === 'DE' && !org?.tseActive && getOperatingMode(org) === 'full' && !!org?.operatingModeLegacy
-  );
+  return target !== getOperatingMode(org);
 }
 
 /**
@@ -203,32 +182,12 @@ export function certificateAvailable(org: OperatingModeOrg | null | undefined): 
   return normalizedCountry(org) === 'DE' && !isCashAllowed(org);
 }
 
-/** Anzeigewert (wie im Verlauf): der Bestand hat einen eigenen Namen. */
+/** Anzeigewert (wie im Verlauf). */
 export function operatingModeLabelValue(org: OperatingModeOrg | null | undefined): OperatingModeHistoryValue {
-  const mode = getOperatingMode(org);
-  return mode === 'full' && org?.operatingModeLegacy ? 'full_legacy' : mode;
+  return getOperatingMode(org);
 }
 
 /* ── Hinweise ──────────────────────────────────────────────────────── */
-
-/**
- * Hinweis zum Bestand:
- * - `de`: Bestand in Deutschland oder ohne Land, ohne aktive TSE →
- *   deutlicher Hinweis auf die TSE-Pflicht mit der Bitte um Land und
- *   Betriebsart (Dashboard und Einstellungen),
- * - `confirm`: Bestand außerhalb Deutschlands → sanfte Bitte, die
- *   Betriebsart zu bestätigen (nur in den Einstellungen),
- * - `null`: kein Bestand.
- */
-export type LegacyNoticeKind = 'de' | 'confirm';
-
-export function legacyNoticeKind(org: OperatingModeOrg | null | undefined): LegacyNoticeKind | null {
-  if (!org?.operatingModeLegacy || getOperatingMode(org) !== 'full') return null;
-  const country = normalizedCountry(org);
-  if (country && country !== 'DE') return 'confirm';
-  // Mit aktiver Cloud-TSE ist Bargeld in Deutschland zulässig – kein Hinweis.
-  return org.tseActive ? null : 'de';
-}
 
 /** Länderhinweis in der Karte „Betriebsart“ (immer „keine Steuerberatung“). */
 export type CountryNoticeKind = 'de' | 'at' | 'ch' | 'other';
@@ -243,19 +202,25 @@ export function countryNoticeKind(org: OperatingModeOrg | null | undefined): Cou
 }
 
 /**
- * Hinweis im Dashboard: zuerst die Bitte um das Land, dann der Bestand in
- * Deutschland, dann Bargeld ohne TSE auf Freigabe des Betreibers
- * (`ALLOW_CASH_WITHOUT_TSE`, eigene Installation). Länderhinweise stehen
- * nur in den Einstellungen. Gilt gehostet wie auf einer eigenen
- * Installation (dort mit eigenem Text, ohne Cloud-TSE).
+ * Hinweis im Dashboard: Bargeld ohne TSE auf Freigabe des Betreibers
+ * (`ALLOW_CASH_WITHOUT_TSE`, eigene Installation). Fehlt das Land, fragt
+ * der Dialog „Land festlegen“ (CountryRequiredDialog) die Admins einmal
+ * danach; Länderhinweise stehen nur in den Einstellungen.
  */
-export type DashboardNoticeKind = 'set_country' | 'legacy_de' | 'cash_without_tse';
+export type DashboardNoticeKind = 'cash_without_tse';
 
 export function dashboardNoticeKind(org: OperatingModeOrg | null | undefined): DashboardNoticeKind | null {
-  if (!org) return null;
-  if (!normalizedCountry(org)) return 'set_country';
-  if (legacyNoticeKind(org) === 'de') return 'legacy_de';
+  if (!org || !normalizedCountry(org)) return null;
   return org.cashWithoutTseByOperator ? 'cash_without_tse' : null;
+}
+
+/**
+ * Muss ein Admin das Land festlegen? Organisationen ohne Land (aus der Zeit
+ * vor der Länderpflicht) — dann fragt der Dialog beim Anmelden einmal
+ * danach. Bis dahin verhält sich die Organisation wie im Ausland.
+ */
+export function countryRequired(org: OperatingModeOrg | null | undefined): boolean {
+  return !!org && !normalizedCountry(org);
 }
 
 /* ── Links ─────────────────────────────────────────────────────────── */
@@ -312,7 +277,7 @@ export function operatingModeSwitchError(
   reason: string,
   options?: OperatingModeOption[] | null,
 ): 'unchanged' | 'unavailable' | 'reasonTooShort' | 'reasonTooLong' | null {
-  if (next === getOperatingMode(org) && !org?.operatingModeLegacy) return 'unchanged';
+  if (next === getOperatingMode(org)) return 'unchanged';
   if (!canSwitchTo(org, next, options)) return 'unavailable';
   return reasonError(reason);
 }

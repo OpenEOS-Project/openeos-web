@@ -6,15 +6,14 @@ import { TEST_ADMIN } from '../fixtures/test-data';
 /**
  * Eigene Installation und TSE-Hinweise (Entscheidung 2026-12-01):
  *
- * - Bestand in Deutschland: der Hinweis erscheint jetzt auch auf einer
- *   eigenen Installation (Dashboard und Betriebsart), mit eigenem Text ohne
- *   „Cloud-TSE unter Integrationen“.
+ * - Früherer Bestand in Deutschland (2026-12-19 beendet): kein Hinweis
+ *   mehr, es gilt die normale Regel (Bargeld gesperrt, ohne Cloud-TSE-Angebot).
  * - `ALLOW_CASH_WITHOUT_TSE`: der Betreiber gibt Bargeld ohne TSE frei →
  *   dauerhafte Warnung (§ 146a AO) für Admins.
  * - Neue Organisationen (DE, ohne TSE): Bargeld gesperrt, Hinweis ohne
  *   Cloud-TSE-Angebot.
  *
- * Die E2E-Suite läuft gegen eine eigene Installation; Land, Bestand und die
+ * Die E2E-Suite läuft gegen eine eigene Installation; Land und die
  * abgeleiteten Werte werden in den Antworten vorgetäuscht. Die Regel selbst
  * testet die API (operating-mode.util.spec.ts).
  */
@@ -30,19 +29,18 @@ const OPTIONS = [
   { mode: 'full', available: true, unavailableReason: null },
 ];
 
-const LEGACY_DE: OrgPatch = {
+/** Früher „Alle Funktionen (Bestand)“: die API liefert die normale Regel. */
+const FORMER_LEGACY_DE: OrgPatch = {
   country: 'DE',
   operatingMode: 'full',
-  operatingModeLegacy: true,
   tseActive: false,
-  cashAllowed: true,
+  cashAllowed: false,
   cashWithoutTseByOperator: false,
 };
 
 const OPERATOR_CASH_DE: OrgPatch = {
   country: 'DE',
   operatingMode: 'full',
-  operatingModeLegacy: false,
   tseActive: false,
   cashAllowed: true,
   cashWithoutTseByOperator: true,
@@ -51,7 +49,6 @@ const OPERATOR_CASH_DE: OrgPatch = {
 const NEW_DE: OrgPatch = {
   country: 'DE',
   operatingMode: 'full',
-  operatingModeLegacy: false,
   tseActive: false,
   cashAllowed: false,
   cashWithoutTseByOperator: false,
@@ -93,26 +90,22 @@ async function pretend(page: Page, org: OrgPatch, deployment: OrgPatch = {}) {
 }
 
 test.describe('self-hosted TSE notices', () => {
-  test('legacy in Germany: notice on dashboard and settings, without the cloud TSE upsell', async ({ page }) => {
-    await pretend(page, LEGACY_DE);
+  test('former legacy organization in Germany: no legacy notice, cash blocked like a new one', async ({ page }) => {
+    await pretend(page, FORMER_LEGACY_DE);
     await loginAs(page, TEST_ADMIN);
 
-    const dashboardNotice = page.getByTestId('legacy-notice-de');
-    await expect(dashboardNotice).toBeVisible();
-    await expect(dashboardNotice).toContainText('nur im gehosteten Angebot');
-    await expect(dashboardNotice).toContainText('ALLOW_CASH_WITHOUT_TSE');
-    await expect(dashboardNotice).not.toContainText('Cloud-TSE unter Integrationen');
-    await expect(dashboardNotice.getByRole('link', { name: 'Mehr dazu in der Doku' })).toHaveAttribute(
-      'href',
-      /selbst-betreiben\/gehostet-oder-selbst#bargeld-und-tse$/,
-    );
+    await expect(page.getByTestId('legacy-notice-de')).toHaveCount(0);
     await expect(page.getByTestId('cash-without-tse-notice')).toHaveCount(0);
 
     await page.goto('/settings?tab=org-mode');
     const section = page.getByTestId('operating-mode-section');
-    await expect(section.getByTestId('legacy-notice-de')).toContainText('nur im gehosteten Angebot');
+    await expect(section.getByTestId('operating-mode-current')).toHaveText('Alle Funktionen');
+    await expect(section.getByText('(Bestand)')).toHaveCount(0);
+    await expect(section.getByText('Bargeld nur mit TSE')).toBeVisible();
     await expect(section.getByTestId('country-notice-de')).toContainText('richtet der Betreiber eine TSE selbst ein');
     await expect(section.getByTestId('country-notice-de')).not.toContainText('Herstellerbescheinigung');
+    // „Alle Funktionen“ ist die aktuelle Betriebsart – nichts zu bestätigen.
+    await expect(section.getByTestId('operating-mode-switch')).toBeDisabled();
   });
 
   test('ALLOW_CASH_WITHOUT_TSE: persistent warning on dashboard and in the operating mode', async ({ page }) => {

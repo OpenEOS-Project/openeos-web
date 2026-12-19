@@ -32,9 +32,8 @@ function type(id: string, value: number | string, extra: Partial<TokenType> = {}
 }
 
 test.describe('tokens: operating mode', () => {
-  test('only „Alle Funktionen“; Germany only with an active TSE, also for legacy orgs', () => {
+  test('only „Alle Funktionen“; Germany only with an active TSE', () => {
     expect(isTokensAllowed({ country: 'DE', operatingMode: 'full' })).toBe(false);
-    expect(isTokensAllowed({ country: 'DE', operatingMode: 'full', operatingModeLegacy: true })).toBe(false);
     expect(isTokensAllowed({ country: 'DE', operatingMode: 'full', tseActive: true })).toBe(true);
     expect(isTokensAllowed({ country: 'AT', operatingMode: 'full' })).toBe(true);
     expect(isTokensAllowed({ country: 'AT', operatingMode: 'cashless' })).toBe(false);

@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import '@/styles/products.css';
 import { Tabs } from '@openeos/ui';
 
+import { AssistantEnablePrompt } from '@/components/shared/assistant-enable-prompt';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ModalPanel } from '@/components/shared/modal-panel';
 
@@ -16,25 +17,33 @@ import { MenuImportSection } from './menu-import-section';
 interface ImportDialogProps {
   eventId: string;
   onClose: () => void;
-  /** Reiter „Speisekarte“ nur mit nutzbaren Assistent-Funktionen; sonst gibt es nur CSV. */
+  /** Reiter „Speisekarte“ mit Import nur mit nutzbaren Assistent-Funktionen. */
   menuAvailable: boolean;
+  /**
+   * Assistent auf dem Server vorhanden, aber für die Organisation aus: der
+   * Reiter „Speisekarte“ zeigt dann, wie man ihn einschaltet (Admins mit
+   * einem Klick). Ohne beides gibt es nur CSV.
+   */
+  menuEnableOffer?: boolean;
 }
 
 type ImportTab = 'menu' | 'csv';
 
 /**
  * Ein Einstieg für beide Importe: „Speisekarte“ (Fotos/PDF/Text, Assistent)
- * und „CSV“. Der Dialog wird beim Öffnen frisch eingehängt (der Container
+ * und „CSV“. Ist der Assistent aus, steht im Reiter „Speisekarte“ der
+ * Hinweis zum Einschalten; danach erscheint dort gleich der Import. Der Dialog wird beim Öffnen frisch eingehängt (der Container
  * rendert ihn nur, solange er offen ist), die Reiter bleiben beide
  * eingehängt — ein laufender Speisekarten-Import überlebt den Wechsel zu CSV.
  */
-export function ImportDialog({ eventId, onClose, menuAvailable }: ImportDialogProps) {
+export function ImportDialog({ eventId, onClose, menuAvailable, menuEnableOffer = false }: ImportDialogProps) {
   const t = useTranslations('products.import');
   const titleId = useId();
   const [tab, setTab] = useState<ImportTab>(menuAvailable ? 'menu' : 'csv');
   const [wide, setWide] = useState(false);
 
-  const activeTab: ImportTab = menuAvailable ? tab : 'csv';
+  const menuTab = menuAvailable || menuEnableOffer;
+  const activeTab: ImportTab = menuTab ? tab : 'csv';
   const panelClass =
     wide && activeTab === 'menu'
       ? 'import-dialog__panel import-dialog__panel--wide'
@@ -48,7 +57,7 @@ export function ImportDialog({ eventId, onClose, menuAvailable }: ImportDialogPr
           <DialogCloseButton onClick={onClose} />
         </div>
 
-        {menuAvailable && (
+        {menuTab && (
           <Tabs<ImportTab>
             className="import-dialog__tabs"
             aria-label={t('title')}
@@ -61,10 +70,16 @@ export function ImportDialog({ eventId, onClose, menuAvailable }: ImportDialogPr
           />
         )}
 
-        {menuAvailable && (
+        {menuAvailable ? (
           <div className="import-dialog__tab" hidden={activeTab !== 'menu'}>
             <MenuImportSection eventId={eventId} onClose={onClose} onWideChange={setWide} />
           </div>
+        ) : (
+          menuEnableOffer && (
+            <div className="import-dialog__tab import-dialog__tab--enable" hidden={activeTab !== 'menu'}>
+              <AssistantEnablePrompt place="import" />
+            </div>
+          )
         )}
         <div className="import-dialog__tab" hidden={activeTab !== 'csv'}>
           <CsvImportSection eventId={eventId} onClose={onClose} />

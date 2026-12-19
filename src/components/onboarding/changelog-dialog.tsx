@@ -8,6 +8,7 @@ import { changelogApi } from '@/lib/api-client';
 import { usePreferences, useUpdatePreferences } from '@/hooks/use-user-settings';
 import { useAuthStore } from '@/stores/auth-store';
 import { useLegalReacceptance } from '@/components/legal/legal-reacceptance-dialog';
+import { useCountryRequired } from '@/components/shared/country-required-dialog';
 import type { ChangelogArt } from '@/types/changelog';
 
 const ART_KLASSE: Record<ChangelogArt, string> = {
@@ -42,6 +43,8 @@ export function ChangelogDialog() {
   const [geschlossen, setGeschlossen] = useState(false);
   // Erst die neuen AGB annehmen, dann die Neuerungen.
   const { open: legalPending } = useLegalReacceptance();
+  // … und das Land festlegen (Organisation ohne Land).
+  const countryPending = useCountryRequired();
 
   const zuletztGesehen = preferences?.onboarding?.lastSeenChangelog;
   /* JJJJ-MM-TT, wie die Einträge selbst — so vergleicht die API beides
@@ -73,7 +76,7 @@ export function ChangelogDialog() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [preferences, zuletztGesehen, data, neuesterStand, neuerdings.length]);
 
-  if (geschlossen || legalPending || !data || neuerdings.length === 0) return null;
+  if (geschlossen || legalPending || countryPending || !data || neuerdings.length === 0) return null;
 
   const schliessen = () => {
     setGeschlossen(true);

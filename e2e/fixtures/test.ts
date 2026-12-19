@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { type Route, test as base, expect } from '@playwright/test';
 
 /**
  * Grundlage aller Specs: `test` und `expect` von Playwright, dazu das
@@ -13,8 +13,62 @@ import { test as base, expect } from '@playwright/test';
  * entfernt; Fehler aus Handlern, die dann noch laufen, zaehlen nicht mehr.
  * Fehler waehrend des Tests bleiben Fehler.
  */
+/**
+ * Die Ersteinrichtung fragt kein Land ab — die Testorganisation hat keins
+ * und verhält sich in der API deshalb wie bisher (Bargeld, Wertmarken,
+ * 19 %). Admins einer Organisation ohne Land fragt die Oberfläche aber
+ * beim Anmelden mit einem Dialog danach, der alles andere sperrt. Damit die
+ * Suite auf ihren festen Daten bleibt, sieht die Oberfläche hier
+ * „Deutschland“ (wie sie eine Organisation ohne Land ohnehin behandelt);
+ * die API bleibt unverändert. Specs, die das Land selbst vortäuschen
+ * (page.route), gehen vor — siehe country-required-dialog.spec.ts.
+ * Eigene page.route-Handler mit route.fetch (z. B. für /auth/login oder
+ * /auth/me) umgehen diese Route, weil route.fetch direkt ins Netz geht; sie
+ * rufen deshalb `fillUiCountry` auf ihren Antwortdaten auf.
+ */
+const UI_COUNTRY = 'DE';
+
+type Json = Record<string, unknown>;
+
+/**
+ * Organisation ohne Land (`country: null` neben `slug`) und den Stand der
+ * Betriebsart (`country: null` neben `cashAllowed`) auf „DE“ setzen, auch
+ * verschachtelt.
+ */
+function fillCountry(value: unknown, depth = 0): void {
+  if (!value || typeof value !== 'object' || depth > 5) return;
+  if (Array.isArray(value)) {
+    for (const item of value) fillCountry(item, depth + 1);
+    return;
+  }
+  const obj = value as Json;
+  if ('country' in obj && obj.country == null && ('slug' in obj || 'cashAllowed' in obj))
+    obj.country = UI_COUNTRY;
+  for (const child of Object.values(obj)) fillCountry(child, depth + 1);
+}
+
+async function withUiCountry(route: Route): Promise<void> {
+  if (route.request().method() === 'OPTIONS') return route.fallback();
+  const response = await route.fetch();
+  const isJson = (response.headers()['content-type'] ?? '').includes('application/json');
+  const json = isJson
+    ? ((await response.json().catch(() => null)) as { data?: unknown } | null)
+    : null;
+  if (!json?.data) return route.fulfill({ response });
+  fillCountry(json.data);
+  await route.fulfill({ response, json });
+}
+
+/** Land in einer Antwort ergänzen — für eigene page.route-Handler (siehe oben). */
+export function fillUiCountry(data: unknown): void {
+  fillCountry(data);
+}
+
 export const test = base.extend({
   context: async ({ context }, use) => {
+    // Alles, was eine Organisation zurückgibt: Anmeldung, /auth/me, Listen
+    // und Antworten auf Änderungen (die Oberfläche übernimmt sie in den Store).
+    await context.route(/\/api\/(auth\/|organizations(\/|\?|$))/, withUiCountry);
     await use(context);
     // Eine Seite, die gerade zugeht, hat ohnehin keine Handler mehr.
     for (const page of context.pages()) {

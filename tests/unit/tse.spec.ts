@@ -695,17 +695,15 @@ test.describe('Cloud-TSE menu item', () => {
   const german = (extra: Record<string, unknown> = {}) => ({
     country: 'DE',
     operatingMode: 'full',
-    operatingModeLegacy: false,
     tse: null,
     ...extra,
   });
   const summary = (state: TseUnit['state'] | null, available = true) => ({ available, state });
 
-  test('only German organizations in „Alle Funktionen“ (incl. legacy) when hosted', () => {
+  test('only German organizations in „Alle Funktionen“ when hosted', () => {
     expect(isTseMenuVisible(german(), { selfHosted: false })).toBe(true);
     expect(isTseMenuVisible(german({ country: ' de ' }), { selfHosted: false })).toBe(true);
-    expect(isTseMenuVisible(german({ operatingModeLegacy: true }), { selfHosted: false })).toBe(true);
-    // Ohne gültigen Wert gilt „Alle Funktionen“ (Bestand).
+    // Ohne gültigen Wert gilt „Alle Funktionen“.
     expect(isTseMenuVisible(german({ operatingMode: undefined }), { selfHosted: false })).toBe(true);
     expect(isTseMenuVisible(german({ operatingMode: 'cashless' }), { selfHosted: false })).toBe(false);
     expect(isTseMenuVisible(german({ operatingMode: 'orders_only' }), { selfHosted: false })).toBe(false);

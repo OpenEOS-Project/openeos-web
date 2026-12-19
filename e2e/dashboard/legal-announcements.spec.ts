@@ -1,6 +1,6 @@
 import type { Page, Request } from '@playwright/test';
 
-import { expect, test } from '../fixtures/test';
+import { expect, fillUiCountry, test } from '../fixtures/test';
 import { loginAs } from '../fixtures/auth.fixture';
 import { TEST_ADMIN } from '../fixtures/test-data';
 
@@ -248,6 +248,7 @@ test.describe('Legal text announcements', () => {
         json.data.legalReacceptanceRequired = required;
         if (json.data.user) json.data.user.legalReacceptanceRequired = required;
       }
+      fillUiCountry(json.data);
       await route.fulfill({ response, json });
     };
     await page.route('**/api/auth/login', flag);
@@ -323,6 +324,7 @@ test.describe('Legal text announcements', () => {
         json.data.legalReacceptanceRequired = required;
         if (json.data.user) json.data.user.legalReacceptanceRequired = required;
       }
+      fillUiCountry(json.data);
       await route.fulfill({ response, json });
     };
     await page.route('**/api/auth/login', flag);
