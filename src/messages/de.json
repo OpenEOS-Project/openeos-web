@@ -7396,7 +7396,8 @@
       "verbessert": "Verbessert",
       "behoben": "Behoben"
     },
-    "confirm": "Alles klar"
+    "confirm": "Alles klar",
+    "legacyVersion": "Version {version}"
   },
   "shell": {
     "collapseSidebar": "Seitenleiste einklappen",

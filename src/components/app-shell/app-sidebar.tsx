@@ -56,6 +56,7 @@ import type { NavItemType, NavSectionType } from '@/components/app-navigation/co
 import { cx } from '@/utils/cx';
 import { seatUsage } from '@/utils/limits';
 import { APP_VERSION } from '@/lib/version';
+import { shownVersion, versionTag } from '@/lib/release';
 import { SourceCodeLink } from '@/components/shared/source-code-link';
 import { useReleaseVersion } from '@/hooks/use-release-version';
 import { useDeployment } from '@/components/providers/setup-provider';
@@ -101,11 +102,12 @@ export function AppSidebar() {
   const { isCollapsed, isMobileOpen, isTourActive, toggleCollapsed, setMobileOpen } =
     useSidebarStore();
 
-  /* Solange die Nummer noch unterwegs ist — oder die API schweigt —
-     steht die Build-Nummer da. Eine Leerstelle waere fuer den Support
+  /* Ein Produktions-Build nennt seine Datumskennung (v2026.12.21) selbst.
+     Sonst der neueste Stand aus dem Changelog; solange der noch
+     unterwegs ist — oder die API schweigt — steht die Build-Nummer da. Eine Leerstelle waere fuer den Support
      schlechter als die zweitbeste Angabe. */
   const releaseVersion = useReleaseVersion();
-  const versionsText = releaseVersion ?? APP_VERSION;
+  const versionsText = versionTag(shownVersion(APP_VERSION, releaseVersion));
 
   const orgIdForEvent = currentOrganization?.organizationId ?? '';
   const { data: activeEvent } = useActiveEvent(orgIdForEvent);
@@ -781,7 +783,7 @@ export function AppSidebar() {
             /* "v" nur vor einer echten Versionsnummer — lokal steht hier
                "dev", und "vdev" liest sich wie ein Tippfehler. */
             <p className="app-sidebar__version" title={`Build ${APP_VERSION}`}>
-              {/^\d/.test(versionsText) ? `v${versionsText}` : versionsText}
+              {versionsText}
             </p>
           )}
           {!isCollapsed && <SourceCodeLink className="app-sidebar__source" iconSize={12} />}

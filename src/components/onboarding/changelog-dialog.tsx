@@ -9,6 +9,7 @@ import { usePreferences, useUpdatePreferences } from '@/hooks/use-user-settings'
 import { useAuthStore } from '@/stores/auth-store';
 import { useLegalReacceptance } from '@/components/legal/legal-reacceptance-dialog';
 import { useCountryRequired } from '@/components/shared/country-required-dialog';
+import { formatReleaseDate, groupByRelease } from '@/lib/release';
 import type { ChangelogArt } from '@/types/changelog';
 
 const ART_KLASSE: Record<ChangelogArt, string> = {
@@ -62,6 +63,7 @@ export function ChangelogDialog() {
   });
 
   const neuerdings = useMemo(() => data?.entries ?? [], [data]);
+  const gruppen = useMemo(() => groupByRelease(neuerdings), [neuerdings]);
   const neuesterStand = data?.latest ?? null;
 
   /* Gibt es seit dem Bezug nichts Neues, den Stand still merken — sonst
@@ -106,17 +108,30 @@ export function ChangelogDialog() {
         </div>
 
         <div className="changelog-dialog__body">
-          {neuerdings.map((eintrag) => (
-            <article key={`${eintrag.datum}-${eintrag.titel.de}`} className="changelog-dialog__entry">
-              <span className={ART_KLASSE[eintrag.art]}>{t(`kinds.${eintrag.art}`)}</span>
-              <h3 className="changelog-dialog__entry-title">{eintrag.titel[sprache]}</h3>
-              {/* Kurzfassung, wenn es eine gibt: Das Fenster soll einen
-                  Überblick geben. Wer mehr wissen will, findet den vollen
-                  Text auf der Website. */}
-              <p className="changelog-dialog__text">
-                {(eintrag.kurz ?? eintrag.text)[sprache]}
-              </p>
-            </article>
+          {gruppen.map((gruppe, i) => (
+            <section key={gruppe.release?.version ?? `ohne-${i}`} className="changelog-dialog__group">
+              {/* Seit 2.0 heißt jede Veröffentlichung nach ihrem Tag; die
+                  alten Nummern stehen nur noch bei Einträgen bis 2.0. */}
+              {gruppe.release && (
+                <h3 className="changelog-dialog__release">
+                  {gruppe.release.art === 'legacy'
+                    ? t('legacyVersion', { version: gruppe.release.version })
+                    : formatReleaseDate(gruppe.release.datum, locale)}
+                </h3>
+              )}
+              {gruppe.eintraege.map((eintrag) => (
+                <article key={`${eintrag.datum}-${eintrag.titel.de}`} className="changelog-dialog__entry">
+                  <span className={ART_KLASSE[eintrag.art]}>{t(`kinds.${eintrag.art}`)}</span>
+                  <h4 className="changelog-dialog__entry-title">{eintrag.titel[sprache]}</h4>
+                  {/* Kurzfassung, wenn es eine gibt: Das Fenster soll einen
+                      Überblick geben. Wer mehr wissen will, findet den vollen
+                      Text auf der Website. */}
+                  <p className="changelog-dialog__text">
+                    {(eintrag.kurz ?? eintrag.text)[sprache]}
+                  </p>
+                </article>
+              ))}
+            </section>
           ))}
         </div>
 

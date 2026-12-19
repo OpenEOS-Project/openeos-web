@@ -7408,7 +7408,8 @@
       "verbessert": "Improved",
       "behoben": "Fixed"
     },
-    "confirm": "Got it"
+    "confirm": "Got it",
+    "legacyVersion": "Version {version}"
   },
   "shell": {
     "collapseSidebar": "Collapse sidebar",

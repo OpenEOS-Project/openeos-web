@@ -3,10 +3,12 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { changelogApi } from '@/lib/api-client';
+import { releaseOf } from '@/lib/release';
 
 /**
- * Die zuletzt veröffentlichte Version — dieselbe Nummer, die das Badge
- * auf der Website nennt.
+ * Die zuletzt veröffentlichte Version — dieselbe Kennung, die das Badge
+ * auf der Website nennt: '2.0' bis zur Umstellung auf fortlaufende
+ * Veröffentlichungen, danach das Datum ('2026.12.19').
  *
  * Bewusst nicht die Build-Nummer aus `@/lib/version`: die zählt bei
  * jedem Commit weiter, auch nach einer reinen Fehlerkorrektur. Neben der
@@ -24,5 +26,13 @@ export function useReleaseVersion(): string | null {
     staleTime: 30 * 60 * 1000,
   });
 
-  return data?.latestVersion ?? null;
+  if (!data) return null;
+  // Ältere APIs liefern nach 2.0 keine Version — dann zählt das Datum.
+  return (
+    releaseOf({
+      datum: data.latest,
+      version: data.latestVersion,
+      versionType: data.latestVersionType,
+    })?.version ?? null
+  );
 }
