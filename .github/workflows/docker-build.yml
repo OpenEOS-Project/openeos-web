@@ -182,6 +182,8 @@ jobs:
             NEXT_PUBLIC_SHOP_URL=${{ github.ref == 'refs/heads/dev' && 'https://shop.staging.openeos.de' || (vars.NEXT_PUBLIC_SHOP_URL || 'https://shop.openeos.de') }}
             SENTRY_ORG=${{ vars.SENTRY_ORG }}
             SENTRY_PROJECT=${{ vars.SENTRY_PROJECT }}
+          # BuildKit secret, never a build arg (would end up in the image history).
+          secrets: |
             SENTRY_AUTH_TOKEN=${{ secrets.SENTRY_AUTH_TOKEN }}
 
   # Das eben veroeffentlichte Abbild auf bekannte Luecken (hoch/kritisch,
