@@ -2,6 +2,7 @@ import createMiddleware from 'next-intl/middleware';
 import type { NextRequest } from 'next/server';
 
 import { routing } from './i18n/routing';
+import { secureLocaleCookie } from './lib/locale-cookie';
 import { buildContentSecurityPolicy } from './lib/security-headers';
 
 const intlMiddleware = createMiddleware(routing);
@@ -15,6 +16,8 @@ function istUnverschluesselt(request: NextRequest): boolean {
 
 export default function middleware(request: NextRequest) {
   const response = intlMiddleware(request);
+  const unverschluesselt = istUnverschluesselt(request);
+  secureLocaleCookie(response, !unverschluesselt);
 
   /* Die uebrigen Sicherheits-Kopfzeilen stehen weiterhin in next.config.ts —
      sie haengen von nichts ab, was sich pro Anfrage unterscheidet. */
@@ -22,7 +25,7 @@ export default function middleware(request: NextRequest) {
     'content-security-policy',
     buildContentSecurityPolicy({
       isDev: process.env.NODE_ENV === 'development',
-      insecureOrigin: istUnverschluesselt(request),
+      insecureOrigin: unverschluesselt,
     }),
   );
 
