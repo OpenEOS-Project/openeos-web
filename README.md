@@ -173,7 +173,7 @@ Folgende Werte müssen im GitHub Repository konfiguriert werden:
 
 | Secret | Beschreibung |
 |--------|--------------|
-| `SENTRY_AUTH_TOKEN` | Sentry Auth Token für Source Maps Upload. Erstellen unter: Sentry → Settings → Auth Tokens (Scopes: `project:releases`, `org:read`) |
+| `SENTRY_AUTH_TOKEN` | Sentry Auth Token für Source Maps Upload. Erstellen unter: Sentry → Settings → Auth Tokens (Scopes: `project:releases`, `org:read`). Geht als BuildKit-Secret in den Build (`docker build --secret id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN`), nicht als Build-Argument. |
 
 #### Variables
 
