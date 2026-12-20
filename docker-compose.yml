@@ -7,7 +7,9 @@ services:
         - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-https://api.openeos.de}
         - SENTRY_ORG=${SENTRY_ORG}
         - SENTRY_PROJECT=${SENTRY_PROJECT}
-        - SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN}
+      # Build secret, not a build arg: stays out of the image (see Dockerfile)
+      secrets:
+        - SENTRY_AUTH_TOKEN
     image: openeos-web:latest
     container_name: openeos-web
     restart: unless-stopped
@@ -33,3 +35,7 @@ services:
 networks:
   frontend:
     external: true
+
+secrets:
+  SENTRY_AUTH_TOKEN:
+    environment: SENTRY_AUTH_TOKEN

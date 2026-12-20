@@ -1,3 +1,5 @@
+# syntax=docker/dockerfile:1
+
 FROM node:24-alpine AS base
 
 # Install pnpm
@@ -23,16 +25,23 @@ ARG NEXT_PUBLIC_APP_VERSION=dev
 ARG NEXT_PUBLIC_SHOP_URL=https://shop.openeos.de
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
-ARG SENTRY_AUTH_TOKEN
 
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 ENV NEXT_PUBLIC_APP_VERSION=$NEXT_PUBLIC_APP_VERSION
 ENV NEXT_PUBLIC_SHOP_URL=$NEXT_PUBLIC_SHOP_URL
 ENV SENTRY_ORG=$SENTRY_ORG
 ENV SENTRY_PROJECT=$SENTRY_PROJECT
-ENV SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN
 
-RUN pnpm build
+# The Sentry auth token (source map upload) comes in as a BuildKit secret
+# and exists only while this command runs: it never ends up in an image
+# layer, the build cache or the image history. Optional; without it the
+# build runs without upload.
+#   docker build --secret id=SENTRY_AUTH_TOKEN,env=SENTRY_AUTH_TOKEN .
+RUN --mount=type=secret,id=SENTRY_AUTH_TOKEN \
+    if [ -s /run/secrets/SENTRY_AUTH_TOKEN ]; then \
+      SENTRY_AUTH_TOKEN="$(cat /run/secrets/SENTRY_AUTH_TOKEN)"; export SENTRY_AUTH_TOKEN; \
+    fi \
+ && pnpm build
 
 # Production stage
 FROM base AS runner
