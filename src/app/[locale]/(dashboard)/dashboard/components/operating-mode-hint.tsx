@@ -3,6 +3,7 @@
 import { useTranslations } from 'next-intl';
 
 import { CashWithoutTseNotice } from '@/components/shared/operating-mode-notices';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import { usePermissions } from '@/hooks/use-permissions';
 import { Link } from '@/i18n/routing';
 import { dashboardNoticeKind, OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
@@ -20,7 +21,10 @@ export function OperatingModeHint() {
   const t = useTranslations('operatingMode');
   const organization = useAuthStore((state) => state.currentOrganization?.organization);
   const { isAdmin } = usePermissions();
-  const kind = dashboardNoticeKind(organization);
+  const widest = useWidestOperatingMode({ upcomingOnly: true });
+  const kind = dashboardNoticeKind(
+    organization && { ...organization, cashWithoutTseByOperator: widest.cashWithoutTseByOperator },
+  );
   if (!kind || !isAdmin) return null;
 
   return (

@@ -1,6 +1,7 @@
 /**
- * Betriebsart der Organisation (`operatingMode`, eine Spalte je
- * Organisation, nicht in den Einstellungen):
+ * Betriebsart (`operatingMode`). Sie gehört zur Veranstaltung; der Wert der
+ * Organisation ist die Vorgabe für neue Veranstaltungen. Land und TSE
+ * bleiben an der Organisation.
  *
  * - `orders_only` („Nur Bons“): Bestellen, Küche, Ausgabe, Bons – ohne
  *   Preise und ohne Zahlungen. Kassiert wird außerhalb von OpenEOS.
@@ -143,6 +144,52 @@ export function resolveOperatingMode(org: OperatingModeOrg | null | undefined): 
     cashBlockedWithoutTse: !!org && mode === 'full' && !cashAllowed,
     cashWithoutTseByOperator: !!org?.cashWithoutTseByOperator,
   };
+}
+
+/* ── Veranstaltung ─────────────────────────────────────────────────── */
+
+/** Was eine Veranstaltung zur Betriebsart mitbringt (fehlt bei älteren API-Versionen). */
+export interface OperatingModeEvent {
+  operatingMode?: unknown;
+  operatingModeView?: OperatingModeOrg | null;
+}
+
+/**
+ * Organisation mit einer anderen Betriebsart: Land und TSE bleiben, die
+ * abgeleiteten Werte der API gelten für den alten Wert und fallen weg.
+ */
+export function withOperatingMode(
+  org: OperatingModeOrg | null | undefined,
+  mode: OperatingMode,
+): OperatingModeOrg | null {
+  if (!org) return null;
+  if (mode === getOperatingMode(org)) return org;
+  return { country: org.country, tseActive: org.tseActive, operatingMode: mode };
+}
+
+/** Wirksame Betriebsart einer Veranstaltung; ohne Angabe die Vorgabe der Organisation. */
+export function resolveEventOperatingMode(
+  org: OperatingModeOrg | null | undefined,
+  event: OperatingModeEvent | null | undefined,
+): OperatingModeView {
+  if (org && event?.operatingModeView) return resolveOperatingMode(event.operatingModeView);
+  if (isOperatingMode(event?.operatingMode)) return resolveOperatingMode(withOperatingMode(org, event.operatingMode));
+  return resolveOperatingMode(org);
+}
+
+/**
+ * Was in der Organisation insgesamt möglich ist: die freieste Betriebsart
+ * aus Vorgabe und Veranstaltungen. Für Menüs, Einstellungen und Listen über
+ * mehrere Veranstaltungen — nie für eine Zahlung.
+ */
+export function widestOperatingMode(
+  org: OperatingModeOrg | null | undefined,
+  events: readonly OperatingModeEvent[] | null | undefined,
+): OperatingModeView {
+  const rank = (view: OperatingModeView) => OPERATING_MODES.indexOf(view.mode);
+  return (events ?? [])
+    .map((event) => resolveEventOperatingMode(org, event))
+    .reduce((widest, view) => (rank(view) > rank(widest) ? view : widest), resolveOperatingMode(org));
 }
 
 /**

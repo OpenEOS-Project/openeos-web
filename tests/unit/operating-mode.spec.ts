@@ -19,10 +19,13 @@ import {
   operatingModeOptions,
   operatingModeSwitchError,
   rankByMode,
+  resolveEventOperatingMode,
   resolveOperatingMode,
   selfHostedTseDocsUrl,
   stripCartPrices,
   tableCloseState,
+  widestOperatingMode,
+  withOperatingMode,
   type OperatingMode,
   type OperatingModeOrg,
   type OperatingModeUnavailableReason,
@@ -353,5 +356,61 @@ test.describe('„Alle Funktionen“ in Deutschland ohne TSE', () => {
       expect(messages.operatingMode.countryNotice.de.text).not.toMatch(/Integrationen|Integrations/);
     }
     expect(de.operatingMode.cashWithoutTse.noTaxAdvice).toBe('Das ist keine Steuerberatung.');
+  });
+});
+
+test.describe('operating mode per event', () => {
+  const org = (operatingMode: OperatingMode, extra: OperatingModeOrg = {}): OperatingModeOrg => ({
+    country: 'DE',
+    tseActive: false,
+    operatingMode,
+    ...extra,
+  });
+
+  test('the event wins over the organization default in both directions', () => {
+    for (const orgMode of MODES) {
+      for (const eventMode of MODES) {
+        for (const tseActive of [false, true]) {
+          const view = resolveEventOperatingMode(org(orgMode, { tseActive }), { operatingMode: eventMode });
+          expect(view.mode).toBe(eventMode);
+          expect(view.cashAllowed).toBe(expectedCash('DE', eventMode, tseActive));
+          expect(view.ordersOnly).toBe(eventMode === 'orders_only');
+        }
+      }
+    }
+  });
+
+  test('derived values of the organization never leak into an event with another mode', () => {
+    const full = org('full', { tseActive: true, cashAllowed: true, tokensAllowed: true, pricesVisible: true });
+    expect(resolveEventOperatingMode(full, { operatingMode: 'cashless' }).cashAllowed).toBe(false);
+    expect(resolveEventOperatingMode(full, { operatingMode: 'orders_only' }).pricesVisible).toBe(false);
+    expect(withOperatingMode(full, 'cashless')).toEqual({ country: 'DE', tseActive: true, operatingMode: 'cashless' });
+    expect(withOperatingMode(full, 'full')).toBe(full);
+  });
+
+  test('values of the API win, without a mode the default applies', () => {
+    const view = { country: 'DE', operatingMode: 'full', tseActive: true, cashAllowed: true };
+    expect(resolveEventOperatingMode(org('cashless'), { operatingMode: 'full', operatingModeView: view }).cashAllowed).toBe(true);
+    expect(resolveEventOperatingMode(org('cashless'), {}).mode).toBe('cashless');
+    expect(resolveEventOperatingMode(org('cashless'), null).mode).toBe('cashless');
+    // Ohne Organisation nie Bargeld.
+    expect(resolveEventOperatingMode(null, { operatingMode: 'full' }).cashAllowed).toBe(false);
+  });
+
+  test('menus use the widest mode of default and events', () => {
+    expect(widestOperatingMode(org('orders_only'), [{ operatingMode: 'cashless' }]).mode).toBe('cashless');
+    expect(widestOperatingMode(org('full'), [{ operatingMode: 'orders_only' }]).mode).toBe('full');
+    expect(widestOperatingMode(org('orders_only'), [{ operatingMode: 'orders_only' }]).ordersOnly).toBe(true);
+    expect(widestOperatingMode(org('cashless'), undefined).mode).toBe('cashless');
+    // Auch die freieste Betriebsart gibt in Deutschland ohne TSE kein Bargeld frei.
+    expect(widestOperatingMode(org('cashless'), [{ operatingMode: 'full' }]).cashAllowed).toBe(false);
+  });
+
+  test('German and English have the same texts for the event', () => {
+    expect(Object.keys(de.events.form.mode).sort()).toEqual(Object.keys(en.events.form.mode).sort());
+    for (const reason of ['EVENT_MODE_LOCKED_REAL_ORDERS', 'EVENT_MODE_LOCKED_ENDED', 'EVENT_MODE_ADMIN_ONLY'] as const) {
+      expect(de.apiErrors[reason]).toBeTruthy();
+      expect(en.apiErrors[reason]).toBeTruthy();
+    }
   });
 });

@@ -31,8 +31,8 @@ export type TseMenuOrg = OperatingModeOrg & {
 
 /**
  * Eintrag „Cloud-TSE“ in der Seitenleiste (und Zugang zur Seite):
- * - Organisation in Deutschland in „Alle Funktionen“ (auch im Bestand) —
- *   nur dort gibt es die Cloud-TSE beim Kauf einer Veranstaltung,
+ * - Organisation in Deutschland mit „Alle Funktionen“ (Vorgabe oder eine
+ *   Veranstaltung; der Aufrufer setzt die freieste Betriebsart ein) — nur dort gibt es die Cloud-TSE beim Kauf einer Veranstaltung,
  * - auf einer eigenen Installation nur, wenn der Betreiber eine TSE
  *   angebunden hat (`tse.available`); die Cloud-TSE von OpenEOS gibt es
  *   nur gehostet,

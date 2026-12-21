@@ -170,6 +170,10 @@ input[type="search"]::-webkit-search-cancel-button {
   gap: 10px;
   min-width: 0;
 }
+/* Im Dialog: untereinander, volle Breite. */
+.mode-cards--stack { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.mode-cards--stack .mode-card__body { gap: 2px; }
+.mode-cards--stack .mode-history summary { cursor: pointer; font-size: 13px; }
 .mode-cards > legend { margin-bottom: 8px; padding: 0; }
 .mode-card {
   display: flex;

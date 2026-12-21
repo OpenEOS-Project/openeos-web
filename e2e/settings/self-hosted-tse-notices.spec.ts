@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 
 import { loginAs, test, expect } from '../fixtures/auth.fixture';
+import { eventsFollowOrganization } from '../fixtures/test';
 import { TEST_ADMIN } from '../fixtures/test-data';
 
 /**
@@ -64,6 +65,7 @@ async function patchJson(route: Route, patch: (data: Record<string, unknown>) =>
 
 /** Organisation in Anmeldung, /auth/me, Detail und Betriebsart vortäuschen. */
 async function pretend(page: Page, org: OrgPatch, deployment: OrgPatch = {}) {
+  await eventsFollowOrganization(page);
   const patchUser = (data: Record<string, unknown>) => {
     const user = data.user as { userOrganizations?: { organization?: OrgPatch }[] } | undefined;
     for (const membership of user?.userOrganizations ?? []) {

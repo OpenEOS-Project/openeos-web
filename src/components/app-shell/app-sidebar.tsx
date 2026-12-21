@@ -50,9 +50,8 @@ import { phaseMoment, useEventPhase } from '@/lib/event-phase';
 import { useIntlLocale } from '@/hooks/use-locale-format';
 import { useAuthStore } from '@/stores/auth-store';
 import { useSidebarStore } from '@/stores/sidebar-store';
-import { isCashAllowed } from '@/lib/operating-mode';
 import { isTseMenuVisible } from '@/lib/tse';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import type { NavItemType, NavSectionType } from '@/components/app-navigation/config';
 import { cx } from '@/utils/cx';
 import { seatUsage } from '@/utils/limits';
@@ -182,13 +181,16 @@ export function AppSidebar() {
   const deletionScheduled = !!user?.deletionDueAt;
   const orgLimitReached = (orgSeats.full && !isSuperAdmin) || deletionScheduled;
 
+  /* Menüs hängen an keiner einzelnen Veranstaltung: es zählt, was mit der
+     Vorgabe oder irgendeiner Veranstaltung möglich ist. */
+  const widestMode = useWidestOperatingMode();
   const canSeeNavItem = (item: NavItemType): boolean => {
     // Fuehrt eigenstaendig ins Leere: die Endpunkte dahinter antworten mit 404.
     if (item.saasOnly && !deployment.multiTenant) return false;
-    if (item.cashOnly && !isCashAllowed(currentOrganization?.organization)) return false;
+    if (item.cashOnly && !widestMode.cashAllowed) return false;
     if (
       item.tseOnly &&
-      !isTseMenuVisible(currentOrganization?.organization, { selfHosted: deployment.mode === 'selfhosted' })
+      !isTseMenuVisible(currentOrganization?.organization && { ...currentOrganization.organization, operatingMode: widestMode.mode }, { selfHosted: deployment.mode === 'selfhosted' })
     ) {
       return false;
     }
@@ -198,8 +200,8 @@ export function AppSidebar() {
     return !!currentPermissions?.[item.requiredPermission];
   };
 
-  /* „Nur Bons“ blendet die Gruppe Bezahlen ganz aus. */
-  const { ordersOnly } = useOperatingMode();
+  /* Gibt es nur „Nur Bons“, entfällt die Gruppe Bezahlen ganz. */
+  const { ordersOnly } = widestMode;
 
   /* Gruppen lassen sich zuklappen — in der Schublade (Telefon, Tablet)
      und in der breiten Leiste am Desktop; der Zustand bleibt im Browser.
