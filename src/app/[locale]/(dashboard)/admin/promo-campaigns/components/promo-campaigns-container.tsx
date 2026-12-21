@@ -74,14 +74,14 @@ export function PromoCampaignsContainer() {
     {
       id: 'code',
       header: t('table.code'),
-      mobile: 'meta',
+      mobile: 'hidden',
       priority: 3,
       cell: (c) => <span className="tse-mono">{c.code}</span>,
     },
     {
       id: 'until',
       header: t('table.until'),
-      mobile: 'meta',
+      mobile: 'hidden',
       priority: 2,
       cell: (c) => (c.redeemableUntil ? formatDate(c.redeemableUntil) : t('unlimited')),
     },
