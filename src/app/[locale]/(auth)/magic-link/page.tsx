@@ -8,6 +8,7 @@ import { RefreshCw, X } from 'lucide-react';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { Button } from '@/components/ui/buttons/button';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 import { apiClient, authApi } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
 import { isTwoFactorRequired } from '@/types/auth';
@@ -25,7 +26,7 @@ export default function MagicLinkPage() {
   const apiErrorMessage = useApiErrorMessage();
   const searchParams = useSearchParams();
   const token = searchParams.get('token');
-  const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const redirectUrl = safeRedirectPath(searchParams.get('redirect'));
 
   const [status, setStatus] = useState<Status>('loading');
   const [error, setError] = useState<string | null>(null);
@@ -68,7 +69,7 @@ export default function MagicLinkPage() {
           setOrganizations(daten.user.userOrganizations || []);
           // Harter Wechsel wie beim Passwort-Login, damit der Server die
           // Sitzung aus den Cookies sieht.
-          window.location.href = decodeURIComponent(redirectUrl);
+          window.location.href = redirectUrl;
           return;
         }
 
