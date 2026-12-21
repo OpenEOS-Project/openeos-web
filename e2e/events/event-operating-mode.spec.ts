@@ -92,6 +92,18 @@ test.describe('Operating mode per event', () => {
   });
 
   test('editing shows the event mode, its history and saves a change', async ({ adminPage }) => {
+    // Organisation in Deutschland ohne TSE vortäuschen.
+    await adminPage.route(/\/api\/auth\/me$/, async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      const response = await route.fetch();
+      const json = (await response.json()) as {
+        data?: { user?: { userOrganizations?: Array<{ organization?: Record<string, unknown> }> } };
+      };
+      for (const { organization } of json.data?.user?.userOrganizations ?? []) {
+        if (organization) Object.assign(organization, { country: 'DE', tseActive: false, cashAllowed: false });
+      }
+      await route.fulfill({ response, json });
+    });
     const events = new EventsPage(adminPage);
     await events.goto();
     const name = unique('Betriebsart');
