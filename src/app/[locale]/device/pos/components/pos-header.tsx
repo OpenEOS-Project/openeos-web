@@ -15,7 +15,7 @@ import {
 } from '@openeos/ui';
 import type { PosConnectionState } from '@/hooks/use-pos-connection';
 import { joinPrinterNames, type PosPrintWarning } from '@/lib/print-health';
-import { getSourceUrl } from '@/lib/runtime-config';
+import { getSourceUrl, hasCustomSource } from '@/lib/runtime-config';
 import type { PosTheme } from '@/stores/device-store';
 
 
@@ -247,16 +247,20 @@ export function PosHeader({
             </DropdownOption>
           ))}
           <DropdownSeparator />
-          {/* AGPL-3.0 § 13: Quellcode fuer alle, die die Kasse benutzen. */}
-          <DropdownLink
-            icon={<Icon name="code" />}
-            href={getSourceUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {t('menu.sourceCode')}
-          </DropdownLink>
-          <DropdownSeparator />
+          {/* AGPL-3.0 § 13: nur bei einer geaenderten Fassung (SOURCE_URL). */}
+          {hasCustomSource() && (
+            <>
+              <DropdownLink
+                icon={<Icon name="code" />}
+                href={getSourceUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {t('menu.sourceCode')}
+              </DropdownLink>
+              <DropdownSeparator />
+            </>
+          )}
           <DropdownOption danger icon={<Icon name="logout" />} onClick={onLogout}>
             {t('menu.logout')}
           </DropdownOption>
