@@ -49,10 +49,21 @@ env:
   E2E_SETUP_TOKEN: e2e-setup-token-not-secret
 
 jobs:
-  e2e:
-    name: Playwright
+  # Zwei Laeufe nebeneinander, jeder mit eigener Datenbank und API: am Stueck
+  # stiess die Suite an das Zeitlimit und wurde bestanden abgebrochen. Geteilt
+  # wird nach Projekt, die Reihenfolge der Tests darin bleibt gleich.
+  suite:
+    name: Playwright (${{ matrix.name }})
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: desktop
+            projects: --project=chromium
+          - name: pos
+            projects: --project=pos-tablet --project=pos-phone
 
     services:
       postgres:
@@ -177,7 +188,12 @@ jobs:
       # Wege nicht auseinanderlaufen. Den Webserver startet Playwright selbst
       # (webServer in playwright.config.ts).
       - name: Run Playwright
-        run: pnpm test:e2e
+        env:
+          PROJECTS: ${{ matrix.projects }}
+        # Ohne Anfuehrungszeichen: es koennen mehrere Projekte sein.
+        run: |
+          # shellcheck disable=SC2086
+          pnpm exec playwright test $PROJECTS
 
       - name: API logs
         if: failure()
@@ -187,8 +203,21 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.name }}
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+  # Ein Ergebnis unter dem bisherigen Namen.
+  e2e:
+    name: Playwright
+    needs: suite
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Both suites passed
+        env:
+          RESULT: ${{ needs.suite.result }}
+        run: test "$RESULT" = success
