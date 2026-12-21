@@ -1,4 +1,5 @@
 import {
+  BadgePercent,
   BookOpen,
   BookOpenText,
   Building,
@@ -102,6 +103,13 @@ export const superAdminNavItems: NavItemType[] = [
     href: '/admin/feedback',
     saasOnly: true,
     icon: Inbox,
+  },
+  {
+    // Rabatt über Partner-Links: Aktionen anlegen, Einlösungen ansehen.
+    labelKey: 'adminPromo',
+    href: '/admin/promo-campaigns',
+    saasOnly: true,
+    icon: BadgePercent,
   },
   {
     // Neue Fassungen der Rechtstexte ankündigen (Mail an alle Admins).

@@ -1461,7 +1461,47 @@ export const privacyApi = {
     ),
 };
 
+/** Aktionslinks von Partnern (gehostet). */
+export const promoApi = {
+  offer: (code: string) =>
+    apiClient.get<ApiResponse<{ available: boolean; offer: import('@/lib/promo').PromoOffer | null }>>(
+      `/promo/${encodeURIComponent(code)}`,
+      { skipAuth: true },
+    ),
+
+  /** Verwaltete Organisationen des Benutzers mit Einlöse-Status. */
+  organizations: (code: string) =>
+    apiClient.get<ApiResponse<import('@/lib/promo').PromoOrganization[]>>(
+      `/promo/${encodeURIComponent(code)}/organizations`,
+    ),
+
+  redeem: (organizationId: string, code: string) =>
+    apiClient.post<ApiResponse<{ percent: number; validUntil: string }>>(
+      `/organizations/${organizationId}/promo-redemption`,
+      { code },
+    ),
+};
+
 export const adminApi = {
+  // Aktionen (Rabatt über Partner-Links)
+  listPromoCampaigns: () =>
+    apiClient.get<ApiResponse<import('@/lib/promo').PromoCampaign[]>>('/admin/promo-campaigns'),
+
+  createPromoCampaign: (data: import('@/lib/promo').PromoCampaignInput) =>
+    apiClient.post<ApiResponse<import('@/lib/promo').PromoCampaign>>('/admin/promo-campaigns', data),
+
+  updatePromoCampaign: (id: string, data: Partial<import('@/lib/promo').PromoCampaignInput>) =>
+    apiClient.patch<ApiResponse<import('@/lib/promo').PromoCampaign>>(`/admin/promo-campaigns/${id}`, data),
+
+  listPromoRedemptions: (id: string) =>
+    apiClient.get<ApiResponse<import('@/lib/promo').PromoRedemption[]>>(
+      `/admin/promo-campaigns/${id}/redemptions`,
+    ),
+
+  /** Rabatt der Organisation zurücknehmen; eine laufende Aktion gilt dann als zurückgenommen. */
+  removeOrganizationDiscount: (organizationId: string) =>
+    apiClient.delete(`/admin/organizations/${organizationId}/discount`),
+
   // Zuschriften von der Website
   listContactRequests: (params?: { type?: string; handled?: boolean }) => {
     const q = new URLSearchParams();

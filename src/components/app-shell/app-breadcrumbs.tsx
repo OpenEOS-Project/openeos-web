@@ -61,6 +61,7 @@ const PATH_TO_NAV_KEY: Record<string, string> = {
   '/admin/tse': 'adminTse',
   '/admin/retention': 'adminRetention',
   '/admin/legal': 'adminLegal',
+  '/admin/promo-campaigns': 'adminPromo',
   '/legal/elster': 'legalElster',
   '/legal/kassenmeldung': 'legalKassenmeldung',
   '/admin/kassenmeldung': 'adminKassenmeldung',

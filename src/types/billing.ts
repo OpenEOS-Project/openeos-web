@@ -148,6 +148,8 @@ export interface EventBilling extends MonthlyCapFields {
   price: number;
   discountPercent: number;
   discountReason: EventDiscountReason;
+  /** Letzter Tag des Organisations-Rabatts (JJJJ-MM-TT); fehlt bei älteren API-Ständen. */
+  discountValidUntil?: string | null;
   finalPrice: number;
   /** Ob Stripe konfiguriert ist — sonst bleibt nur der Kauf auf Rechnung. */
   onlinePaymentAvailable: boolean;
@@ -377,6 +379,8 @@ export interface EventPricePreview extends MonthlyCapFields {
   price: number;
   discountPercent: number;
   discountReason: EventDiscountReason;
+  /** Letzter Tag des Organisations-Rabatts (JJJJ-MM-TT); fehlt bei älteren API-Ständen. */
+  discountValidUntil?: string | null;
   finalPrice: number;
   /** Bis zu so vielen Bestellungen laesst sich kostenlos testen. */
   testEventMaxOrders: number;

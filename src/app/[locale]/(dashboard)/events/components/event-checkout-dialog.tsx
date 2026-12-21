@@ -6,7 +6,7 @@ import { useTranslations } from 'next-intl';
 
 import { checkoutIncludesTse, checkoutTseSurcharge } from '@/utils/event-tse';
 import { checkoutCancellationHint, formatUnlockDeadline } from '@/utils/event-unlock';
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency, formatDate } from '@/utils/format';
 import {
   hasKassenmeldungGaps,
   isKassenmeldungAutomatic,
@@ -400,6 +400,14 @@ export function EventCheckoutDialog({
                     </span>
                   )}
                 </div>
+                {billing.discountValidUntil && (
+                  <div
+                    data-testid="organization-discount-until"
+                    style={{ fontSize: 12, color: 'color-mix(in oklab, var(--ink) 55%, transparent)' }}
+                  >
+                    {t('discountUntil', { date: formatDate(billing.discountValidUntil, locale) })}
+                  </div>
+                )}
                 {/* Bei einer eintägigen Veranstaltung sagt "1 × 25 €" nichts, was der
                     Betrag darüber nicht schon zeigt. */}
                 {billing.days > 1 && (

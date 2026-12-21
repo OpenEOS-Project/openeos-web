@@ -146,7 +146,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const validationSchema = useMemo(() => createEventSchema(tValidation, tTables), [tValidation, tTables]);
   const tErrors = useTranslations('errors');
   const locale = useIntlLocale();
-  const { formatCurrency } = useLocaleFormat();
+  const { formatCurrency, formatDate } = useLocaleFormat();
   const dayFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
     [locale],
@@ -659,6 +659,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                             days: preis.days,
                             perDay: formatCurrency(preis.pricePerDay),
                           })}
+                    {preis.discountValidUntil &&
+                      ` ${t('checkout.discountUntil', { date: formatDate(preis.discountValidUntil) })}`}
                   </span>
                   {/* Monatsdeckel: je Monat, sobald er etwas abzieht oder die
                       Veranstaltung über einen Monatswechsel geht. */}

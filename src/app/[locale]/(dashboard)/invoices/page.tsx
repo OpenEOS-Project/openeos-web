@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 
+import { OrganizationDiscountNote } from './components/organization-discount-note';
 import { InvoicesContainer } from './components/invoices-container';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,6 +24,7 @@ export default async function InvoicesPage() {
         </div>
       </div>
 
+      <OrganizationDiscountNote />
       <InvoicesContainer />
     </div>
   );
