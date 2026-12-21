@@ -438,7 +438,17 @@ export interface NachschauOverview {
   operatingMode: {
     mode: string;
     since: string | null;
-    history: { at: string; fromMode: string; toMode: string; bySupport: boolean }[];
+    history: {
+      at: string;
+      /** `null`: beim Anlegen der Veranstaltung gewählt. */
+      fromMode: string | null;
+      toMode: string;
+      bySupport: boolean;
+      /** Veranstaltung; `null`/fehlt = Vorgabe der Organisation. */
+      eventName?: string | null;
+    }[];
+    /** Betriebsart je Veranstaltung (fehlt bei älteren API-Versionen). */
+    events?: { id: string; name: string; startDate: string | null; endDate: string | null; mode: string; since: string | null }[];
   };
   outages: {
     total: number;

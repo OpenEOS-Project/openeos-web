@@ -22,8 +22,8 @@ import { ordersApi, eventsApi } from '@/lib/api-client';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
-import { useActiveEvent } from '@/hooks/use-events';
+import { useEventOperatingMode } from '@/hooks/use-operating-mode';
+import { useActiveEvent, useEvents } from '@/hooks/use-events';
 import { toast } from '@/components/shared/toast';
 import { saveBlob } from '@/lib/dsfinvk';
 import { getOrderChannel, type Order, type OrderChannel, type OrdersExportVariant } from '@/types/order';
@@ -96,7 +96,11 @@ export function OrdersList() {
   const phone = useMediaQuery(PHONE_QUERY);
   // „Nur Bons“: OpenEOS erfasst kein Geld — keine Beträge, keine Zahlungen
   // (wie in der Auswertung).
-  const orderOnly = useOperatingMode().ordersOnly;
+  const orderOnly = useEventOperatingMode(eventFilter === 'all' ? null : eventFilter).ordersOnly;
+  const { data: modeEvents } = useEvents(organizationId ?? '');
+  /** Bestellung einer „Nur Bons“-Veranstaltung: in „Alle“ ohne Beträge. */
+  const isOrderOnly = (order: Order): boolean =>
+    orderOnly || modeEvents?.find((e) => e.id === order.eventId)?.operatingMode === 'orders_only';
 
   // Every filter change invalidates the current page — always jump back to page 1.
   const updateFilter = <T,>(setter: (value: T) => void) => (value: T) => {
@@ -338,7 +342,7 @@ export function OrdersList() {
       header: t('orders.columns.total'),
       num: true,
       mobile: 'trailing',
-      cell: (order) => (
+      cell: (order) => isOrderOnly(order) ? <CellNone /> : (
         <span className="orders-list__total">
           <strong>{formatCurrency(order.total)}</strong>
           {Number(order.refundedAmount) > 0 && (
@@ -581,7 +585,7 @@ export function OrdersList() {
       <OrderDetailModal
         order={selectedOrder}
         creatorLabel={selectedOrder ? creatorLabel(selectedOrder) : null}
-        orderOnly={orderOnly}
+        orderOnly={selectedOrder ? isOrderOnly(selectedOrder) : orderOnly}
         onClose={() => setSelectedOrder(null)}
       />
     </>

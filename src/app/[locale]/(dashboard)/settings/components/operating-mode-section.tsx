@@ -52,12 +52,12 @@ const EFFECTS: Record<OperatingMode, string[]> = {
 };
 
 /**
- * Einstellungen → Organisation → Betriebsart: die eine Einstellung, wie die
- * Organisation mit Geld umgeht („Nur Bons“, „Bargeldlos“, „Alle
- * Funktionen“). Aktuelle Betriebsart mit Datum, drei Auswahlkarten (was
+ * Einstellungen → Organisation → Betriebsart: die Vorgabe für neue
+ * Veranstaltungen („Nur Bons“, „Bargeldlos“, „Alle Funktionen“);
+ * bestehende behalten ihre eigene. Aktuelle Vorgabe mit Datum, drei Auswahlkarten (was
  * wählbar ist, sagt die API), Rückfrage mit den Folgen je Ziel,
  * Länderhinweise, Bescheinigung (Deutschland) und Verlauf. Wechseln
- * dürfen nur Admins; die Kassen stellen sich per Socket sofort um.
+ * dürfen nur Admins.
  */
 export function OperatingModeSection() {
   const t = useTranslations('operatingMode');
@@ -181,6 +181,13 @@ export function OperatingModeSection() {
             {t(selfHosted ? 'section.cashBlocked.textSelfHosted' : 'section.cashBlocked.text')}
           </Banner>
         )}
+
+        <p className="mode-section__note" data-testid="operating-mode-default-note">
+          {t('section.defaultNote')}{' '}
+          <Link href="/events" className="notice-link">
+            {t('section.toEvents')}
+          </Link>
+        </p>
 
         <fieldset className="mode-cards" disabled={!isAdmin || pending}>
           <legend className="mode-section__label">{t('section.choose')}</legend>
@@ -337,11 +344,6 @@ export function OperatingModeSection() {
             ))}
             {confirming === 'full' && (
               <li>{view.country === 'DE' ? t('confirm.effects.full.countryDe') : t('confirm.effects.full.countryOther')}</li>
-            )}
-            {confirming === 'full' && view.country === 'DE' && !view.tseActive && state.data?.tseSetup && (
-              <li data-testid="operating-mode-confirm-tse">
-                {t('tseFollows.confirm', { date: formatDate(state.data.tseSetup.scheduledFor) })}
-              </li>
             )}
           </ul>
           <p className="mode-dialog__muted">{t('confirm.logged')}</p>

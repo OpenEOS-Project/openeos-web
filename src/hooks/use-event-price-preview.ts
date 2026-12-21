@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { eventsApi } from '@/lib/api-client';
+import type { OperatingMode } from '@/lib/operating-mode';
 
 /**
  * Was eine Veranstaltung mit diesem Zeitraum kosten wird.
@@ -20,10 +21,12 @@ export function useEventPricePreview(
   organizationId: string | undefined,
   start: string | undefined,
   end: string | undefined,
+  /** Cloud-TSE und ein etwaiger Zuschlag hängen an der Betriebsart der Veranstaltung. */
+  operatingMode?: OperatingMode,
 ) {
   const { data } = useQuery({
-    queryKey: ['event-price-preview', organizationId, start, end ?? start],
-    queryFn: async () => (await eventsApi.previewPrice(organizationId!, start!, end)).data,
+    queryKey: ['event-price-preview', organizationId, start, end ?? start, operatingMode ?? null],
+    queryFn: async () => (await eventsApi.previewPrice(organizationId!, start!, end, operatingMode)).data,
     enabled: !!organizationId && !!start,
     // Ändert sich nur, wenn jemand den Tagespreis umstellt.
     staleTime: 10 * 60 * 1000,

@@ -3,6 +3,7 @@
 import { useEffect, type ReactNode } from 'react';
 
 import { useDeployment } from '@/components/providers/setup-provider';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import { usePermissions } from '@/hooks/use-permissions';
 import { useRouter } from '@/i18n/routing';
 import { isTseMenuVisible } from '@/lib/tse';
@@ -19,16 +20,19 @@ export function TsePageGuard({ children }: { children: ReactNode }) {
   const { isLoading, isAdmin } = usePermissions();
   const organization = useAuthStore((state) => state.currentOrganization?.organization);
   const selfHosted = useDeployment().mode === 'selfhosted';
-  const allowed = isAdmin && isTseMenuVisible(organization, { selfHosted });
+  const widest = useWidestOperatingMode();
+  const allowed = isAdmin && isTseMenuVisible(organization && { ...organization, operatingMode: widest.mode }, { selfHosted });
+  // Die Veranstaltungen können den Zugang erst öffnen — vorher nicht wegschicken.
+  const loading = isLoading || (!allowed && widest.isLoading);
 
   useEffect(() => {
-    if (!isLoading && !allowed) {
+    if (!loading && !allowed) {
       router.replace('/dashboard');
     }
-  }, [isLoading, allowed, router]);
+  }, [loading, allowed, router]);
 
   // Wie AdminGuard: lieber nichts zeigen als kurz die geschützte Seite.
-  if (isLoading || !allowed) return null;
+  if (loading || !allowed) return null;
 
   return <>{children}</>;
 }

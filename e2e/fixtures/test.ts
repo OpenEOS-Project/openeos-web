@@ -1,4 +1,4 @@
-import { type Route, test as base, expect } from '@playwright/test';
+import { type Page, type Route, test as base, expect } from '@playwright/test';
 
 /**
  * Grundlage aller Specs: `test` und `expect` von Playwright, dazu das
@@ -62,6 +62,26 @@ async function withUiCountry(route: Route): Promise<void> {
 /** Land in einer Antwort ergänzen — für eigene page.route-Handler (siehe oben). */
 export function fillUiCountry(data: unknown): void {
   fillCountry(data);
+}
+
+/**
+ * Betriebsart der Veranstaltungen aus den Antworten nehmen: die Oberfläche
+ * nimmt dann die der Organisation. Für Specs, die eine Betriebsart nur an
+ * der Organisation vortäuschen — die Veranstaltungen der Testdatenbank
+ * haben ihre eigene.
+ */
+export async function eventsFollowOrganization(page: Page): Promise<void> {
+  await page.route(/\/api\/organizations\/[0-9a-f-]{36}\/events(\/active)?(\?.*)?$/, async (route) => {
+    if (route.request().method() !== 'GET') return route.fallback();
+    const response = await route.fetch();
+    const json = (await response.json().catch(() => null)) as { data?: Json | Json[] | null } | null;
+    if (!json) return route.fulfill({ response });
+    for (const event of [json.data ?? []].flat()) {
+      delete event.operatingMode;
+      delete event.operatingModeView;
+    }
+    await route.fulfill({ response, json });
+  });
 }
 
 export const test = base.extend({

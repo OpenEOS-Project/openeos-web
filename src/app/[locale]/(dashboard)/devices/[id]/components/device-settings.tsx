@@ -17,7 +17,7 @@ import { useProductionStations } from '@/hooks/use-production-stations';
 import { useTableAreas } from '@/hooks/use-tables';
 
 import { devicesApi, sumupApi } from '@/lib/api-client';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
 
 import { useAuthStore } from '@/stores/auth-store';
@@ -124,8 +124,9 @@ export function DeviceSettings({ device, organizationId }: DeviceSettingsProps) 
   const { currentOrganization } = useAuthStore();
 
   const sumupConfigured = !!currentOrganization?.organization?.settings?.sumup?.merchantCode;
-  // Betriebsart der Organisation: ohne Bargeld bzw. „Nur Bons“ ohne Zahlungen.
-  const operating = useOperatingMode();
+  // Vorgabe und kommende Veranstaltungen: Zahlungseinstellungen nur ausblenden,
+  // wenn keine davon sie braucht. An der Kasse gilt die laufende Veranstaltung.
+  const operating = useWidestOperatingMode({ upcomingOnly: true });
   const cashless = !operating.cashAllowed;
   const orderOnly = operating.ordersOnly;
 
@@ -489,8 +490,7 @@ export function DeviceSettings({ device, organizationId }: DeviceSettingsProps) 
           ) : (
             <p className="device-settings__hint">{t('devices.edit.sumupNotConfigured')}</p>
           )}
-          {/* Bargeld hängt an der Betriebsart der Organisation (Einstellungen →
-              Betriebsart); hier nur, was das für diese Kasse heißt. */}
+          {/* Bargeld hängt an der Betriebsart der Veranstaltung; hier nur, was das für diese Kasse heißt. */}
           {cashless && (
             <p className="device-settings__hint">
               {s('payment.noCash')}{' '}

@@ -8,7 +8,16 @@ import { z } from 'zod';
 import type { EventVenue } from '@/types/billing';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
-import { useAllEvents, useCreateEvent, useUpdateEvent } from '@/hooks/use-events';
+import {
+  useAllEvents,
+  useCreateEvent,
+  useEventModeState,
+  useSetEventOperatingMode,
+  useUpdateEvent,
+} from '@/hooks/use-events';
+import { resolveEventOperatingMode, type OperatingMode } from '@/lib/operating-mode';
+import { EventModeField } from './event-mode-field';
+import { usePermissions } from '@/hooks/use-permissions';
 import { EventSourceSelect } from '@/components/shared/event-source-select';
 import { toast } from '@/components/shared/toast';
 import { eventsByStart } from '@/lib/event-copy';
@@ -168,6 +177,8 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const { data: organization } = useOrganization(isOpen ? organizationId : '');
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
+  const setEventMode = useSetEventOperatingMode();
+  const { isAdmin } = usePermissions();
 
   /* Vorlage beim Anlegen: ohne eigene Wahl „Nichts übernehmen“ ('').
      Vorgewählt ist nur, was ausdrücklich als Vorlage gewählt wurde
@@ -177,6 +188,14 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const [chosenSource, setChosenSource] = useState<string | null>(null);
   const copySourceId = chosenSource ?? initialCopySourceId ?? '';
   const copySource = sourceEvents.find((candidate) => candidate.id === copySourceId);
+
+  /* Betriebsart: eigene Wahl, sonst beim Bearbeiten die gespeicherte, beim
+     Anlegen die der Vorlage bzw. die Vorgabe der Organisation (wie die API). */
+  const [chosenMode, setChosenMode] = useState<OperatingMode | null>(null);
+  const modeState = useEventModeState(organizationId, isOpen ? event?.id : null);
+  const currentOrg = currentOrganization?.organization;
+  const savedMode = modeState.data?.operatingMode ?? resolveEventOperatingMode(currentOrg, event ?? copySource).mode;
+  const operatingMode = chosenMode ?? savedMode;
 
   /* Beim Anlegen mit Vorlage übernimmt die API deren Festort — das Formular
      zeigt ihn deshalb vorausgefüllt, solange niemand selbst gewählt hat. */
@@ -238,6 +257,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const endDate = watch('endDate');
 
   useEffect(() => {
+    setChosenMode(null);
     if (event) {
       const fee = event.settings?.shop?.serviceFee;
       const start = event.startDate ? toDayKey(event.startDate) : '';
@@ -298,6 +318,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
     deployment.billingEnabled ? organizationId : '',
     startDate || undefined,
     endDate || undefined,
+    operatingMode,
   );
 
   const updateDay = (date: string, patch: Partial<ShopDayRow>) =>
@@ -400,6 +421,11 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
       }
 
       if (isEditing && event) {
+        // Zuerst: lehnt die API ab (inzwischen echte Bestellungen), ist noch nichts gespeichert.
+        if (operatingMode !== savedMode) {
+          await setEventMode.mutateAsync({ organizationId, id: event.id, mode: operatingMode });
+          setChosenMode(null);
+        }
         await updateEvent.mutateAsync({
           organizationId,
           id: event.id,
@@ -433,6 +459,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
               enableTableService: data.shopTableService !== false,
             },
             ...(copySource ? { copyFromEventId: copySource.id } : {}),
+            ...(chosenMode ? { operatingMode: chosenMode } : {}),
             // Nur bei Abweichung mitschicken — wie beim Bearbeiten.
             ...(showVenue && venueChanged ? { venue: nextVenue } : {}),
           },
@@ -448,6 +475,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
           );
         }
         setChosenSource(null);
+        setChosenMode(null);
         setVenueTouched(false);
       }
       onClose();
@@ -459,6 +487,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const handleClose = () => {
     reset();
     setError(null);
+    setChosenMode(null);
     setChosenSource(null);
     setVenueTouched(false);
     onClose();
@@ -707,6 +736,16 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
               </div>
             )}
 
+            <EventModeField
+              organization={currentOrg}
+              value={operatingMode}
+              onChange={setChosenMode}
+              isAdmin={isAdmin}
+              inheritedFrom={isEditing || chosenMode ? null : copySource ? 'template' : 'organization'}
+              state={modeState.data}
+              loading={isEditing && modeState.isLoading}
+            />
+
             <Controller
               name="orderingMode"
               control={control}
@@ -834,7 +873,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                         die Warnung fuehrt direkt zu den Angaben. */}
                     <LegalInfoWarning context="shop" />
                     {/* Online bezahlt wird im Shop nur mit SumUp. */}
-                    <ShopPaymentWarning context="shop" />
+                    <ShopPaymentWarning context="shop" operatingMode={operatingMode} />
                     {event && (
                       <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 4 }}>
                         <code

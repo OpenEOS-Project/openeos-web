@@ -2,11 +2,11 @@
 
 import { useTranslations } from 'next-intl';
 
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 
-/** Untertitel der Auswertung — im Modus „Nur Bons“ ohne „Umsatz“. */
+/** Untertitel der Auswertung — gibt es nur „Nur Bons“, ohne „Umsatz“. */
 export function ReportsSubtitle() {
   const t = useTranslations('reports');
-  const orderOnly = useOperatingMode().ordersOnly;
+  const orderOnly = useWidestOperatingMode().ordersOnly;
   return <p className="app-page-head__sub">{orderOnly ? t('orderOnly.pageSubtitle') : t('subtitle')}</p>;
 }

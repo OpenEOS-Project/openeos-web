@@ -16,7 +16,7 @@ export function isShopOnlinePaymentReady(settings: Partial<OrganizationSettings>
 
 /**
  * Warnung „Ohne SumUp keine Online-Bestellungen“ zeigen? Nicht in „Nur
- * Bons“: dort gibt es online ohnehin nichts zu bestellen, der Shop sagt
+ * Bons“ (Betriebsart der Veranstaltung): dort gibt es online ohnehin nichts zu bestellen, der Shop sagt
  * „Bestellungen nur vor Ort“.
  */
 export function shouldWarnShopPayment(

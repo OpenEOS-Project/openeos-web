@@ -130,8 +130,41 @@ export interface Event {
    * Veranstaltung offen weiter; mit `endDate` ist sie beendet.
    */
   isPermanent?: boolean;
+  /** Wirksame Betriebsart (fehlt bei älteren API-Versionen). */
+  operatingMode?: import('@/lib/operating-mode').OperatingMode;
+  /** Dieselben abgeleiteten Werte wie an der Organisation, für diese Veranstaltung. */
+  operatingModeView?: import('@/lib/operating-mode').OperatingModeOrg | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Warum sich die Betriebsart einer Veranstaltung nicht mehr ändern lässt. */
+export type EventModeLockedReason = 'real_orders' | 'ended';
+
+/** GET/PATCH /organizations/:id/events/:eventId/operating-mode. */
+export interface EventOperatingModeState {
+  country: string | null;
+  operatingMode: import('@/lib/operating-mode').OperatingMode;
+  operatingModeSince: string | null;
+  tseActive: boolean;
+  cashAllowed: boolean;
+  cashWithoutTseByOperator: boolean;
+  tokensAllowed: boolean;
+  pricesVisible: boolean;
+  /** Vorgabe der Organisation. */
+  organizationOperatingMode: import('@/lib/operating-mode').OperatingMode;
+  options: import('@/lib/operating-mode').OperatingModeOption[];
+  lockedReason: EventModeLockedReason | null;
+  history: {
+    id: string;
+    createdAt: string;
+    eventId: string;
+    eventName: string;
+    /** `null`: beim Anlegen abweichend gewählt. */
+    fromMode: import('@/lib/operating-mode').OperatingModeHistoryValue | null;
+    toMode: import('@/lib/operating-mode').OperatingModeHistoryValue;
+    changedByName: string | null;
+  }[];
 }
 
 /** Antwort von `POST /organizations/:id/demo-event`. */
@@ -159,6 +192,8 @@ export interface CreateEventData {
   settings?: Partial<EventSettings>;
   /** Vorlage: Kategorien, Produkte und Standorte übernehmen; ohne = leer. */
   copyFromEventId?: string;
+  /** Ohne Angabe die der Vorlage, sonst die Vorgabe der Organisation. */
+  operatingMode?: import('@/lib/operating-mode').OperatingMode;
   /**
    * Abweichender Festort; `null` = Anschrift der Organisation. Ohne Angabe
    * übernimmt eine Vorlage ihren Festort.

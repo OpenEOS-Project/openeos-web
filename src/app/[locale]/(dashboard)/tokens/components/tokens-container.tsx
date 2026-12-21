@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Banner, Icon } from '@openeos/ui';
 
 import { ListEmpty } from '@/components/shared/list-states';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import { Link } from '@/i18n/routing';
 import { OPERATING_MODE_SETTINGS_HREF } from '@/lib/operating-mode';
 import { tokensUnavailableReason } from '@/lib/token-admin';
@@ -36,7 +36,7 @@ export function TokensContainer() {
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId || '';
   const isAdmin = currentOrganization?.role === 'admin';
-  const reason = tokensUnavailableReason(useOperatingMode());
+  const reason = tokensUnavailableReason(useWidestOperatingMode({ upcomingOnly: true }));
 
   if (!organizationId) {
     return (

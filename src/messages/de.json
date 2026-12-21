@@ -68,15 +68,13 @@
       "noAccount": "Noch kein Konto?",
       "register": "Jetzt registrieren",
       "deviceMode": "Als Gerät verwenden (Kassen-Terminal)",
-      "resendVerification": "E-Mail erneut senden",
-      "resendVerificationSent": "Bestätigungs-E-Mail wurde erneut gesendet.",
       "errors": {
-        "invalidCredentials": "Ungültige E-Mail oder Passwort",
-        "accountLocked": "Zu viele falsche Passwörter: Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
         "emailRequired": "E-Mail ist erforderlich",
         "passwordRequired": "Passwort ist erforderlich",
         "invalidEmail": "Ungültige E-Mail-Adresse",
-        "emailNotVerified": "Bitte bestätige zuerst deine E-Mail-Adresse."
+        "refused": "Anmeldung nicht möglich. Prüfe E-Mail und Passwort oder lass dir einen Anmeldelink schicken.",
+        "refusedNoEmail": "Anmeldung nicht möglich. Prüfe E-Mail und Passwort.",
+        "generic": "Die Anmeldung hat gerade nicht geklappt. Bitte versuche es noch einmal."
       },
       "comic": {
         "badge": "Admin",
@@ -113,7 +111,9 @@
         "explain": "Wir senden dir einen Link, mit dem du dich ohne Passwort anmeldest.",
         "sent": "Falls ein Konto mit dieser Adresse besteht, ist der Link unterwegs. Er gilt 15 Minuten."
       },
-      "displayMode": "Als Anzeige verwenden (Monitor)"
+      "displayMode": "Als Anzeige verwenden (Monitor)",
+      "refusedHint": "Neues Konto? Bestätige zuerst deine E-Mail-Adresse über den Link in unserer Mail. Nach mehreren falschen Passwörtern pausiert die Anmeldung mit Passwort eine Weile, der Anmeldelink funktioniert weiter.",
+      "refusedHintNoEmail": "Nach mehreren falschen Passwörtern pausiert die Anmeldung für eine Weile. Kommst du nicht weiter, wende dich an deine Administration."
     },
     "register": {
       "title": "Konto erstellen.",
@@ -1547,7 +1547,8 @@
       "date": "Datum",
       "location": "Ort",
       "createdAt": "Erstellt am",
-      "actions": "Aktionen"
+      "actions": "Aktionen",
+      "operatingMode": "Betriebsart"
     },
     "form": {
       "name": "Name",
@@ -1655,7 +1656,23 @@
         "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       },
       "priceCalcCapped": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}",
-      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass"
+      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "mode": {
+        "label": "Betriebsart",
+        "hint": "Gilt nur für diese Veranstaltung – für ihre Kassen, den Shop, die Bons und die Auswertung. Nach der ersten echten Bestellung steht sie fest.",
+        "inherited": {
+          "organization": "Vorgabe deiner Organisation. Du kannst für diese Veranstaltung eine andere wählen; nach der ersten echten Bestellung steht sie fest.",
+          "template": "Aus der Vorlage übernommen. Du kannst für diese Veranstaltung eine andere wählen; nach der ersten echten Bestellung steht sie fest."
+        },
+        "adminOnly": "Die Betriebsart können nur Admins deiner Organisation wählen.",
+        "locked": {
+          "real_orders": "Die Betriebsart steht fest: In dieser Veranstaltung gibt es schon echte Bestellungen.",
+          "ended": "Die Betriebsart steht fest: Die Veranstaltung ist beendet."
+        },
+        "cashBlocked": "Bargeld bleibt in Deutschland gesperrt, bis deine Cloud-TSE aktiv ist. Bis dahin kassierst du mit Karte und online.",
+        "cashBlockedSelfHosted": "Bargeld bleibt in Deutschland gesperrt, bis eine TSE aktiv ist. Bis dahin kassierst du mit Karte und online.",
+        "historyCreated": "Angelegt mit {mode}"
+      }
     },
     "status": {
       "active": "Aktiv",
@@ -1937,7 +1954,7 @@
       "suffix": "Kopie",
       "intro": "Aus „{name}“ kommt mit:",
       "itemCatalog": "Kategorien, Produkte und Standorte",
-      "itemSettings": "Einstellungen: Kassiermodus, Tische, Vorverkauf, Shop samt Öffnungstagen",
+      "itemSettings": "Einstellungen: Betriebsart, Kassiermodus, Tische, Vorverkauf, Shop samt Öffnungstagen",
       "itemShifts": "Schichtpläne als Entwurf, ohne Anmeldungen – Daten passend verschoben",
       "itemStaff": "Bedienungen und Wertmarken, die nur für diese Veranstaltung gelten – Bedienungen bekommen neue PINs",
       "never": "Freischaltung, TSE, Bestellungen und Abrechnungen bleiben bei der alten Veranstaltung.",
@@ -3088,16 +3105,16 @@
       "tse": "TSE",
       "tseActive": "aktiv",
       "tseInactive": "nicht aktiv",
-      "explain": "Hier wechselst du Betriebsart und Land einer Organisation – immer mit Grund. Es gelten dieselben Regeln wie für den Verein: Bargeld in Deutschland nur mit aktiver TSE, auch in „Alle Funktionen“. Jede Änderung steht im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
-      "modeTitle": "Betriebsart",
-      "newMode": "Neue Betriebsart",
+      "explain": "Hier änderst du die Vorgabe der Betriebsart für neue Veranstaltungen und das Land einer Organisation – immer mit Grund. Bestehende Veranstaltungen behalten ihre Betriebsart. Es gelten dieselben Regeln wie für den Verein: Bargeld in Deutschland nur mit aktiver TSE, auch in „Alle Funktionen“. Jede Änderung steht im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
+      "modeTitle": "Betriebsart für neue Veranstaltungen",
+      "newMode": "Neue Vorgabe",
       "reason": "Grund (Pflicht)",
       "reasonPlaceholder": "z. B. Antrag per E-Mail vom 01.11.2026, Ticket #123",
       "reasonHint": "Mindestens 5 Zeichen. Erscheint im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
       "reasonRequired": "Bitte gib einen Grund mit mindestens 5 Zeichen an.",
       "submit": "Auf „{mode}“ umschalten",
       "submitEmpty": "Umschalten",
-      "saved": "Betriebsart ist jetzt „{mode}“. Die Kassen stellen sich sofort um.",
+      "saved": "Neue Veranstaltungen starten jetzt mit „{mode}“. Bestehende bleiben unverändert.",
       "countryTitle": "Land",
       "newCountry": "Neues Land",
       "saveCountry": "Land ändern",
@@ -5223,7 +5240,7 @@
         "payment": {
           "title": "Zahlung",
           "description": "Kartenzahlung über ein SumUp-Lesegerät.",
-          "noCash": "In der Betriebsart deiner Organisation nimmt diese Kasse kein Bargeld an.",
+          "noCash": "Diese Kasse nimmt kein Bargeld an: Weder die Vorgabe deiner Organisation noch eine kommende Veranstaltung lässt es zu.",
           "modeLink": "Betriebsart"
         },
         "waiters": {
@@ -5316,7 +5333,6 @@
   },
   "apiErrors": {
     "ACCOUNT_INACTIVE": "Das Konto ist deaktiviert.",
-    "ACCOUNT_LOCKED": "Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Das Konto ist vorübergehend gesperrt.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Nur Admins können Konten mit Startpasswort anlegen.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Nur Admins können Admins bearbeiten.",
@@ -5341,7 +5357,7 @@
     "CARD_READER_NOT_LINKED": "Mit diesem Gerät ist kein Kartenleser verknüpft.",
     "CART_ITEM_NOT_FOUND": "Der Artikel ist nicht im Warenkorb.",
     "CASH_DRAWER_NOT_CONFIGURED": "Es ist keine Kassenlade eingerichtet.",
-    "CASH_PAYMENTS_DISABLED": "Deine Organisation nutzt „Bargeldlos“. Bargeld kann über OpenEOS weder angenommen noch ausgezahlt werden.",
+    "CASH_PAYMENTS_DISABLED": "Diese Veranstaltung läuft in „Bargeldlos“. Bargeld kann über OpenEOS weder angenommen noch ausgezahlt werden.",
     "CATEGORY_HAS_PRODUCTS": "Die Kategorie enthält noch {count} Produkte – verschiebe oder lösche sie zuerst.",
     "CATEGORY_IN_USE": "Die Kategorie wird in Bestellungen verwendet und kann nicht gelöscht werden.",
     "CATEGORY_NOT_FOUND": "Die Kategorie wurde nicht gefunden.",
@@ -5369,7 +5385,6 @@
     "DISCOUNT_VOUCHER_NOT_FOUND": "Der Rabatt-Bon wurde nicht gefunden.",
     "DISCOVERED_PRINTER_NOT_FOUND": "Der gefundene Drucker ist nicht mehr da. Lass den Agent neu suchen.",
     "EMAIL_IN_USE": "Diese E-Mail-Adresse wird bereits verwendet.",
-    "EMAIL_NOT_VERIFIED": "Bitte bestätige zuerst deine E-Mail-Adresse.",
     "EMAIL_TWO_FACTOR_NOT_ENABLED": "Die Zwei-Faktor-Authentifizierung per E-Mail ist nicht aktiviert.",
     "EMPTY_CART": "Der Warenkorb ist leer.",
     "EVENT_ACCESS_DENIED": "Du hast keinen Zugriff auf diese Veranstaltung.",
@@ -5481,7 +5496,6 @@
     "PAIRING_CODE_EXPIRED": "Der Kopplungscode ist abgelaufen. Das Gerät zeigt gleich einen neuen.",
     "PENDING_DEVICE_LIMIT_REACHED": "Gerade warten zu viele Geräte auf die Kopplung. Verknüpfe zuerst die wartenden Geräte oder versuche es später noch einmal.",
     "PASSWORD_INCORRECT": "Das Passwort ist falsch.",
-    "PASSWORD_LOGIN_UNAVAILABLE": "Für dieses Konto ist kein Passwort gesetzt. Bitte melde dich per Anmeldelink an.",
     "PAYMENT_ALREADY_REFUNDED": "Die Zahlung wurde bereits erstattet.",
     "PAYMENT_AMOUNT_MISMATCH": "Der Betrag stimmt nicht überein. Erwartet: {expected}, erhalten: {received}.",
     "PAYMENT_EXCEEDS_REMAINING": "Der Zahlungsbetrag ({amount}) übersteigt den offenen Betrag ({remaining}).",
@@ -5614,10 +5628,10 @@
     "VERIFICATION_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen.",
     "ORGANIZATION_LIMIT_REACHED": "Du kannst höchstens {limit} Organisationen anlegen.",
     "MEMBER_LIMIT_REACHED": "Diese Organisation hat die Höchstzahl von {limit} Mitgliedern erreicht (inklusive offener Einladungen).",
-    "ORDER_ONLY_MODE": "Deine Organisation nutzt „Nur Bons“. Zahlungen, Erstattungen, Trinkgeld, Rabatte, Kassenlade, Pfand und Online-Bestellungen gibt es darin nicht – kassiert wird außerhalb von OpenEOS.",
+    "ORDER_ONLY_MODE": "Diese Veranstaltung läuft in „Nur Bons“. Zahlungen, Erstattungen, Trinkgeld, Rabatte, Kassenlade, Pfand und Online-Bestellungen gibt es darin nicht – kassiert wird außerhalb von OpenEOS.",
     "TEST_PAYMENT_REQUIRES_TEST_ORDER": "Testzahlungen („Bar (Test)“, „Karte (Test)“) gehen nur für Testbestellungen im Testmodus. Kassiere echte Bestellungen mit einer echten Zahlart.",
     "ORDER_ITEMS_IN_PRODUCTION": "Es ist noch etwas in Zubereitung. Schließe die Bestellung ab, wenn alles fertig ist.",
-    "OPERATING_MODE_UNCHANGED": "Die Organisation ist bereits in dieser Betriebsart.",
+    "OPERATING_MODE_UNCHANGED": "Diese Betriebsart ist bereits eingestellt.",
     "COUNTRY_ALREADY_SET": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der OpenEOS-Support.",
     "COUNTRY_CHANGE_OPERATOR_ONLY": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der Betreiber dieser Installation.",
     "COUNTRY_CHANGE_REASON_REQUIRED": "Bitte gib einen Grund für die Änderung an (mindestens 5 Zeichen).",
@@ -5749,6 +5763,9 @@
     "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
     "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb.",
     "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support.",
+    "EVENT_MODE_LOCKED_REAL_ORDERS": "In dieser Veranstaltung gibt es schon echte Bestellungen – die Betriebsart lässt sich nicht mehr ändern.",
+    "EVENT_MODE_LOCKED_ENDED": "Die Veranstaltung ist beendet – die Betriebsart lässt sich nicht mehr ändern.",
+    "EVENT_MODE_ADMIN_ONLY": "Eine andere Betriebsart als die Vorgabe können nur Admins deiner Organisation wählen.",
     "PROMO_CAMPAIGN_NOT_FOUND": "Diese Aktion gibt es nicht.",
     "PROMO_CODE_TAKEN": "Diesen Code gibt es schon.",
     "PROMO_CODE_LOCKED": "Der Code lässt sich nach der ersten Einlösung nicht mehr ändern.",
@@ -7524,7 +7541,10 @@
         "noTse": {
           "title": "Nachschau-Mappe",
           "text": "Die Nachschau-Mappe für eine Kassen-Nachschau gibt es, sobald deine Organisation eine Cloud-TSE hat oder hatte. Die Verfahrensdokumentation kannst du schon jetzt als vorausgefüllte Vorlage herunterladen."
-        }
+        },
+        "modeDefault": "Vorgabe für neue Veranstaltungen:",
+        "modeEvents": "Betriebsart je Veranstaltung ({count})",
+        "modeHistoryDefault": "Vorgabe"
       }
     }
   },
@@ -8016,21 +8036,21 @@
     },
     "fullDeHint": "In Deutschland kommt Bargeld mit der Cloud-TSE. Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
     "availability": {
-      "current": "Aktiv",
+      "current": "Vorgabe",
       "available": "Verfügbar",
       "country_required": "Lege zuerst das Land fest",
       "unavailable": "Nicht wählbar"
     },
     "section": {
-      "title": "Betriebsart",
-      "description": "Legt fest, wie deine Organisation mit Geld umgeht – für alle Kassen, den Shop, die Bons und die Auswertung.",
-      "current": "Aktuell",
+      "title": "Betriebsart für neue Veranstaltungen",
+      "description": "Die Vorgabe, mit der neue Veranstaltungen starten. Jede Veranstaltung hat ihre eigene Betriebsart – sie gilt für ihre Kassen, den Shop, die Bons und die Auswertung.",
+      "current": "Vorgabe",
       "since": "seit {date}",
-      "choose": "Betriebsart wählen",
-      "switchButton": "Zu „{mode}“ wechseln",
-      "switchButtonEmpty": "Betriebsart wechseln",
-      "adminOnly": "Die Betriebsart können nur Admins deiner Organisation ändern.",
-      "saved": "Betriebsart ist jetzt „{mode}“. Die Kassen stellen sich sofort um.",
+      "choose": "Vorgabe wählen",
+      "switchButton": "Vorgabe auf „{mode}“ ändern",
+      "switchButtonEmpty": "Vorgabe ändern",
+      "adminOnly": "Die Vorgabe können nur Admins deiner Organisation ändern.",
+      "saved": "Neue Veranstaltungen starten jetzt mit „{mode}“. Bestehende bleiben unverändert.",
       "docsLink": "Mehr zu den Betriebsarten",
       "country": "Land",
       "noCountry": "Noch nicht hinterlegt",
@@ -8038,23 +8058,25 @@
       "countryLockedSelfHosted": "Ändern kann es der Betreiber dieser Installation",
       "cashBlocked": {
         "title": "Bargeld kommt mit der Cloud-TSE",
-        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
+        "text": "Neue Veranstaltungen starten mit „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
         "titleSelfHosted": "Bargeld nur mit TSE",
-        "textSelfHosted": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
+        "textSelfHosted": "Neue Veranstaltungen starten mit „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
       },
       "noSumup": {
         "title": "SumUp ist nicht eingeschaltet",
         "text": "Ohne SumUp nehmen deine Kassen in „Bargeldlos“ keine Zahlungen an – abschließen lassen sich dann nur online oder vorab bezahlte Bestellungen.",
         "action": "SumUp einrichten"
-      }
+      },
+      "defaultNote": "Wenn du die Vorgabe änderst, bleiben bestehende Veranstaltungen, wie sie sind. Ihre Betriebsart änderst du beim Bearbeiten der Veranstaltung.",
+      "toEvents": "Zu den Veranstaltungen"
     },
     "confirm": {
       "title": {
-        "orders_only": "Zu „Nur Bons“ wechseln?",
-        "cashless": "Zu „Bargeldlos“ wechseln?",
-        "full": "Zu „Alle Funktionen“ wechseln?"
+        "orders_only": "Vorgabe auf „Nur Bons“ ändern?",
+        "cashless": "Vorgabe auf „Bargeldlos“ ändern?",
+        "full": "Vorgabe auf „Alle Funktionen“ ändern?"
       },
-      "intro": "Das gilt dann für deine Organisation:",
+      "intro": "Das gilt dann für neue Veranstaltungen:",
       "effects": {
         "orders_only": {
           "pos": "Kasse: keine Preise, keine Summen, kein Kassieren. Bestellungen schließt du mit „Abgeholt“ (Theke) oder „Tisch abschließen“ ab.",
@@ -8079,12 +8101,12 @@
           "countryOther": "Für Bargeld gelten die Kassenregeln deines Landes – prüfe sie selbst. Das ist keine Steuerberatung."
         }
       },
-      "logged": "Die Kassen stellen sich sofort um. Der Wechsel wird mit Zeitpunkt und deinem Namen im Verlauf gespeichert.",
-      "button": "Wechseln"
+      "logged": "Bestehende Veranstaltungen behalten ihre Betriebsart. Der Wechsel wird mit Zeitpunkt und deinem Namen im Verlauf gespeichert.",
+      "button": "Vorgabe ändern"
     },
     "certificate": {
       "title": "Herstellerbescheinigung",
-      "hint": "Für deine Unterlagen (Verfahrensdokumentation): Bargeld kann in deiner Organisation in OpenEOS nicht erfasst werden – Bargeld ist ausschließlich mit aktiver zertifizierter TSE möglich. Lade nach jedem Wechsel eine neue herunter.",
+      "hint": "Für deine Unterlagen (Verfahrensdokumentation): Bargeld kann in deiner Organisation in OpenEOS nicht erfasst werden – weder in der Vorgabe noch in einer Veranstaltung. Bargeld ist ausschließlich mit aktiver zertifizierter TSE möglich. Lade nach jedem Wechsel eine neue herunter.",
       "adminOnly": "Die Bescheinigung können Admins deiner Organisation herunterladen.",
       "download": "Bescheinigung herunterladen",
       "failed": "Die Bescheinigung konnte nicht erstellt werden."
@@ -8165,8 +8187,7 @@
       "scheduled": "Cloud-TSE wird am {date} automatisch eingerichtet („{name}“). Bargeld geht ab dann.",
       "missing": "Trag vorher Steuernummer und Anschrift ein.",
       "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, wenn du beim Freischalten einer Veranstaltung „Ja, mit Cloud-TSE“ wählst. Ab dann geht Bargeld.",
-      "toEvents": "Zu den Veranstaltungen",
-      "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
+      "toEvents": "Zu den Veranstaltungen"
     },
     "fullDeHintSelfHosted": "In Deutschland gibt es Bargeld nur mit aktiver TSE (auf einer eigenen Installation richtet sie der Betreiber ein). Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
     "cashWithoutTse": {
