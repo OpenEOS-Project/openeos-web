@@ -1543,7 +1543,8 @@
       "date": "Datum",
       "location": "Ort",
       "createdAt": "Erstellt am",
-      "actions": "Aktionen"
+      "actions": "Aktionen",
+      "operatingMode": "Betriebsart"
     },
     "form": {
       "name": "Name",
@@ -1651,7 +1652,23 @@
         "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       },
       "priceCalcCapped": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}",
-      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass"
+      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "mode": {
+        "label": "Betriebsart",
+        "hint": "Gilt nur für diese Veranstaltung – für ihre Kassen, den Shop, die Bons und die Auswertung. Nach der ersten echten Bestellung steht sie fest.",
+        "inherited": {
+          "organization": "Vorgabe deiner Organisation. Du kannst für diese Veranstaltung eine andere wählen; nach der ersten echten Bestellung steht sie fest.",
+          "template": "Aus der Vorlage übernommen. Du kannst für diese Veranstaltung eine andere wählen; nach der ersten echten Bestellung steht sie fest."
+        },
+        "adminOnly": "Die Betriebsart können nur Admins deiner Organisation wählen.",
+        "locked": {
+          "real_orders": "Die Betriebsart steht fest: In dieser Veranstaltung gibt es schon echte Bestellungen.",
+          "ended": "Die Betriebsart steht fest: Die Veranstaltung ist beendet."
+        },
+        "cashBlocked": "Bargeld bleibt in Deutschland gesperrt, bis deine Cloud-TSE aktiv ist. Bis dahin kassierst du mit Karte und online.",
+        "cashBlockedSelfHosted": "Bargeld bleibt in Deutschland gesperrt, bis eine TSE aktiv ist. Bis dahin kassierst du mit Karte und online.",
+        "historyCreated": "Angelegt mit {mode}"
+      }
     },
     "status": {
       "active": "Aktiv",
@@ -1932,7 +1949,7 @@
       "suffix": "Kopie",
       "intro": "Aus „{name}“ kommt mit:",
       "itemCatalog": "Kategorien, Produkte und Standorte",
-      "itemSettings": "Einstellungen: Kassiermodus, Tische, Vorverkauf, Shop samt Öffnungstagen",
+      "itemSettings": "Einstellungen: Betriebsart, Kassiermodus, Tische, Vorverkauf, Shop samt Öffnungstagen",
       "itemShifts": "Schichtpläne als Entwurf, ohne Anmeldungen – Daten passend verschoben",
       "itemStaff": "Bedienungen und Wertmarken, die nur für diese Veranstaltung gelten – Bedienungen bekommen neue PINs",
       "never": "Freischaltung, TSE, Bestellungen und Abrechnungen bleiben bei der alten Veranstaltung.",
@@ -3083,16 +3100,16 @@
       "tse": "TSE",
       "tseActive": "aktiv",
       "tseInactive": "nicht aktiv",
-      "explain": "Hier wechselst du Betriebsart und Land einer Organisation – immer mit Grund. Es gelten dieselben Regeln wie für den Verein: Bargeld in Deutschland nur mit aktiver TSE, auch in „Alle Funktionen“. Jede Änderung steht im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
-      "modeTitle": "Betriebsart",
-      "newMode": "Neue Betriebsart",
+      "explain": "Hier änderst du die Vorgabe der Betriebsart für neue Veranstaltungen und das Land einer Organisation – immer mit Grund. Bestehende Veranstaltungen behalten ihre Betriebsart. Es gelten dieselben Regeln wie für den Verein: Bargeld in Deutschland nur mit aktiver TSE, auch in „Alle Funktionen“. Jede Änderung steht im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
+      "modeTitle": "Betriebsart für neue Veranstaltungen",
+      "newMode": "Neue Vorgabe",
       "reason": "Grund (Pflicht)",
       "reasonPlaceholder": "z. B. Antrag per E-Mail vom 01.11.2026, Ticket #123",
       "reasonHint": "Mindestens 5 Zeichen. Erscheint im Verlauf, im Admin-Protokoll und auf der Bescheinigung der Organisation.",
       "reasonRequired": "Bitte gib einen Grund mit mindestens 5 Zeichen an.",
       "submit": "Auf „{mode}“ umschalten",
       "submitEmpty": "Umschalten",
-      "saved": "Betriebsart ist jetzt „{mode}“. Die Kassen stellen sich sofort um.",
+      "saved": "Neue Veranstaltungen starten jetzt mit „{mode}“. Bestehende bleiben unverändert.",
       "countryTitle": "Land",
       "newCountry": "Neues Land",
       "saveCountry": "Land ändern",
@@ -5123,7 +5140,7 @@
         "payment": {
           "title": "Zahlung",
           "description": "Kartenzahlung über ein SumUp-Lesegerät.",
-          "noCash": "In der Betriebsart deiner Organisation nimmt diese Kasse kein Bargeld an.",
+          "noCash": "Diese Kasse nimmt kein Bargeld an: Weder die Vorgabe deiner Organisation noch eine kommende Veranstaltung lässt es zu.",
           "modeLink": "Betriebsart"
         },
         "waiters": {
@@ -5241,7 +5258,7 @@
     "CARD_READER_NOT_LINKED": "Mit diesem Gerät ist kein Kartenleser verknüpft.",
     "CART_ITEM_NOT_FOUND": "Der Artikel ist nicht im Warenkorb.",
     "CASH_DRAWER_NOT_CONFIGURED": "Es ist keine Kassenlade eingerichtet.",
-    "CASH_PAYMENTS_DISABLED": "Deine Organisation nutzt „Bargeldlos“. Bargeld kann über OpenEOS weder angenommen noch ausgezahlt werden.",
+    "CASH_PAYMENTS_DISABLED": "Diese Veranstaltung läuft in „Bargeldlos“. Bargeld kann über OpenEOS weder angenommen noch ausgezahlt werden.",
     "CATEGORY_HAS_PRODUCTS": "Die Kategorie enthält noch {count} Produkte – verschiebe oder lösche sie zuerst.",
     "CATEGORY_IN_USE": "Die Kategorie wird in Bestellungen verwendet und kann nicht gelöscht werden.",
     "CATEGORY_NOT_FOUND": "Die Kategorie wurde nicht gefunden.",
@@ -5514,10 +5531,10 @@
     "VERIFICATION_LINK_INVALID": "Der Bestätigungslink ist ungültig oder abgelaufen.",
     "ORGANIZATION_LIMIT_REACHED": "Du kannst höchstens {limit} Organisationen anlegen.",
     "MEMBER_LIMIT_REACHED": "Diese Organisation hat die Höchstzahl von {limit} Mitgliedern erreicht (inklusive offener Einladungen).",
-    "ORDER_ONLY_MODE": "Deine Organisation nutzt „Nur Bons“. Zahlungen, Erstattungen, Trinkgeld, Rabatte, Kassenlade, Pfand und Online-Bestellungen gibt es darin nicht – kassiert wird außerhalb von OpenEOS.",
+    "ORDER_ONLY_MODE": "Diese Veranstaltung läuft in „Nur Bons“. Zahlungen, Erstattungen, Trinkgeld, Rabatte, Kassenlade, Pfand und Online-Bestellungen gibt es darin nicht – kassiert wird außerhalb von OpenEOS.",
     "TEST_PAYMENT_REQUIRES_TEST_ORDER": "Testzahlungen („Bar (Test)“, „Karte (Test)“) gehen nur für Testbestellungen im Testmodus. Kassiere echte Bestellungen mit einer echten Zahlart.",
     "ORDER_ITEMS_IN_PRODUCTION": "Es ist noch etwas in Zubereitung. Schließe die Bestellung ab, wenn alles fertig ist.",
-    "OPERATING_MODE_UNCHANGED": "Die Organisation ist bereits in dieser Betriebsart.",
+    "OPERATING_MODE_UNCHANGED": "Diese Betriebsart ist bereits eingestellt.",
     "COUNTRY_ALREADY_SET": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der OpenEOS-Support.",
     "COUNTRY_CHANGE_OPERATOR_ONLY": "Das Land deiner Organisation ist schon festgelegt. Ändern kann es nur der Betreiber dieser Installation.",
     "COUNTRY_CHANGE_REASON_REQUIRED": "Bitte gib einen Grund für die Änderung an (mindestens 5 Zeichen).",
@@ -5648,7 +5665,10 @@
     "PERMANENT_EVENT_END_DATE_NOT_ALLOWED": "Im Dauerbetrieb gibt es kein Enddatum – beende den Dauerbetrieb später.",
     "EVENT_END_DATE_REQUIRED": "Ohne Dauerbetrieb braucht die Veranstaltung ein Ende.",
     "PERMANENT_EVENT_DEMO_NOT_ALLOWED": "Die Demo-Veranstaltung läuft nicht im Dauerbetrieb.",
-    "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support."
+    "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support.",
+    "EVENT_MODE_LOCKED_REAL_ORDERS": "In dieser Veranstaltung gibt es schon echte Bestellungen – die Betriebsart lässt sich nicht mehr ändern.",
+    "EVENT_MODE_LOCKED_ENDED": "Die Veranstaltung ist beendet – die Betriebsart lässt sich nicht mehr ändern.",
+    "EVENT_MODE_ADMIN_ONLY": "Eine andere Betriebsart als die Vorgabe können nur Admins deiner Organisation wählen."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -7413,7 +7433,10 @@
         "noTse": {
           "title": "Nachschau-Mappe",
           "text": "Die Nachschau-Mappe für eine Kassen-Nachschau gibt es, sobald deine Organisation eine Cloud-TSE hat oder hatte. Die Verfahrensdokumentation kannst du schon jetzt als vorausgefüllte Vorlage herunterladen."
-        }
+        },
+        "modeDefault": "Vorgabe für neue Veranstaltungen:",
+        "modeEvents": "Betriebsart je Veranstaltung ({count})",
+        "modeHistoryDefault": "Vorgabe"
       }
     }
   },
@@ -7904,21 +7927,21 @@
     },
     "fullDeHint": "In Deutschland kommt Bargeld mit der Cloud-TSE. Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
     "availability": {
-      "current": "Aktiv",
+      "current": "Vorgabe",
       "available": "Verfügbar",
       "country_required": "Lege zuerst das Land fest",
       "unavailable": "Nicht wählbar"
     },
     "section": {
-      "title": "Betriebsart",
-      "description": "Legt fest, wie deine Organisation mit Geld umgeht – für alle Kassen, den Shop, die Bons und die Auswertung.",
-      "current": "Aktuell",
+      "title": "Betriebsart für neue Veranstaltungen",
+      "description": "Die Vorgabe, mit der neue Veranstaltungen starten. Jede Veranstaltung hat ihre eigene Betriebsart – sie gilt für ihre Kassen, den Shop, die Bons und die Auswertung.",
+      "current": "Vorgabe",
       "since": "seit {date}",
-      "choose": "Betriebsart wählen",
-      "switchButton": "Zu „{mode}“ wechseln",
-      "switchButtonEmpty": "Betriebsart wechseln",
-      "adminOnly": "Die Betriebsart können nur Admins deiner Organisation ändern.",
-      "saved": "Betriebsart ist jetzt „{mode}“. Die Kassen stellen sich sofort um.",
+      "choose": "Vorgabe wählen",
+      "switchButton": "Vorgabe auf „{mode}“ ändern",
+      "switchButtonEmpty": "Vorgabe ändern",
+      "adminOnly": "Die Vorgabe können nur Admins deiner Organisation ändern.",
+      "saved": "Neue Veranstaltungen starten jetzt mit „{mode}“. Bestehende bleiben unverändert.",
       "docsLink": "Mehr zu den Betriebsarten",
       "country": "Land",
       "noCountry": "Noch nicht hinterlegt",
@@ -7926,23 +7949,25 @@
       "countryLockedSelfHosted": "Ändern kann es der Betreiber dieser Installation",
       "cashBlocked": {
         "title": "Bargeld kommt mit der Cloud-TSE",
-        "text": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
+        "text": "Neue Veranstaltungen starten mit „Alle Funktionen“, es ist aber keine Cloud-TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus.",
         "titleSelfHosted": "Bargeld nur mit TSE",
-        "textSelfHosted": "Deine Organisation nutzt „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
+        "textSelfHosted": "Neue Veranstaltungen starten mit „Alle Funktionen“, es ist aber keine TSE aktiv. In Deutschland nehmen die Kassen Bargeld erst mit aktiver TSE an – bis dahin kassierst du mit Karte und online. Die Cloud-TSE von OpenEOS gibt es nur im gehosteten Angebot; auf deiner eigenen Installation kann der Betreiber eine TSE einrichten. Im Testmodus probierst du die Kasse mit „Bar (Test)“ und „Karte (Test)“ aus."
       },
       "noSumup": {
         "title": "SumUp ist nicht eingeschaltet",
         "text": "Ohne SumUp nehmen deine Kassen in „Bargeldlos“ keine Zahlungen an – abschließen lassen sich dann nur online oder vorab bezahlte Bestellungen.",
         "action": "SumUp einrichten"
-      }
+      },
+      "defaultNote": "Wenn du die Vorgabe änderst, bleiben bestehende Veranstaltungen, wie sie sind. Ihre Betriebsart änderst du beim Bearbeiten der Veranstaltung.",
+      "toEvents": "Zu den Veranstaltungen"
     },
     "confirm": {
       "title": {
-        "orders_only": "Zu „Nur Bons“ wechseln?",
-        "cashless": "Zu „Bargeldlos“ wechseln?",
-        "full": "Zu „Alle Funktionen“ wechseln?"
+        "orders_only": "Vorgabe auf „Nur Bons“ ändern?",
+        "cashless": "Vorgabe auf „Bargeldlos“ ändern?",
+        "full": "Vorgabe auf „Alle Funktionen“ ändern?"
       },
-      "intro": "Das gilt dann für deine Organisation:",
+      "intro": "Das gilt dann für neue Veranstaltungen:",
       "effects": {
         "orders_only": {
           "pos": "Kasse: keine Preise, keine Summen, kein Kassieren. Bestellungen schließt du mit „Abgeholt“ (Theke) oder „Tisch abschließen“ ab.",
@@ -7967,12 +7992,12 @@
           "countryOther": "Für Bargeld gelten die Kassenregeln deines Landes – prüfe sie selbst. Das ist keine Steuerberatung."
         }
       },
-      "logged": "Die Kassen stellen sich sofort um. Der Wechsel wird mit Zeitpunkt und deinem Namen im Verlauf gespeichert.",
-      "button": "Wechseln"
+      "logged": "Bestehende Veranstaltungen behalten ihre Betriebsart. Der Wechsel wird mit Zeitpunkt und deinem Namen im Verlauf gespeichert.",
+      "button": "Vorgabe ändern"
     },
     "certificate": {
       "title": "Herstellerbescheinigung",
-      "hint": "Für deine Unterlagen (Verfahrensdokumentation): Bargeld kann in deiner Organisation in OpenEOS nicht erfasst werden – Bargeld ist ausschließlich mit aktiver zertifizierter TSE möglich. Lade nach jedem Wechsel eine neue herunter.",
+      "hint": "Für deine Unterlagen (Verfahrensdokumentation): Bargeld kann in deiner Organisation in OpenEOS nicht erfasst werden – weder in der Vorgabe noch in einer Veranstaltung. Bargeld ist ausschließlich mit aktiver zertifizierter TSE möglich. Lade nach jedem Wechsel eine neue herunter.",
       "adminOnly": "Die Bescheinigung können Admins deiner Organisation herunterladen.",
       "download": "Bescheinigung herunterladen",
       "failed": "Die Bescheinigung konnte nicht erstellt werden."
@@ -8053,8 +8078,7 @@
       "scheduled": "Cloud-TSE wird am {date} automatisch eingerichtet („{name}“). Bargeld geht ab dann.",
       "missing": "Trag vorher Steuernummer und Anschrift ein.",
       "needsEvent": "Die Cloud-TSE richtet OpenEOS automatisch ein, wenn du beim Freischalten einer Veranstaltung „Ja, mit Cloud-TSE“ wählst. Ab dann geht Bargeld.",
-      "toEvents": "Zu den Veranstaltungen",
-      "confirm": "Die Cloud-TSE wird am {date} automatisch eingerichtet. Bis dahin nimmt die Kasse kein Bargeld an."
+      "toEvents": "Zu den Veranstaltungen"
     },
     "fullDeHintSelfHosted": "In Deutschland gibt es Bargeld nur mit aktiver TSE (auf einer eigenen Installation richtet sie der Betreiber ein). Ohne TSE kassierst du mit Karte und online, im Testmodus mit „Bar (Test)“ und „Karte (Test)“.",
     "cashWithoutTse": {

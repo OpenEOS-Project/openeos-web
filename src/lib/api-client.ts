@@ -921,10 +921,29 @@ export const eventsApi = {
     apiClient.post<ApiResponse<import('@/types/event').Event>>(`/organizations/${organizationId}/events/${id}/test`),
 
   /** Was der Zeitraum kosten wird — schon beim Anlegen, vor dem Bezahldialog. */
-  previewPrice: (organizationId: string, start: string, end?: string) =>
+  previewPrice: (
+    organizationId: string,
+    start: string,
+    end?: string,
+    operatingMode?: import('@/lib/operating-mode').OperatingMode,
+  ) =>
     apiClient.get<ApiResponse<import('@/types/billing').EventPricePreview>>(
       `/organizations/${organizationId}/event-price-preview?start=${encodeURIComponent(start)}` +
-        (end ? `&end=${encodeURIComponent(end)}` : ''),
+        (end ? `&end=${encodeURIComponent(end)}` : '') +
+        (operatingMode ? `&operatingMode=${operatingMode}` : ''),
+    ),
+
+  /** Betriebsart der Veranstaltung mit Sperrgrund und Verlauf. */
+  getOperatingMode: (organizationId: string, id: string) =>
+    apiClient.get<ApiResponse<import('@/types/event').EventOperatingModeState>>(
+      `/organizations/${organizationId}/events/${id}/operating-mode`,
+    ),
+
+  /** Betriebsart ändern (Admins, nur solange es keine echten Bestellungen gibt). */
+  setOperatingMode: (organizationId: string, id: string, operatingMode: import('@/lib/operating-mode').OperatingMode) =>
+    apiClient.patch<ApiResponse<import('@/types/event').EventOperatingModeState>>(
+      `/organizations/${organizationId}/events/${id}/operating-mode`,
+      { operatingMode },
     ),
 
   // Billing (Kauf auf Rechnung)

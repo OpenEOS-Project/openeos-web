@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { eventsApi } from '@/lib/api-client';
+import type { OperatingMode } from '@/lib/operating-mode';
 
 import { categoryKeys } from './use-categories';
 import { invoiceKeys } from './use-invoices';
@@ -18,6 +19,8 @@ export const eventKeys = {
   details: () => [...eventKeys.all, 'detail'] as const,
   detail: (organizationId: string, id: string) => [...eventKeys.details(), organizationId, id] as const,
   active: (organizationId: string) => [...eventKeys.all, 'active', organizationId] as const,
+  operatingMode: (organizationId: string, id: string) =>
+    [...eventKeys.all, 'operating-mode', organizationId, id] as const,
   billing: (organizationId: string, id: string) => [...eventKeys.all, 'billing', organizationId, id] as const,
 };
 
@@ -38,6 +41,28 @@ export function useAllEvents(organizationId: string) {
     queryKey: [...eventKeys.list(organizationId), 'all'] as const,
     queryFn: () => eventsApi.listAll(organizationId),
     enabled: !!organizationId,
+  });
+}
+
+/** Betriebsart einer Veranstaltung mit Sperrgrund und Verlauf. */
+export function useEventModeState(organizationId: string, id: string | null | undefined) {
+  return useQuery({
+    queryKey: eventKeys.operatingMode(organizationId, id ?? ''),
+    queryFn: async () => (await eventsApi.getOperatingMode(organizationId, id!)).data,
+    enabled: !!organizationId && !!id,
+    // Die Sperre hängt an Bestellungen — beim Öffnen immer frisch.
+    staleTime: 0,
+  });
+}
+
+export function useSetEventOperatingMode() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ organizationId, id, mode }: { organizationId: string; id: string; mode: OperatingMode }) =>
+      (await eventsApi.setOperatingMode(organizationId, id, mode)).data,
+    // Auch nach einem Fehler: die Sperre kann gerade erst entstanden sein.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: eventKeys.all }),
   });
 }
 

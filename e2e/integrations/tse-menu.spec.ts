@@ -1,6 +1,7 @@
 import type { Page, Route } from '@playwright/test';
 
 import { test, expect } from '../fixtures/auth.fixture';
+import { eventsFollowOrganization } from '../fixtures/test';
 import { DashboardPage } from '../pages/dashboard.page';
 
 /**
@@ -61,6 +62,7 @@ async function pretend(page: Page, org: OrgPatch, { hosted }: { hosted: boolean 
       })),
     );
   }
+  await eventsFollowOrganization(page);
   const fields = organizationFields(org, hosted);
   // Die Seitenleiste liest die Organisation aus der Anmeldung (/auth/me).
   // Der Admin der Suite ist zugleich Administrator der Installation —

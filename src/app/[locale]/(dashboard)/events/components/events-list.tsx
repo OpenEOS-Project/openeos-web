@@ -16,6 +16,7 @@ import { EventEmergencySupportNotice } from '@/components/shared/event-emergency
 import type { Event } from '@/types';
 import { DemoBadge } from '@/components/demo-event/demo-badge';
 import { DemoEventButton } from '@/components/demo-event/demo-event-button';
+import { resolveEventOperatingMode } from '@/lib/operating-mode';
 import { isDemoEvent } from '@/lib/demo-event';
 import { isOpenPermanent, isPermanentEvent } from '@/lib/business-day';
 import { PermanentBadge, usePermanentDateLabel } from '@/components/events/permanent-event';
@@ -63,6 +64,7 @@ export function EventsList({
 }: EventsListProps) {
   const t = useTranslations('events');
   const tCommon = useTranslations('common');
+  const tMode = useTranslations('operatingMode');
   const tDemo = useTranslations('demoEvent');
   const locale = useIntlLocale();
   const permanentDateLabel = usePermanentDateLabel();
@@ -188,6 +190,15 @@ export function EventsList({
       mobile: 'meta',
       className: 'events-list__date',
       cell: (event) => permanentDateLabel(event) ?? formatDateTime(event.startDate, event.endDate),
+    },
+    {
+      id: 'operatingMode',
+      header: t('table.operatingMode'),
+      mobile: 'meta',
+      cell: (event) => {
+        const mode = resolveEventOperatingMode(currentOrganization?.organization, event).mode;
+        return <span data-testid="event-operating-mode">{tMode(`names.${mode}`)}</span>;
+      },
     },
     {
       // Telefon: der Phasenhinweis als eigener Teil der zweiten Zeile.

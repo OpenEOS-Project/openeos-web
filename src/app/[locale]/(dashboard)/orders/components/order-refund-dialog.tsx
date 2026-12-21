@@ -10,7 +10,7 @@ import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { useRefundForm } from '@/hooks/use-refund-form';
 import { ordersApi } from '@/lib/api-client';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useEventOperatingMode } from '@/hooks/use-operating-mode';
 import { ApiException } from '@/types/api';
 import { type OrderDetail, REFUND_REASON_CODES, type RefundReasonCode, type RefundResult } from '@/types/order-history';
 import { paymentIcon, paymentKey } from '@/utils/order-history';
@@ -50,8 +50,8 @@ export function OrderRefundDialog({ organizationId, order, preset, onClose, onDo
   const { formatCurrency } = useLocaleFormat();
   const apiErrorMessage = useApiErrorMessage();
 
-  // Ohne Bargeld (Betriebsart): nur auf die unbare Zahlung zurück, nie bar.
-  const cashless = !useOperatingMode().cashAllowed;
+  // Ohne Bargeld (Betriebsart der Veranstaltung): nur auf die unbare Zahlung zurück, nie bar.
+  const cashless = !useEventOperatingMode(order.eventId).cashAllowed;
   const form = useRefundForm(order, preset, { cashless });
   const { mode, cancelItems, qty, amount, includeDeposit, paymentId, confirmStarted } = form.state;
   const { payments, maxAmount, methodPayment, method, items, started, hasDeposit, preview, amountInvalid } = form.view;

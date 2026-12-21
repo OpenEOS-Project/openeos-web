@@ -108,19 +108,41 @@ function MappeContent({ organizationId, data }: { organizationId: string; data: 
         </Fact>
         <Fact label={t('operatingMode')}>
           <span data-testid="mappe-mode">
+            {data.operatingMode.events && <>{t('modeDefault')} </>}
             {modeLabel(t, data.operatingMode.mode)}
             {data.operatingMode.since && (
               <span className="tse-muted"> {t('operatingModeSince', { date: formatDate(data.operatingMode.since) })}</span>
             )}
           </span>
+          {!!data.operatingMode.events?.length && (
+            <details className="mappe__more" data-testid="mappe-mode-events">
+              <summary>{t('modeEvents', { count: data.operatingMode.events.length })}</summary>
+              <ul className="mappe-list">
+                {data.operatingMode.events.map((e) => (
+                  <li key={e.id}>
+                    <span>{e.name}</span>
+                    {e.startDate && <span className="tse-muted"> · {formatDate(e.startDate)}</span>}{' '}
+                    <span>{modeLabel(t, e.mode)}</span>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
           {data.operatingMode.history.length > 0 && (
             <details className="mappe__more">
               <summary>{t('modeHistory')}</summary>
               <ul className="mappe-list">
                 {[...data.operatingMode.history].reverse().map((h) => (
-                  <li key={h.at}>
+                  <li key={`${h.at}-${h.eventName ?? ''}`}>
                     <span>{formatDateTime(h.at)}</span>{' '}
-                    <span>{t('modeChange', { from: modeLabel(t, h.fromMode), to: modeLabel(t, h.toMode) })}</span>{' '}
+                    <span>
+                      {h.fromMode
+                        ? t('modeChange', { from: modeLabel(t, h.fromMode), to: modeLabel(t, h.toMode) })
+                        : modeLabel(t, h.toMode)}
+                    </span>{' '}
+                    {data.operatingMode.events && (
+                      <span className="tse-muted">· {h.eventName ?? t('modeHistoryDefault')}</span>
+                    )}{' '}
                     <span className="tse-muted">· {h.bySupport ? t('bySupport') : t('byOrganization')}</span>
                   </li>
                 ))}

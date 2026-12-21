@@ -20,7 +20,8 @@ import {
   useWaitersReport,
 } from '@/hooks/use-reports';
 import { ListEmpty } from '@/components/shared/list-states';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useEventOperatingMode } from '@/hooks/use-operating-mode';
+import { isOrdersOnly } from '@/lib/operating-mode';
 
 import { ReportsFilterBar, withTimeRange, type ReportsFilter, type TimeRange } from './reports-filter-bar';
 import { useDeployment } from '@/components/providers/setup-provider';
@@ -45,9 +46,6 @@ function getTodayRange(): { startDate: string; endDate: string } {
 export function ReportsContainer() {
   const tCommon = useTranslations('common');
   const t = useTranslations('reports');
-  /* „Nur Bons“: OpenEOS erfasst kein Geld — nur Bestellungen und Mengen, keine Beträge und keine Zahlarten. */
-  const orderOnly = useOperatingMode().ordersOnly;
-
   const currentOrganization = useAuthStore((state) => state.currentOrganization);
   const organizationId = currentOrganization?.organizationId ?? '';
 
@@ -59,6 +57,13 @@ export function ReportsContainer() {
     const { startDate, endDate } = getTodayRange();
     return { eventId: '', timeRange: 'today' as TimeRange, startDate, endDate };
   });
+
+  /* „Nur Bons“ (Betriebsart der gewählten Veranstaltung): OpenEOS erfasst kein
+     Geld — nur Bestellungen und Mengen, keine Beträge und keine Zahlarten. */
+  const orderOnly = useEventOperatingMode(filter.eventId).ordersOnly;
+  /* Je Bedienung liefert die API ohne Veranstaltung Beträge nur, wenn die
+     Vorgabe der Organisation welche kennt. */
+  const waitersOrderOnly = orderOnly || (!filter.eventId && isOrdersOnly(currentOrganization?.organization));
 
   // Pre-select the active event on first load if the user hasn't changed the event filter
   const activeEventId = activeEvent?.id;
@@ -177,7 +182,7 @@ export function ReportsContainer() {
 
       <ReportsDevicesTable data={devicesReport.data} isLoading={devicesReport.isLoading} orderOnly={orderOnly} />
 
-      <ReportsWaitersTable data={waitersReport.data} isLoading={waitersReport.isLoading} orderOnly={orderOnly} />
+      <ReportsWaitersTable data={waitersReport.data} isLoading={waitersReport.isLoading} orderOnly={waitersOrderOnly} />
 
       <ReportsHourlyChart data={hourlyReport.data} isLoading={hourlyReport.isLoading} orderOnly={orderOnly} />
     </div>

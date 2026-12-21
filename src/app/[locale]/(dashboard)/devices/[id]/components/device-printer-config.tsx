@@ -7,7 +7,7 @@ import { devicesApi, printersApi } from '@/lib/api-client';
 import { usePrinters } from '@/hooks/use-printers';
 import { selectablePrinters } from '@/utils/printer-connection';
 import { toast } from '@/components/shared/toast';
-import { useOperatingMode } from '@/hooks/use-operating-mode';
+import { useWidestOperatingMode } from '@/hooks/use-operating-mode';
 import type { Device, PrinterMode } from '@/types/device';
 
 interface DevicePrinterConfigProps {
@@ -43,7 +43,7 @@ export function DevicePrinterConfig({ device, organizationId }: DevicePrinterCon
   const t = useTranslations();
   const queryClient = useQueryClient();
   // Ohne Bargeld (Betriebsart) gibt es keine Kassenlade.
-  const operating = useOperatingMode();
+  const operating = useWidestOperatingMode({ upcomingOnly: true });
   const cashless = !operating.cashAllowed;
   const orderOnly = operating.ordersOnly;
 
