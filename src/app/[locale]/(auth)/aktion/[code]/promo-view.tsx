@@ -143,7 +143,7 @@ function PriceRow({ label, price, before }: { label: string; price: string; befo
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-tertiary">{label}</dt>
-      <dd className="text-right">
+      <dd className="shrink-0 whitespace-nowrap text-right">
         <strong className="text-primary">{price}</strong> <span className="text-xs text-tertiary">{before}</span>
       </dd>
     </div>

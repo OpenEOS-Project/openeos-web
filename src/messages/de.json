@@ -3769,7 +3769,8 @@
         "empty": {
           "title": "Noch keine Einlösungen",
           "description": "Sobald eine Organisation die Aktion einlöst, steht sie hier."
-        }
+        },
+        "count": "{count, plural, one {# Einlösung} other {# Einlösungen}}"
       }
     }
   },

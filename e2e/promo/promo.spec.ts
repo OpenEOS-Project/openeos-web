@@ -215,8 +215,9 @@ test.describe('Promotions in the super admin area', () => {
       return route.fulfill({ json: { data: {} } });
     });
     await page.goto('/admin/promo-campaigns/c1');
-    await expect(page.getByTestId('promo-duplicate')).toContainText('Diesen Verein gibt es vermutlich schon');
-    await expect(page.getByTestId('promo-duplicate')).toContainText('Gleiche Steuernummer: MV A e.V.');
+    const hint = page.getByTestId('promo-duplicate').filter({ visible: true });
+    await expect(hint).toContainText('Diesen Verein gibt es vermutlich schon');
+    await expect(hint).toContainText('Gleiche Steuernummer: MV A e.V.');
     await page.getByRole('button', { name: 'Rabatt zurücknehmen' }).first().click();
     await page.getByRole('dialog').getByRole('button', { name: 'Rabatt zurücknehmen' }).click();
     await expect(page.getByText('Zurückgenommen', { exact: true })).toBeVisible();

@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Banner, Icon, type DataColumn, type RowAction } from '@openeos/ui';
 import { BadgePercent, Undo2 } from 'lucide-react';
 
-import { AdminTable, CellMain } from '@/components/shared/admin-table';
+import { AdminTable, CellMain, ListCount, ListHead } from '@/components/shared/admin-table';
 import { DialogCloseButton } from '@/components/shared/dialog-close-button';
 import { ListEmpty, ListError, ListLoading } from '@/components/shared/list-states';
 import { ModalPanel } from '@/components/shared/modal-panel';
@@ -32,23 +32,40 @@ export function PromoRedemptionsContainer({ campaignId }: { campaignId: string }
   const { data: redemptions, isLoading, isError, refetch } = usePromoRedemptions(campaignId);
   const [revoking, setRevoking] = useState<PromoRedemption | null>(null);
 
+  const hint = (r: PromoRedemption) =>
+    r.possibleDuplicates.length === 0 ? null : (
+      <span className="flex flex-col items-start gap-0.5 whitespace-normal" data-testid="promo-duplicate">
+        <span className="badge badge--warning">{t('duplicate')}</span>
+        {r.possibleDuplicates.map((d) => (
+          <span key={d.id} style={{ maxWidth: 320, fontSize: 12, fontWeight: 400, color: 'var(--oe-mute)' }}>
+            {t(`duplicateReason.${d.reason}`, { name: d.name })}
+            {d.redeemed && ` ${t('duplicateRedeemed')}`}
+          </span>
+        ))}
+      </span>
+    );
+
   const columns: DataColumn<PromoRedemption>[] = [
     {
       id: 'organization',
       header: t('table.organization'),
       mobile: 'title',
       cell: (r) => (
-        <CellMain
-          title={r.organization.name}
-          titleText={r.organization.name}
-          sub={r.organization.deleted ? t('deleted') : undefined}
-        />
+        <>
+          <CellMain
+            title={r.organization.name}
+            titleText={r.organization.name}
+            sub={r.organization.deleted ? t('deleted') : undefined}
+          />
+          {/* Mobil hat die Liste keinen Platz für die Hinweis-Spalte. */}
+          <span className="block md:hidden">{hint(r)}</span>
+        </>
       ),
     },
     {
       id: 'date',
       header: t('table.date'),
-      mobile: 'meta',
+      mobile: 'hidden',
       className: 'wave4-date',
       cell: (r) => formatDateTime(r.createdAt),
     },
@@ -56,6 +73,7 @@ export function PromoRedemptionsContainer({ campaignId }: { campaignId: string }
       id: 'discount',
       header: t('table.discount'),
       mobile: 'meta',
+      className: 'wave4-date',
       cell: (r) => t('discountUntil', { percent: r.percent, date: formatDate(r.validUntil) }),
     },
     {
@@ -67,19 +85,8 @@ export function PromoRedemptionsContainer({ campaignId }: { campaignId: string }
     {
       id: 'hint',
       header: t('table.hint'),
-      mobile: 'meta',
-      cell: (r) =>
-        r.possibleDuplicates.length === 0 ? null : (
-          <span className="wave4-stack" data-testid="promo-duplicate">
-            <span className="badge badge--warning">{t('duplicate')}</span>
-            {r.possibleDuplicates.map((d) => (
-              <span key={d.id} className="wave4-stack__line wave4-stack__line--wrap">
-                {t(`duplicateReason.${d.reason}`, { name: d.name })}
-                {d.redeemed && ` ${t('duplicateRedeemed')}`}
-              </span>
-            ))}
-          </span>
-        ),
+      mobile: 'hidden',
+      cell: hint,
     },
   ];
 
@@ -118,6 +125,9 @@ export function PromoRedemptionsContainer({ campaignId }: { campaignId: string }
         <ListEmpty title={t('empty.title')} description={t('empty.description')} icon={<BadgePercent size={28} />} />
       ) : (
         <div className="app-card app-card--flat">
+          <ListHead>
+            <ListCount>{t('count', { count: redemptions.length })}</ListCount>
+          </ListHead>
           <AdminTable caption={t('title')} rows={redemptions} rowKey="id" columns={columns} actions={actions} />
         </div>
       )}

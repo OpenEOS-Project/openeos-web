@@ -2201,7 +2201,8 @@
         "empty": {
           "title": "No redemptions yet",
           "description": "As soon as an organization redeems the promotion, it shows up here."
-        }
+        },
+        "count": "{count, plural, one {# redemption} other {# redemptions}}"
       }
     }
   },

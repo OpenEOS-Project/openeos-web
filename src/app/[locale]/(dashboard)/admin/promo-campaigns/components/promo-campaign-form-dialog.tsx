@@ -103,7 +103,7 @@ export function PromoCampaignFormDialog({ campaign, onClose }: PromoCampaignForm
         </div>
         <form onSubmit={onSubmit}>
           <div className="modal__body">
-            <div className="api-token-form">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
               {save.isError && (
                 <Banner tone="danger" icon={<Icon name="alert" />}>
                   {apiErrorMessage(save.error, tCommon('error'))}

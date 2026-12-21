@@ -14,6 +14,8 @@ import { usePromoCampaigns, useSavePromoCampaign } from '@/hooks/use-promo';
 import { getPathname, useRouter } from '@/i18n/routing';
 import { promoCampaignState, promoPath, type PromoCampaign, type PromoCampaignState } from '@/lib/promo';
 
+import '@/styles/admin-table-wave4.css';
+
 import { PromoCampaignFormDialog } from './promo-campaign-form-dialog';
 
 const STATE_BADGE: Record<PromoCampaignState, string> = {
@@ -66,6 +68,7 @@ export function PromoCampaignsContainer() {
       id: 'discount',
       header: t('table.discount'),
       mobile: 'meta',
+      className: 'wave4-date',
       cell: (c) => t('discountValue', { percent: c.percent, months: c.durationMonths }),
     },
     {
