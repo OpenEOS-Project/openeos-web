@@ -4945,17 +4945,6 @@ body:has(.landing) {
   color: var(--mute-2);
   text-align: center;
 }
-/* Quellcode-Link (AGPL-3.0 § 13) unter der Versionsnummer. */
-.landing .app-sidebar__source {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 10px 6px;
-  font-size: 11px;
-  color: var(--mute-2);
-}
-.landing .app-sidebar__source:hover { color: var(--ink); text-decoration: underline; }
 
 /* Einklappen sitzt im Kopf. Absolut positioniert, damit das Logo in der
    Mitte bleibt und nicht vom Knopf zur Seite gedrueckt wird. */

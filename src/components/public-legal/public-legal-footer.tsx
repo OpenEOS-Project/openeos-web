@@ -6,6 +6,7 @@ import { Flag } from 'lucide-react';
 
 import { Link } from '@/i18n/routing';
 import { SourceCodeLink } from '@/components/shared/source-code-link';
+import { hasCustomSource } from '@/lib/runtime-config';
 import { localizePlatformUrl, type PublicLegalInfo } from '@/lib/legal';
 import { reportHref } from '@/lib/content-reports-api';
 
@@ -110,9 +111,13 @@ export function PoweredByOpenEos({
           <ReportContentLink />
         </>
       )}
-      {/* AGPL-3.0 § 13: Quellcode auch auf den oeffentlichen Seiten anbieten */}
-      <span aria-hidden="true">·</span>
-      <SourceCodeLink iconSize={0} />
+      {/* AGPL-3.0 § 13: nur bei einer geaenderten Fassung (SOURCE_URL). */}
+      {hasCustomSource() && (
+        <>
+          <span aria-hidden="true">·</span>
+          <SourceCodeLink iconSize={0} />
+        </>
+      )}
     </p>
   );
 }

@@ -98,3 +98,12 @@ export function getShopUrl(): string {
 export function getSourceUrl(): string {
   return current.sourceUrl.replace(/\/$/, '');
 }
+
+/**
+ * Zeigt `SOURCE_URL` auf eine eigene, geaenderte Fassung? Nur dann steht der
+ * Quellcode-Link auch in Kasse und auf oeffentlichen Seiten (AGPL-3.0 § 13
+ * verpflichtet, wer eine geaenderte Fassung anbietet).
+ */
+export function hasCustomSource(): boolean {
+  return getSourceUrl() !== DEFAULT_SOURCE_URL;
+}
