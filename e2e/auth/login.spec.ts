@@ -4,11 +4,7 @@ import { test, expect } from '../fixtures/test';
 import { LoginPage } from '../pages/login.page';
 import { TEST_ADMIN } from '../fixtures/test-data';
 
-/* Die API lehnt falsche Zugangsdaten derzeit mit dem Code UNAUTHORIZED ab
-   (LocalStrategy), nicht mit INVALID_CREDENTIALS — die Maske zeigt dann den
-   Text des Servers statt ihres eigenen. Beide sagen dasselbe; der Test
-   haelt beide aus, damit er die Behebung in der API nicht bricht. */
-const UNGUELTIGE_ANMELDUNG = /Ungültige (Anmeldedaten|E-Mail oder Passwort)/;
+const REFUSED = /Anmeldung nicht möglich\. Prüfe E-Mail und Passwort/;
 
 async function withEmailEnabled(page: Page, emailEnabled: boolean) {
   await page.route(/\/setup\/status$/, async (route) => {
@@ -50,13 +46,13 @@ test.describe('Login', () => {
 
   test('failed login shows error message', async ({ page }) => {
     await loginPage.login('niemand@openeos.local', 'falschesPasswort1!');
-    await expect(page.getByText(UNGUELTIGE_ANMELDUNG)).toBeVisible();
+    await expect(page.getByText(REFUSED)).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
   });
 
   test('wrong password for an existing account is rejected', async ({ page }) => {
     await loginPage.login(TEST_ADMIN.email, 'falschesPasswort1!');
-    await expect(page.getByText(UNGUELTIGE_ANMELDUNG)).toBeVisible();
+    await expect(page.getByText(REFUSED)).toBeVisible();
     await expect(page).toHaveURL(/\/login$/);
   });
 
@@ -74,6 +70,36 @@ test.describe('Login', () => {
     await expect(page).toHaveURL(/\/login$/);
   });
 
+  // Neue API: immer INVALID_CREDENTIALS. Aeltere: je nach Konto ein anderer
+  // Code — die Maske zeigt trotzdem immer dasselbe.
+  for (const [status, code] of [
+    [401, 'INVALID_CREDENTIALS'],
+    [401, 'ACCOUNT_LOCKED'],
+    [401, 'PASSWORD_LOGIN_UNAVAILABLE'],
+    [403, 'EMAIL_NOT_VERIFIED'],
+  ] as const) {
+    test(`refused login offers the login link (${code})`, async ({ page }) => {
+      await withEmailEnabled(page, true);
+      await page.route('**/auth/login', (route) =>
+        route.fulfill({ status, json: { error: { code, message: 'x', params: { minutes: 15 } } } }),
+      );
+      let requested: unknown;
+      await page.route('**/auth/magic-link/request', (route) => {
+        requested = route.request().postDataJSON();
+        return route.fulfill({ status: 200, json: { data: { message: 'ok' } } });
+      });
+      await loginPage.goto();
+      await loginPage.login('helga@example.com', 'falschesPasswort1!');
+      await expect(page.locator('.auth-form__error')).toHaveText(
+        'Anmeldung nicht möglich. Prüfe E-Mail und Passwort oder lass dir einen Anmeldelink schicken.',
+      );
+      await expect(page.getByText('Neues Konto? Bestätige zuerst deine E-Mail-Adresse')).toBeVisible();
+      await page.getByRole('button', { name: 'Anmeldelink senden' }).click();
+      await expect(page.getByText('ist der Link unterwegs')).toBeVisible();
+      expect(requested).toEqual({ email: 'helga@example.com' });
+    });
+  }
+
   // Ob die Maske Mail-Wege anbietet, haengt an emailEnabled aus
   // /setup/status. Die API der CI laeuft ohne Mailserver; beide Faelle
   // werden deshalb ausdruecklich vorgegeben statt vom Testaufbau geerbt.
@@ -89,6 +115,9 @@ test.describe('Login', () => {
     await loginPage.goto();
     await expect(loginPage.passwordInput).toBeVisible();
     await expect(loginPage.forgotPasswordLink).toHaveCount(0);
+    await loginPage.login('niemand@openeos.local', 'falschesPasswort1!');
+    await expect(page.getByText('wende dich an deine Administration')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Anmeldelink senden' })).toHaveCount(0);
   });
 
   // Ersetzt den frueheren Test "register link navigates to register page":

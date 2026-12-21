@@ -1273,7 +1273,8 @@
   margin-bottom: 12px;
 }
 .landing .auth-form__resend {
-  margin: -6px 0 18px;
+  margin: 0 0 18px;
+  display: grid; gap: 10px; justify-items: start;
 }
 .landing .auth-form__link-btn {
   background: none;
