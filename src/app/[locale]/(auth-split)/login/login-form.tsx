@@ -25,8 +25,9 @@ export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [remember, setRemember] = useState(false);
-  const [emailNotVerified, setEmailNotVerified] = useState(false);
-  const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+  /* Anmeldung abgelehnt. Die API nennt keinen Grund, deshalb steht unter der
+     Meldung immer derselbe Hinweis samt Weg zum Anmeldelink. */
+  const [refused, setRefused] = useState(false);
   /* Zwei Wege ins Konto. Der Link steht vorn: er verlangt nichts, was man
      vergessen haben kann. Das Passwort bleibt einen Klick entfernt, denn
      jedes bestehende Konto hat eines. */
@@ -62,19 +63,10 @@ export function LoginForm() {
     }
   }, [isAuthLoading, isAuthenticated, router, redirectUrl]);
 
-  async function handleResend() {
-    setResendStatus('sending');
-    try {
-      await authApi.resendVerification(email);
-    } finally {
-      setResendStatus('sent');
-    }
-  }
-
-  async function onSubmitLink(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
+  async function sendLink() {
     setLinkStatus('sending');
     setError(null);
+    setRefused(false);
     try {
       await authApi.requestMagicLink(email);
     } finally {
@@ -85,12 +77,16 @@ export function LoginForm() {
     }
   }
 
+  function onSubmitLink(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    void sendLink();
+  }
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsLoading(true);
     setError(null);
-    setEmailNotVerified(false);
-    setResendStatus('idle');
+    setRefused(false);
 
     try {
       /* Ob der zweite Faktor entfällt, entscheidet die API allein am
@@ -112,23 +108,13 @@ export function LoginForm() {
 
       window.location.href = decodeURIComponent(redirectUrl);
     } catch (err) {
-      if (err instanceof ApiException) {
-        switch (err.code) {
-          case 'INVALID_CREDENTIALS':
-            setError(t('errors.invalidCredentials'));
-            break;
-          case 'ACCOUNT_LOCKED':
-            setError(t('errors.accountLocked', { minutes: Number(err.params?.minutes ?? 15) }));
-            break;
-          case 'EMAIL_NOT_VERIFIED':
-            setError(t('errors.emailNotVerified'));
-            setEmailNotVerified(true);
-            break;
-          default:
-            setError(apiErrorMessage(err, t('errors.invalidCredentials')));
-        }
+      /* Aeltere API-Versionen nennen je nach Konto andere Codes (401/403);
+         die Anzeige ist in jedem Fall dieselbe. */
+      if (err instanceof ApiException && (err.status === 401 || err.status === 403)) {
+        setError(t(emailEnabled ? 'errors.refused' : 'errors.refusedNoEmail'));
+        setRefused(true);
       } else {
-        setError(t('errors.invalidCredentials'));
+        setError(apiErrorMessage(err, t('errors.generic')));
       }
     } finally {
       setIsLoading(false);
@@ -147,18 +133,25 @@ export function LoginForm() {
       <p className="auth-form__sub">{t('subtitle')}</p>
 
       {error && <div className="auth-form__error" role="alert">{error}</div>}
-      {emailNotVerified && (
+      {refused && (
         <div className="auth-form__resend">
-          {resendStatus === 'sent' ? (
-            <span className="auth-hint">{t('resendVerificationSent')}</span>
-          ) : (
+          <p className="auth-hint">
+            {t(emailEnabled ? 'refusedHint' : 'refusedHintNoEmail')}
+          </p>
+          {emailEnabled && (
             <button
               type="button"
-              className="auth-form__forgot auth-form__link-btn"
-              onClick={handleResend}
-              disabled={resendStatus === 'sending'}
+              className="btn btn--ghost"
+              onClick={() => {
+                setModus('link');
+                if (email) void sendLink();
+                else {
+                  setError(null);
+                  setRefused(false);
+                }
+              }}
             >
-              {resendStatus === 'sending' ? '…' : t('resendVerification')}
+              <span>{t('magicLink.submit')}</span>
             </button>
           )}
         </div>
@@ -271,6 +264,7 @@ export function LoginForm() {
             onClick={() => {
               setModus('link');
               setError(null);
+              setRefused(false);
             }}
           >
             {t('magicLink.useLink')}

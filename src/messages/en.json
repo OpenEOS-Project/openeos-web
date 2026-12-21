@@ -68,15 +68,13 @@
       "noAccount": "No account yet?",
       "register": "Create one",
       "deviceMode": "Use as device (POS terminal)",
-      "resendVerification": "Resend email",
-      "resendVerificationSent": "Confirmation email has been resent.",
       "errors": {
-        "invalidCredentials": "Invalid email or password",
-        "accountLocked": "Too many wrong passwords: password login is paused for {minutes} minutes. The login link by e-mail gets you in right away.",
         "emailRequired": "Email is required",
         "passwordRequired": "Password is required",
         "invalidEmail": "Invalid email address",
-        "emailNotVerified": "Please verify your email address first."
+        "refused": "Sign-in not possible. Check your email and password, or have a login link sent to you.",
+        "refusedNoEmail": "Sign-in not possible. Check your email and password.",
+        "generic": "Signing in did not work just now. Please try again."
       },
       "comic": {
         "badge": "Admin",
@@ -113,7 +111,9 @@
         "explain": "We will send you a link that signs you in without a password.",
         "sent": "If an account exists for this address, the link is on its way. It is valid for 15 minutes."
       },
-      "displayMode": "Use as a display (screen)"
+      "displayMode": "Use as a display (screen)",
+      "refusedHint": "New account? First confirm your email address using the link in our email. After several wrong passwords, signing in with a password pauses for a while; the login link keeps working.",
+      "refusedHintNoEmail": "After several wrong passwords, signing in pauses for a while. If you are stuck, contact your administrator."
     },
     "register": {
       "title": "Create your account.",
@@ -5245,7 +5245,6 @@
   },
   "apiErrors": {
     "ACCOUNT_INACTIVE": "The account is deactivated.",
-    "ACCOUNT_LOCKED": "Password login is paused for {minutes} minutes. The login link by e-mail gets you in right away.",
     "ACCOUNT_TEMPORARILY_LOCKED": "The account is temporarily locked.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Only admins can create accounts with an initial password.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Only admins can edit admins.",
@@ -5298,7 +5297,6 @@
     "DISCOUNT_VOUCHER_NOT_FOUND": "The discount voucher was not found.",
     "DISCOVERED_PRINTER_NOT_FOUND": "The discovered printer is gone. Let the agent search again.",
     "EMAIL_IN_USE": "This email address is already in use.",
-    "EMAIL_NOT_VERIFIED": "Please confirm your email address first.",
     "EMAIL_TWO_FACTOR_NOT_ENABLED": "Two-factor authentication by email is not enabled.",
     "EMPTY_CART": "The cart is empty.",
     "EVENT_ACCESS_DENIED": "You do not have access to this event.",
@@ -5410,7 +5408,6 @@
     "PAIRING_CODE_EXPIRED": "The pairing code has expired. The device will show a new one shortly.",
     "PENDING_DEVICE_LIMIT_REACHED": "Too many devices are waiting to be paired right now. Link the waiting devices first or try again later.",
     "PASSWORD_INCORRECT": "The password is incorrect.",
-    "PASSWORD_LOGIN_UNAVAILABLE": "This account has no password. Please sign in with a sign-in link.",
     "PAYMENT_ALREADY_REFUNDED": "The payment has already been refunded.",
     "PAYMENT_AMOUNT_MISMATCH": "The amount does not match. Expected: {expected}, received: {received}.",
     "PAYMENT_EXCEEDS_REMAINING": "The payment amount ({amount}) exceeds the outstanding amount ({remaining}).",

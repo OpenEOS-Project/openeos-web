@@ -49,9 +49,7 @@ export type ApiErrorCode =
   | 'CONFLICT'
   // Auth errors
   | 'INVALID_CREDENTIALS'
-  | 'ACCOUNT_LOCKED'
   | 'ACCOUNT_INACTIVE'
-  | 'EMAIL_NOT_VERIFIED'
   | 'TOKEN_EXPIRED'
   | 'TOKEN_INVALID'
   | 'REFRESH_TOKEN_REVOKED'

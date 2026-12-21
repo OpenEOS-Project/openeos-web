@@ -68,15 +68,13 @@
       "noAccount": "Noch kein Konto?",
       "register": "Jetzt registrieren",
       "deviceMode": "Als Gerät verwenden (Kassen-Terminal)",
-      "resendVerification": "E-Mail erneut senden",
-      "resendVerificationSent": "Bestätigungs-E-Mail wurde erneut gesendet.",
       "errors": {
-        "invalidCredentials": "Ungültige E-Mail oder Passwort",
-        "accountLocked": "Zu viele falsche Passwörter: Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
         "emailRequired": "E-Mail ist erforderlich",
         "passwordRequired": "Passwort ist erforderlich",
         "invalidEmail": "Ungültige E-Mail-Adresse",
-        "emailNotVerified": "Bitte bestätige zuerst deine E-Mail-Adresse."
+        "refused": "Anmeldung nicht möglich. Prüfe E-Mail und Passwort oder lass dir einen Anmeldelink schicken.",
+        "refusedNoEmail": "Anmeldung nicht möglich. Prüfe E-Mail und Passwort.",
+        "generic": "Die Anmeldung hat gerade nicht geklappt. Bitte versuche es noch einmal."
       },
       "comic": {
         "badge": "Admin",
@@ -113,7 +111,9 @@
         "explain": "Wir senden dir einen Link, mit dem du dich ohne Passwort anmeldest.",
         "sent": "Falls ein Konto mit dieser Adresse besteht, ist der Link unterwegs. Er gilt 15 Minuten."
       },
-      "displayMode": "Als Anzeige verwenden (Monitor)"
+      "displayMode": "Als Anzeige verwenden (Monitor)",
+      "refusedHint": "Neues Konto? Bestätige zuerst deine E-Mail-Adresse über den Link in unserer Mail. Nach mehreren falschen Passwörtern pausiert die Anmeldung mit Passwort eine Weile, der Anmeldelink funktioniert weiter.",
+      "refusedHintNoEmail": "Nach mehreren falschen Passwörtern pausiert die Anmeldung für eine Weile. Kommst du nicht weiter, wende dich an deine Administration."
     },
     "register": {
       "title": "Konto erstellen.",
@@ -5233,7 +5233,6 @@
   },
   "apiErrors": {
     "ACCOUNT_INACTIVE": "Das Konto ist deaktiviert.",
-    "ACCOUNT_LOCKED": "Die Anmeldung mit Passwort pausiert für {minutes} Minuten. Mit dem Anmeldelink per E-Mail kommst du sofort rein.",
     "ACCOUNT_TEMPORARILY_LOCKED": "Das Konto ist vorübergehend gesperrt.",
     "ADMIN_REQUIRED_FOR_START_PASSWORD": "Nur Admins können Konten mit Startpasswort anlegen.",
     "ADMIN_REQUIRED_TO_EDIT_ADMIN": "Nur Admins können Admins bearbeiten.",
@@ -5286,7 +5285,6 @@
     "DISCOUNT_VOUCHER_NOT_FOUND": "Der Rabatt-Bon wurde nicht gefunden.",
     "DISCOVERED_PRINTER_NOT_FOUND": "Der gefundene Drucker ist nicht mehr da. Lass den Agent neu suchen.",
     "EMAIL_IN_USE": "Diese E-Mail-Adresse wird bereits verwendet.",
-    "EMAIL_NOT_VERIFIED": "Bitte bestätige zuerst deine E-Mail-Adresse.",
     "EMAIL_TWO_FACTOR_NOT_ENABLED": "Die Zwei-Faktor-Authentifizierung per E-Mail ist nicht aktiviert.",
     "EMPTY_CART": "Der Warenkorb ist leer.",
     "EVENT_ACCESS_DENIED": "Du hast keinen Zugriff auf diese Veranstaltung.",
@@ -5398,7 +5396,6 @@
     "PAIRING_CODE_EXPIRED": "Der Kopplungscode ist abgelaufen. Das Gerät zeigt gleich einen neuen.",
     "PENDING_DEVICE_LIMIT_REACHED": "Gerade warten zu viele Geräte auf die Kopplung. Verknüpfe zuerst die wartenden Geräte oder versuche es später noch einmal.",
     "PASSWORD_INCORRECT": "Das Passwort ist falsch.",
-    "PASSWORD_LOGIN_UNAVAILABLE": "Für dieses Konto ist kein Passwort gesetzt. Bitte melde dich per Anmeldelink an.",
     "PAYMENT_ALREADY_REFUNDED": "Die Zahlung wurde bereits erstattet.",
     "PAYMENT_AMOUNT_MISMATCH": "Der Betrag stimmt nicht überein. Erwartet: {expected}, erhalten: {received}.",
     "PAYMENT_EXCEEDS_REMAINING": "Der Zahlungsbetrag ({amount}) übersteigt den offenen Betrag ({remaining}).",
