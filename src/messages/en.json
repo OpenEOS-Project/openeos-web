@@ -2250,7 +2250,7 @@
       "orderingModeInherited": "Unless you choose one here, the organization default applies.",
       "priceSum": "Activating costs {price}",
       "priceCalc": "{days} days × {perDay} per day",
-      "priceCalcDiscounted": "{days} days × {perDay} = {gross}, less {percent}% first-event discount",
+      "priceCalcDiscounted": "{days} days × {perDay} = {gross}, less {percent}% {reason, select, first {first-event discount} other {discount}}",
       "priceTestFree": "Trying it out is free — up to {max} orders in test mode.",
       "priceDayRule": "An event day runs from {hour}:00 to {hour}:00. If your event ends during the night before {hour}:00, the night counts towards the day before – pick that day as the end date.",
       "shop": {
@@ -2334,7 +2334,7 @@
         "switchToPeriod": "Switching to a period needs an end date."
       },
       "priceCalcCapped": "{days} days × {perDay} = {gross}, with the monthly cap {capped}",
-      "priceCalcCappedDiscounted": "{days} days × {perDay} = {gross}, with the monthly cap {capped}, minus {percent} % first-event discount",
+      "priceCalcCappedDiscounted": "{days} days × {perDay} = {gross}, with the monthly cap {capped}, minus {percent} % {reason, select, first {first-event discount} other {discount}}",
       "mode": {
         "label": "Operating mode",
         "hint": "Applies to this event only – to its tills, the shop, tickets and reports. It is fixed once the first real order is placed.",

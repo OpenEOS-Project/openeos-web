@@ -1572,7 +1572,7 @@
       "orderingModeInherited": "Ohne eigene Auswahl gilt die Vorgabe der Organisation.",
       "priceSum": "Freischalten kostet {price}",
       "priceCalc": "{days} Tage × {perDay} je Tag",
-      "priceCalcDiscounted": "{days} Tage × {perDay} = {gross}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "priceCalcDiscounted": "{days} Tage × {perDay} = {gross}, abzüglich {percent} % {reason, select, first {Erstveranstalter-Nachlass} other {Rabatt}}",
       "priceTestFree": "Vorher testen ist kostenlos — bis zu {max} Bestellungen im Testmodus.",
       "priceDayRule": "Ein Veranstaltungstag geht von {hour} bis {hour} Uhr. Endet deine Veranstaltung nachts vor {hour} Uhr, zählt die Nacht zum Vortag – wähle dann diesen Tag als Enddatum.",
       "shop": {
@@ -1656,7 +1656,7 @@
         "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       },
       "priceCalcCapped": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}",
-      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % {reason, select, first {Erstveranstalter-Nachlass} other {Rabatt}}",
       "mode": {
         "label": "Betriebsart",
         "hint": "Gilt nur für diese Veranstaltung – für ihre Kassen, den Shop, die Bons und die Auswertung. Nach der ersten echten Bestellung steht sie fest.",
