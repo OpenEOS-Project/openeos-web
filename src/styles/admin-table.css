@@ -215,6 +215,11 @@
   .landing .admin-list-head.app-card__head {
     padding: 14px 16px;
   }
+  /* Steht links nur die Anzahl, rutschen breite Knoepfe (Demo-Veranstaltung)
+     in die naechste Zeile, statt sich darueberzulegen. */
+  .landing .admin-list-head.app-card__head:has(.admin-list-head__count) {
+    flex-wrap: wrap;
+  }
 }
 
 /* Standort einer Kategorie als kleiner Chip unter dem Namen. */

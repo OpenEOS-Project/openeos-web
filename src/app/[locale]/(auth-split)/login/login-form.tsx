@@ -7,6 +7,7 @@ import { ArrowRight, TabletSmartphone, Tv } from 'lucide-react';
 
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { Link } from '@/i18n/routing';
+import { safeRedirectPath } from '@/lib/safe-redirect';
 import { apiClient, authApi } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
 import { ApiException } from '@/types/api';
@@ -50,7 +51,7 @@ export function LoginForm() {
     isLoading: isAuthLoading,
   } = useAuthStore();
 
-  const redirectUrl = searchParams.get('redirect') || '/dashboard';
+  const redirectUrl = safeRedirectPath(searchParams.get('redirect'));
   const prefillEmail = searchParams.get('email') || '';
 
   useEffect(() => {
@@ -59,7 +60,7 @@ export function LoginForm() {
 
   useEffect(() => {
     if (!isAuthLoading && isAuthenticated) {
-      router.replace(decodeURIComponent(redirectUrl));
+      router.replace(redirectUrl);
     }
   }, [isAuthLoading, isAuthenticated, router, redirectUrl]);
 
@@ -106,7 +107,7 @@ export function LoginForm() {
       setUser(response.data.user);
       setOrganizations(response.data.user.userOrganizations || []);
 
-      window.location.href = decodeURIComponent(redirectUrl);
+      window.location.href = redirectUrl;
     } catch (err) {
       /* Aeltere API-Versionen nennen je nach Konto andere Codes (401/403);
          die Anzeige ist in jedem Fall dieselbe. */
