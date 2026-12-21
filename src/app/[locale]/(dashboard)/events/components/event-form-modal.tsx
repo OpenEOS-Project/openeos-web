@@ -155,7 +155,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
   const validationSchema = useMemo(() => createEventSchema(tValidation, tTables), [tValidation, tTables]);
   const tErrors = useTranslations('errors');
   const locale = useIntlLocale();
-  const { formatCurrency } = useLocaleFormat();
+  const { formatCurrency, formatDate } = useLocaleFormat();
   const dayFormat = useMemo(
     () => new Intl.DateTimeFormat(locale, { weekday: 'short', day: '2-digit', month: '2-digit' }),
     [locale],
@@ -676,6 +676,7 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                           gross: formatCurrency(preis.price),
                           capped: formatCurrency(cappedPriceOf(preis)),
                           percent: preis.discountPercent,
+                          reason: preis.discountReason === 'first-event' ? 'first' : 'organization',
                         })
                       : preis.discountPercent > 0
                         ? t('form.priceCalcDiscounted', {
@@ -683,12 +684,18 @@ export function EventFormModal({ isOpen, event, onClose, initialCopySourceId = n
                             perDay: formatCurrency(preis.pricePerDay),
                             gross: formatCurrency(preis.price),
                             percent: preis.discountPercent,
+                            reason: preis.discountReason === 'first-event' ? 'first' : 'organization',
                           })
                         : t('form.priceCalc', {
                             days: preis.days,
                             perDay: formatCurrency(preis.pricePerDay),
                           })}
                   </span>
+                  {preis.discountValidUntil && (
+                    <span className="event-price-hint__calc">
+                      {t('checkout.discountUntil', { date: formatDate(preis.discountValidUntil) })}
+                    </span>
+                  )}
                   {/* Monatsdeckel: je Monat, sobald er etwas abzieht oder die
                       Veranstaltung über einen Monatswechsel geht. */}
                   {showMonthRows(preis) && (

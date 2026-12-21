@@ -108,6 +108,8 @@ export interface RegisterData {
   newsletterOptIn?: boolean;
   /** Angehakte Newsletter-Themen; leer bzw. fehlend = keine Einwilligung. */
   newsletterTopics?: import('@/lib/newsletter').NewsletterTopic[];
+  /** Code eines Aktionslinks; ungültige ignoriert die API. */
+  promoCode?: string;
   /** Pflicht: AGB und Auftragsverarbeitungsvertrag angenommen. */
   acceptTerms: true;
   /** Pflicht: handelt als Unternehmer, juristische Person des öffentlichen Rechts oder e. V. */

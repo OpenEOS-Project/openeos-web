@@ -14,7 +14,9 @@ import '@/styles/legal.css';
 import { SettingToggle } from '@/components/shared/setting-toggle';
 import { CountrySelect } from '@/components/shared/country-select';
 import { PlatformLegalLinks } from '@/components/legal/platform-legal-links';
+import { PromoNote } from './promo-note';
 import { countryName } from '@/lib/countries';
+import { PROMO_PARAM, promoPath } from '@/lib/promo';
 import { NEWSLETTER_TOPICS, type NewsletterTopic } from '@/lib/newsletter';
 
 type StepKey = 'account' | 'personal' | 'organization' | 'confirm';
@@ -79,6 +81,7 @@ export function RegisterWizard() {
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
 
   const redirectUrl = searchParams.get('redirect');
+  const promoCode = searchParams.get(PROMO_PARAM);
 
   const step = stepOrder[stepIdx];
   const total = stepOrder.length;
@@ -154,6 +157,8 @@ export function RegisterWizard() {
         // Je angehaktem Thema speichert die API Zeitpunkt und Herkunft
         // („registration“) der Einwilligung.
         newsletterTopics: data.newsletterTopics,
+        // Die API merkt ihn sich bis zur bestätigten Adresse.
+        promoCode: promoCode ?? undefined,
         confirmBusiness: true,
         acceptTerms: true,
       });
@@ -240,6 +245,7 @@ export function RegisterWizard() {
           <span className="u-accent">{stepTitleTail}</span>
         </h1>
         <p className="wizard__copy">{t(`steps.${step}.copy`)}</p>
+        {promoCode && <PromoNote code={promoCode} />}
       </div>
 
       <div className="wizard__progress" aria-label={t('progress')}>
@@ -485,7 +491,10 @@ export function RegisterWizard() {
 
       <p className="auth-form__alt">
         {t('hasAccount')}{' '}
-        <Link href="/login" className="auth-form__alt-link">
+        <Link
+          href={promoCode ? `/login?redirect=${encodeURIComponent(promoPath(promoCode))}` : '/login'}
+          className="auth-form__alt-link"
+        >
           {t('login')} →
         </Link>
       </p>

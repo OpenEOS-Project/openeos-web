@@ -408,7 +408,10 @@
         "assistant_enabled": "Assistant features switched on",
         "assistant_disabled": "Assistant features switched off",
         "menu_import_applied": "Menu import applied",
-        "unknown": "Unknown action"
+        "unknown": "Unknown action",
+        "promo_campaign_created": "Promotion created",
+        "promo_campaign_updated": "Promotion changed",
+        "promo_campaign_redeemed": "Promotion redeemed"
       }
     },
     "customize": {
@@ -630,7 +633,8 @@
     "adminKassenmeldung": "Tax office notifications",
     "tableQrCodes": "QR codes",
     "tableQrPrint": "Print sheet",
-    "tse": "Cloud TSE"
+    "tse": "Cloud TSE",
+    "adminPromo": "Promotions"
   },
   "settings": {
     "title": "Settings",
@@ -2105,6 +2109,101 @@
         "retried": "{count, plural, =0 {Nothing to queue.} one {# e-mail will be sent again.} other {# e-mails will be sent again.}}",
         "avvAnnexesOnly": "AVV annex B/C only"
       }
+    },
+    "promo": {
+      "title": "Promotions",
+      "description": "Discount for organizations that come through a partner’s link.",
+      "create": "Create promotion",
+      "edit": "Edit",
+      "copyLink": "Copy link",
+      "linkCopied": "Link copied",
+      "copyFailed": "Copying isn’t possible. The link is: {link}",
+      "showRedemptions": "Show redemptions",
+      "turnOff": "Turn off",
+      "turnOn": "Turn on",
+      "turnedOff": "Turned off. Discounts already granted stay.",
+      "turnedOn": "Turned on",
+      "count": "{count, plural, one {# promotion} other {# promotions}}",
+      "discountValue": "{percent}% for {months, plural, one {one month} other {# months}}",
+      "unlimited": "unlimited",
+      "redemptionsOf": "{count} of {max}",
+      "table": {
+        "name": "Promotion",
+        "discount": "Discount",
+        "code": "Code",
+        "until": "Redeemable until",
+        "redemptions": "Redemptions",
+        "state": "Status"
+      },
+      "state": {
+        "active": "Active",
+        "inactive": "Turned off",
+        "expired": "Expired",
+        "full": "Used up"
+      },
+      "empty": {
+        "title": "No promotions yet",
+        "description": "Create a promotion and pass the link on to the partner."
+      },
+      "form": {
+        "createTitle": "Create promotion",
+        "editTitle": "Edit promotion",
+        "name": "Internal name",
+        "nameHint": "Only super admins see it.",
+        "partnerName": "Partner name",
+        "partnerNameHint": "Shown publicly on the promotion page.",
+        "percent": "Discount in percent",
+        "durationMonths": "Duration in months",
+        "code": "Code in the link",
+        "codeHint": "Leave empty to generate a random code that can’t be guessed.",
+        "codePattern": "8 to 40 characters: letters, digits and hyphens. Don’t pick anything easy to guess.",
+        "codeLocked": "The code is fixed after the first redemption.",
+        "redeemableUntil": "Redeemable until",
+        "redeemableUntilHint": "Includes that day. Empty: unlimited.",
+        "maxRedemptions": "Maximum redemptions",
+        "maxRedemptionsHint": "Empty: unlimited.",
+        "newCustomersOnly": "New customers only",
+        "newCustomersOnlyHint": "Only organizations that haven’t paid for an event yet. Tests and demos don’t count.",
+        "isActive": "Active",
+        "isActiveHint": "Once turned off, the promotion can’t be redeemed anymore. Discounts already granted stay.",
+        "submitCreate": "Create",
+        "submitEdit": "Save",
+        "created": "Promotion created",
+        "updated": "Promotion saved"
+      },
+      "redemptions": {
+        "title": "Redemptions",
+        "back": "All promotions",
+        "deleted": "Deleted",
+        "table": {
+          "organization": "Organization",
+          "date": "Redeemed on",
+          "discount": "Discount",
+          "status": "Status",
+          "hint": "Note"
+        },
+        "discountUntil": "{percent}% until {date}",
+        "status": {
+          "active": "Running",
+          "expired": "Expired",
+          "revoked": "Taken back"
+        },
+        "duplicate": "This club probably exists already",
+        "duplicateReason": {
+          "tax_number": "Same tax number: {name}",
+          "name_and_place": "Similar name, same place: {name}"
+        },
+        "duplicateRedeemed": "(also redeemed a promotion)",
+        "revoke": "Take back discount",
+        "revokeTitle": "Take back the discount?",
+        "revokeText": "{name} pays the regular price again from now on. Events already booked don’t change. The organization can’t redeem another promotion afterwards.",
+        "revoked": "Discount taken back",
+        "empty": {
+          "title": "No redemptions yet",
+          "description": "As soon as an organization redeems the promotion, it shows up here."
+        },
+        "count": "{count, plural, one {# redemption} other {# redemptions}}"
+      }
     }
   },
   "theme": {
@@ -2151,7 +2250,7 @@
       "orderingModeInherited": "Unless you choose one here, the organization default applies.",
       "priceSum": "Activating costs {price}",
       "priceCalc": "{days} days × {perDay} per day",
-      "priceCalcDiscounted": "{days} days × {perDay} = {gross}, less {percent}% first-event discount",
+      "priceCalcDiscounted": "{days} days × {perDay} = {gross}, less {percent}% {reason, select, first {first-event discount} other {discount}}",
       "priceTestFree": "Trying it out is free — up to {max} orders in test mode.",
       "priceDayRule": "An event day runs from {hour}:00 to {hour}:00. If your event ends during the night before {hour}:00, the night counts towards the day before – pick that day as the end date.",
       "shop": {
@@ -2235,7 +2334,7 @@
         "switchToPeriod": "Switching to a period needs an end date."
       },
       "priceCalcCapped": "{days} days × {perDay} = {gross}, with the monthly cap {capped}",
-      "priceCalcCappedDiscounted": "{days} days × {perDay} = {gross}, with the monthly cap {capped}, minus {percent} % first-event discount",
+      "priceCalcCappedDiscounted": "{days} days × {perDay} = {gross}, with the monthly cap {capped}, minus {percent} % {reason, select, first {first-event discount} other {discount}}",
       "mode": {
         "label": "Operating mode",
         "hint": "Applies to this event only – to its tills, the shop, tickets and reports. It is fixed once the first real order is placed.",
@@ -2434,7 +2533,8 @@
         "free": "Covered by the monthly cap – there is nothing to pay for this event. It is unlocked right away.",
         "unlockFree": "Unlock without payment",
         "summary": "Monthly cap"
-      }
+      },
+      "discountUntil": "Your organization’s discount applies to bookings up to and including {date}."
     },
     "count": "{count, plural, =0 {No events} =1 {1 event} other {# events}}",
     "editTitle": "Edit event",
@@ -5677,7 +5777,14 @@
     "EVENT_PAID_PERIOD_COSTS_MORE": "With the new period the unlock would cost {extra} € more than was paid (monthly cap). Choose a period within what was paid or contact support.",
     "EVENT_MODE_LOCKED_REAL_ORDERS": "This event already has real orders – its operating mode can no longer be changed.",
     "EVENT_MODE_LOCKED_ENDED": "The event has ended – its operating mode can no longer be changed.",
-    "EVENT_MODE_ADMIN_ONLY": "Only admins of your organization can choose an operating mode other than the default."
+    "EVENT_MODE_ADMIN_ONLY": "Only admins of your organization can choose an operating mode other than the default.",
+    "PROMO_CAMPAIGN_NOT_FOUND": "This promotion does not exist.",
+    "PROMO_CODE_TAKEN": "This code already exists.",
+    "PROMO_CODE_LOCKED": "The code can’t be changed after the first redemption.",
+    "PROMO_UNAVAILABLE": "This promotion is no longer available.",
+    "PROMO_ALREADY_REDEEMED": "Your organization has already redeemed a promotion.",
+    "PROMO_NEW_CUSTOMERS_ONLY": "This promotion is only for organizations that haven’t paid for an event yet.",
+    "PROMO_BETTER_DISCOUNT": "Your organization already has a discount that is higher or lasts longer. It stays unchanged."
   },
   "shifts": {
     "title": "Shift plans",
@@ -6887,7 +6994,11 @@
     },
     "pay": "Pay",
     "dueOn": "due {date}",
-    "downloadPdf": "Download PDF"
+    "downloadPdf": "Download PDF",
+    "discount": {
+      "until": "Your organization gets {percent}% off all bookings up to and including {date}.",
+      "unlimited": "Your organization gets {percent}% off all bookings."
+    }
   },
   "integrations": {
     "title": "Integrations",
@@ -7618,7 +7729,8 @@
     "tables": "Tables",
     "verifyEmailChange": "Confirm new email address",
     "tableQr": "Table QR codes",
-    "tableQrPrint": "Print table cards"
+    "tableQrPrint": "Print table cards",
+    "promo": "Promotion"
   },
   "tables": {
     "areas": {
@@ -9324,5 +9436,42 @@
   "openeosAttribution": {
     "line": "POS: OpenEOS · openeos.de",
     "title": "OpenEOS – the till system for club festivals"
+  },
+  "promo": {
+    "loading": "Loading promotion …",
+    "loadFailed": "The promotion could not be loaded. Please try again in a moment.",
+    "partner": "Promotion with {partner}",
+    "title": "{percent}% off for {months, plural, one {one month} other {# months}}",
+    "text": "Your organization pays {percent}% less for every event you unlock within {months, plural, one {this month} other {these # months}}. Trying it out is always free.",
+    "pricePerDay": "One event day",
+    "monthlyCap": "At most per calendar month",
+    "insteadOf": "instead of {price}",
+    "conditions": {
+      "period": "The discount starts when you redeem it and applies for {months, plural, one {one month} other {# months}} to all bookings made in that time.",
+      "newCustomers": "For organizations that haven’t paid for an event yet.",
+      "once": "Each club can redeem one promotion once.",
+      "notCombined": "Discounts don’t add up, the highest one always applies.",
+      "until": "Redeemable up to and including {date}."
+    },
+    "register": "Sign up for free",
+    "login": "I already have an account",
+    "loginHint": "If you sign in with a link from an email, open this page again afterwards.",
+    "registerNote": "The discount is applied as soon as you have confirmed your email address.",
+    "chooseOrganization": "Which organization do you want to redeem the promotion for?",
+    "status": {
+      "already_redeemed": "Has already redeemed a promotion.",
+      "new_customers_only": "Has already paid for an event.",
+      "better_discount": "Already has a discount that is higher or lasts longer."
+    },
+    "redeem": "Redeem {percent}% off",
+    "redeemFailed": "Redeeming didn’t work. Please try again.",
+    "redeemed": "Redeemed: {organization} gets {percent}% off all bookings up to and including {date}.",
+    "noOrganization": "Only admins of an organization can redeem. Create an organization and then open this link again.",
+    "toDashboard": "Go to dashboard",
+    "unavailable": {
+      "title": "This promotion isn’t available",
+      "text": "It may have ended, or the link is incomplete. You can still try OpenEOS for free.",
+      "textSignedIn": "It may have ended, or the link is incomplete."
+    }
   }
 }

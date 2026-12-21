@@ -408,7 +408,10 @@
         "assistant_enabled": "Assistent-Funktionen eingeschaltet",
         "assistant_disabled": "Assistent-Funktionen ausgeschaltet",
         "menu_import_applied": "Speisekarten-Import übernommen",
-        "unknown": "Unbekannte Aktion"
+        "unknown": "Unbekannte Aktion",
+        "promo_campaign_created": "Aktion angelegt",
+        "promo_campaign_updated": "Aktion geändert",
+        "promo_campaign_redeemed": "Aktion eingelöst"
       }
     },
     "customize": {
@@ -630,7 +633,8 @@
     "adminKassenmeldung": "Kassenmeldungen",
     "tableQrCodes": "QR-Codes",
     "tableQrPrint": "Druckbogen",
-    "tse": "Cloud-TSE"
+    "tse": "Cloud-TSE",
+    "adminPromo": "Aktionen"
   },
   "settings": {
     "title": "Einstellungen",
@@ -1568,7 +1572,7 @@
       "orderingModeInherited": "Ohne eigene Auswahl gilt die Vorgabe der Organisation.",
       "priceSum": "Freischalten kostet {price}",
       "priceCalc": "{days} Tage × {perDay} je Tag",
-      "priceCalcDiscounted": "{days} Tage × {perDay} = {gross}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "priceCalcDiscounted": "{days} Tage × {perDay} = {gross}, abzüglich {percent} % {reason, select, first {Erstveranstalter-Nachlass} other {Rabatt}}",
       "priceTestFree": "Vorher testen ist kostenlos — bis zu {max} Bestellungen im Testmodus.",
       "priceDayRule": "Ein Veranstaltungstag geht von {hour} bis {hour} Uhr. Endet deine Veranstaltung nachts vor {hour} Uhr, zählt die Nacht zum Vortag – wähle dann diesen Tag als Enddatum.",
       "shop": {
@@ -1652,7 +1656,7 @@
         "switchToPeriod": "Zum Zeitraum wechseln braucht ein Ende."
       },
       "priceCalcCapped": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}",
-      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % Erstveranstalter-Nachlass",
+      "priceCalcCappedDiscounted": "{days} Tage × {perDay} = {gross}, mit Monatsdeckel {capped}, abzüglich {percent} % {reason, select, first {Erstveranstalter-Nachlass} other {Rabatt}}",
       "mode": {
         "label": "Betriebsart",
         "hint": "Gilt nur für diese Veranstaltung – für ihre Kassen, den Shop, die Bons und die Auswertung. Nach der ersten echten Bestellung steht sie fest.",
@@ -1851,7 +1855,8 @@
         "free": "Im Monatsdeckel enthalten – für diese Veranstaltung ist nichts zu zahlen. Sie wird sofort freigeschaltet.",
         "unlockFree": "Ohne Zahlung freischalten",
         "summary": "Monatsdeckel"
-      }
+      },
+      "discountUntil": "Rabatt deiner Organisation, gilt für Buchungen bis einschließlich {date}."
     },
     "count": "{count, plural, =0 {Keine Veranstaltungen} =1 {1 Veranstaltung} other {# Veranstaltungen}}",
     "editTitle": "Veranstaltung bearbeiten",
@@ -3688,6 +3693,101 @@
         "retry": "Gescheiterte erneut senden",
         "retried": "{count, plural, =0 {Nichts einzureihen.} one {# Mail wird erneut gesendet.} other {# Mails werden erneut gesendet.}}",
         "avvAnnexesOnly": "AVV nur Anhang B/C"
+      }
+    },
+    "promo": {
+      "title": "Aktionen",
+      "description": "Rabatt für Organisationen, die über den Link eines Partners kommen.",
+      "create": "Aktion anlegen",
+      "edit": "Bearbeiten",
+      "copyLink": "Link kopieren",
+      "linkCopied": "Link kopiert",
+      "copyFailed": "Kopieren nicht möglich. Der Link lautet: {link}",
+      "showRedemptions": "Einlösungen ansehen",
+      "turnOff": "Abschalten",
+      "turnOn": "Einschalten",
+      "turnedOff": "Abgeschaltet. Bereits gewährte Rabatte bleiben.",
+      "turnedOn": "Eingeschaltet",
+      "count": "{count, plural, one {# Aktion} other {# Aktionen}}",
+      "discountValue": "{percent} % für {months, plural, one {einen Monat} other {# Monate}}",
+      "unlimited": "unbegrenzt",
+      "redemptionsOf": "{count} von {max}",
+      "table": {
+        "name": "Aktion",
+        "discount": "Rabatt",
+        "code": "Code",
+        "until": "Einlösbar bis",
+        "redemptions": "Einlösungen",
+        "state": "Status"
+      },
+      "state": {
+        "active": "Aktiv",
+        "inactive": "Abgeschaltet",
+        "expired": "Abgelaufen",
+        "full": "Ausgeschöpft"
+      },
+      "empty": {
+        "title": "Noch keine Aktionen",
+        "description": "Lege eine Aktion an und gib den Link an den Partner weiter."
+      },
+      "form": {
+        "createTitle": "Aktion anlegen",
+        "editTitle": "Aktion bearbeiten",
+        "name": "Interner Name",
+        "nameHint": "Sehen nur Super-Admins.",
+        "partnerName": "Name des Partners",
+        "partnerNameHint": "Steht öffentlich auf der Aktionsseite.",
+        "percent": "Rabatt in Prozent",
+        "durationMonths": "Laufzeit in Monaten",
+        "code": "Code im Link",
+        "codeHint": "Leer lassen: Es wird ein zufälliger, nicht erratbarer Code erzeugt.",
+        "codePattern": "8 bis 40 Zeichen: Buchstaben, Ziffern und Bindestriche. Wähle nichts leicht Erratbares.",
+        "codeLocked": "Nach der ersten Einlösung ist der Code fest.",
+        "redeemableUntil": "Einlösbar bis",
+        "redeemableUntilHint": "Der Tag zählt mit. Leer: unbegrenzt.",
+        "maxRedemptions": "Höchstzahl an Einlösungen",
+        "maxRedemptionsHint": "Leer: unbegrenzt.",
+        "newCustomersOnly": "Nur Neukunden",
+        "newCustomersOnlyHint": "Nur Organisationen, die noch keine Veranstaltung bezahlt haben. Tests und Demos zählen nicht.",
+        "isActive": "Aktiv",
+        "isActiveHint": "Abgeschaltet lässt sich die Aktion nicht mehr einlösen. Bereits gewährte Rabatte bleiben.",
+        "submitCreate": "Anlegen",
+        "submitEdit": "Speichern",
+        "created": "Aktion angelegt",
+        "updated": "Aktion gespeichert"
+      },
+      "redemptions": {
+        "title": "Einlösungen",
+        "back": "Alle Aktionen",
+        "deleted": "Gelöscht",
+        "table": {
+          "organization": "Organisation",
+          "date": "Eingelöst am",
+          "discount": "Rabatt",
+          "status": "Status",
+          "hint": "Hinweis"
+        },
+        "discountUntil": "{percent} % bis {date}",
+        "status": {
+          "active": "Läuft",
+          "expired": "Abgelaufen",
+          "revoked": "Zurückgenommen"
+        },
+        "duplicate": "Diesen Verein gibt es vermutlich schon",
+        "duplicateReason": {
+          "tax_number": "Gleiche Steuernummer: {name}",
+          "name_and_place": "Ähnlicher Name, gleicher Ort: {name}"
+        },
+        "duplicateRedeemed": "(hat auch eine Aktion eingelöst)",
+        "revoke": "Rabatt zurücknehmen",
+        "revokeTitle": "Rabatt zurücknehmen?",
+        "revokeText": "{name} zahlt ab sofort wieder den normalen Preis. Bereits gebuchte Veranstaltungen ändern sich nicht. Eine Aktion kann die Organisation danach nicht noch einmal einlösen.",
+        "revoked": "Rabatt zurückgenommen",
+        "empty": {
+          "title": "Noch keine Einlösungen",
+          "description": "Sobald eine Organisation die Aktion einlöst, steht sie hier."
+        },
+        "count": "{count, plural, one {# Einlösung} other {# Einlösungen}}"
       }
     }
   },
@@ -5665,7 +5765,14 @@
     "EVENT_PAID_PERIOD_COSTS_MORE": "Mit dem neuen Zeitraum kostet die Freischaltung {extra} € mehr, als bezahlt ist (Monatsdeckel). Wähle einen Zeitraum innerhalb dessen, was bezahlt ist, oder wende dich an den Support.",
     "EVENT_MODE_LOCKED_REAL_ORDERS": "In dieser Veranstaltung gibt es schon echte Bestellungen – die Betriebsart lässt sich nicht mehr ändern.",
     "EVENT_MODE_LOCKED_ENDED": "Die Veranstaltung ist beendet – die Betriebsart lässt sich nicht mehr ändern.",
-    "EVENT_MODE_ADMIN_ONLY": "Eine andere Betriebsart als die Vorgabe können nur Admins deiner Organisation wählen."
+    "EVENT_MODE_ADMIN_ONLY": "Eine andere Betriebsart als die Vorgabe können nur Admins deiner Organisation wählen.",
+    "PROMO_CAMPAIGN_NOT_FOUND": "Diese Aktion gibt es nicht.",
+    "PROMO_CODE_TAKEN": "Diesen Code gibt es schon.",
+    "PROMO_CODE_LOCKED": "Der Code lässt sich nach der ersten Einlösung nicht mehr ändern.",
+    "PROMO_UNAVAILABLE": "Diese Aktion ist nicht mehr verfügbar.",
+    "PROMO_ALREADY_REDEEMED": "Deine Organisation hat schon eine Aktion eingelöst.",
+    "PROMO_NEW_CUSTOMERS_ONLY": "Diese Aktion gilt nur für Organisationen, die noch keine Veranstaltung bezahlt haben.",
+    "PROMO_BETTER_DISCOUNT": "Deine Organisation hat schon einen Rabatt, der höher ist oder länger gilt. Er bleibt unverändert."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -6875,7 +6982,11 @@
     },
     "pay": "Bezahlen",
     "dueOn": "fällig {date}",
-    "downloadPdf": "PDF herunterladen"
+    "downloadPdf": "PDF herunterladen",
+    "discount": {
+      "until": "Deine Organisation hat {percent} % Rabatt auf alle Buchungen bis einschließlich {date}.",
+      "unlimited": "Deine Organisation hat {percent} % Rabatt auf alle Buchungen."
+    }
   },
   "integrations": {
     "title": "Integrationen",
@@ -7606,7 +7717,8 @@
     "tables": "Tische",
     "verifyEmailChange": "Neue E-Mail-Adresse bestätigen",
     "tableQr": "Tisch-QR-Codes",
-    "tableQrPrint": "Tischkarten drucken"
+    "tableQrPrint": "Tischkarten drucken",
+    "promo": "Aktion"
   },
   "tables": {
     "areas": {
@@ -9312,5 +9424,42 @@
   "openeosAttribution": {
     "line": "Kasse: OpenEOS · openeos.de",
     "title": "OpenEOS – die Kasse für Vereinsfeste"
+  },
+  "promo": {
+    "loading": "Aktion wird geladen …",
+    "loadFailed": "Die Aktion konnte nicht geladen werden. Bitte versuche es gleich noch einmal.",
+    "partner": "Aktion mit {partner}",
+    "title": "{percent} % Rabatt für {months, plural, one {einen Monat} other {# Monate}}",
+    "text": "Deine Organisation zahlt {percent} % weniger für alle Veranstaltungen, die du in {months, plural, one {diesem Monat} other {diesen # Monaten}} freischaltest. Ausprobieren ist immer kostenlos.",
+    "pricePerDay": "Ein Veranstaltungstag",
+    "monthlyCap": "Höchstens pro Kalendermonat",
+    "insteadOf": "statt {price}",
+    "conditions": {
+      "period": "Der Rabatt beginnt, sobald du ihn einlöst, und gilt {months, plural, one {einen Monat} other {# Monate}} für alle Buchungen in dieser Zeit.",
+      "newCustomers": "Für Organisationen, die noch keine Veranstaltung bezahlt haben.",
+      "once": "Jeder Verein kann eine Aktion einmal einlösen.",
+      "notCombined": "Rabatte werden nicht zusammengezählt, es gilt immer der höchste.",
+      "until": "Einlösbar bis einschließlich {date}."
+    },
+    "register": "Kostenlos registrieren",
+    "login": "Ich habe schon ein Konto",
+    "loginHint": "Meldest du dich mit einem Link aus der E-Mail an, öffne diese Seite danach noch einmal.",
+    "registerNote": "Der Rabatt wird eingetragen, sobald du deine E-Mail-Adresse bestätigt hast.",
+    "chooseOrganization": "Für welche Organisation möchtest du die Aktion einlösen?",
+    "status": {
+      "already_redeemed": "Hat schon eine Aktion eingelöst.",
+      "new_customers_only": "Hat schon eine Veranstaltung bezahlt.",
+      "better_discount": "Hat schon einen Rabatt, der höher ist oder länger gilt."
+    },
+    "redeem": "{percent} % Rabatt einlösen",
+    "redeemFailed": "Das Einlösen hat nicht geklappt. Bitte versuche es noch einmal.",
+    "redeemed": "Eingelöst: {organization} bekommt {percent} % Rabatt auf alle Buchungen bis einschließlich {date}.",
+    "noOrganization": "Einlösen können nur Admins einer Organisation. Lege eine Organisation an und öffne diesen Link dann noch einmal.",
+    "toDashboard": "Zum Dashboard",
+    "unavailable": {
+      "title": "Diese Aktion ist nicht verfügbar",
+      "text": "Vielleicht ist sie abgelaufen oder der Link ist nicht vollständig. OpenEOS kannst du trotzdem kostenlos ausprobieren.",
+      "textSignedIn": "Vielleicht ist sie abgelaufen oder der Link ist nicht vollständig."
+    }
   }
 }
