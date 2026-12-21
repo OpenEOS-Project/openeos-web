@@ -120,9 +120,11 @@ export interface AuthResponse {
 }
 
 // Registration no longer logs the user in — the account must verify its email first.
+// The answer is the same whether or not the address already has an account.
 export interface RegisterResponse {
-  user: User;
   requiresEmailVerification: boolean;
+  /** Without a password a login link was requested instead of a confirmation. */
+  magicLinkSent?: boolean;
   message: string;
 }
 

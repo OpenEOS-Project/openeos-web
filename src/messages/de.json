@@ -185,14 +185,14 @@
         "passwordMismatch": "Passwörter stimmen nicht überein",
         "termsRequired": "Bitte akzeptiere die AGB und den Auftragsverarbeitungsvertrag.",
         "passwordTooShort": "Passwort muss mindestens 8 Zeichen haben",
-        "emailTaken": "Diese E-Mail wird bereits verwendet",
         "generic": "Ein Fehler ist aufgetreten. Bitte versuche es erneut.",
         "countryRequired": "Bitte wähle das Land deiner Organisation.",
         "businessRequired": "Bitte bestätige, dass du für eine Organisation handelst."
       },
       "resendCta": "Bestätigungs-E-Mail erneut senden",
-      "resendSent": "E-Mail wurde erneut gesendet.",
+      "resendSent": "Falls dein Konto noch nicht bestätigt ist, haben wir dir die E-Mail erneut gesendet.",
       "successCopyLink": "Wir haben einen Anmeldelink an {email} geschickt. Damit geht es direkt los — ein Passwort brauchst du nicht.",
+      "successExisting": "Du hast schon ein Konto? Dann findest du in der Mail den Weg zur Anmeldung.",
       "progress": "Fortschritt"
     },
     "forgotPassword": {

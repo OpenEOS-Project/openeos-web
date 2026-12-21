@@ -16,7 +16,6 @@ import { CountrySelect } from '@/components/shared/country-select';
 import { PlatformLegalLinks } from '@/components/legal/platform-legal-links';
 import { countryName } from '@/lib/countries';
 import { NEWSLETTER_TOPICS, type NewsletterTopic } from '@/lib/newsletter';
-import { ApiException } from '@/types/api';
 
 type StepKey = 'account' | 'personal' | 'organization' | 'confirm';
 const stepOrder: StepKey[] = ['account', 'personal', 'organization', 'confirm'];
@@ -160,18 +159,7 @@ export function RegisterWizard() {
       });
       setDone(true);
     } catch (err) {
-      if (err instanceof ApiException) {
-        switch (err.code) {
-          case 'EMAIL_ALREADY_EXISTS':
-          case 'CONFLICT':
-            setSubmitError(tErr('emailTaken'));
-            break;
-          default:
-            setSubmitError(apiErrorMessage(err, tErr('generic')));
-        }
-      } else {
-        setSubmitError(tErr('generic'));
-      }
+      setSubmitError(apiErrorMessage(err, tErr('generic')));
     } finally {
       setSubmitting(false);
     }
@@ -211,6 +199,9 @@ export function RegisterWizard() {
             ? t('successCopy', { email: data.email })
             : t('successCopyLink', { email: data.email })}
         </p>
+        {/* Die API antwortet immer gleich — ob es das Konto schon gab, steht
+            nur in der Mail. */}
+        <p className="auth-hint">{t('successExisting')}</p>
 
         {resendStatus === 'sent' ? (
           <p className="auth-hint">{t('resendSent')}</p>

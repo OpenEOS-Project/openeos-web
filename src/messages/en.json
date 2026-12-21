@@ -185,14 +185,14 @@
         "passwordMismatch": "Passwords don't match",
         "termsRequired": "Please accept the terms and conditions and the data processing agreement.",
         "passwordTooShort": "Password must be at least 8 characters",
-        "emailTaken": "This email is already in use",
         "generic": "Something went wrong. Please try again.",
         "countryRequired": "Please choose the country of your organization.",
         "businessRequired": "Please confirm that you are acting on behalf of an organization."
       },
       "resendCta": "Resend confirmation email",
-      "resendSent": "Email has been resent.",
+      "resendSent": "If your account is not confirmed yet, we have sent the email again.",
       "successCopyLink": "We sent a login link to {email}. That is all you need — no password required.",
+      "successExisting": "Already have an account? Then the email shows you how to sign in.",
       "progress": "Progress"
     },
     "forgotPassword": {
