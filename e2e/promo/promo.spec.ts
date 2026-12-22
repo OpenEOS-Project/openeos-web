@@ -44,6 +44,8 @@ test.describe('Promotion link', () => {
     await page.goto(`/aktion/${CODE}`);
 
     await expect(page.getByRole('heading', { name: '30 % Rabatt für 12 Monate' })).toBeVisible();
+    // Öffentliche Seite: Quellcode-Link nur bei eigener SOURCE_URL.
+    await expect(page.getByRole('link', { name: /Quellcode/ })).toHaveCount(0);
     const details = page.getByTestId('promo-offer');
     await expect(details).toContainText('17,50 € statt 25,00 €');
     await expect(details).toContainText('104,30 € statt 149,00 €');

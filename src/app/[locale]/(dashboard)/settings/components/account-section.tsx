@@ -96,7 +96,7 @@ export function AccountSection() {
       });
       toast.success(hasPassword ? t('passwordChanged') : t('passwordSet'));
       // Ab jetzt hat das Konto eins: beim nächsten Mal wird danach gefragt.
-      if (user && !hasPassword) setUser({ ...user, hasPassword: true });
+      if (user && !hasPassword) setUser({ ...user, hasPassword: true, passwordHint: false });
       passwordForm.reset();
     } catch (err) {
       toast.error(apiErrorMessage(err));

@@ -1,46 +1,57 @@
 'use client';
 
+import { useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Icon, type DataColumn, type RowAction } from '@openeos/ui';
 import { Building, LockOpen } from 'lucide-react';
 
 import { useAdminUsers, useUnlockUser } from '@/hooks/use-admin';
+import { EmailStatusFilter, EmailUnconfirmedBadge } from '@/components/shared/email-status-filter';
 import { ListLoading, ListError, ListEmpty } from '@/components/shared/list-states';
 import { AdminTable, CellMain, CellNone, CellText, ListCount, ListHead } from '@/components/shared/admin-table';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
-import type { AdminUser } from '@/types/admin';
+import type { AdminUser, EmailStatus } from '@/types/admin';
 import { initials } from '@/lib/initials';
 import '@/styles/admin-table-wave4.css';
 
 export function UsersList() {
   const t = useTranslations('users');
+  const tEmail = useTranslations('admin.emailStatus');
   const tMembers = useTranslations('members');
   // Datum mit Uhrzeit — "—" fuer fehlende Werte.
   const { formatDateTime: formatDate } = useLocaleFormat();
   const router = useRouter();
-  const { data, isLoading, error } = useAdminUsers();
+  const [emailStatus, setEmailStatus] = useState<EmailStatus>('all');
+  const { data, isLoading, error } = useAdminUsers(emailStatus === 'all' ? undefined : { emailStatus });
   const unlockUser = useUnlockUser();
 
+  const withFilter = (content: ReactNode) => (
+    <>
+      <div className="admin-list-filters">
+        <EmailStatusFilter value={emailStatus} onChange={setEmailStatus} />
+      </div>
+      {content}
+    </>
+  );
+
   if (isLoading) {
-    return <ListLoading />;
+    return withFilter(<ListLoading />);
   }
 
   if (error) {
-    return <ListError />;
+    return withFilter(<ListError />);
   }
 
   const users = data?.data ?? [];
 
   if (users.length === 0) {
-    return (
+    return withFilter(
       <ListEmpty
-        title={t('empty.title')}
-        description={t('empty.description')}
-        icon={
-          <Icon name="users" size={28} />
-        }
-      />
+        title={emailStatus === 'all' ? t('empty.title') : tEmail('emptyTitle')}
+        description={emailStatus === 'all' ? t('empty.description') : tEmail('emptyDescription')}
+        icon={<Icon name="users" size={28} />}
+      />,
     );
   }
 
@@ -98,7 +109,12 @@ export function UsersList() {
       id: 'status',
       header: t('table.status'),
       mobile: 'subtitle',
-      cell: (user) => getStatusBadge(getUserStatus(user)),
+      cell: (user) => (
+        <span className="users-list__roles">
+          {getStatusBadge(getUserStatus(user))}
+          {!user.emailVerifiedAt && <EmailUnconfirmedBadge />}
+        </span>
+      ),
     },
     {
       id: 'role',
@@ -160,7 +176,7 @@ export function UsersList() {
     },
   ];
 
-  return (
+  return withFilter(
     <div className="app-card app-card--flat">
       {/* Anzahl statt eines zweiten Titels, wie auf den anderen Listen. */}
       <ListHead>
@@ -175,6 +191,6 @@ export function UsersList() {
         actions={actions}
         onRowClick={openUser}
       />
-    </div>
+    </div>,
   );
 }

@@ -148,6 +148,8 @@ export interface Organization {
   deletedAt?: string | null;
   /** Nur bei gelöschten Organisationen, sonst null. */
   closure?: OrganizationClosure | null;
+  /** Nur in der Admin-Liste: Mitglieder vorhanden, aber keines mit bestätigter Adresse. */
+  emailUnconfirmed?: boolean;
   slug: string;
   logoUrl: string | null;
   settings: OrganizationSettings;

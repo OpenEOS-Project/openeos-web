@@ -17,6 +17,14 @@
   border-radius: 50%;
 }
 
+/* Filter über den Listen Benutzer und Organisationen. */
+.admin-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
 /* Mono-Spalten (Slug, E-Mail) und Datumsspalten: Tabellenziffern, kein Umbruch. */
 .landing .oe-dt__td.wave4-mono,
 .landing .oe-dt__td.wave4-date {

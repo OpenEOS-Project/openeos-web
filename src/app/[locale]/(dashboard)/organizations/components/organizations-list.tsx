@@ -6,11 +6,13 @@ import { Building, Globe, Trash2 } from 'lucide-react';
 import { Segment, type DataColumn, type RowAction } from '@openeos/ui';
 
 import { useAdminOrganizations } from '@/hooks/use-organizations';
+import { EmailStatusFilter, EmailUnconfirmedBadge } from '@/components/shared/email-status-filter';
 import { ListLoading, ListError, ListEmpty } from '@/components/shared/list-states';
 import { AdminTable, CellMain, CellText, ListAction, ListCount, ListHead } from '@/components/shared/admin-table';
 import { useLocaleFormat } from '@/hooks/use-locale-format';
 import { operatingModeLabelValue } from '@/lib/operating-mode';
 import type { Organization } from '@/types';
+import type { EmailStatus } from '@/types/admin';
 import '@/styles/admin-table-wave4.css';
 
 interface OrganizationsListProps {
@@ -36,14 +38,18 @@ export function OrganizationsList({
 }: OrganizationsListProps) {
   const t = useTranslations('organizations');
   const tMode = useTranslations('operatingMode');
+  const tEmail = useTranslations('admin.emailStatus');
   const tPrivacy = useTranslations('privacy.adminList');
   const { formatDate } = useLocaleFormat();
   const [status, setStatus] = useState<StatusFilter>('active');
-  const { data, isLoading, error } = useAdminOrganizations({ status });
+  const [emailStatus, setEmailStatus] = useState<EmailStatus>('all');
+  const { data, isLoading, error } = useAdminOrganizations(
+    emailStatus === 'all' ? { status } : { status, emailStatus },
+  );
   const organizations = data?.data;
 
   const filter = (
-    <div style={{ marginBottom: 14 }}>
+    <div className="admin-list-filters">
       <Segment<StatusFilter>
         aria-label={tPrivacy('filter')}
         value={status}
@@ -53,6 +59,7 @@ export function OrganizationsList({
           { id: 'closed', label: tPrivacy('closed') },
         ]}
       />
+      <EmailStatusFilter value={emailStatus} onChange={setEmailStatus} />
     </div>
   );
   const withFilter = (content: ReactNode) => (
@@ -62,14 +69,16 @@ export function OrganizationsList({
     </>
   );
 
-  /* Gelöschte Organisationen: Termin der endgültigen Löschung bzw. „endgültig gelöscht“. */
-  const closureBadge = (org: Organization) =>
+  /* Kein Mitglied mit bestätigter Adresse: Label. Gelöschte Organisationen: Termin der endgültigen Löschung bzw. „endgültig gelöscht“. */
+  const statusBadge = (org: Organization) =>
     org.closure ? (
       <span className="privacy-badge" data-testid="closure-badge">
         {org.closure.purged
           ? tPrivacy('purged')
           : tPrivacy('scheduled', { date: formatDate(org.closure.finalDeletionAt) })}
       </span>
+    ) : org.emailUnconfirmed ? (
+      <EmailUnconfirmedBadge />
     ) : null;
 
   if (isLoading) {
@@ -78,6 +87,12 @@ export function OrganizationsList({
 
   if (error) {
     return withFilter(<ListError />);
+  }
+
+  if (emailStatus !== 'all' && (!organizations || organizations.length === 0)) {
+    return withFilter(
+      <ListEmpty title={tEmail('emptyTitle')} description={tEmail('emptyDescription')} icon={<Building size={28} />} />,
+    );
   }
 
   if (status === 'closed' && (!organizations || organizations.length === 0)) {
@@ -124,7 +139,7 @@ export function OrganizationsList({
           title={org.name}
           titleText={org.name}
           sub={details(org)}
-          extra={closureBadge(org)}
+          extra={statusBadge(org)}
         />
       ),
     },
@@ -134,7 +149,7 @@ export function OrganizationsList({
       header: tPrivacy('filter'),
       mobile: 'subtitle',
       className: 'admin-dt__phone-only',
-      cell: (org) => closureBadge(org),
+      cell: (org) => statusBadge(org),
     },
     {
       id: 'slug',

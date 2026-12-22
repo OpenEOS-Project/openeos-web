@@ -193,7 +193,8 @@
       "resendSent": "Falls dein Konto noch nicht bestätigt ist, haben wir dir die E-Mail erneut gesendet.",
       "successCopyLink": "Wir haben einen Anmeldelink an {email} geschickt. Damit geht es direkt los — ein Passwort brauchst du nicht.",
       "successExisting": "Du hast schon ein Konto? Dann findest du in der Mail den Weg zur Anmeldung.",
-      "progress": "Fortschritt"
+      "progress": "Fortschritt",
+      "honeypot": "Dieses Feld bitte leer lassen"
     },
     "forgotPassword": {
       "title": "Passwort vergessen",
@@ -3603,7 +3604,8 @@
         "fiscal_archive": "Steuerarchiv",
         "organization_closure": "Löschung der Organisation",
         "memberships": "Mitgliedschaften",
-        "newsletter": "Newsletter"
+        "newsletter": "Newsletter",
+        "unconfirmed_accounts": "Unbestätigte Konten"
       },
       "table": {
         "when": "Zeitpunkt",
@@ -3789,6 +3791,15 @@
         },
         "count": "{count, plural, one {# Einlösung} other {# Einlösungen}}"
       }
+    },
+    "emailStatus": {
+      "filter": "E-Mail-Bestätigung",
+      "all": "Alle",
+      "confirmed": "Bestätigt",
+      "unconfirmed": "Nicht bestätigt",
+      "badge": "E-Mail nicht bestätigt",
+      "emptyTitle": "Keine Treffer",
+      "emptyDescription": "Für diesen Filter gibt es keine Einträge."
     }
   },
   "pos": {
@@ -5772,7 +5783,9 @@
     "PROMO_UNAVAILABLE": "Diese Aktion ist nicht mehr verfügbar.",
     "PROMO_ALREADY_REDEEMED": "Deine Organisation hat schon eine Aktion eingelöst.",
     "PROMO_NEW_CUSTOMERS_ONLY": "Diese Aktion gilt nur für Organisationen, die noch keine Veranstaltung bezahlt haben.",
-    "PROMO_BETTER_DISCOUNT": "Deine Organisation hat schon einen Rabatt, der höher ist oder länger gilt. Er bleibt unverändert."
+    "PROMO_BETTER_DISCOUNT": "Deine Organisation hat schon einen Rabatt, der höher ist oder länger gilt. Er bleibt unverändert.",
+    "EMAIL_DOMAIN_WITHOUT_MAIL": "Unter dieser Domain kommen keine E-Mails an. Prüfe die Schreibweise nach dem @ oder nimm eine andere Adresse.",
+    "REGISTRATION_TOO_FAST": "Das ging sehr schnell. Bitte schick das Formular noch einmal ab."
   },
   "shifts": {
     "title": "Schichtpläne",
@@ -9461,5 +9474,10 @@
       "text": "Vielleicht ist sie abgelaufen oder der Link ist nicht vollständig. OpenEOS kannst du trotzdem kostenlos ausprobieren.",
       "textSignedIn": "Vielleicht ist sie abgelaufen oder der Link ist nicht vollständig."
     }
+  },
+  "passwordHint": {
+    "title": "Bitte lege ein neues Passwort fest",
+    "text": "Das Passwort aus deiner Registrierung gilt nicht mehr, weil du dich zuerst über einen Anmeldelink angemeldet hast. So kann niemand ein fremdes Passwort auf dein Konto setzen. Ohne Passwort meldest du dich weiter per Anmeldelink an.",
+    "link": "Passwort festlegen"
   }
 }

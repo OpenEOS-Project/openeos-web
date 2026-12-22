@@ -3,7 +3,7 @@ import '@/styles/auth-classic.css';
 import { Logo } from '@/components/foundations/logo/logo';
 import { LocaleSwitcher } from '@/components/ui/locale-switcher';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
-import { SourceCodeLink } from '@/components/shared/source-code-link';
+import { AuthSourceLink } from './auth-source-link';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
@@ -40,9 +40,7 @@ export default function AuthLayout({ children }: AuthLayoutProps) {
         <p className="auth-classic__foot mt-8 text-center">
           &copy; {new Date().getFullYear()} LUXCODE by Lukas Lukic-Spitznagel · OpenEOS
         </p>
-        <p className="auth-classic__foot mt-2 text-center">
-          <SourceCodeLink className="inline-flex items-center gap-1.5 hover:underline" iconSize={12} />
-        </p>
+        <AuthSourceLink />
       </div>
     </div>
   );
