@@ -78,6 +78,18 @@
   flex-wrap: wrap;
   gap: 4px;
 }
+@media (max-width: 767px) {
+  .landing .admin-dt .users-list__roles {
+    display: inline;
+  }
+  .landing .admin-dt .oe-dt__td.users-list__unconfirmed:not(.is-empty) {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .landing .admin-dt .oe-dt__tr .oe-dt__td.users-list__unconfirmed:not(.is-empty)::before {
+    content: none;
+  }
+}
 .users-list__org {
   display: flex;
   align-items: center;

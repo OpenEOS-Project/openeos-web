@@ -112,9 +112,21 @@ export function UsersList() {
       cell: (user) => (
         <span className="users-list__roles">
           {getStatusBadge(getUserStatus(user))}
-          {!user.emailVerifiedAt && <EmailUnconfirmedBadge />}
+          {!user.emailVerifiedAt && (
+            <span className="wave4-desktop-only">
+              <EmailUnconfirmedBadge />
+            </span>
+          )}
         </span>
       ),
+    },
+    {
+      // Telefon: das Label in eigener Zeile, sonst bliebe von der Adresse nichts übrig.
+      id: 'emailUnconfirmed',
+      header: tEmail('filter'),
+      mobile: 'meta',
+      className: 'admin-dt__phone-only users-list__unconfirmed',
+      cell: (user) => (user.emailVerifiedAt ? null : <EmailUnconfirmedBadge />),
     },
     {
       id: 'role',

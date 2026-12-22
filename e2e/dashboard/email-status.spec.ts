@@ -40,7 +40,7 @@ for (const viewport of VIEWPORTS) {
     await page.goto('/users');
 
     const open = page.getByRole('row').filter({ hasText: 'offen@example.com' });
-    await expect(open.getByTestId('email-unconfirmed')).toHaveText('E-Mail nicht bestätigt');
+    await expect(open.getByTestId('email-unconfirmed').filter({ visible: true })).toHaveText('E-Mail nicht bestätigt');
     const own = page.getByRole('row').filter({ hasText: TEST_USER.email });
     await expect(own.getByTestId('email-unconfirmed')).toHaveCount(0);
     await expectNoHorizontalOverflow(page);

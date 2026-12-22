@@ -26,7 +26,7 @@ export function PasswordHintBanner() {
   };
 
   return (
-    <div style={{ marginBottom: 20 }}>
+    <div className="password-hint">
       <NoticeBanner tone="info" title={t('title')} testId="password-hint" onDismiss={dismiss}>
         <p className="mode-notice__p">{t('text')}</p>
         <p className="mode-notice__p">
