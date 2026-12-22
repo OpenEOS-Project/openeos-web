@@ -48,8 +48,13 @@ function fillCountry(value: unknown, depth = 0): void {
 }
 
 async function withUiCountry(route: Route): Promise<void> {
-  if (route.request().method() === 'OPTIONS') return route.fallback();
-  const response = await route.fetch();
+  const method = route.request().method();
+  if (method === 'OPTIONS') return route.fallback();
+  // Node schliesst ungenutzte Verbindungen nach 5 s. Trifft die Abfrage genau
+  // diesen Moment, meldet route.fetch „socket hang up“ — ein Browser baut dann
+  // von sich aus eine neue Verbindung auf. Nur fuer Abfragen und nur bei
+  // Verbindungsabbruch; Fehlerantworten der API bleiben Fehler.
+  const response = await route.fetch({ maxRetries: method === 'GET' ? 2 : 0 });
   const isJson = (response.headers()['content-type'] ?? '').includes('application/json');
   const json = isJson
     ? ((await response.json().catch(() => null)) as { data?: unknown } | null)
