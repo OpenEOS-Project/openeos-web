@@ -9,6 +9,7 @@ import { Building } from 'lucide-react';
 import { useAdminUpdateUser, useAdminUser, useUnlockUser } from '@/hooks/use-admin';
 import { useApiErrorMessage } from '@/hooks/use-api-error-message';
 import { useDeployment } from '@/components/providers/setup-provider';
+import { EmailUnconfirmedBadge } from '@/components/shared/email-status-filter';
 import { ListLoading } from '@/components/shared/list-states';
 import { DetailPageHead } from '@/components/shared/detail-page-head';
 import { toast } from '@/components/shared/toast';
@@ -95,6 +96,7 @@ export function UserDetail() {
                 {isLocked && (
                   <span className="badge badge--error">{t('status.locked')}</span>
                 )}
+                {!user.emailVerifiedAt && <EmailUnconfirmedBadge />}
               </div>
               <div style={{ marginTop: 4, fontSize: 13, color: 'var(--ink-faint)', display: 'flex', alignItems: 'center', gap: 6 }}>
                 <Icon name="mail" size={13} />

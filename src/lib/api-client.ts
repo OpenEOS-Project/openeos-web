@@ -402,6 +402,9 @@ export const authApi = {
 
   logout: () => apiClient.post('/auth/logout'),
 
+  /** Hinweis „Bitte lege ein neues Passwort fest“ nicht mehr zeigen. */
+  dismissPasswordHint: () => apiClient.post('/auth/password-hint/dismiss'),
+
   refresh: () =>
     apiClient.post<ApiResponse<{ accessToken: string }>>('/auth/refresh', undefined, {
       skipAuth: true,
@@ -1538,7 +1541,12 @@ export const adminApi = {
     ),
 
   // Users
-  listUsers: (params?: { search?: string; page?: number; limit?: number }) =>
+  listUsers: (params?: {
+    search?: string;
+    page?: number;
+    limit?: number;
+    emailStatus?: import('@/types/admin').EmailStatus;
+  }) =>
     apiClient.get<ApiResponse<import('@/types/admin').AdminUser[]> & { meta: import('@/types/api').PaginationMeta }>(
       `/admin/users${params ? `?${new URLSearchParams(params as Record<string, string>)}` : ''}`
     ),
@@ -1578,6 +1586,7 @@ export const adminApi = {
     page?: number;
     limit?: number;
     status?: 'active' | 'closed' | 'all';
+    emailStatus?: import('@/types/admin').EmailStatus;
   }) =>
     apiClient.get<ApiResponse<import('@/types/organization').Organization[]> & { meta: import('@/types/api').PaginationMeta }>(
       `/admin/organizations${params ? `?${new URLSearchParams(params as Record<string, string>)}` : ''}`

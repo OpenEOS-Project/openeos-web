@@ -1,6 +1,6 @@
 'use client';
 
-import { FormEvent, useMemo, useState } from 'react';
+import { FormEvent, useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { ArrowLeft, ArrowRight, Check, CircleCheck } from 'lucide-react';
@@ -15,6 +15,7 @@ import { SettingToggle } from '@/components/shared/setting-toggle';
 import { CountrySelect } from '@/components/shared/country-select';
 import { PlatformLegalLinks } from '@/components/legal/platform-legal-links';
 import { PromoNote } from './promo-note';
+import { ApiException } from '@/types/api';
 import { countryName } from '@/lib/countries';
 import { PROMO_PARAM, promoPath } from '@/lib/promo';
 import { NEWSLETTER_TOPICS, type NewsletterTopic } from '@/lib/newsletter';
@@ -79,6 +80,14 @@ export function RegisterWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [resendStatus, setResendStatus] = useState<'idle' | 'sending' | 'sent'>('idle');
+
+  /* Schutz vor Bots, siehe auth.service.ts der API: ein unsichtbares Feld und
+     die Zeit vom Öffnen des Formulars bis zum Absenden. */
+  const honeypot = useRef<HTMLInputElement>(null);
+  const openedAt = useRef<number | null>(null);
+  useEffect(() => {
+    openedAt.current = performance.now();
+  }, []);
 
   const redirectUrl = searchParams.get('redirect');
   const promoCode = searchParams.get(PROMO_PARAM);
@@ -159,12 +168,20 @@ export function RegisterWizard() {
         newsletterTopics: data.newsletterTopics,
         // Die API merkt ihn sich bis zur bestätigten Adresse.
         promoCode: promoCode ?? undefined,
+        remark: honeypot.current?.value || undefined,
+        formFillMs: openedAt.current === null ? undefined : Math.round(performance.now() - openedAt.current),
         confirmBusiness: true,
         acceptTerms: true,
       });
       setDone(true);
     } catch (err) {
-      setSubmitError(apiErrorMessage(err, tErr('generic')));
+      if (err instanceof ApiException && err.reason === 'EMAIL_DOMAIN_WITHOUT_MAIL') {
+        // Gehört ans E-Mail-Feld, also zurück zum ersten Schritt.
+        setErrors({ email: apiErrorMessage(err, tErr('emailInvalid')) });
+        setStepIdx(stepOrder.indexOf('account'));
+      } else {
+        setSubmitError(apiErrorMessage(err, tErr('generic')));
+      }
     } finally {
       setSubmitting(false);
     }
@@ -266,6 +283,25 @@ export function RegisterWizard() {
             <span className="wizard__progress-label">{label}</span>
           </div>
         ))}
+      </div>
+
+      {/* Für Menschen, Tastatur und Screenreader nicht da; Passwortmanager
+          sollen es auslassen. Der Name passt zu keiner Autofill-Regel. */}
+      <div className="wizard__trap" aria-hidden="true">
+        <label>
+          {t('honeypot')}
+          <input
+            ref={honeypot}
+            type="text"
+            name="remark"
+            tabIndex={-1}
+            autoComplete="off"
+            data-1p-ignore
+            data-lpignore="true"
+            data-bwignore
+            data-form-type="other"
+          />
+        </label>
       </div>
 
       <div className="wizard__body">

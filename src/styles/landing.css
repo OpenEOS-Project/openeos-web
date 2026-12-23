@@ -1647,6 +1647,15 @@ body:has(.landing) {
   color: var(--mute);
   font-size: 16px;
 }
+/* Bot-Falle: aus dem Bild geschoben statt display:none, das Bots erkennen. */
+.landing .wizard__trap {
+  position: absolute;
+  left: -10000px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
 .landing .wizard__progress {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

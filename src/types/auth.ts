@@ -65,6 +65,8 @@ export interface User {
    * älteren API-Versionen; dann gilt es als vorhanden.
    */
   hasPassword?: boolean;
+  /** Das Passwort der Registrierung wurde beim ersten Anmeldelink verworfen: Hinweis zeigen. */
+  passwordHint?: boolean;
   /** Neue Adresse, deren Bestätigung noch aussteht. */
   pendingEmail?: string | null;
   /** Nur in GET /auth/me: wirksame Höchstzahl an Organisationen (0 = unbegrenzt). */
@@ -110,6 +112,10 @@ export interface RegisterData {
   newsletterTopics?: import('@/lib/newsletter').NewsletterTopic[];
   /** Code eines Aktionslinks; ungültige ignoriert die API. */
   promoCode?: string;
+  /** Bot-Falle: Wert des unsichtbaren Felds, bei Menschen immer leer. */
+  remark?: string;
+  /** Millisekunden vom Öffnen des Formulars bis zum Absenden. */
+  formFillMs?: number;
   /** Pflicht: AGB und Auftragsverarbeitungsvertrag angenommen. */
   acceptTerms: true;
   /** Pflicht: handelt als Unternehmer, juristische Person des öffentlichen Rechts oder e. V. */

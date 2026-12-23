@@ -9,6 +9,9 @@ export interface AdminUserOrganization {
   };
 }
 
+/** Filter der Super-Admin-Listen nach bestätigter E-Mail-Adresse. */
+export type EmailStatus = 'all' | 'confirmed' | 'unconfirmed';
+
 export interface AdminUser {
   id: string;
   email: string;

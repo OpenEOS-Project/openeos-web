@@ -1,8 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { adminApi } from '@/lib/api-client';
+import type { EmailStatus } from '@/types/admin';
 
-export function useAdminUsers(params?: { search?: string; page?: number; limit?: number }) {
+export function useAdminUsers(params?: {
+  search?: string;
+  page?: number;
+  limit?: number;
+  emailStatus?: EmailStatus;
+}) {
   return useQuery({
     queryKey: ['admin', 'users', params],
     queryFn: async () => {

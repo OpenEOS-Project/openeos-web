@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { organizationsApi, adminApi } from '@/lib/api-client';
 import { useAuthStore } from '@/stores/auth-store';
+import type { EmailStatus } from '@/types/admin';
 import type {
   CreateOrganizationData,
   Organization,
@@ -153,6 +154,7 @@ export function useAdminOrganizations(params?: {
   page?: number;
   limit?: number;
   status?: 'active' | 'closed' | 'all';
+  emailStatus?: EmailStatus;
 }) {
   return useQuery({
     queryKey: adminOrganizationKeys.list(params),

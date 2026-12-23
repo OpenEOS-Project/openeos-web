@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 
 import { LegalAnnouncementBanner } from '@/components/legal/legal-announcement-banner';
 import { OrganizationClosureBanner } from '@/components/privacy/organization-closure-banner';
+import { PasswordHintBanner } from '@/components/shared/password-hint-banner';
 import { ToastViewport } from '@/components/shared/toast';
 import { useSidebarStore } from '@/stores/sidebar-store';
 import { AppBreadcrumbs } from './app-breadcrumbs';
@@ -44,6 +45,7 @@ export function AppShell({ children }: AppShellProps) {
           {!isFullscreen && <AppBreadcrumbs />}
           <OrganizationClosureBanner />
           <LegalAnnouncementBanner />
+          <PasswordHintBanner />
           {children}
         </main>
       </div>

@@ -17,6 +17,14 @@
   border-radius: 50%;
 }
 
+/* Filter über den Listen Benutzer und Organisationen. */
+.admin-list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 14px;
+}
+
 /* Mono-Spalten (Slug, E-Mail) und Datumsspalten: Tabellenziffern, kein Umbruch. */
 .landing .oe-dt__td.wave4-mono,
 .landing .oe-dt__td.wave4-date {
@@ -69,6 +77,18 @@
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+@media (max-width: 767px) {
+  .landing .admin-dt .users-list__roles {
+    display: inline;
+  }
+  .landing .admin-dt .oe-dt__td.users-list__unconfirmed:not(.is-empty) {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .landing .admin-dt .oe-dt__tr .oe-dt__td.users-list__unconfirmed:not(.is-empty)::before {
+    content: none;
+  }
 }
 .users-list__org {
   display: flex;
